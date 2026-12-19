@@ -58,13 +58,13 @@
         ) async throws(ISO.`9075`.Error) -> [Violation] {
             let (reading, rules, placements) = (`case`.reading, `case`.rules, `case`.placements)
             let (findings, packages, kinds) = try await database.withRollback { connection throws(ISO.`9075`.Error) -> ([Census.Finding], Cardinal, [Census.Kind]) in
-                let ingestion = try Census.Query.Ingesting(reading).run(connection)
                 if !placements.isEmpty {
                     let owners = placements.map(\.repository.owner).reduce(into: [GitHub.Owner.Login]()) { owners, owner in
                         if !owners.contains(owner) { owners.append(owner) }
                     }
                     _ = try Census.Query.Placing(.init(owners: owners, placements: placements, at: reading.at)).run(connection)
                 }
+                let ingestion = try Census.Query.Ingesting(reading).run(connection)
                 return (
                     try Census.Query.Findings(of: rules, in: ingestion.run).run(connection),
                     try Census.Query.Tally().run(connection).packages,
@@ -417,6 +417,16 @@
                     ]
                 ),
                 .init(
+                    "a top revision read without a class is judged by the class census places its repository in",
+                    unclassed(top(.product, "orchard")),
+                    placing: [.init(repository: Census.Laws.slug("orchard"), visibility: .public, archived: false, statement: .init(class: .product))],
+                    asking: [.generalBody],
+                    finds: [
+                        .init(rule: .generalBody, package: orchard, detail: "Orchard: Orchard.general() names at most \(Census.Laws.package("thread").underlying)"),
+                        .init(rule: .generalBody, package: orchard, detail: "Orchard: Orchard.plain() names no type of a package"),
+                    ]
+                ),
+                .init(
                     "a body with logic in a library that names no type of its repository is no finding",
                     top(.standard, "orchard"),
                     asking: [.generalBody],
@@ -475,12 +485,25 @@
                     finds: [.init(rule: .unlinkedParts, package: Census.Laws.package("plum"), detail: detail)]
                 ),
                 .init(
+                    "a revision read without a class is judged by the class census places its repository in",
+                    unclassed(plum(.atom)),
+                    placing: [.init(repository: Census.Laws.slug("plum"), visibility: .public, archived: false, statement: .init(class: .atom))],
+                    asking: [.unlinkedParts],
+                    finds: [.init(rule: .unlinkedParts, package: Census.Laws.package("plum"), detail: detail)]
+                ),
+                .init(
                     "a standard's target is no finding: its document decides what it holds",
                     plum(.standard),
                     asking: [.unlinkedParts],
                     finds: []
                 ),
             ]
+        }
+
+        static func unclassed(_ reading: Census.Run.Reading) -> Census.Run.Reading {
+            var unclassed = reading
+            for index in unclassed.revisions.indices { unclassed.revisions[index].class = nil }
+            return unclassed
         }
 
         static var copies: [Self] {

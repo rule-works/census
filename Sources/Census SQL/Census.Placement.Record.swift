@@ -194,3 +194,13 @@
         }
     }
 #endif
+
+#if SQL
+    extension Census.Placement.Record {
+        public static func classes(of repositories: [String]) -> some SQL::SQL.Statement<(String, String?)> {
+            let lowered = repositories.map { $0.lowercased() }
+            return Self.where { placement in (placement.owner + "/" + placement.name).lower().in(lowered) && placement.class.isNot(nil) }
+                .select { placement in ((placement.owner + "/" + placement.name).lower(), placement.class) }
+        }
+    }
+#endif
