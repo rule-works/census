@@ -442,6 +442,9 @@
                 facts.declarations.append(
                     .init(package: Census.Laws.package("plum"), target: "Plum", path: "Plum.Skin.Tone", kind: .typealias, file: "Sources/Plum/Plum.swift")
                 )
+                facts.declarations.append(
+                    .init(package: Census.Laws.package("plum"), target: "Plum", path: "Kernel.Plum", kind: .typealias, file: "Sources/Plum/Plum.swift")
+                )
                 let orchard = invented(.product, "orchard", takes: [Census.Laws.slug("plum")], types: ["Orchard"])
                 let package = Census.Laws.package("plum")
                 facts.members.removeAll { $0.owner == "Plum" }
@@ -474,14 +477,14 @@
                 return .init(name: "invented", at: .init(secondsSinceUnixEpoch: 1_795_000_000), revisions: [kernel, facts, orchard], resolved: resolved)
             }
             let detail = """
-                Plum: 3 parts share no type: Plum.Skin, Plum.Skin.Tone, peel(), used by no target read; Plum.Pit, Plum.Stem, \
-                used by Orchard; extension Kernel, no type to trace its users
+                Plum: 3 parts share no type: Plum.Skin, Plum.Skin.Tone, peel(), used by no target read; Kernel.Plum, extension \
+                Kernel, used by no target read; Plum.Pit, Plum.Stem, used by Orchard
                 """
             return [
                 .init(
                     """
                     the declarations of an atom's library target that share no type are found as parts, each with the targets \
-                    that use it: a namespace, a type from outside the package and nesting link nothing, and a typealias in a type is its member
+                    that use it: a namespace, a type from outside the package and nesting link nothing, and a typealias in a type or an extension is its member
                     """,
                     plum(.atom),
                     asking: [.unlinkedParts],
