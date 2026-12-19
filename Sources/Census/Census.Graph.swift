@@ -6,8 +6,10 @@ extension Census {
         public let nodes: [Node]
         public let edges: [Edge]
         public let candidates: [Candidate]
+        public let uses: [Use]
 
-        public init(nodes: [Node], edges: [Edge], candidates: [Candidate]) {
+        public init(nodes: [Node], edges: [Edge], candidates: [Candidate], uses: [Use] = []) {
+            self.uses = uses
             self.nodes = nodes
             self.edges = edges
             self.candidates = candidates
@@ -25,9 +27,15 @@ extension Census.Graph {
         case .kindPackage:
             graph.kinds.filter { $0.round != nil }.map { .init(rule: .kindPackage, package: $0.package, detail: $0.parent.underlying) }
 
+        case .peerGlue: graph.peerGlue
+
         default: []
         }
     }
+}
+
+extension Census.Graph {
+    public var peerGlue: [Census.Finding] { .init(peerGlue: self) }
 }
 
 extension Census.Graph {
@@ -217,5 +225,46 @@ extension Dictionary where Key == Census.Package.ID, Value == Int {
             if let id = package[revision] { depths[id] = Swift.max(depths[id] ?? 0, stands) }
         }
         self = depths
+    }
+}
+
+extension Array where Element == Census.Finding {
+    init(peerGlue graph: Census.Graph) {
+        var package: [Census.Revision.ID: Census.Package.ID] = [:]
+        for node in graph.nodes { package[node.revision] = package[node.revision] ?? node.package }
+        var out: [Census.Revision.ID: Set<Census.Revision.ID>] = [:]
+        for edge in graph.edges where edge.source != edge.target && package[edge.source] != nil && package[edge.target] != nil {
+            out[edge.source, default: []].insert(edge.target)
+        }
+        var reach: [Census.Revision.ID: Set<Census.Revision.ID>] = [:]
+        func reached(from start: Census.Revision.ID) -> Set<Census.Revision.ID> {
+            if let known = reach[start] { return known }
+            var seen: Set<Census.Revision.ID> = []
+            var pending = [Census.Revision.ID](out[start] ?? [])
+            while let next = pending.popLast() {
+                guard seen.insert(next).inserted else { continue }
+                pending += out[next] ?? []
+            }
+            reach[start] = seen
+            return seen
+        }
+        var testing: [Census.Revision.ID: Set<Census.Revision.ID>] = [:]
+        for use in graph.uses where use.tested && use.source != use.target {
+            testing[use.target, default: []].insert(use.source)
+        }
+        var found: Set<Census.Finding> = []
+        for use in graph.uses where use.source != use.target {
+            guard let from = package[use.source], let into = package[use.target] else { continue }
+            let beyond = reached(from: use.target).union([use.target])
+            for tester in testing[use.source] ?? [] where beyond.contains(tester) {
+                guard let dependency = package[tester] else { continue }
+                let gate = use.traits.isEmpty ? "" : " behind trait \(use.traits.sorted().joined(separator: ", "))"
+                let through = use.tested ? "test target" : "target"
+                let detail =
+                    "\(through) \(use.within)\(gate) takes \(into.underlying); \(dependency.underlying) tests with it (rule-codes/Issues#213)"
+                found.insert(.init(rule: .peerGlue, package: from, detail: detail))
+            }
+        }
+        self = Array(found)
     }
 }

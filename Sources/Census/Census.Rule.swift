@@ -25,6 +25,7 @@ extension Census {
         case generalBody = "general body"
         case unlinkedParts = "unlinked parts"
         case bodyCopy = "body copy"
+        case peerGlue = "peer glue"
     }
 }
 

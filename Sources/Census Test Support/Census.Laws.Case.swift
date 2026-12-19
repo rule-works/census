@@ -88,7 +88,7 @@
 
     extension Census.Laws.Case {
         public static var all: [Self] {
-            (fleets + nesting + shapes + edges + duplicates + glue + kinds + manifests + placement + spelling + classes
+            (fleets + nesting + shapes + edges + peerGlue + duplicates + glue + kinds + manifests + placement + spelling + classes
                 + [order] + privacy + layering + lowering + bodies + parts + copies).map(\.normalized)
                 + traits
         }
@@ -742,6 +742,39 @@
                         .init(rule: .packageCycle, package: Census.Laws.package("phi"), detail: Census.Laws.package("chi").underlying),
                         .init(rule: .packageCycle, package: Census.Laws.package("tau"), detail: Census.Laws.package("upsilon").underlying),
                         .init(rule: .packageCycle, package: Census.Laws.package("upsilon"), detail: Census.Laws.package("tau").underlying),
+                    ]
+                )
+            ]
+        }
+
+        static var peerGlue: [Self] {
+            var testing = invented(.atom, "kappa", targets: ["Kappa", "Kappa Test Support"])
+            testing.dependencies.append(
+                .init(package: Census.Laws.package("kappa"), identity: .init(Census.Laws.identity("iota")), location: "https://github.com/\(Census.Laws.slug("iota")).git")
+            )
+            testing.requirements.append(
+                .init(package: Census.Laws.package("kappa"), target: "Kappa Test Support", name: "Iota", provider: .init(Census.Laws.identity("iota")))
+            )
+            let fleet = fleet(
+                [
+                    invented(.atom, "iota", takes: [Census.Laws.slug("theta")]),
+                    invented(.atom, "theta", takes: [Census.Laws.slug("kappa")]),
+                    testing,
+                    invented(.atom, "lambda", takes: [Census.Laws.slug("kappa")]),
+                ]
+            )
+            return [
+                .init(
+                    "a package that takes a peer whose dependency tests with the package is found, and one whose peer has no such dependency is not",
+                    fleet,
+                    asking: [.peerGlue],
+                    finds: [
+                        .init(
+                            rule: .peerGlue,
+                            package: Census.Laws.package("iota"),
+                            detail:
+                                "target Iota takes \(Census.Laws.package("theta").underlying); \(Census.Laws.package("kappa").underlying) tests with it (rule-codes/Issues#213)"
+                        )
                     ]
                 )
             ]

@@ -32,6 +32,41 @@
             )
         }
 
+        public static func uses(of run: Census.Run.ID) -> Census.Use.Statement {
+            let libraries = Census.Repository.Class.libraries.map { Swift.String?.some($0.description) }
+            let product = Census.Requirement.Kind.product.rawValue
+            let test = "test"
+            let targeted = Census.Requirement.Record
+                .join(Census.Target.Record.all) { e, g in
+                    let same: some SQL::SQL.Query.Expression<Bool> = g.revision.eq(e.revision) && g.package.eq(e.package)
+                    return same && g.name.eq(e.target)
+                }
+            let depended = targeted.join(Census.Dependency.Record.all) { e, _, d in
+                let same: some SQL::SQL.Query.Expression<Bool> = d.revision.eq(e.revision) && d.package.eq(e.package)
+                return same && e.provider.lower().eq(d.identity)
+            }
+            let placed = depended.join(Census.Revision.Record.all) { _, _, d, r in r.id.eq(d.revision) && r.class.in(libraries) }
+            let members = placed.where { _, _, _, r in r.id.in(Census.Run.Member.revisions(in: run)) }
+            let packaged = members.join(Census.Package.Record.all) { _, _, d, _, o in
+                let same: some SQL::SQL.Query.Expression<Bool> = o.revision.eq(d.revision) && o.package.eq(d.package)
+                return same && !o.isFixture && !o.isNested
+            }
+            let origins = packaged.join(Census.Run.Member.all.as(Census.Rule.Origin.self)) { _, _, d, _, _, n in
+                n.run.eq(run.underlying) && n.origin.eq(d.repository)
+            }
+            let taken = origins.join(Census.Revision.Record.all.as(Census.Rule.Held.self)) { _, _, d, _, _, n, t in
+                let same: some SQL::SQL.Query.Expression<Bool> = t.id.eq(n.revision) && t.class.in(libraries)
+                return same && t.id.neq(d.revision)
+            }
+            let products = taken.where { e, _, _, _, _, _, _ in e.kind.eq(product) }
+            let rows = products.distinct().select { e, g, d, _, _, _, t in
+                let tested: some SQL::SQL.Query.Expression<Int> = SQL::SQL.Case<Bool, Int>()
+                    .when(g.kind.eq(test) || Census.Target.Record.support(g), then: 1).else(0)
+                return Census.Use.Record.Columns(source: d.revision, target: t.id, within: g.name, traits: e.traits, tested: tested)
+            }
+            return SQL.Expression(rows)
+        }
+
         public static func candidates(of run: Census.Run.ID) -> Census.Candidate.Statement {
             let standard = Census.Repository.Class.standard.rawValue
             let kinds = Census.Rule.Takes
