@@ -66,7 +66,9 @@
                     answers which package plays a role: each library with what it is for, and every other repository \
                     that declares its top-level name. census_interface gives the public interface of one repository at the \
                     head it was last read: every public declaration with its signature and its conformances, from the \
-                    symbol graph. census_coverage gives which functions of one repository's libraries its tests ran, \
+                    symbol graph. census_declarations answers, for one or more words, which public declarations of the \
+                    fleet hold them in their name or signature, the lowest package first: ask it before you write a function. \
+                    census_coverage gives which functions of one repository's libraries its tests ran, \
                     and census_conformances which of Sendable, Equatable and Hashable its public value types have, \
                     could have, or state without need; each stands beside the check of its kind. census_unused lists \
                     the public names of one repository that no other repository of the fleet uses: a report that gates \
@@ -299,6 +301,24 @@
                 ) { arguments throws(Refusal) in
                     guard let repository = Self.text(arguments["repository"]) else { throw .unreadable("repository is needed") }
                     return .symbols(.init(repository: .init(repository)))
+                },
+                Self.tool(
+                    "census_declarations",
+                    """
+                    The public declarations of the fleet whose name or signature holds every word given, case ignored: \
+                    each with its repository, module, kind, name and signature, and the repository's class and depth. \
+                    The lowest package comes first. At most limit of them (50 when not given); left counts the rest. \
+                    Ask it before you write a function, to find one the fleet already has.
+                    """,
+                    [
+                        ("words", .object([("type", "string"), ("description", "One or more words, separated by spaces, such as \"bearer token\".")])),
+                        ("limit", .object([("type", "integer"), ("description", "At most this many declarations; 50 when not given.")])),
+                    ]
+                ) { arguments throws(Refusal) in
+                    guard let words = Self.text(arguments["words"]), !Census.Interface.Matches.words(of: words).isEmpty else {
+                        throw .unreadable("words are needed")
+                    }
+                    return .declarations(.init(words: words, limit: try Self.limit(arguments)))
                 },
                 Self.tool(
                     "census_coverage",
@@ -784,6 +804,9 @@
 
             case .symbols(let application):
                 JSON(try await pages.symbols(repository: application.input.repository))
+
+            case .declarations(let application):
+                JSON(try await pages.declarations(words: application.input.words, limit: application.input.limit))
 
             case .coverage(let application):
                 JSON(try await pages.coverage(repository: application.input.repository))

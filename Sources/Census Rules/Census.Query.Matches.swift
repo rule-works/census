@@ -1,0 +1,36 @@
+#if Rules
+    public import Cardinal
+    public import Census
+    import Census_SQL
+    public import ISO_9075_Call_Level_Interface
+    public import SQL
+    import Tagged
+
+    extension Census.Query {
+        public struct Matches: Sendable {
+            public let words: [Swift.String]
+            public let hidden: [Swift.String]
+            public let limit: Cardinal
+
+            public init(words: [Swift.String], hiding hidden: [Census.Repository.ID] = [], limit: Cardinal = Census.Interface.Matches.bound) {
+                self.words = words
+                self.hidden = hidden.map { $0.underlying.lowercased() }
+                self.limit = limit
+            }
+        }
+    }
+
+    extension Census.Query.Matches: SQL::SQL.Transaction {
+        public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> Census.Interface.Matches {
+            guard !words.isEmpty else { return Census.Interface.Matches(words: [], matches: [], left: 0) }
+            let symbols = Census.Interface.Symbol.Record.all.holding(words).shown(hiding: hidden)
+            let total = try symbols.fetch.count(connection)
+            let run = try Census.Query.Shown().run(connection) ?? Census.Run.ID(0)
+            let matches = try Census.Interface.Match.Record.matching(symbols, in: run, limit: limit)
+                .fetch.all(connection)
+                .map(Census.Interface.Match.init)
+            let left = Swift.UInt(Swift.max(0, Swift.Int(clamping: total) - matches.count))
+            return Census.Interface.Matches(words: words, matches: matches, left: Cardinal(left))
+        }
+    }
+#endif

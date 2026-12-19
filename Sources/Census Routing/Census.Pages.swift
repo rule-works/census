@@ -33,6 +33,10 @@
             Page.interface(repository).address
         }
 
+        public static func address(declarations words: Swift.String, limit: Cardinal? = nil) -> Swift.String {
+            Page.declarations(words, limit).address
+        }
+
         public static func address(coverage repository: Census.Repository.ID) -> Swift.String {
             Page.coverage(repository).address
         }

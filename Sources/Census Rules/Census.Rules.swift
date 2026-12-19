@@ -1,4 +1,5 @@
 #if Rules
+    public import Cardinal
     public import Census
     import Census_SQL
     public import ISO_9075_Call_Level_Interface
@@ -67,6 +68,14 @@
             try await Self.settled(self, in: run)
         }
 
+        public func matches(
+            of words: [Swift.String],
+            hiding hidden: [Census.Repository.ID] = [],
+            limit: Cardinal = Census.Interface.Matches.bound
+        ) async throws(ISO.`9075`.Error) -> Census.Interface.Matches {
+            try await Self.matches(self, of: words, hiding: hidden, limit: limit)
+        }
+
         public func verdicts() async throws(ISO.`9075`.Error) -> [Census.Verdict] {
             try await Self.verdicts(self)
         }
@@ -110,6 +119,17 @@
             try await rules.database.read { connection throws(ISO.`9075`.Error) -> [Census.Burden] in
                 guard let run = try Census.Query.Shown(or: run).run(connection) else { return [] }
                 return try Census.Query.Traits(of: run).run(connection).burdens
+            }
+        }
+
+        static func matches(
+            _ rules: Self,
+            of words: [Swift.String],
+            hiding hidden: [Census.Repository.ID],
+            limit: Cardinal
+        ) async throws(ISO.`9075`.Error) -> Census.Interface.Matches {
+            try await rules.database.read { connection throws(ISO.`9075`.Error) -> Census.Interface.Matches in
+                try Census.Query.Matches(words: words, hiding: hidden, limit: limit).run(connection)
             }
         }
 

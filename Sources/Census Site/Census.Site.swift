@@ -416,6 +416,17 @@
                         content: Census.HTML.Interface(interface, words: words)
                     )
                 },
+                declarations: { application in
+                    let matches = try await application.run(on: pages)
+                    if json { return Self.copy(JSON(matches)) }
+                    return Self.page(
+                        in: setting,
+                        words: words,
+                        title: words.declarationsHoldingTitle(matches.words.joined(separator: " ")),
+                        copy: asked.copy,
+                        content: Census.HTML.Declarations(matches, words: words)
+                    )
+                },
                 coverage: { application in
                     let held = try await application.run(on: pages)
                     if json { return Self.copy(JSON(held)) }

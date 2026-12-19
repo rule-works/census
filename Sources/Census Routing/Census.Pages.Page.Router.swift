@@ -210,6 +210,13 @@
                 HTTP.Segments("packages/status")
                 Census.Pages.End()
             }
+            Optic.Case.Coder(Census.Pages.Page.cases.declarations) {
+                .get
+                HTTP.Segments("packages/declarations")
+                Census.Pages.End()
+                Census.Pages.Parameter.words
+                Census.Pages.Parameter.limit
+            }
             Optic.Case.Coder(Census.Pages.Page.prisms.entry) {
                 .get
                 HTTP.Segment("packages")

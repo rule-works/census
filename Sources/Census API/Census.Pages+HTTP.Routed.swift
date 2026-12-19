@@ -226,6 +226,15 @@
         }
     }
 
+    extension Census.Pages.Declarations: HTTP.Routed {
+        public static var route: HTTP.Route<Input> {
+            .get
+            "packages/declarations.json"
+            Census.Pages.Parameter.words
+            Census.Pages.Parameter.limit
+        }
+    }
+
     extension Census.Pages.Symbols: HTTP.Routed {
         public static var route: HTTP.Route<Input> {
             .get

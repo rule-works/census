@@ -45,6 +45,7 @@ extension Census {
             func settled(run: Census.Run.ID?, repository: Census.Repository.ID?) async throws(Census.Absence) -> [Census.Settled]
             func roles(run: Census.Run.ID?, role: Swift.String?) async throws(Census.Absence) -> [Census.Role]
             func symbols(repository: Census.Repository.ID) async throws(Census.Absence) -> Census.Interface
+            func declarations(words: Swift.String, limit: Cardinal?) async throws(Census.Absence) -> Census.Interface.Matches
             func coverage(repository: Census.Repository.ID) async throws(Census.Absence) -> Census.Coverage
             func conformances(repository: Census.Repository.ID) async throws(Census.Absence) -> Census.Conformances
             func unused(repository: Census.Repository.ID) async throws(Census.Absence) -> Census.Unused

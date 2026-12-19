@@ -147,6 +147,7 @@ let package = Package(
             name: "Census Rules",
             dependencies: [
                 .target(name: "Census"),
+                .product(name: "Cardinal", package: "cardinal"),
                 .target(name: "Census SQL"),
                 .product(name: "SQL", package: "sql"),
                 .product(name: "SQL Macros", package: "sql"),

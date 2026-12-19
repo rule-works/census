@@ -2,6 +2,7 @@
     import Cardinal
     public import Census
     import Census_Rules
+    import Census_SQL
     import Census_Store
     public import Git
     public import GitHub
@@ -957,6 +958,80 @@
             let expected: [Census.Interface?] = [asked, later]
             let law =
                 "a repository's interface is the latest one recorded, its symbols in the order given and its conformances as given; an earlier one recorded after it is not kept, and a repository is found in any case, named as asked"
+            return found == expected ? [] : [.init(law: law, expected: "\(expected)", actual: "\(found)")]
+        }
+    }
+
+    extension Census.Laws {
+        public static func matches<Database: ISO.`9075`.Database>(
+            on database: Database
+        ) async throws(ISO.`9075`.Error) -> [Violation] {
+            func read(_ repository: Census.Repository.ID, _ symbols: [Census.Interface.Symbol]) -> Census.Interface {
+                .init(
+                    repository: repository,
+                    head: .invented(0xa),
+                    platform: "linux",
+                    run: "https://invented.example/runs/1",
+                    at: .init(secondsSinceUnixEpoch: 1_795_000_000),
+                    symbols: symbols
+                )
+            }
+            func symbol(_ module: Swift.String, _ kind: Swift.String, _ name: Swift.String, _ declaration: Swift.String) -> Census.Interface.Symbol {
+                .init(module: module, kind: kind, name: name, declaration: declaration)
+            }
+            let interfaces = [
+                read(
+                    "stack/Rate",
+                    [
+                        symbol("Rate", "struct", "Rate.Limit.Backoff", "struct Backoff"),
+                        symbol("Rate", "method", "Rate.Limit.Backoff.delay(after:)", "func delay(after attempts: Int) -> Duration"),
+                    ]
+                ),
+                read("stack/HTTP", [symbol("HTTP", "struct", "HTTP.Bearer", "struct Bearer"), symbol("HTTP", "property", "HTTP.Retry.wait", "var wait: Rate.Limit.Backoff")]),
+                read("stack/Secret", [symbol("Secret", "struct", "Secret.Backoff", "struct Backoff")]),
+                read("stack/Free", [symbol("Free", "func", "Free.backOff()", "func backOff()")]),
+            ]
+            let run = Census.Run.ID(7)
+            let entries: [Census.Catalogue.Entry] = [
+                .init(repository: "stack/Rate", class: .composition, depth: 2),
+                .init(repository: "stack/HTTP", class: .atom, depth: 1),
+                .init(repository: "stack/Secret", class: .atom, depth: 0),
+            ]
+            let hidden: [Census.Repository.ID] = ["stack/Secret"]
+            let found = try await database.withRollback { connection throws(ISO.`9075`.Error) -> [Census.Interface.Matches] in
+                for interface in interfaces { _ = try Census.Query.Interfacing(interface).run(connection) }
+                try Census.Query.Inserting([Census.Run.Record(Census.Run(id: run, name: "matches", at: .init(secondsSinceUnixEpoch: 1_795_000_000)))]).run(connection)
+                try Census.Query.Inserting([Census.Run.Derived(run: run)]).run(connection)
+                try Census.Query.Inserting(entries.map { Census.Catalogue.Record($0, run: run) }).run(connection)
+                return [
+                    try Census.Query.Matches(words: ["backoff"], hiding: hidden, limit: 2).run(connection),
+                    try Census.Query.Matches(words: Census.Interface.Matches.words(of: " BACKOFF  delay "), hiding: hidden).run(connection),
+                    try Census.Query.Matches(words: ["backoff"], limit: 10).run(connection),
+                    try Census.Query.Matches(words: ["_"]).run(connection),
+                ]
+            }
+            func match(_ repository: Census.Repository.ID, _ symbol: Census.Interface.Symbol, _ stated: Census.Repository.Class?, _ depth: Cardinal?) -> Census.Interface.Match {
+                .init(repository: repository, module: symbol.module, kind: symbol.kind, name: symbol.name, declaration: symbol.declaration, class: stated, depth: depth)
+            }
+            let (rate, http, secret, free) = (interfaces[0].symbols, interfaces[1].symbols, interfaces[2].symbols, interfaces[3].symbols)
+            let expected: [Census.Interface.Matches] = [
+                .init(words: ["backoff"], matches: [match("stack/HTTP", http[1], .atom, 1), match("stack/Rate", rate[0], .composition, 2)], left: 2),
+                .init(words: ["backoff", "delay"], matches: [match("stack/Rate", rate[1], .composition, 2)], left: 0),
+                .init(
+                    words: ["backoff"],
+                    matches: [
+                        match("stack/Secret", secret[0], .atom, 0),
+                        match("stack/HTTP", http[1], .atom, 1),
+                        match("stack/Rate", rate[0], .composition, 2),
+                        match("stack/Rate", rate[1], .composition, 2),
+                        match("stack/free", free[0], nil, nil),
+                    ],
+                    left: 0
+                ),
+                .init(words: ["_"], matches: [], left: 0),
+            ]
+            let law =
+                "a declaration matches when its name or signature holds every word, case ignored and taken literally; the lowest package comes first, a repository outside the catalogue last; a hidden repository is not answered, the bound holds and the rest is counted as left"
             return found == expected ? [] : [.init(law: law, expected: "\(expected)", actual: "\(found)")]
         }
     }

@@ -32,6 +32,7 @@
             case .entry(let repository): .entry(.init(repository: repository))
             case .status: .status(.init())
             case .interface(let repository): .symbols(.init(repository: repository))
+            case .declarations(let words, let limit): .declarations(.init(words: words, limit: limit))
             case .coverage(let repository): .coverage(.init(repository: repository))
             case .conformances(let repository): .conformances(.init(repository: repository))
             case .unused(let repository): .unused(.init(repository: repository))
@@ -73,6 +74,7 @@
             case .entry(let asked): self = .entry(asked.input.repository)
             case .status: self = .status
             case .symbols(let asked): self = .interface(asked.input.repository)
+            case .declarations(let asked): self = .declarations(asked.input.words, asked.input.limit)
             case .coverage(let asked): self = .coverage(asked.input.repository)
             case .conformances(let asked): self = .conformances(asked.input.repository)
             case .unused(let asked): self = .unused(asked.input.repository)

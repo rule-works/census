@@ -50,6 +50,16 @@
             )
         }
 
+        public static var words: some HTTP.Router.`Protocol`<Swift.String> {
+            HTTP.Query.Field<Swift.String>.Optional("words").map(
+                to: { text throws(HTTP.Router.Error) in
+                    guard let text, !Census.Interface.Matches.words(of: text).isEmpty else { throw .mismatch }
+                    return text
+                },
+                from: { text throws(HTTP.Router.Error) in text }
+            )
+        }
+
         public static var owner: some HTTP.Router.`Protocol`<GitHub.Owner.Login?> {
             HTTP.Query.Field<Swift.String>.Optional("owner").map(
                 to: { text in text.map { GitHub.Owner.Login($0) } },

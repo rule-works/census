@@ -60,6 +60,7 @@
         static var packages: some HTTP.Router.`Protocol`<Census.Pages.Call> {
             Census.Pages.Catalogue.router
             Census.Pages.Status.router
+            Census.Pages.Declarations.router
             Census.Pages.Entry.router
             Census.Pages.Symbols.router
             Census.Pages.Coverage.router

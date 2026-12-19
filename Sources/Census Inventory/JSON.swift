@@ -588,6 +588,29 @@
             ])
         }
 
+        public init(_ matches: Census.Interface.Matches) {
+            self = .object([
+                ("words", .array(matches.words.map(JSON.string))),
+                (
+                    "matches",
+                    .array(
+                        matches.matches.map { match in
+                            JSON.object([
+                                ("repository", .string(match.repository.underlying)),
+                                ("module", .string(match.module)),
+                                ("kind", .string(match.kind)),
+                                ("name", .string(match.name)),
+                                ("declaration", .string(match.declaration)),
+                                ("class", match.class.map { .string($0.description) } ?? .null),
+                                ("depth", match.depth.map { .number(Int(clamping: $0)) } ?? .null),
+                            ])
+                        }
+                    )
+                ),
+                ("left", .number(Int(clamping: matches.left))),
+            ])
+        }
+
         public init(_ interface: Census.Interface) {
             self = .object([
                 ("repository", .string(interface.repository.underlying)),

@@ -219,6 +219,7 @@ extension Census.Words {
         findingsOfTitle: { "Findings of \($0)" },
         harnessOfTitle: { "Harness of \($0)" },
         interfaceOfTitle: { "Interface of \($0)" },
+        declarationsHoldingTitle: { "Declarations that hold \($0)" },
         lintOfTitle: { "Lint of \($0)" },
         lintRuleTitle: { "Lint rule \($0)" },
         lintRulesOfTitle: { "Lint rules of \($0)" },

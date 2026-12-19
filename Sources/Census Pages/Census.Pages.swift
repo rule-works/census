@@ -363,6 +363,18 @@
                     guard let interface else { throw .notFound }
                     return interface
                 },
+                declarations: { input throws(Census.Absence) in
+                    let hidden = try await Self.hidden(on: database, showing: visibilities)
+                    do throws(ISO.`9075`.Error) {
+                        return try await Census.Rules(database).matches(
+                            of: Census.Interface.Matches.words(of: input.words),
+                            hiding: Swift.Array(hidden),
+                            limit: input.limit ?? Census.Interface.Matches.bound
+                        )
+                    } catch {
+                        throw .unreadable
+                    }
+                },
                 coverage: { input throws(Census.Absence) in
                     let hidden = try await Self.hidden(on: database, showing: visibilities)
                     if Self.hides(hidden, input.repository) { throw .notFound }

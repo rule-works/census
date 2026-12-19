@@ -37,6 +37,7 @@
             case entry(Census.Repository.ID)
             case status
             case interface(Census.Repository.ID)
+            case declarations(Swift.String, Cardinal?)
             case coverage(Census.Repository.ID)
             case conformances(Census.Repository.ID)
             case unused(Census.Repository.ID)

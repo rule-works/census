@@ -217,6 +217,7 @@ extension Census {
         public let findingsOfTitle: @Sendable (Swift.String) -> Swift.String
         public let harnessOfTitle: @Sendable (Swift.String) -> Swift.String
         public let interfaceOfTitle: @Sendable (Swift.String) -> Swift.String
+        public let declarationsHoldingTitle: @Sendable (Swift.String) -> Swift.String
         public let lintOfTitle: @Sendable (Swift.String) -> Swift.String
         public let lintRuleTitle: @Sendable (Swift.String) -> Swift.String
         public let lintRulesOfTitle: @Sendable (Swift.String) -> Swift.String
@@ -452,6 +453,7 @@ extension Census {
             findingsOfTitle: @escaping @Sendable (Swift.String) -> Swift.String,
             harnessOfTitle: @escaping @Sendable (Swift.String) -> Swift.String,
             interfaceOfTitle: @escaping @Sendable (Swift.String) -> Swift.String,
+            declarationsHoldingTitle: @escaping @Sendable (Swift.String) -> Swift.String,
             lintOfTitle: @escaping @Sendable (Swift.String) -> Swift.String,
             lintRuleTitle: @escaping @Sendable (Swift.String) -> Swift.String,
             lintRulesOfTitle: @escaping @Sendable (Swift.String) -> Swift.String,
@@ -686,6 +688,7 @@ extension Census {
             self.findingsOfTitle = findingsOfTitle
             self.harnessOfTitle = harnessOfTitle
             self.interfaceOfTitle = interfaceOfTitle
+            self.declarationsHoldingTitle = declarationsHoldingTitle
             self.lintOfTitle = lintOfTitle
             self.lintRuleTitle = lintRuleTitle
             self.lintRulesOfTitle = lintRulesOfTitle
