@@ -495,6 +495,7 @@
                 ("executed", .number(coverage.executed)),
                 ("never executed", .number(coverage.never)),
                 ("absent", .number(coverage.absent)),
+                ("skipped as generated", .number(coverage.generated)),
                 ("lines", .number(Int(clamping: coverage.lines.total))),
                 ("lines executed", .number(Int(clamping: coverage.lines.executed))),
                 ("tests passed", .bool(coverage.passed)),
@@ -507,7 +508,7 @@
                                 (
                                     "functions",
                                     .array(
-                                        coverage.functions.filter { $0.target == target }.map { function in
+                                        coverage.functions.filter { $0.target == target && $0.state != .generated }.map { function in
                                             JSON.object([
                                                 ("function", .string(function.name)),
                                                 ("file", .string(function.file?.string ?? "")),

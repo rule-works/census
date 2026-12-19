@@ -77,13 +77,15 @@
                 if state == .absent {
                     return .init(target: target, name: Swift.String(line["declaration"]), state: .absent)
                 }
+                let file = Census.Inventory.Report.path(line["file"])
+                let generated = file?.string.split(separator: "/").contains("Generated") ?? false
                 return .init(
                     target: target,
                     name: Swift.String(line["function"]),
-                    file: Census.Inventory.Report.path(line["file"]),
+                    file: file,
                     line: .init(Census.Inventory.Report.number(line["line"])),
                     count: Cardinal(UInt(max(0, Census.Inventory.Report.number(line["count"])))),
-                    state: state
+                    state: generated ? .generated : state
                 )
             }
             self.init(

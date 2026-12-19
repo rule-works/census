@@ -313,6 +313,26 @@
             {"package": "alpha", "dependents": ["stack/beta"], "symbols": 2, "unused symbols": 1, "names": 2, "unused names": 1}
             """
 
+        static let generatedCoverage = """
+            {"target": "Alpha", "function": "Alpha.run()", "file": "Sources/Alpha/Alpha.swift", "line": 3, "count": 2, "state": "executed"},
+            {"target": "Alpha", "function": "Alpha.stop()", "file": "Sources/Alpha/Alpha.swift", "line": 9, "count": 0, "state": "never executed"},
+            {"target": "Alpha", "function": "Alpha.Table.row", "file": "Sources/Alpha/Generated/Table.swift", "line": 1, "count": 0, "state": "never executed"},
+            {"target": "Alpha", "function": "Alpha.Table.column", "file": "Sources/Alpha/Generated/Table.swift", "line": 2, "count": 0, "state": "never executed"},
+            {"package": "alpha", "state": "red", "functions": 4, "executed": 1, "never executed": 3, "absent": 0,
+             "lines": 12, "lines executed": 8, "tests passed": true}
+            """
+
+        @Test func `a function in a generated file is skipped and a hand-written one is counted`() async throws {
+            let database = try SQLite.Database()
+            try await Census.Store(database).install()
+            let refresh = Self.refresh(over: database)
+            #expect(try await refresh.covered(Self.report("stack/alpha", Self.generatedCoverage)) == 4)
+            let coverage = try #require(try await Census.Store(database).coverage(repository: "stack/alpha"))
+            #expect((coverage.executed, coverage.never, coverage.generated) == (1, 1, 2))
+            #expect(JSON(coverage)["skipped as generated"] == .number(2))
+            #expect(JSON(coverage)["functions"] == .number(2))
+        }
+
         @Test func `a coverage record is kept as the repository's coverage`() async throws {
             let database = try SQLite.Database()
             try await Census.Store(database).install()

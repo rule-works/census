@@ -46,6 +46,8 @@ extension Census.Coverage {
 
     public var absent: Int { Int(absent: self) }
 
+    public var generated: Int { Int(generated: self) }
+
     public var targets: [String] { .init(targets: self) }
 }
 
@@ -56,6 +58,10 @@ extension Int {
 
     init(never coverage: Census.Coverage) {
         self = coverage.functions.count { $0.state == .never }
+    }
+
+    init(generated coverage: Census.Coverage) {
+        self = coverage.functions.count { $0.state == .generated }
     }
 
     init(absent coverage: Census.Coverage) {

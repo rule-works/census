@@ -21,7 +21,8 @@
                     coverage.state.rawValue + ": " + Swift.String(coverage.executed) + " of "
                     + Swift.String(coverage.executed + coverage.never) + " functions executed, "
                     + Swift.String(Swift.Int(clamping: coverage.lines.executed)) + " of " + Swift.String(Swift.Int(clamping: coverage.lines.total)) + " lines; "
-                    + Swift.String(coverage.absent) + " public declarations absent on this platform"
+                    + Swift.String(coverage.absent) + " public declarations absent on this platform, "
+                    + Swift.String(coverage.generated) + " functions skipped as generated"
                     + (coverage.passed ? "" : "; the tests failed") + ". Read by rule codes coverage from "
                     + coverage.repository.underlying + " at " + coverage.head.description
                     + (coverage.platform.isEmpty ? "" : " on " + coverage.platform) + "."
