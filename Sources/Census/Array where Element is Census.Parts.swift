@@ -77,6 +77,12 @@ extension Array where Element == Census.Parts {
             add(key)
             shown.insert(key)
         }
+        for declaration in own where declaration.kind == .typealias && declaration.path.components.count > 1 {
+            let enclosing = Census.Declaration.Path(Swift.Array(declaration.path.components.dropLast()))
+            guard declared.contains(enclosing) else { continue }
+            link(declaration.path.description, enclosing.description)
+            if shown.contains(declaration.path.description) { shown.insert(enclosing.description) }
+        }
         var grouped: [String: [String]] = [:]
         for key in shown { grouped[root(key), default: []].append(key) }
         guard grouped.count > 1 else { return [] }

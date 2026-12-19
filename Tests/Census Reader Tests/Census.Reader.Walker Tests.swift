@@ -86,7 +86,7 @@
         }
 
         @Test
-        func `a body with logic of at least the copy size has a digest that renamed names and other literals keep`() {
+        func `a body with logic of at least the copy size has a digest that renamed names and other literals keep, and a member's name changes`() {
             let facts = Self.facts(
                 """
                 enum Sample {
@@ -109,15 +109,28 @@
                         return sum > 100 ? sum - floor : sum + floor
                     }
                     static func short(_ value: Int) -> Int { value * 2 + 1 }
+                    static func first(of values: [Int], above floor: Int) -> Int {
+                        var sum = 0
+                        for value in values.first where value > floor { sum += value * 2 }
+                        if sum == 0 { return floor * 4 }
+                        return sum > 100 ? sum - floor : sum + floor
+                    }
+                    static func last(of values: [Int], above floor: Int) -> Int {
+                        var sum = 0
+                        for value in values.last where value > floor { sum += value * 2 }
+                        if sum == 0 { return floor * 4 }
+                        return sum > 100 ? sum - floor : sum + floor
+                    }
                 }
                 """
             )
             let digests = facts.members.map(\.digest)
-            #expect(digests.count == 4)
+            #expect(digests.count == 6)
             #expect(!digests[0].isEmpty && digests[0].utf8.count == 16)
             #expect(digests[0] == digests[1])
             #expect(digests[0] != digests[2])
             #expect(digests[3].isEmpty)
+            #expect(!digests[4].isEmpty && digests[4] != digests[5])
         }
 
         @Test

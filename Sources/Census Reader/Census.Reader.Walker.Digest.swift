@@ -21,8 +21,13 @@
                 hash = hash &* 0x0000_0100_0000_01b3
                 count += 1
             }
+            var previous: TokenKind = .endOfFile
             for token in items.tokens(viewMode: .sourceAccurate) {
+                defer { previous = token.tokenKind }
                 switch token.tokenKind {
+                case .identifier where previous == .period:
+                    mix(token.text)
+
                 case .identifier, .dollarIdentifier:
                     let index = names[token.text] ?? names.count
                     names[token.text] = index
