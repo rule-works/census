@@ -29,39 +29,39 @@
     extension Census.Refresh.Hook {
         public static let readings = Route.readings.target
 
-        public static let reading = IETF.RFC.`9110`.MediaType("application", "vnd.census.reading+json")
+        public static let reading = IETF.RFC.`9110`.MediaType(type: .application, subtype: .init(__unchecked: (), rawValue: "vnd.census.reading+json"))
 
         public static let sweeps = Route.sweeps.target
 
-        public static let sweep = IETF.RFC.`9110`.MediaType("application", "vnd.census.sweep+json")
+        public static let sweep = IETF.RFC.`9110`.MediaType(type: .application, subtype: .init(__unchecked: (), rawValue: "vnd.census.sweep+json"))
 
         public static let plans = Route.plans.target
 
-        public static let plan = IETF.RFC.`9110`.MediaType("application", "vnd.census.plan+json")
+        public static let plan = IETF.RFC.`9110`.MediaType(type: .application, subtype: .init(__unchecked: (), rawValue: "vnd.census.plan+json"))
 
         public static let harnesses = Route.harnesses.target
 
-        public static let harness = IETF.RFC.`9110`.MediaType("application", "vnd.census.harness+json")
+        public static let harness = IETF.RFC.`9110`.MediaType(type: .application, subtype: .init(__unchecked: (), rawValue: "vnd.census.harness+json"))
 
         public static let placements = Route.placements.target
 
-        public static let placement = IETF.RFC.`9110`.MediaType("application", "vnd.census.placement+json")
+        public static let placement = IETF.RFC.`9110`.MediaType(type: .application, subtype: .init(__unchecked: (), rawValue: "vnd.census.placement+json"))
 
         public static let interfaces = Route.interfaces.target
 
-        public static let interface = IETF.RFC.`9110`.MediaType("application", "vnd.census.interface+json")
+        public static let interface = IETF.RFC.`9110`.MediaType(type: .application, subtype: .init(__unchecked: (), rawValue: "vnd.census.interface+json"))
 
         public static let coverages = Route.coverages.target
 
-        public static let coverage = IETF.RFC.`9110`.MediaType("application", "vnd.census.coverage+json")
+        public static let coverage = IETF.RFC.`9110`.MediaType(type: .application, subtype: .init(__unchecked: (), rawValue: "vnd.census.coverage+json"))
 
         public static let conformances = Route.conformances.target
 
-        public static let conformance = IETF.RFC.`9110`.MediaType("application", "vnd.census.conformances+json")
+        public static let conformance = IETF.RFC.`9110`.MediaType(type: .application, subtype: .init(__unchecked: (), rawValue: "vnd.census.conformances+json"))
 
         public static let unused = Route.unused.target
 
-        public static let usage = IETF.RFC.`9110`.MediaType("application", "vnd.census.unused+json")
+        public static let usage = IETF.RFC.`9110`.MediaType(type: .application, subtype: .init(__unchecked: (), rawValue: "vnd.census.unused+json"))
 
         public static func limit(_ type: IETF.RFC.`9110`.MediaType?) -> Cardinal? {
             if type?.type == reading.type && type?.subtype == reading.subtype { return Cardinal(32 << 20 as UInt) }
