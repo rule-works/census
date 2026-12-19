@@ -1,5 +1,6 @@
 #if HTML
     public import Census
+    public import Census_Words
     import Cardinal
     import Census_Routing
     import Git
@@ -8,6 +9,7 @@
 
     extension Census.HTML {
         public struct Counts: Sendable {
+            let words: Census.Words
             let summary: Swift.String
             let repositories: Table
             let reasons: Table
@@ -16,7 +18,8 @@
             let hidden: Table
             let entries: Table
 
-            public init(_ allocations: Census.Allocations) {
+            public init(_ allocations: Census.Allocations, words: Census.Words = .english) {
+                self.words = words
                 let counts = allocations.counts
                 let uncounted = allocations.uncounted
                 summary =
@@ -27,7 +30,7 @@
                 for name in counts.map(\.repository) + uncounted.map(\.repository) where !names.contains(name) { names.append(name) }
                 names.sort { $0.underlying.utf8.lexicographicallyPrecedes($1.underlying.utf8) }
                 repositories = Table(
-                    heads: ["Repository", "Counted", "Held", "Over", "Not counted", "Head"],
+                    heads: [words.repositoryLabel, words.counted, words.held, words.over, words.notCounted, words.head],
                     rows: names.map { name in
                         let own = counts.filter { $0.repository == name }
                         let left = uncounted.filter { $0.repository == name }
@@ -50,11 +53,11 @@
                     }
                 }
                 reasons = Table(
-                    heads: ["Repository", "Reason", "Declarations"],
+                    heads: [words.repositoryLabel, words.reason, words.declarations],
                     rows: byReason.map { Row(cells: [$0.0.underlying, $0.1, Swift.String($0.2)], link: (0, Census.Pages.address(counts: $0.0))) }
                 )
                 hops = Table(
-                    heads: ["Repository", "Functions", "Can change executor", "Start a task", "Unknown", "Neither", "Head"],
+                    heads: [words.repositoryLabel, words.functions, words.canChangeExecutor, words.startATask, words.unknown, words.neither, words.head],
                     rows: allocations.hops.map { count in
                         Row(
                             cells: [
@@ -68,8 +71,8 @@
                     }
                 )
                 hidden = Table(
-                    heads: ["Repository", "Functions", "Hidden"] + Census.Hidden.Sources.names.map { $0.prefix(1).uppercased() + $0.dropFirst() }
-                        + ["Unknown", "Clean", "Head"],
+                    heads: [words.repositoryLabel, words.functions, words.hidden] + Census.Hidden.Sources.names.map { $0.prefix(1).uppercased() + $0.dropFirst() }
+                        + [words.unknown, words.clean, words.head],
                     rows: allocations.hidden.map { count in
                         Row(
                             cells: [
@@ -84,7 +87,7 @@
                     }
                 )
                 entries = Table(
-                    heads: ["Repository", "Function", "Reads", "Lines"],
+                    heads: [words.repositoryLabel, words.function, words.reads, words.lines],
                     rows: allocations.entries.map { entry in
                         Row(
                             cells: [
@@ -96,7 +99,7 @@
                     }
                 )
                 calls = Table(
-                    heads: ["Repository", "Target", "Call", "Count", "Expected", "State"],
+                    heads: [words.repositoryLabel, words.target, words.call, words.count, words.expected, words.state],
                     rows: counts.map { count in
                         Row(
                             cells: [
@@ -115,22 +118,18 @@
         public var body: some HTML.View {
             HTML.p { summary }
             repositories
-            HTML.h2 { "Not counted, by reason" }
+            HTML.h2 { words.notCountedByReason }
             reasons
-            HTML.h2 { "Calls" }
+            HTML.h2 { words.calls }
             calls
-            HTML.h2 { "Hops" }
-            HTML.p {
-                "The Swift functions of each package's release build on macOS that can change executor, start a task, reach code the count cannot see, or do neither (rule codes hops)."
-            }
+            HTML.h2 { words.hops }
+            HTML.p { words.hopsNote }
             hops
-            HTML.h2 { "Hidden dependencies" }
-            HTML.p {
-                "The Swift functions of each package's release build on macOS, with its default traits, that read state no parameter gives them: a task local, global storage, the clock, randomness, the environment, files, the network or other processes (rule codes hidden). A global constant read lazily counts as global storage, so the count is an upper bound. An integration behind a trait that is not enabled by default is not compiled, so not counted."
-            }
+            HTML.h2 { words.hiddenDependencies }
+            HTML.p { words.hiddenNote }
             hidden
             if !entries.rows.isEmpty {
-                HTML.h2 { "Where hidden dependencies come in" }
+                HTML.h2 { words.whereHiddenDependenciesComeIn }
                 entries
             }
         }

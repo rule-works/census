@@ -2,7 +2,8 @@
     public import Byte
     public import Census
     public import Census_API
-    public import Census_HTML
+    import Census_HTML
+    public import Census_Words
     import Census_Routing
     import Census_Inventory
     import HTML
@@ -19,10 +20,12 @@
             public let pages: Census.Pages
             public let setting: WHATWG.HTML.Site.Setting
             public let licence: Census.Catalogue.Licence?
+            public let words: Census.Words
 
-            public init(pages: Census.Pages, setting: WHATWG.HTML.Site.Setting = Census.HTML.setting, licence: Census.Catalogue.Licence? = nil) {
+            public init(pages: Census.Pages, setting: WHATWG.HTML.Site.Setting? = nil, licence: Census.Catalogue.Licence? = nil, words: Census.Words = .english) {
                 self.pages = pages
-                self.setting = setting
+                self.setting = setting ?? Census.HTML.setting(words)
+                self.words = words
                 self.licence = licence
             }
         }
@@ -41,15 +44,17 @@
             in setting: HTML.Site.Setting?
         ) async -> Answer? {
             guard let asked = Census.Pages.Asked(request) else { return nil }
-            return await Self.answer(asked, from: site.pages, in: setting ?? site.setting, licence: site.licence)
+            return await Self.answer(asked, from: site.pages, in: setting ?? site.setting, licence: site.licence, words: site.words)
         }
 
         public static func answer(
             _ asked: Census.Pages.Asked,
             from pages: Census.Pages,
-            in setting: HTML.Site.Setting = Census.HTML.setting,
-            licence: Census.Catalogue.Licence? = nil
+            in setting: HTML.Site.Setting? = nil,
+            licence: Census.Catalogue.Licence? = nil,
+            words: Census.Words = .english
         ) async -> Answer {
+            let setting = setting ?? Census.HTML.setting(words)
             let json = asked.form == .json
             let eliminate = Census.Pages.Call.Eliminator<Answer>(
                 worklist: { application in
@@ -58,9 +63,10 @@
                         if json { return Self.copy(JSON(worklist)) }
                         return Self.page(
                             in: setting,
-                            title: "Work list",
+                            words: words,
+                            title: words.workList,
                             copy: asked.copy,
-                            content: Census.HTML.Worklist(worklist)
+                            content: Census.HTML.Worklist(worklist, words: words)
                         )
                     }
                     let checks = try await pages.checks(repository: repository, kind: nil, state: nil)
@@ -69,9 +75,10 @@
                     if json { return Self.copy(JSON(worklist, checks: checks, lint: lint, placement: placement)) }
                     return Self.page(
                         in: setting,
-                        title: "Work list of \(repository.underlying)",
+                        words: words,
+                        title: words.workListOfTitle(repository.underlying),
                         copy: asked.copy,
-                        content: Census.HTML.Repository(worklist, checks: checks, lint: lint, placement: placement)
+                        content: Census.HTML.Repository(worklist, checks: checks, lint: lint, placement: placement, words: words)
                     )
                 },
                 findings: { application in
@@ -79,15 +86,16 @@
                     if json { return Self.copy(JSON(findings: findings)) }
                     return Self.page(
                         in: setting,
-                        title: application.input.rule.map { "Findings of \($0)" } ?? "Findings",
+                        words: words,
+                        title: application.input.rule.map { words.findingsOfTitle("\($0)") } ?? words.findings,
                         copy: asked.copy,
-                        content: Census.HTML.Findings(findings)
+                        content: Census.HTML.Findings(findings, words: words)
                     )
                 },
                 runs: { application in
                     let runs = try await application.run(on: pages)
                     if json { return Self.copy(JSON(runs: runs)) }
-                    return Self.page(in: setting, title: "Runs", copy: asked.copy, content: Census.HTML.Runs(runs))
+                    return Self.page(in: setting, words: words, title: words.runs, copy: asked.copy, content: Census.HTML.Runs(runs, words: words))
                 },
                 checks: { application in
                     let checks = try await application.run(on: pages)
@@ -95,9 +103,10 @@
                     if json { return Self.copy(JSON(checks: checks)) }
                     return Self.page(
                         in: setting,
-                        title: input.repository.map { "Checks of \($0.underlying)" } ?? "Checks",
+                        words: words,
+                        title: input.repository.map { words.checksOfTitle($0.underlying) } ?? words.checks,
                         copy: asked.copy,
-                        content: Census.HTML.Checks(checks)
+                        content: Census.HTML.Checks(checks, words: words)
                     )
                 },
                 lint: { application in
@@ -106,9 +115,10 @@
                     if json { return Self.copy(JSON(lint: lint)) }
                     return Self.page(
                         in: setting,
-                        title: input.repository.map { "Lint of \($0.underlying)" } ?? "Lint",
+                        words: words,
+                        title: input.repository.map { words.lintOfTitle($0.underlying) } ?? words.lint,
                         copy: asked.copy,
-                        content: Census.HTML.Lint(lint)
+                        content: Census.HTML.Lint(lint, words: words)
                     )
                 },
                 rules: { application in
@@ -117,9 +127,10 @@
                     if json { return Self.copy(JSON(rules: rules)) }
                     return Self.page(
                         in: setting,
-                        title: input.rule.map { "Lint rule \($0)" } ?? input.repository.map { "Lint rules of \($0.underlying)" } ?? "Lint rules",
+                        words: words,
+                        title: input.rule.map { words.lintRuleTitle($0) } ?? input.repository.map { words.lintRulesOfTitle($0.underlying) } ?? words.lintRules,
                         copy: asked.copy,
-                        content: Census.HTML.Rules(rules)
+                        content: Census.HTML.Rules(rules, words: words)
                     )
                 },
                 sweeps: { application in
@@ -128,9 +139,10 @@
                     if json { return Self.copy(JSON(sweeps: sweeps)) }
                     return Self.page(
                         in: setting,
-                        title: input.sweep.map { "Sweep \($0.underlying)" } ?? "Sweeps",
+                        words: words,
+                        title: input.sweep.map { words.sweepTitle("\($0.underlying)") } ?? words.sweeps,
                         copy: asked.copy,
-                        content: Census.HTML.Sweeps(sweeps)
+                        content: Census.HTML.Sweeps(sweeps, words: words)
                     )
                 },
                 plans: { application in
@@ -142,9 +154,10 @@
                     if json { return Self.copy(JSON(harness: harness)) }
                     return Self.page(
                         in: setting,
-                        title: input.repository.map { "Harness of \($0.underlying)" } ?? "Harness",
+                        words: words,
+                        title: input.repository.map { words.harnessOfTitle($0.underlying) } ?? words.harness,
                         copy: asked.copy,
-                        content: Census.HTML.Harness(harness)
+                        content: Census.HTML.Harness(harness, words: words)
                     )
                 },
                 loosenings: { application in
@@ -153,9 +166,10 @@
                     if json { return Self.copy(JSON(loosenings: loosenings)) }
                     return Self.page(
                         in: setting,
-                        title: input.repository.map { "Loosened tests of \($0.underlying)" } ?? "Loosened tests",
+                        words: words,
+                        title: input.repository.map { words.loosenedTestsOfTitle($0.underlying) } ?? words.loosenedTests,
                         copy: asked.copy,
-                        content: Census.HTML.Loosenings(loosenings)
+                        content: Census.HTML.Loosenings(loosenings, words: words)
                     )
                 },
                 traits: { application in
@@ -164,9 +178,10 @@
                     if json { return Self.copy(JSON(traits: traits)) }
                     return Self.page(
                         in: setting,
-                        title: "Traits of \(input.repository.underlying)",
+                        words: words,
+                        title: words.traitsOfTitle(input.repository.underlying),
                         copy: asked.copy,
-                        content: Census.HTML.Traits(traits)
+                        content: Census.HTML.Traits(traits, words: words)
                     )
                 },
                 burden: { application in
@@ -175,9 +190,10 @@
                     if json { return Self.copy(JSON(burdens: burdens)) }
                     return Self.page(
                         in: setting,
-                        title: input.repository.map { "Burden of \($0.underlying)" } ?? "Burden",
+                        words: words,
+                        title: input.repository.map { words.burdenOfTitle($0.underlying) } ?? words.burden,
                         copy: asked.copy,
-                        content: Census.HTML.Burden(burdens)
+                        content: Census.HTML.Burden(burdens, words: words)
                     )
                 },
                 counts: { application in
@@ -186,9 +202,10 @@
                     if json { return Self.copy(JSON(allocations: allocations)) }
                     return Self.page(
                         in: setting,
-                        title: input.repository.map { "Allocation counts of \($0.underlying)" } ?? "Allocation counts",
+                        words: words,
+                        title: input.repository.map { words.allocationCountsOfTitle($0.underlying) } ?? words.allocationCounts,
                         copy: asked.copy,
-                        content: Census.HTML.Counts(allocations)
+                        content: Census.HTML.Counts(allocations, words: words)
                     )
                 },
                 ready: { application in
@@ -197,9 +214,10 @@
                     if json { return Self.copy(JSON(ready: ready)) }
                     return Self.page(
                         in: setting,
-                        title: input.repository.map { "Readiness of \($0.underlying)" } ?? "Readiness",
+                        words: words,
+                        title: input.repository.map { words.readinessOfTitle($0.underlying) } ?? words.readiness,
                         copy: asked.copy,
-                        content: Census.HTML.Ready(ready)
+                        content: Census.HTML.Ready(ready, words: words)
                     )
                 },
                 results: { application in
@@ -208,9 +226,10 @@
                     if json { return Self.copy(JSON(results: results)) }
                     return Self.page(
                         in: setting,
-                        title: "Results of \(input.repository.underlying)",
+                        words: words,
+                        title: words.resultsOfTitle(input.repository.underlying),
                         copy: asked.copy,
-                        content: Census.HTML.Results(results)
+                        content: Census.HTML.Results(results, words: words)
                     )
                 },
                 days: { application in
@@ -219,9 +238,10 @@
                     if json { return Self.copy(JSON(days: days)) }
                     return Self.page(
                         in: setting,
-                        title: "Days of \(input.repository.underlying)",
+                        words: words,
+                        title: words.daysOfTitle(input.repository.underlying),
                         copy: asked.copy,
-                        content: Census.HTML.Days(days)
+                        content: Census.HTML.Days(days, words: words)
                     )
                 },
                 catalogue: { application in
@@ -237,7 +257,8 @@
                         let whole = try await pages.catalogue(stated: nil, name: nil)
                         return Self.page(
                             in: setting,
-                            title: "Packages",
+                            words: words,
+                            title: words.packages,
                             copy: Census.Pages.Page.catalogue(nil, input.name, .init(organization: organization)).copy,
                             tabs: false,
                             content: Census.HTML.Catalogue(
@@ -246,7 +267,8 @@
                                 name: input.name,
                                 organizations: organizations,
                                 organization: organization,
-                                members: members
+                                members: members,
+                                words: words
                             )
                         )
                     }
@@ -255,7 +277,8 @@
                     let whole = input.stated == nil && input.name == nil ? catalogue : try await pages.catalogue(stated: nil, name: nil)
                     return Self.page(
                         in: setting,
-                        title: "Packages",
+                        words: words,
+                        title: words.packages,
                         copy: asked.copy,
                         tabs: false,
                         content: Census.HTML.Catalogue(
@@ -265,7 +288,8 @@
                             name: input.name,
                             platform: asked.platform,
                             order: asked.order ?? .name,
-                            organizations: organizations
+                            organizations: organizations,
+                            words: words
                         )
                     )
                 },
@@ -277,10 +301,11 @@
                     let placement = try await Census.Pages.placed(entry.repository, in: pages)
                     return Self.page(
                         in: setting,
+                        words: words,
                         title: entry.name,
                         copy: Census.Pages.Page.entry(entry.repository).copy,
                         tabs: false,
-                        content: Census.HTML.Entry(entry, licence: licence, checks: checks, lint: lint, placement: placement)
+                        content: Census.HTML.Entry(entry, licence: licence, checks: checks, lint: lint, placement: placement, words: words)
                     )
                 },
                 status: { application in
@@ -289,10 +314,11 @@
                     let catalogue = try await pages.catalogue(stated: nil, name: nil)
                     return Self.page(
                         in: setting,
-                        title: "Status",
+                        words: words,
+                        title: words.status,
                         copy: asked.copy,
                         current: Census.Pages.Page.status.address,
-                        content: Census.HTML.Status(status, catalogue: catalogue)
+                        content: Census.HTML.Status(status, catalogue: catalogue, words: words)
                     )
                 },
                 placement: { application in
@@ -301,9 +327,10 @@
                     if json { return Self.copy(JSON(placement: placement)) }
                     return Self.page(
                         in: setting,
-                        title: input.owner.map { "Placement of \($0.underlying)" } ?? "Placement",
+                        words: words,
+                        title: input.owner.map { words.placementOfTitle($0.underlying) } ?? words.placement,
                         copy: asked.copy,
-                        content: Census.HTML.Placement(placement)
+                        content: Census.HTML.Placement(placement, words: words)
                     )
                 },
                 thinning: { application in
@@ -312,9 +339,10 @@
                     if json { return Self.copy(JSON(thinning: thinning)) }
                     return Self.page(
                         in: setting,
-                        title: input.repository.map { "Thinning of \($0.underlying)" } ?? "Thinning",
+                        words: words,
+                        title: input.repository.map { words.thinningOfTitle($0.underlying) } ?? words.thinning,
                         copy: asked.copy,
-                        content: Census.HTML.Thinning(thinning)
+                        content: Census.HTML.Thinning(thinning, words: words)
                     )
                 },
                 shapes: { application in
@@ -323,9 +351,10 @@
                     if json { return Self.copy(JSON(shapes: shapes)) }
                     return Self.page(
                         in: setting,
-                        title: input.repository.map { "Shapes of \($0.underlying)" } ?? "Shapes",
+                        words: words,
+                        title: input.repository.map { words.shapesOfTitle($0.underlying) } ?? words.shapes,
                         copy: asked.copy,
-                        content: Census.HTML.Shapes(shapes)
+                        content: Census.HTML.Shapes(shapes, words: words)
                     )
                 },
                 locks: { application in
@@ -334,9 +363,10 @@
                     if json { return Self.copy(JSON(locks: locks)) }
                     return Self.page(
                         in: setting,
-                        title: input.repository.map { "Locks of \($0.underlying)" } ?? "Locks",
+                        words: words,
+                        title: input.repository.map { words.locksOfTitle($0.underlying) } ?? words.locks,
                         copy: asked.copy,
-                        content: Census.HTML.Locks(locks)
+                        content: Census.HTML.Locks(locks, words: words)
                     )
                 },
                 namesakes: { application in
@@ -345,9 +375,10 @@
                     if json { return Self.copy(JSON(namesakes: namesakes)) }
                     return Self.page(
                         in: setting,
-                        title: input.atom.map { "Namesakes of \($0.underlying)" } ?? "Namesakes",
+                        words: words,
+                        title: input.atom.map { words.namesakesOfTitle($0.underlying) } ?? words.namesakes,
                         copy: asked.copy,
-                        content: Census.HTML.Namesakes(namesakes)
+                        content: Census.HTML.Namesakes(namesakes, words: words)
                     )
                 },
                 settled: { application in
@@ -356,9 +387,10 @@
                     if json { return Self.copy(JSON(settled: settled)) }
                     return Self.page(
                         in: setting,
-                        title: input.repository.map { "Settled types of \($0.underlying)" } ?? "Settled types",
+                        words: words,
+                        title: input.repository.map { words.settledTypesOfTitle($0.underlying) } ?? words.settledTypes,
                         copy: asked.copy,
-                        content: Census.HTML.Settled(settled)
+                        content: Census.HTML.Settled(settled, words: words)
                     )
                 },
                 roles: { application in
@@ -367,9 +399,10 @@
                     if json { return Self.copy(JSON(roles: roles)) }
                     return Self.page(
                         in: setting,
-                        title: input.role.map { "Roles for \($0)" } ?? "Roles",
+                        words: words,
+                        title: input.role.map { words.rolesForTitle($0) } ?? words.roles,
                         copy: asked.copy,
-                        content: Census.HTML.Roles(roles)
+                        content: Census.HTML.Roles(roles, words: words)
                     )
                 },
                 symbols: { application in
@@ -377,9 +410,10 @@
                     if json { return Self.copy(JSON(interface)) }
                     return Self.page(
                         in: setting,
-                        title: "Interface of \(interface.repository.underlying)",
+                        words: words,
+                        title: words.interfaceOfTitle(interface.repository.underlying),
                         copy: Census.Pages.Page.interface(interface.repository).copy,
-                        content: Census.HTML.Interface(interface)
+                        content: Census.HTML.Interface(interface, words: words)
                     )
                 },
                 coverage: { application in
@@ -387,9 +421,10 @@
                     if json { return Self.copy(JSON(held)) }
                     return Self.page(
                         in: setting,
-                        title: "Coverage of \(held.repository.underlying)",
+                        words: words,
+                        title: words.coverageOfTitle(held.repository.underlying),
                         copy: Census.Pages.Page.coverage(held.repository).copy,
-                        content: Census.HTML.Coverage(held)
+                        content: Census.HTML.Coverage(held, words: words)
                     )
                 },
                 conformances: { application in
@@ -397,9 +432,10 @@
                     if json { return Self.copy(JSON(held)) }
                     return Self.page(
                         in: setting,
-                        title: "Conformances of \(held.repository.underlying)",
+                        words: words,
+                        title: words.conformancesOfTitle(held.repository.underlying),
                         copy: Census.Pages.Page.conformances(held.repository).copy,
-                        content: Census.HTML.Conformances(held)
+                        content: Census.HTML.Conformances(held, words: words)
                     )
                 },
                 unused: { application in
@@ -407,9 +443,10 @@
                     if json { return Self.copy(JSON(held)) }
                     return Self.page(
                         in: setting,
-                        title: "Unused public names of \(held.repository.underlying)",
+                        words: words,
+                        title: words.unusedPublicNamesOfTitle(held.repository.underlying),
                         copy: Census.Pages.Page.unused(held.repository).copy,
-                        content: Census.HTML.Unused(held)
+                        content: Census.HTML.Unused(held, words: words)
                     )
                 }
             )
@@ -440,13 +477,14 @@
 
         static func page(
             in setting: HTML.Site.Setting,
+            words: Census.Words,
             title: Swift.String,
             copy: Swift.String,
             current: Swift.String = Census.Pages.address(catalogue: nil),
             tabs: Swift.Bool = true,
             content: some HTML.View & Sendable
         ) -> Answer {
-            let document = Census.HTML.Document(title: title, copy: copy, setting: setting, current: current, tabs: tabs, content: content)
+            let document = Census.HTML.Document(title: title, copy: copy, setting: setting, words: words, current: current, tabs: tabs, content: content)
             let bytes = Swift.Array(ContiguousArray<Byte>(document, configuration: nil))
             guard case .member = setting.frame.sidebar.person else { return answer(.ok, type: "text/html; charset=utf-8", bytes: bytes) }
             return answer(.ok, type: "text/html; charset=utf-8", bytes: bytes, storing: "no-store")

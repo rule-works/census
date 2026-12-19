@@ -1,5 +1,6 @@
 #if HTML
     public import Census
+    public import Census_Words
     import Git
     public import HTML
     import HTML_CSS
@@ -8,10 +9,12 @@
     extension Census.HTML {
         // UNFROZEN: A page's parts; they change with the page.
         public struct Unused: Sendable {
+            let words: Census.Words
             let summary: Swift.String
             let table: Table
 
-            public init(_ unused: Census.Unused) {
+            public init(_ unused: Census.Unused, words: Census.Words = .english) {
+                self.words = words
                 summary =
                     Swift.String(unused.names.unused.count) + " of " + Swift.String(unused.names.all.count) + " public names ("
                     + Swift.String(unused.unused.count) + " of " + Swift.String(unused.symbols.count)
@@ -21,7 +24,7 @@
                     + unused.head.description + (unused.platform.isEmpty ? "" : " on " + unused.platform) + "."
                 let ordered = unused.unused + unused.symbols.filter { !$0.dependents.isEmpty }
                 table = Table(
-                    heads: ["Module", "Symbol", "Kind", "Word", "State", "Dependents"],
+                    heads: [words.module, words.symbol, words.kindLabel, words.word, words.state, words.dependents],
                     rows: ordered.map { symbol in
                         Row(
                             cells: [

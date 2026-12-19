@@ -1,5 +1,6 @@
 #if HTML
     public import Census
+    public import Census_Words
     import Census_Routing
     import Git
     public import HTML
@@ -7,16 +8,18 @@
 
     extension Census.HTML {
         public struct Rules: Sendable {
+            let words: Census.Words
             let summary: Swift.String
             let totals: Table
             let counts: Table
 
-            public init(_ rules: Census.Lint.Rules) {
+            public init(_ rules: Census.Lint.Rules, words: Census.Words = .english) {
+                self.words = words
                 summary =
                     Swift.String(rules.totals.reduce(0) { $0 + Swift.Int(clamping: $1.findings) }) + " findings of "
                     + Swift.String(rules.totals.count) + " rules."
                 totals = Table(
-                    heads: ["Rule", "Tool", "Severity", "Findings", "Repositories"],
+                    heads: [words.rule, words.tool, words.severity, words.findings, words.repositories],
                     rows: rules.totals.map { total in
                         Row(
                             cells: [
@@ -28,7 +31,7 @@
                     }
                 )
                 counts = Table(
-                    heads: ["Repository", "Tool", "Rule", "Severity", "Findings", "Head"],
+                    heads: [words.repositoryLabel, words.tool, words.rule, words.severity, words.findings, words.head],
                     rows: rules.counts.map { count in
                         Row(
                             cells: [
@@ -47,7 +50,7 @@
         public var body: some HTML.View {
             HTML.p { summary }
             totals
-            HTML.h2 { "By repository" }
+            HTML.h2 { words.byRepository }
             counts
         }
     }

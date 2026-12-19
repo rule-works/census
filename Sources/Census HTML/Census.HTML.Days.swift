@@ -1,6 +1,7 @@
 #if HTML
     import Cardinal
     public import Census
+    public import Census_Words
     import Census_Routing
     import Git
     public import HTML
@@ -9,14 +10,16 @@
 
     extension Census.HTML {
         public struct Days: Sendable {
+            let words: Census.Words
             let summary: Swift.String
             let table: Table
 
-            public init(_ days: [Census.Result.Day]) {
+            public init(_ days: [Census.Result.Day], words: Census.Words = .english) {
+                self.words = words
                 summary = Swift.String(days.count) + " days, the newest first."
                 func number(_ value: Cardinal?) -> Swift.String { value.map { Swift.String(Swift.Int(clamping: $0)) } ?? "" }
                 table = Table(
-                    heads: ["Day", "Repository", "Kind", "Sweeps", "Green", "Red", "Median test seconds", "Longest test seconds"],
+                    heads: [words.day, words.repositoryLabel, words.kindLabel, words.sweeps, words.green, words.red, words.medianTestSeconds, words.longestTestSeconds],
                     rows: days.map { day in
                         Row(
                             cells: [

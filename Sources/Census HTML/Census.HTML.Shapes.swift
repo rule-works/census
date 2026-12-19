@@ -1,15 +1,18 @@
 #if HTML
     public import Census
+    public import Census_Words
     import Census_Routing
     public import HTML
     import Tagged
 
     extension Census.HTML {
         public struct Shapes: Sendable {
+            let words: Census.Words
             let summary: Swift.String
             let groups: Table
 
-            public init(_ report: Census.Shape.Report) {
+            public init(_ report: Census.Shape.Report, words: Census.Words = .english) {
+                self.words = words
                 let types = report.shapes.reduce(0) { $0 + $1.types.count }
                 summary =
                     Swift.String(report.shapes.count) + " shapes are shared by " + Swift.String(types)
@@ -18,7 +21,7 @@
                     + Swift.String(report.shapes.count { $0.types.count >= 3 && $0.verdict == nil })
                     + " shapes that three or more types share have no verdict yet."
                 groups = Table(
-                    heads: ["Types", "Kind", "Shape", "Declared as", "Verdict"],
+                    heads: [words.types, words.kindLabel, words.shape, words.declaredAs, words.verdict],
                     rows: report.shapes.map { shape in
                         Row(
                             cells: [

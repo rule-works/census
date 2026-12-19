@@ -1,6 +1,7 @@
 #if HTML
     import Cardinal
     public import Census
+    public import Census_Words
     import Census_Routing
     public import HTML
     import HTML_CSS
@@ -9,6 +10,7 @@
     extension Census.HTML {
         // UNFROZEN: A page's parts; they change with the page.
         public struct Entry: Sendable {
+            let words: Census.Words
             let entry: Census.Catalogue.Entry
             let licence: Census.Catalogue.Licence?
             let placement: Census.Placement?
@@ -21,14 +23,16 @@
                 licence: Census.Catalogue.Licence? = nil,
                 checks: [Census.Check],
                 lint: [Census.Lint],
-                placement: Census.Placement? = nil
+                placement: Census.Placement? = nil,
+                words: Census.Words = .english
             ) {
+                self.words = words
                 self.entry = entry
                 self.licence = licence
                 self.placement = placement
                 self.rawChecks = checks
                 self.checks = Table(
-                    heads: ["Check", "State", "Since", "Detail"],
+                    heads: [words.check, words.state, words.since, words.detail],
                     rows: checks.map { check in
                         Row(cells: [check.kind.description, check.state.description, Census.HTML.moment(check.since), check.detail], link: nil)
                     }
@@ -124,24 +128,24 @@
                 HTML.p { facts.joined(separator: " · ") }.class(HTML.Site.Class.soft)
             }
             HTML.p {
-                HTML.a(href: .init(value: source)) { "Source on GitHub" }
+                HTML.a(href: .init(value: source)) { words.sourceOnGithub }
                 " · "
-                HTML.a(href: .init(value: source + "#readme")) { "README" }
+                HTML.a(href: .init(value: source + "#readme")) { words.readme }
                 " · "
-                HTML.a(href: .init(value: Census.Pages.address(interface: entry.repository))) { "Interface" }
+                HTML.a(href: .init(value: Census.Pages.address(interface: entry.repository))) { words.interface }
                 " · "
-                HTML.a(href: .init(value: Census.Pages.address(coverage: entry.repository))) { "Coverage" }
+                HTML.a(href: .init(value: Census.Pages.address(coverage: entry.repository))) { words.coverage }
                 " · "
-                HTML.a(href: .init(value: Census.Pages.address(conformances: entry.repository))) { "Conformances" }
+                HTML.a(href: .init(value: Census.Pages.address(conformances: entry.repository))) { words.conformances }
                 " · "
-                HTML.a(href: .init(value: Census.Pages.address(unused: entry.repository))) { "Unused names" }
+                HTML.a(href: .init(value: Census.Pages.address(unused: entry.repository))) { words.unusedNames }
                 " · "
-                HTML.a(href: .init(value: Census.Pages.address(worklist: entry.repository))) { "Work list" }
+                HTML.a(href: .init(value: Census.Pages.address(worklist: entry.repository))) { words.workList }
             }
-            HTML.h2 { "Use it" }
-            HTML.Site.Code(dependency, copy: "Copy")
+            HTML.h2 { words.useIt }
+            HTML.Site.Code(dependency, copy: words.copy)
             if let licence {
-                HTML.h2 { "Licence" }
+                HTML.h2 { words.licence }
                 HTML.p {
                     licence.text
                     " "
@@ -149,15 +153,15 @@
                     "."
                 }
             }
-            HTML.h2 { "Products" }
+            HTML.h2 { words.products }
             if entry.products.isEmpty {
-                HTML.p { "It vends no library product." }
+                HTML.p { words.itVendsNoLibraryProduct }
             } else {
                 HTML.ul { entry.products.map { product in HTML.li { product } } }
             }
-            HTML.h2 { "Depends on" }
+            HTML.h2 { words.dependsOn }
             if entry.takes.isEmpty {
-                HTML.p { "No other package of the catalogue." }
+                HTML.p { words.noOtherPackageOfTheCatalogue }
             } else {
                 HTML.ul {
                     Self.links(entry.takes).map { link in
@@ -165,9 +169,9 @@
                     }
                 }
             }
-            HTML.h2 { "Used by" }
+            HTML.h2 { words.usedBy }
             if entry.taken.isEmpty {
-                HTML.p { "No other package of the catalogue." }
+                HTML.p { words.noOtherPackageOfTheCatalogue }
             } else {
                 HTML.ul {
                     Self.links(entry.taken).map { link in
@@ -175,9 +179,9 @@
                     }
                 }
             }
-            HTML.h2 { "Checks" }
+            HTML.h2 { words.checks }
             checks
-            HTML.h2 { "Lint" }
+            HTML.h2 { words.lint }
             lint
         }
     }

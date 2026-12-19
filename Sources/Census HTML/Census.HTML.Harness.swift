@@ -1,5 +1,6 @@
 #if HTML
     public import Census
+    public import Census_Words
     import Census_Routing
     import Git
     public import HTML
@@ -7,10 +8,12 @@
 
     extension Census.HTML {
         public struct Harness: Sendable {
+            let words: Census.Words
             let summary: Swift.String
             let table: Table
 
-            public init(_ harness: [Census.Harness.Result]) {
+            public init(_ harness: [Census.Harness.Result], words: Census.Words = .english) {
+                self.words = words
                 let kept = harness.filter { $0.verdict == "kept" }
                 summary =
                     Swift.String(harness.count) + " results: " + Swift.String(kept.count) + " kept, "
@@ -20,7 +23,7 @@
                     + Swift.String(kept.reduce(0) { $0 + Swift.Int(clamping: $1.after) })
                     + "; a kept change is in its repository once it was applied there."
                 table = Table(
-                    heads: ["Repository", "Tool", "Verdict", "Before", "After", "Reason", "Head"],
+                    heads: [words.repositoryLabel, words.tool, words.verdict, words.before, words.after, words.reason, words.head],
                     rows: harness.map { result in
                         Row(
                             cells: [

@@ -1,22 +1,25 @@
 #if HTML
     import Cardinal
     public import Census
+    public import Census_Words
     import Census_Routing
     public import HTML
     import Tagged
 
     extension Census.HTML {
         public struct Thinning: Sendable {
+            let words: Census.Words
             let summary: Swift.String
             let repositories: Table
             let imports: Table
 
-            public init(_ thinning: Census.Thinning) {
+            public init(_ thinning: Census.Thinning, words: Census.Words = .english) {
+                self.words = words
                 summary =
                     Swift.String(thinning.repositories.count) + " top-heavy repositories, "
                     + Swift.String(thinning.imports.count) + " repeated low-level imports."
                 repositories = Table(
-                    heads: ["Repository", "Class", "Root lines", "Leaf lines", "Root targets", "Leaf targets", "Signal"],
+                    heads: [words.repositoryLabel, words.classLabel, words.rootLines, words.leafLines, words.rootTargets, words.leafTargets, words.signal],
                     rows: thinning.repositories.map { entry in
                         Row(
                             cells: [
@@ -33,7 +36,7 @@
                     }
                 )
                 imports = Table(
-                    heads: ["Module", "Kind", "Depth", "Repositories", "Targets", "Files"],
+                    heads: [words.module, words.kindLabel, words.depth, words.repositories, words.targets, words.files],
                     rows: thinning.imports.map { entry in
                         Row(
                             cells: [
@@ -55,9 +58,9 @@
     extension Census.HTML.Thinning: HTML.View {
         public var body: some HTML.View {
             HTML.p { summary }
-            HTML.h2 { "Top-heavy repositories" }
+            HTML.h2 { words.topHeavyRepositories }
             repositories
-            HTML.h2 { "Repeated low-level imports" }
+            HTML.h2 { words.repeatedLowLevelImports }
             imports
         }
     }

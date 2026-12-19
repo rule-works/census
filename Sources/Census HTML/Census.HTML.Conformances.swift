@@ -1,6 +1,7 @@
 #if HTML
     import Cardinal
     public import Census
+    public import Census_Words
     import Git
     public import HTML
     import HTML_CSS
@@ -9,10 +10,12 @@
     extension Census.HTML {
         // UNFROZEN: A page's parts; they change with the page.
         public struct Conformances: Sendable {
+            let words: Census.Words
             let summary: Swift.String
             let table: Table
 
-            public init(_ conformances: Census.Conformances) {
+            public init(_ conformances: Census.Conformances, words: Census.Words = .english) {
+                self.words = words
                 summary =
                     conformances.state.rawValue + ": " + Swift.String(Swift.Int(clamping: conformances.types)) + " types; "
                     + Swift.String(Swift.Int(clamping: conformances.count("possible and missing"))) + " possible and missing, "
@@ -23,7 +26,7 @@
                     + (conformances.platform.isEmpty ? "" : " on " + conformances.platform) + "."
                 let ordered = conformances.findings + conformances.answers.filter(\.finding.isEmpty)
                 table = Table(
-                    heads: ["Target", "Type", "Conformance", "State", "Finding", "Message"],
+                    heads: [words.target, words.typeLabel, words.conformance, words.state, words.finding, words.message],
                     rows: ordered.map { answer in
                         Row(
                             cells: [answer.target, answer.type, answer.conformance, answer.state, answer.finding, answer.message],

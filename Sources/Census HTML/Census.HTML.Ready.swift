@@ -1,5 +1,6 @@
 #if HTML
     public import Census
+    public import Census_Words
     import Census_Routing
     import Git
     public import HTML
@@ -7,15 +8,17 @@
 
     extension Census.HTML {
         public struct Ready: Sendable {
+            let words: Census.Words
             let summary: Swift.String
             let table: Table
 
-            public init(_ ready: [Census.Readiness]) {
+            public init(_ ready: [Census.Readiness], words: Census.Words = .english) {
+                self.words = words
                 summary =
                     Swift.String(ready.count(where: \.isReady)) + " of " + Swift.String(ready.count)
                     + " repositories are ready: at the head the census read last, their lint finds nothing, every platform check and allocations pass, and validate is green. A check passes when it is green, empty or off platform, or excepted while an exception whose issue is open excepts it."
                 table = Table(
-                    heads: ["Repository", "Ready", "Head", "Missing", "Exceptions"],
+                    heads: [words.repositoryLabel, words.ready, words.head, words.missing, words.exceptions],
                     rows: ready.map { readiness in
                         Row(
                             cells: [

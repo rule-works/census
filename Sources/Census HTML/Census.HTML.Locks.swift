@@ -1,15 +1,18 @@
 #if HTML
     public import Census
+    public import Census_Words
     import Census_Routing
     public import HTML
     import Tagged
 
     extension Census.HTML {
         public struct Locks: Sendable {
+            let words: Census.Words
             let summary: Swift.String
             let locks: Table
 
-            public init(_ report: Census.Lock.Report) {
+            public init(_ report: Census.Lock.Report, words: Census.Words = .english) {
+                self.words = words
                 let tests = report.locks.count(where: \.isInTests)
                 summary =
                     Swift.String(report.locks.count - tests) + " stored locks are in sources and " + Swift.String(tests) + " in tests. "
@@ -17,7 +20,7 @@
                     + " of those in sources have no reason at their declaration. "
                     + Swift.String(report.unread.count) + " repositories are not read for their locks yet."
                 locks = Table(
-                    heads: ["Repository", "In", "Type", "Property", "Lock", "Reason"],
+                    heads: [words.repositoryLabel, words.inLabel, words.typeLabel, words.property, words.lock, words.reason],
                     rows: report.locks.map { lock in
                         Row(
                             cells: [

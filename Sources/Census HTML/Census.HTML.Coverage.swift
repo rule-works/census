@@ -1,6 +1,7 @@
 #if HTML
     import Cardinal
     public import Census
+    public import Census_Words
     import Git
     public import HTML
     import Path
@@ -10,10 +11,12 @@
     extension Census.HTML {
         // UNFROZEN: A page's parts; they change with the page.
         public struct Coverage: Sendable {
+            let words: Census.Words
             let summary: Swift.String
             let table: Table
 
-            public init(_ coverage: Census.Coverage) {
+            public init(_ coverage: Census.Coverage, words: Census.Words = .english) {
+                self.words = words
                 summary =
                     coverage.state.rawValue + ": " + Swift.String(coverage.executed) + " of "
                     + Swift.String(coverage.executed + coverage.never) + " functions executed, "
@@ -24,7 +27,7 @@
                     + (coverage.platform.isEmpty ? "" : " on " + coverage.platform) + "."
                 let order: [Census.Coverage.Function.State] = [.never, .absent, .executed]
                 table = Table(
-                    heads: ["Target", "Function", "State", "Count", "File", "Line"],
+                    heads: [words.target, words.function, words.state, words.count, words.file, words.line],
                     rows: order.flatMap { state in
                         coverage.functions.filter { $0.state == state }.map { function in
                             Row(

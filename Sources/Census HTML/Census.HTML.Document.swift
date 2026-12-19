@@ -1,5 +1,6 @@
 #if HTML
     public import Census
+    public import Census_Words
     import Census_Routing
     public import HTML
     public import HTML_CSS
@@ -12,6 +13,7 @@
             let title: Swift.String
             let copy: Swift.String
             let setting: HTML.Site.Setting
+            let words: Census.Words
             let current: Swift.String
             let tabs: Swift.Bool
             let content: Content
@@ -19,14 +21,16 @@
             public init(
                 title: Swift.String,
                 copy: Swift.String,
-                setting: HTML.Site.Setting = Census.HTML.setting,
+                setting: HTML.Site.Setting? = nil,
+                words: Census.Words = .english,
                 current: Swift.String? = nil,
                 tabs: Swift.Bool = true,
                 content: Content
             ) {
                 self.title = title
                 self.copy = copy
-                self.setting = setting
+                self.words = words
+                self.setting = setting ?? Census.HTML.setting(words)
                 self.current = current ?? Census.Pages.address(catalogue: nil)
                 self.tabs = tabs
                 self.content = content
@@ -35,26 +39,32 @@
     }
 
     extension Census.HTML {
-        public static let setting = HTML.Site.Setting(
-            mark: .init("census", to: Census.Pages.address(catalogue: nil)),
-            labels: .init(name: "Menu", toggle: "Hide or show the sidebar", close: "Close the menu", account: "Your menu", guest: "Guest", absent: "Not signed in")
-        )
+        public static let setting = Census.HTML.setting(.english)
 
-        static let sections: [HTML.Site.Link] = [
-            .init("Packages", to: Census.Pages.address(catalogue: nil)),
-            .init("Status", to: Census.Pages.Page.status.address),
-            .init("Work list", to: Census.Pages.address(worklist: nil)),
-            .init("Findings", to: Census.Pages.address(findings: nil)),
-            .init("Thinning", to: Census.Pages.address(thinning: nil)),
-            .init("Roles", to: Census.Pages.address(roles: nil)),
-            .init("Namesakes", to: Census.Pages.address(namesakes: nil)),
-            .init("Shapes", to: Census.Pages.address(shapes: nil)),
-            .init("Locks", to: Census.Pages.address(locks: nil)),
-            .init("Loosened tests", to: Census.Pages.address(loosenings: nil)),
-            .init("Runs", to: Census.Pages.Page.runs.address),
-            .init("Checks", to: Census.Pages.address(checks: nil)),
-            .init("Lint", to: Census.Pages.address(lint: nil)),
-        ]
+        public static func setting(_ words: Census.Words) -> HTML.Site.Setting {
+            HTML.Site.Setting(
+                mark: .init(words.census, to: Census.Pages.address(catalogue: nil)),
+                labels: .init(name: words.menu, toggle: words.toggleSidebar, close: words.closeMenu, account: words.yourMenu, guest: words.guest, absent: words.notSignedIn)
+            )
+        }
+
+        static func sections(_ words: Census.Words) -> [HTML.Site.Link] {
+            [
+                .init(words.packages, to: Census.Pages.address(catalogue: nil)),
+                .init(words.status, to: Census.Pages.Page.status.address),
+                .init(words.workListLower, to: Census.Pages.address(worklist: nil)),
+                .init(words.findings, to: Census.Pages.address(findings: nil)),
+                .init(words.thinning, to: Census.Pages.address(thinning: nil)),
+                .init(words.roles, to: Census.Pages.address(roles: nil)),
+                .init(words.namesakes, to: Census.Pages.address(namesakes: nil)),
+                .init(words.shapes, to: Census.Pages.address(shapes: nil)),
+                .init(words.locks, to: Census.Pages.address(locks: nil)),
+                .init(words.loosenedTests, to: Census.Pages.address(loosenings: nil)),
+                .init(words.runs, to: Census.Pages.Page.runs.address),
+                .init(words.checks, to: Census.Pages.address(checks: nil)),
+                .init(words.lint, to: Census.Pages.address(lint: nil)),
+            ]
+        }
     }
 
     extension Census.HTML.Document: HTML.View {
@@ -66,7 +76,7 @@
             ) {
                 HTML.Site.Frame.View(setting.frame, width: .wide, current: current) {
                     if tabs {
-                        HTML.Site.Chips(Census.HTML.sections + [.init("JSON", to: copy)], current: current)
+                        HTML.Site.Chips(Census.HTML.sections(words) + [.init(words.json, to: copy)], current: current)
                     }
                     HTML.h1 { title }
                     content

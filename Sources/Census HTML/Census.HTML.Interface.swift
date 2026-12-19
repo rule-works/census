@@ -1,5 +1,6 @@
 #if HTML
     public import Census
+    public import Census_Words
     import Census_Routing
     import Git
     public import HTML
@@ -8,10 +9,12 @@
 
     extension Census.HTML {
         public struct Interface: Sendable {
+            let words: Census.Words
             let summary: Swift.String
             let modules: [Module]
 
-            public init(_ interface: Census.Interface) {
+            public init(_ interface: Census.Interface, words: Census.Words = .english) {
+                self.words = words
                 let names = interface.modules
                 summary =
                     Swift.String(interface.symbols.count) + " public symbols in " + Swift.String(names.count)
@@ -35,7 +38,7 @@
             HTML.p { summary }.class(HTML.Site.Class.lead)
             HTML.ForEach(modules, id: \.name) { module in
                 HTML.h2 { module.name }
-                HTML.Site.Code(module.text, copy: "Copy")
+                HTML.Site.Code(module.text, copy: words.copy)
             }
         }
     }

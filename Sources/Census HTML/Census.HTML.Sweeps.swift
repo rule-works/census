@@ -1,6 +1,7 @@
 #if HTML
     import Cardinal
     public import Census
+    public import Census_Words
     import Census_Routing
     public import HTML
     import Tagged
@@ -8,20 +9,22 @@
 
     extension Census.HTML {
         public struct Sweeps: Sendable {
+            let words: Census.Words
             let summary: Swift.String
             let table: Table
             let jobs: Table
             let totals: Table
 
-            public init(_ sweeps: Census.Sweeps) {
+            public init(_ sweeps: Census.Sweeps, words: Census.Words = .english) {
+                self.words = words
                 summary =
                     Swift.String(sweeps.sweeps.count) + " sweeps, the newest first. The database holds "
                     + (sweeps.database.map { Swift.String(Swift.Int(clamping: $0)) + " bytes." } ?? "an unknown number of bytes.")
                 func seconds(_ value: Swift.Int64?) -> Swift.String { value.map { Swift.String($0) } ?? "" }
                 table = Table(
                     heads: [
-                        "Sweep", "Kind", "Finished", "Partial", "Results", "Green", "Red", "Runner seconds",
-                        "Wait seconds", "Swift", "Image", "Rule", "Run",
+                        words.sweep, words.kindLabel, words.finished, words.partial, words.results, words.green, words.red, words.runnerSeconds,
+                        words.waitSeconds, words.swift, words.image, words.rule, words.run,
                     ],
                     rows: sweeps.sweeps.map { sweep in
                         Row(
@@ -38,7 +41,10 @@
                 let one = sweeps.sweeps.count == 1 ? sweeps.sweeps[0] : nil
                 func number(_ value: Cardinal?) -> Swift.String { value.map { Swift.String(Swift.Int(clamping: $0)) } ?? "" }
                 jobs = Table(
-                    heads: ["Job", "Part", "Tested", "Members", "Build seconds", "Test seconds", "Rounds", "Seconds", "Wait seconds", "Runner seconds", "Conclusion"],
+                    heads: [
+                        words.job, words.part, words.tested, words.members, words.buildSeconds, words.testSeconds, words.rounds, words.seconds, words.waitSeconds, words.runnerSeconds,
+                        words.conclusion,
+                    ],
                     rows: (one?.jobs ?? []).map { job in
                         Row(
                             cells: [
@@ -51,7 +57,7 @@
                     }
                 )
                 totals = Table(
-                    heads: ["Rule", "Tool", "Severity", "Findings", "Repositories"],
+                    heads: [words.rule, words.tool, words.severity, words.findings, words.repositories],
                     rows: (one?.totals ?? []).map { total in
                         Row(
                             cells: [
@@ -70,9 +76,9 @@
         public var body: some HTML.View {
             HTML.p { summary }
             table
-            HTML.h2 { "Jobs" }
+            HTML.h2 { words.jobs }
             jobs
-            HTML.h2 { "Lint totals" }
+            HTML.h2 { words.lintTotals }
             totals
         }
     }

@@ -1,5 +1,6 @@
 #if HTML
     public import Census
+    public import Census_Words
     import Census_Routing
     public import HTML
     import Tagged
@@ -7,13 +8,15 @@
 
     extension Census.HTML {
         public struct Runs: Sendable {
+            let words: Census.Words
             let summary: Swift.String
             let table: Table
 
-            public init(_ runs: [Census.Run]) {
+            public init(_ runs: [Census.Run], words: Census.Words = .english) {
+                self.words = words
                 summary = Swift.String(runs.count) + " runs, the newest first."
                 table = Table(
-                    heads: ["Run", "Name", "Read at"],
+                    heads: [words.run, words.name, words.readAt],
                     rows: runs.reversed().map { run in
                         Row(
                             cells: [Swift.String(run.id.underlying), run.name, Census.HTML.moment(run.at)],

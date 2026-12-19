@@ -22,6 +22,7 @@ let package = Package(
         .library(name: "Census Pages", targets: ["Census Pages"]),
         .library(name: "Census Routing", targets: ["Census Routing"]),
         .library(name: "Census API", targets: ["Census API"]),
+        .library(name: "Census Words", targets: ["Census Words"]),
         .library(name: "Census HTML", targets: ["Census HTML"]),
         .library(name: "Census Site", targets: ["Census Site"]),
         .library(name: "Census MCP", targets: ["Census MCP"]),
@@ -241,8 +242,15 @@ let package = Package(
             ]
         ),
         .target(
+            name: "Census Words",
+            dependencies: [
+                .target(name: "Census")
+            ]
+        ),
+        .target(
             name: "Census HTML",
             dependencies: [
+                .target(name: "Census Words"),
                 .product(name: "GitHub", package: "github"),
                 .target(name: "Census"),
                 .product(name: "Cardinal", package: "cardinal"),
@@ -261,6 +269,7 @@ let package = Package(
         .target(
             name: "Census Site",
             dependencies: [
+                .target(name: "Census Words"),
                 .product(name: "GitHub", package: "github"),
                 .product(name: "Operation", package: "operation"),
                 .target(name: "Census"),

@@ -1,23 +1,26 @@
 #if HTML
     import Cardinal
     public import Census
+    public import Census_Words
     import Census_Routing
     public import HTML
     import HTML_CSS
 
     extension Census.HTML {
         public struct Status: Sendable {
+            let words: Census.Words
             let status: Census.Status
             let table: Table
             let classes: Table
             let depths: Table
             let exceptions: Table
 
-            public init(_ status: Census.Status, catalogue: Census.Catalogue = .init([])) {
+            public init(_ status: Census.Status, catalogue: Census.Catalogue = .init([]), words: Census.Words = .english) {
+                self.words = words
                 self.status = status
                 classes = Table(
-                    heads: ["Class", "Packages"],
-                    rows: Census.HTML.Catalogue.places.compactMap { place in
+                    heads: [words.classLabel, words.packages],
+                    rows: Census.HTML.Catalogue.places(words).compactMap { place in
                         let count = catalogue.entries.count { $0.class == place.class }
                         guard count > 0 else { return nil }
                         return Row(cells: [place.title, Swift.String(count)], link: (0, Census.Pages.address(catalogue: place.class)))
@@ -25,11 +28,11 @@
                     numbers: [1]
                 )
                 depths = Table(
-                    heads: ["Package", "Class", "Depth", "Products", "Depends on", "Used by"],
+                    heads: [words.package, words.classLabel, words.depth, words.products, words.dependsOn, words.usedBy],
                     rows: catalogue.entries.map { entry in
                         Row(
                             cells: [
-                                entry.name, Census.HTML.Catalogue.title(of: entry.class), Swift.String(Swift.Int(clamping: entry.depth)),
+                                entry.name, Census.HTML.Catalogue.title(of: entry.class, words), Swift.String(Swift.Int(clamping: entry.depth)),
                                 Swift.String(entry.products.count), Swift.String(entry.takes.count), Swift.String(entry.taken.count),
                             ],
                             link: (0, Census.Pages.address(entry: entry.repository))
@@ -38,7 +41,7 @@
                     numbers: [2, 3, 4, 5]
                 )
                 table = Table(
-                    heads: ["Check", "Green", "Red", "Excepted", "Excepted without an open issue", "Empty", "Off platform", "Not checked"],
+                    heads: [words.check, words.green, words.red, words.excepted, words.exceptedWithoutAnOpenIssue, words.empty, words.offPlatform, words.notChecked],
                     rows: status.platforms.map { platform in
                         Row(
                             cells: [
@@ -53,7 +56,7 @@
                     numbers: [1, 2, 3, 4, 5, 6, 7]
                 )
                 exceptions = Table(
-                    heads: ["Repository", "Check", "Issue", "Issue state", "Who"],
+                    heads: [words.repositoryLabel, words.check, words.issue, words.issueState, words.who],
                     rows: status.exceptions.map { held in
                         Row(
                             cells: [
@@ -79,28 +82,27 @@
         public var body: some HTML.View {
             HTML.p { "\(Self.number(status.packages)) packages: how many of each class, how deep each sits, and what the latest check of each found." }
                 .class(HTML.Site.Class.lead)
-            HTML.h2 { "Checks" }
+            HTML.h2 { words.checks }
             if status.platforms.isEmpty {
-                HTML.p { "No check is recorded yet." }
+                HTML.p { words.noCheckIsRecordedYet }
             } else {
                 table
             }
             HTML.p {
-                "Excepted counts only while an exception whose issue is open excepts the package; the issue is the work that ends it. "
-                "Empty means the check had nothing to judge; off platform, that the package is not for that platform. What is still to do is on the "
-                HTML.a(href: .init(value: Census.Pages.address(worklist: nil))) { "work list" }
-                ": \(Self.number(status.work)) items."
+                words.statusNote
+                HTML.a(href: .init(value: Census.Pages.address(worklist: nil))) { words.workListLower }
+                words.statusItems(Self.number(status.work))
             }
-            HTML.h2 { "Exceptions" }
+            HTML.h2 { words.exceptions }
             if status.exceptions.isEmpty {
-                HTML.p { "No exception is held." }
+                HTML.p { words.noExceptionIsHeld }
             } else {
                 exceptions
             }
-            HTML.h2 { "Classes" }
+            HTML.h2 { words.classes }
             classes
-            HTML.h2 { "Depth" }
-            HTML.p { "A package's depth is where it sits: 0 for one that depends on no package of the fleet, otherwise one more than its deepest dependency." }
+            HTML.h2 { words.depth }
+            HTML.p { words.depthNote }
                 .class(HTML.Site.Class.soft)
             depths
         }

@@ -1,5 +1,6 @@
 #if HTML
     public import Census
+    public import Census_Words
     import Census_Routing
     import Git
     public import HTML
@@ -8,15 +9,17 @@
 
     extension Census.HTML {
         public struct Checks: Sendable {
+            let words: Census.Words
             let summary: Swift.String
             let table: Table
 
-            public init(_ checks: [Census.Check]) {
+            public init(_ checks: [Census.Check], words: Census.Words = .english) {
+                self.words = words
                 summary =
                     Census.Check.State.allCases.map { state in Swift.String(checks.count { $0.state == state }) + " " + state.description }
                     .joined(separator: ", ") + "."
                 table = Table(
-                    heads: ["Repository", "Kind", "State", "Since", "Head", "Detail"],
+                    heads: [words.repositoryLabel, words.kindLabel, words.state, words.since, words.head, words.detail],
                     rows: checks.map { check in
                         Row(
                             cells: [check.repository.underlying, check.kind.description, check.state.description, Census.HTML.moment(check.since), check.head.description, check.detail],
