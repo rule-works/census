@@ -57,6 +57,9 @@
             var resolved: [Census.Package.ID: [Census.Reference.Resolved]] = [:]
             for reference in reading.resolved { resolved[reference.package, default: []].append(reference) }
             let uses = Census.Body.Uses(reading.resolved)
+            var parted: [Census.Parts.Record] = []
+            var copies: [Census.Copy.Record] = []
+            let users = Census.Part.Users(reading.resolved, of: reading.revisions)
             var tracked: [Census.Query.Tracking.Revision] = []
             var seen: Set<Int> = []
             for facts in reading.revisions {
@@ -120,6 +123,8 @@
                 locks += facts.locks.map { .init($0, revision: revision) }
                 let read = facts.packages.flatMap { resolved[$0.id] ?? [] }
                 bodies += [Census.Body](general: facts, resolved: read, uses: uses).map { .init($0, revision: revision) }
+                parted += [Census.Parts](parted: facts, resolved: read, users: users).map { .init($0, revision: revision) }
+                copies += [Census.Copy](copied: facts).map { .init($0, revision: revision) }
                 failures += facts.failures.map { .init($0, revision: revision, repository: facts.revision.repository.id) }
             }
 
@@ -143,6 +148,8 @@
             try Census.Query.Storing(failures).run(connection)
             try Census.Query.Storing(locks).run(connection)
             try Census.Query.Storing(bodies).run(connection)
+            try Census.Query.Storing(parted).run(connection)
+            try Census.Query.Storing(copies).run(connection)
             try Census.Query.Tracking(tracked, at: run.at).run(connection)
             return .init(run: run.id, stored: Cardinal(UInt(revisions.count)), known: Cardinal(UInt(joined.count - revisions.count)))
         }

@@ -319,6 +319,7 @@
                     ("result", .text(member.result)),
                     ("stored", .flag(member.isStored)),
                     ("logic", .flag(member.hasLogic)),
+                    ("digest", .text(member.digest)),
                     ("condition", .text(member.condition)),
                     ("file", .text(member.file.string)),
                     ("line", .number(Int(clamping: member.line.underlying))),

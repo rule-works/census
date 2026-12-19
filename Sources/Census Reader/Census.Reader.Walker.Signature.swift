@@ -16,6 +16,7 @@
             var stored = false
             var mutating = false
             var logic = false
+            var digest = ""
         }
     }
 
@@ -36,6 +37,7 @@
             effects(node.signature.effectSpecifiers)
             result = node.signature.returnClause.map { Self.written($0.type) } ?? ""
             logic = Census.Reader.Walker.Logic.holds(node.body?.statements, property: false)
+            digest = logic ? Census.Reader.Walker.Digest.of(node.body?.statements) : ""
         }
 
         init(_ node: InitializerDeclSyntax) {
@@ -47,6 +49,7 @@
             defaults = Self.defaults(list)
             effects(node.signature.effectSpecifiers)
             logic = Census.Reader.Walker.Logic.holds(node.body?.statements, property: false)
+            digest = logic ? Census.Reader.Walker.Digest.of(node.body?.statements) : ""
         }
 
         init(_ node: SubscriptDeclSyntax) {
@@ -61,6 +64,7 @@
             accessors(node.accessorBlock)
             stored = false
             logic = Census.Reader.Walker.Logic.holds(Census.Reader.Walker.Logic.getter(node.accessorBlock), property: true)
+            digest = logic ? Census.Reader.Walker.Digest.of(Census.Reader.Walker.Logic.getter(node.accessorBlock)) : ""
         }
 
         init(_ binding: PatternBindingSyntax, in node: VariableDeclSyntax) {
@@ -69,12 +73,9 @@
                 ?? binding.pattern.trimmedDescription
             self.init(kind: node.bindingSpecifier.tokenKind == .keyword(.let) ? .let : .var, name: name)
             accessors(binding.accessorBlock)
-            logic =
-                if let closure = binding.initializer?.value.as(ClosureExprSyntax.self) {
-                    Census.Reader.Walker.Logic.holds(closure.statements, property: false)
-                } else {
-                    Census.Reader.Walker.Logic.holds(Census.Reader.Walker.Logic.getter(binding.accessorBlock), property: true)
-                }
+            let body = binding.initializer?.value.as(ClosureExprSyntax.self)?.statements ?? Census.Reader.Walker.Logic.getter(binding.accessorBlock)
+            logic = Census.Reader.Walker.Logic.holds(body, property: binding.initializer?.value.is(ClosureExprSyntax.self) != true)
+            digest = logic ? Census.Reader.Walker.Digest.of(body) : ""
             if let written = binding.typeAnnotation {
                 result = Self.written(written.type)
             } else if binding.initializer == nil {

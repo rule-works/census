@@ -86,6 +86,41 @@
         }
 
         @Test
+        func `a body with logic of at least the copy size has a digest that renamed names and other literals keep`() {
+            let facts = Self.facts(
+                """
+                enum Sample {
+                    static func total(of values: [Int], above floor: Int) -> Int {
+                        var sum = 0
+                        for value in values where value > floor { sum += value * 2 }
+                        if sum == 0 { return floor * 4 }
+                        return sum > 100 ? sum - floor : sum + floor
+                    }
+                    static func count(of items: [Int], above limit: Int) -> Int {
+                        var held = 7
+                        for item in items where item > limit { held += item * 3 }
+                        if held == 1 { return limit * 9 }
+                        return held > 50 ? held - limit : held + limit
+                    }
+                    static func other(of values: [Int], above floor: Int) -> Int {
+                        var sum = 0
+                        for value in values where value < floor { sum += value * 2 }
+                        if sum == 0 { return floor * 4 }
+                        return sum > 100 ? sum - floor : sum + floor
+                    }
+                    static func short(_ value: Int) -> Int { value * 2 + 1 }
+                }
+                """
+            )
+            let digests = facts.members.map(\.digest)
+            #expect(digests.count == 4)
+            #expect(!digests[0].isEmpty && digests[0].utf8.count == 16)
+            #expect(digests[0] == digests[1])
+            #expect(digests[0] != digests[2])
+            #expect(digests[3].isEmpty)
+        }
+
+        @Test
         func `a stored property of a lock type is a lock, with the reason written at it`() {
             let facts = Self.facts(
                 """

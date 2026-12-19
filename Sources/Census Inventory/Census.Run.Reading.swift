@@ -210,6 +210,7 @@
                         result: try row.string("result"),
                         isStored: try row.bool("stored"),
                         hasLogic: try row.bool("logic"),
+                        digest: try row.string("digest"),
                         condition: try row.string("condition"),
                         file: try row.path("file"),
                         line: try row.line("line")

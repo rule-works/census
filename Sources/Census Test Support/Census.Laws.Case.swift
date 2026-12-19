@@ -89,7 +89,7 @@
     extension Census.Laws.Case {
         public static var all: [Self] {
             (fleets + nesting + shapes + edges + duplicates + glue + kinds + manifests + placement + spelling + classes
-                + [order] + privacy + layering + lowering + bodies).map(\.normalized)
+                + [order] + privacy + layering + lowering + bodies + parts + copies).map(\.normalized)
                 + traits
         }
 
@@ -422,6 +422,96 @@
                     asking: [.generalBody],
                     finds: []
                 ),
+            ]
+        }
+
+        static var parts: [Self] {
+            func plum(_ class: Census.Repository.Class) -> Census.Run.Reading {
+                let types: [Census.Declaration.Path] = ["Plum", "Plum.Pit", "Plum.Skin", "Plum.Stem"]
+                var facts = invented(`class`, "plum", takes: [Census.Laws.slug("kernel")], types: types)
+                let orchard = invented(.product, "orchard", takes: [Census.Laws.slug("plum")], types: ["Orchard"])
+                let package = Census.Laws.package("plum")
+                facts.members.removeAll { $0.owner == "Plum" }
+                facts.members += [
+                    .init(package: package, target: "Plum", owner: "Plum.Pit", kind: .var, name: "weight", isStored: true, file: "Sources/Plum/Plum.swift"),
+                    .init(package: package, target: "Plum", owner: "Plum.Skin", name: "color()", file: "Sources/Plum/Plum.swift"),
+                    .init(package: package, target: "Plum", owner: [], name: "peel()", file: "Sources/Plum/Plum.swift"),
+                    .init(package: package, target: "Plum", owner: "Kernel", isInExtension: true, name: "plum()", file: "Sources/Plum/Plum.swift"),
+                ]
+                func named(_ from: Census.Declaration.Path, _ member: String, _ type: Census.Declaration.Path, in declaring: String) -> Census.Reference.Resolved {
+                    let held = Census.Laws.package(declaring)
+                    let target = Package::Package.Target.Name(declaring.prefix(1).uppercased() + declaring.dropFirst())
+                    return .init(package: package, target: "Plum", from: from, member: member, type: type, declaring: .init(package: held, target: target))
+                }
+                let resolved: [Census.Reference.Resolved] = [
+                    named("Plum.Pit", "weight", "Plum.Stem", in: "plum"),
+                    named("Plum.Skin", "color()", "Kernel", in: "kernel"),
+                    named([], "peel()", "Plum.Skin", in: "plum"),
+                    named("Kernel", "plum()", "Kernel", in: "kernel"),
+                    .init(
+                        package: Census.Laws.package("orchard"),
+                        target: "Orchard",
+                        from: "Orchard",
+                        member: "pick()",
+                        type: "Plum.Pit",
+                        declaring: .init(package: package, target: "Plum")
+                    ),
+                ]
+                let kernel = invented(.atom, "kernel", types: ["Kernel"])
+                return .init(name: "invented", at: .init(secondsSinceUnixEpoch: 1_795_000_000), revisions: [kernel, facts, orchard], resolved: resolved)
+            }
+            let detail = """
+                Plum: 3 parts share no type: Plum.Pit, Plum.Stem, used by Orchard; Plum.Skin, peel(), used by no target \
+                read; extension Kernel, no type to trace its users
+                """
+            return [
+                .init(
+                    """
+                    the declarations of an atom's library target that share no type are found as parts, each with the targets \
+                    that use it: a namespace, a type from outside the package and nesting link nothing
+                    """,
+                    plum(.atom),
+                    asking: [.unlinkedParts],
+                    finds: [.init(rule: .unlinkedParts, package: Census.Laws.package("plum"), detail: detail)]
+                ),
+                .init(
+                    "a standard's target is no finding: its document decides what it holds",
+                    plum(.standard),
+                    asking: [.unlinkedParts],
+                    finds: []
+                ),
+            ]
+        }
+
+        static var copies: [Self] {
+            func held(_ words: String, _ bodies: [(String, String)], tested: [(String, String)] = []) -> Census.Revision.Facts {
+                let name = words.prefix(1).uppercased() + words.dropFirst()
+                var facts = invented(.atom, words, types: [.init([name])])
+                let package = Census.Laws.package(words)
+                let tests = Package::Package.Target.Name(name + " Tests")
+                func member(_ body: (String, String), in target: Package::Package.Target.Name) -> Census.Member {
+                    .init(package: package, target: target, owner: .init([name]), name: body.0, hasLogic: true, digest: body.1, file: "Sources/\(name)/\(name).swift")
+                }
+                facts.members += bodies.map { member($0, in: .init(name)) } + tested.map { member($0, in: tests) }
+                return facts
+            }
+            let plum = held("plum", [("f()", "d1"), ("g()", "d2"), ("i()", "d3"), ("j()", "d3")])
+            let pear = held("pear", [("h()", "d1")], tested: [("k()", "d2")])
+            let (plums, pears) = (Census.Laws.package("plum"), Census.Laws.package("pear"))
+            return [
+                .init(
+                    """
+                    a body whose digest two repositories hold is found at each place, naming the others; a copy within one \
+                    repository and a copy in a test target are not
+                    """,
+                    fleet([plum, pear]),
+                    asking: [.bodyCopy],
+                    finds: [
+                        .init(rule: .bodyCopy, package: pears, detail: "Pear: Pear.h() has the same body as \(plums.underlying) Plum: Plum.f()"),
+                        .init(rule: .bodyCopy, package: plums, detail: "Plum: Plum.f() has the same body as \(pears.underlying) Pear: Pear.h()"),
+                    ],
+                    ordered: false
+                )
             ]
         }
 

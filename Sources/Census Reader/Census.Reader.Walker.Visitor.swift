@@ -462,6 +462,7 @@
                         result: signature.result,
                         isStored: signature.stored,
                         hasLogic: signature.logic,
+                        digest: signature.digest,
                         condition: Self.condition(Syntax(node)),
                         file: location.file,
                         line: line(node)

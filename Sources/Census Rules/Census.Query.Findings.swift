@@ -25,7 +25,10 @@
             var graph: Census.Graph? = self.graph
             var traits: Census.Traits?
             for rule in rules {
-                if let statement = Census.Rule.statement(for: rule, in: run) {
+                if rule == .bodyCopy {
+                    let placed = try Census.Copy.Placed.repeated(in: run).fetch.all(connection)
+                    findings += Census.Rule.ordered(.init(copying: placed.map(Census.Copy.Place.init)))
+                } else if let statement = Census.Rule.statement(for: rule, in: run) {
                     findings += Census.Rule.ordered(try statement.fetch.all(connection).compactMap(Census.Finding.init))
                 } else if [.unnamedTrait, .unneededTrait, .untraitedPartialDependency, .unconditionedTraitDependency].contains(rule) {
                     let read = if let traits { traits } else { try Census.Query.Traits(of: run).run(connection) }

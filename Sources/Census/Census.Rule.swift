@@ -23,6 +23,8 @@ extension Census {
         case platformLayer = "platform layer"
         case lowerNamespace = "lower namespace"
         case generalBody = "general body"
+        case unlinkedParts = "unlinked parts"
+        case bodyCopy = "body copy"
     }
 }
 

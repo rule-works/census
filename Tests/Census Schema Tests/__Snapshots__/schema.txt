@@ -16,6 +16,12 @@ TABLE "allocationUncounted"
   "reason" TEXT NOT NULL
   "run" TEXT NOT NULL
   "at" TIMESTAMP NOT NULL
+TABLE "bodyDigests"
+  "revision" INT NOT NULL
+  "package" TEXT NOT NULL
+  "target" TEXT NOT NULL
+  "declaration" TEXT NOT NULL
+  "digest" TEXT NOT NULL
 TABLE "checkRequests"
   "repository" TEXT NOT NULL
   "head" TEXT NOT NULL
@@ -244,6 +250,11 @@ TABLE "packages"
   "isNested" BOOL NOT NULL
   "isFixture" BOOL NOT NULL
   "tools" TEXT NOT NULL
+TABLE "partedTargets"
+  "revision" INT NOT NULL
+  "package" TEXT NOT NULL
+  "target" TEXT NOT NULL
+  "parts" TEXT NOT NULL
 TABLE "placements"
   "owner" TEXT NOT NULL
   "name" TEXT NOT NULL

@@ -11,7 +11,7 @@
             in run: Census.Run.ID
         ) -> Census.Finding.Statement? {
             switch rule {
-            case .packageCycle, .kindPackage, .lowerNamespace, .unnamedTrait, .unneededTrait, .untraitedPartialDependency, .unconditionedTraitDependency: nil
+            case .packageCycle, .kindPackage, .lowerNamespace, .bodyCopy, .unnamedTrait, .unneededTrait, .untraitedPartialDependency, .unconditionedTraitDependency: nil
             case .duplicatePath: duplicatePath(in: run)
             case .gluePackage: gluePackage(in: run)
             case .unreadManifest: unreadManifest(in: run)
@@ -25,7 +25,20 @@
             case .upstreamTag: upstreamTag(in: run)
             case .platformLayer: platformLayer(in: run)
             case .generalBody: generalBody(in: run)
+            case .unlinkedParts: unlinkedParts(in: run)
             }
+        }
+
+        static func unlinkedParts(in run: Census.Run.ID) -> Census.Finding.Statement {
+            let rule = Census.Rule.unlinkedParts.rawValue
+            let judged = Census.Parts.classes.map { Swift.String?.some($0.description) }
+            let held = Census.Parts.Record
+                .join(Census.Revision.Record.all) { p, r in r.id.eq(p.revision) && r.class.in(judged) }
+                .join(Census.Run.Member.all) { _, r, m in m.revision.eq(r.id) && m.run.eq(run.underlying) }
+            let rows = held.select { p, _, _ in
+                Census.Finding.Record.Columns(rule: rule, package: p.package, detail: p.target + ": " + p.parts)
+            }
+            return SQL.Expression(rows)
         }
 
         static func generalBody(in run: Census.Run.ID) -> Census.Finding.Statement {
