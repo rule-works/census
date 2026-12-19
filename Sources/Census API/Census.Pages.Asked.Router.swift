@@ -26,7 +26,7 @@
                 Census.Pages.Page.Shown.Fields()
             }
             Optic.Case.Coder(Census.Pages.Asked.copied) {
-                Census.Pages.Copies()
+                Census.Pages.router
             }
             Optic.Case.Coder(Census.Pages.Asked.shown) {
                 Census.Pages.Page.router

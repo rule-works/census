@@ -1,16 +1,15 @@
 #if IETF_RFC_9110
     public import Census
-    import Census_Routing
     public import HTTP
     import HTTP_Router
-    import IETF_RFC_9110
     public import HTTP_Router_Interface
+    import IETF_RFC_9110
 
     extension Census.Pages.Worklist: HTTP.Routed {
         public static var route: HTTP.Route<Input> {
             .get
             Census.Pages.Parameter.run
-            Census.Pages.Copies.Worklist()
+            Census.Pages.Worklist.Address()
         }
     }
 
@@ -56,6 +55,13 @@
             Census.Pages.Parameter.repository()
             Census.Pages.Parameter.tool
             Census.Pages.Parameter.text("rule")
+        }
+    }
+
+    extension Census.Pages.Plans: HTTP.Routed {
+        public static var route: HTTP.Route<Input> {
+            .get
+            "repositories/plans.json"
         }
     }
 

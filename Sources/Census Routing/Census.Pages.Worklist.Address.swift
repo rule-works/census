@@ -3,16 +3,15 @@
     public import Coder
     public import HTTP
     public import HTTP_Router
-    import Census_Routing
     import Optic
 
-    extension Census.Pages.Copies {
-        public struct Worklist: Swift.Sendable {
+    extension Census.Pages.Worklist {
+        public struct Address: Swift.Sendable {
             public init() {}
         }
     }
 
-    extension Census.Pages.Copies.Worklist: Coding {
+    extension Census.Pages.Worklist.Address: Coding {
         public typealias Input = HTTP.Router.Request
         public typealias Output = Census.Repository.ID?
         public typealias Buffer = HTTP.Router.Request

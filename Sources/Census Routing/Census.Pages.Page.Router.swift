@@ -3,7 +3,10 @@
     public import Coder
     public import HTTP
     public import HTTP_Router
+    import HTTP_Router_Interface
     public import IETF_RFC_9110
+    import Parser
+    import Serializer
 
     extension Census.Pages.Page {
         public struct Router: Swift.Sendable {
@@ -11,252 +14,51 @@
         }
     }
 
-    extension Census.Pages.Page.Router: Coding {
+    extension Census.Pages.Page.Router: Parsing, Serializing, Coding {
         public typealias Input = HTTP.Router.Request
         public typealias Output = Census.Pages.Page
         public typealias Buffer = HTTP.Router.Request
         public typealias Failure = HTTP.Router.Error
+        public typealias Body = Never
 
-        @HTTP.Router.Builder<Census.Pages.Page>
-        public var body: some HTTP.Router.`Protocol`<Census.Pages.Page> {
-            Self.repositories
-            Self.packages
+        public borrowing func parse(_ input: inout HTTP.Router.Request) throws(HTTP.Router.Error) -> Census.Pages.Page {
+            let reference = input.target.reference ?? ""
+            let split = reference.firstIndex(of: "?") ?? reference.endIndex
+            var path = Swift.String(reference[..<split])
+            guard !path.hasSuffix(".json") else { throw .mismatch }
+            if path.count > 1, path.hasSuffix("/") { path.removeLast() }
+            var copy = input
+            copy.target = .init(unchecked: path + ".json" + reference[split...])
+            let call = try Census.Pages.router.parse(&copy)
+            var shown = Census.Pages.Page.Shown()
+            if case .catalogue = call {
+                shown = try Census.Pages.Page.Shown.Fields().parse(&copy)
+            }
+            guard let page = Census.Pages.Page(call, shown: shown) else { throw .mismatch }
+            input = copy
+            return page
         }
 
-        @HTTP.Router.Builder<Census.Pages.Page>
-        static var repositories: some HTTP.Router.`Protocol`<Census.Pages.Page> {
-            Self.lists
-            Self.runs
-        }
-
-        @HTTP.Router.Builder<Census.Pages.Page>
-        static var lists: some HTTP.Router.`Protocol`<Census.Pages.Page> {
-            Optic.Case.Coder(Census.Pages.Page.prisms.worklist) {
-                .get
-                HTTP.Segment("repositories")
-                Census.Pages.End()
-                Census.Pages.Parameter.run
+        public borrowing func serialize(
+            _ output: borrowing Census.Pages.Page,
+            into buffer: inout HTTP.Router.Request
+        ) throws(HTTP.Router.Error) {
+            let page = copy output
+            try Census.Pages.router.serialize(page.call, into: &buffer)
+            if case .catalogue(_, _, let shown) = page {
+                try Census.Pages.Page.Shown.Fields().serialize(shown, into: &buffer)
             }
-            Optic.Case.Coder(Census.Pages.Page.cases.repository) {
-                .get
-                HTTP.Segment("repositories")
-                Census.Repository.Segments()
-                Census.Pages.End()
-                Census.Pages.Parameter.run
-            }
-            Optic.Case.Coder(Census.Pages.Page.cases.findings) {
-                .get
-                HTTP.Segments("repositories/findings")
-                Census.Pages.End()
-                Census.Pages.Parameter.run
-                Census.Pages.Parameter.rule
-            }
-            Optic.Case.Coder(Census.Pages.Page.prisms.runs) {
-                .get
-                HTTP.Segments("repositories/runs")
-                Census.Pages.End()
-            }
-            Optic.Case.Coder(Census.Pages.Page.cases.checks) {
-                .get
-                HTTP.Segments("repositories/checks")
-                Census.Pages.End()
-                Census.Pages.Parameter.repository()
-                Census.Pages.Parameter.kind
-                Census.Pages.Parameter.state
-            }
-            Optic.Case.Coder(Census.Pages.Page.cases.lint) {
-                .get
-                HTTP.Segments("repositories/lint")
-                Census.Pages.End()
-                Census.Pages.Parameter.repository()
-                Census.Pages.Parameter.tool
-            }
-            Optic.Case.Coder(Census.Pages.Page.cases.rules) {
-                .get
-                HTTP.Segments("repositories/rules")
-                Census.Pages.End()
-                Census.Pages.Parameter.repository()
-                Census.Pages.Parameter.tool
-                Census.Pages.Parameter.text("rule")
-            }
-            Optic.Case.Coder(Census.Pages.Page.cases.sweeps) {
-                .get
-                HTTP.Segments("repositories/sweeps")
-                Census.Pages.End()
-                Census.Pages.Parameter.kind
-                Census.Pages.Parameter.sweep
-                Census.Pages.Parameter.limit
-            }
-            Optic.Case.Coder(Census.Pages.Page.cases.harness) {
-                .get
-                HTTP.Segments("repositories/harness")
-                Census.Pages.End()
-                Census.Pages.Parameter.repository()
-                Census.Pages.Parameter.text("tool")
-            }
-            Optic.Case.Coder(Census.Pages.Page.cases.loosenings) {
-                .get
-                HTTP.Segments("repositories/loosenings")
-                Census.Pages.End()
-                Census.Pages.Parameter.repository()
-            }
-            Optic.Case.Coder(Census.Pages.Page.cases.traits) {
-                .get
-                HTTP.Segments("repositories/traits")
-                Census.Pages.End()
-                Census.Pages.Parameter.required
-                Census.Pages.Parameter.run
-            }
-            Optic.Case.Coder(Census.Pages.Page.cases.burden) {
-                .get
-                HTTP.Segments("repositories/burden")
-                Census.Pages.End()
-                Census.Pages.Parameter.repository()
-                Census.Pages.Parameter.run
-            }
-            Optic.Case.Coder(Census.Pages.Page.prisms.counts) {
-                .get
-                HTTP.Segments("repositories/counts")
-                Census.Pages.End()
-                Census.Pages.Parameter.repository()
-            }
-            Optic.Case.Coder(Census.Pages.Page.prisms.ready) {
-                .get
-                HTTP.Segments("repositories/ready")
-                Census.Pages.End()
-                Census.Pages.Parameter.repository()
-            }
-            Optic.Case.Coder(Census.Pages.Page.cases.results) {
-                .get
-                HTTP.Segments("repositories/results")
-                Census.Pages.End()
-                Census.Pages.Parameter.required
-                Census.Pages.Parameter.kind
-                Census.Pages.Parameter.limit
-            }
-            Optic.Case.Coder(Census.Pages.Page.cases.days) {
-                .get
-                HTTP.Segments("repositories/days")
-                Census.Pages.End()
-                Census.Pages.Parameter.required
-                Census.Pages.Parameter.kind
-            }
-            Optic.Case.Coder(Census.Pages.Page.prisms.placement) {
-                .get
-                HTTP.Segments("repositories/placement")
-                Census.Pages.End()
-                Census.Pages.Parameter.owner
-            }
-        }
-
-        @HTTP.Router.Builder<Census.Pages.Page>
-        static var runs: some HTTP.Router.`Protocol`<Census.Pages.Page> {
-            Optic.Case.Coder(Census.Pages.Page.cases.thinning) {
-                .get
-                HTTP.Segments("repositories/thinning")
-                Census.Pages.End()
-                Census.Pages.Parameter.run
-                Census.Pages.Parameter.repository()
-            }
-            Optic.Case.Coder(Census.Pages.Page.cases.shapes) {
-                .get
-                HTTP.Segments("repositories/shapes")
-                Census.Pages.End()
-                Census.Pages.Parameter.run
-                Census.Pages.Parameter.repository()
-            }
-            Optic.Case.Coder(Census.Pages.Page.cases.locks) {
-                .get
-                HTTP.Segments("repositories/locks")
-                Census.Pages.End()
-                Census.Pages.Parameter.run
-                Census.Pages.Parameter.repository()
-            }
-            Optic.Case.Coder(Census.Pages.Page.cases.namesakes) {
-                .get
-                HTTP.Segments("repositories/namesakes")
-                Census.Pages.End()
-                Census.Pages.Parameter.run
-                Census.Pages.Parameter.repository("atom")
-            }
-            Optic.Case.Coder(Census.Pages.Page.cases.settled) {
-                .get
-                HTTP.Segments("repositories/settled")
-                Census.Pages.End()
-                Census.Pages.Parameter.run
-                Census.Pages.Parameter.repository()
-            }
-            Optic.Case.Coder(Census.Pages.Page.cases.roles) {
-                .get
-                HTTP.Segments("repositories/roles")
-                Census.Pages.End()
-                Census.Pages.Parameter.run
-                Census.Pages.Parameter.text("role")
-            }
-        }
-
-        @HTTP.Router.Builder<Census.Pages.Page>
-        static var packages: some HTTP.Router.`Protocol`<Census.Pages.Page> {
-            Optic.Case.Coder(Census.Pages.Page.cases.catalogue) {
-                .get
-                HTTP.Segment("packages")
-                Census.Pages.End()
-                Census.Pages.Parameter.stated
-                Census.Pages.Parameter.text("name")
-                Census.Pages.Page.Shown.Fields()
-            }
-            Optic.Case.Coder(Census.Pages.Page.prisms.status) {
-                .get
-                HTTP.Segments("packages/status")
-                Census.Pages.End()
-            }
-            Optic.Case.Coder(Census.Pages.Page.cases.declarations) {
-                .get
-                HTTP.Segments("packages/declarations")
-                Census.Pages.End()
-                Census.Pages.Parameter.words
-                Census.Pages.Parameter.limit
-            }
-            Optic.Case.Coder(Census.Pages.Page.prisms.entry) {
-                .get
-                HTTP.Segment("packages")
-                Census.Repository.Segments()
-                Census.Pages.End()
-            }
-            Optic.Case.Coder(Census.Pages.Page.prisms.interface) {
-                .get
-                HTTP.Segment("packages")
-                Census.Repository.Segments()
-                HTTP.Segment("interface")
-                Census.Pages.End()
-            }
-            Optic.Case.Coder(Census.Pages.Page.prisms.coverage) {
-                .get
-                HTTP.Segment("packages")
-                Census.Repository.Segments()
-                HTTP.Segment("coverage")
-                Census.Pages.End()
-            }
-            Optic.Case.Coder(Census.Pages.Page.prisms.conformances) {
-                .get
-                HTTP.Segment("packages")
-                Census.Repository.Segments()
-                HTTP.Segment("conformances")
-                Census.Pages.End()
-            }
-            Optic.Case.Coder(Census.Pages.Page.prisms.unused) {
-                .get
-                HTTP.Segment("packages")
-                Census.Repository.Segments()
-                HTTP.Segment("unused")
-                Census.Pages.End()
-            }
+            let reference = buffer.target.reference ?? ""
+            let split = reference.firstIndex(of: "?") ?? reference.endIndex
+            let path = reference[..<split]
+            guard path.hasSuffix(".json") else { throw .unprintable }
+            buffer.target = .init(unchecked: Swift.String(path.dropLast(5)) + reference[split...])
         }
     }
 
     extension Census.Pages.Page: HTTP.Routable {
         public static var router: Router {
-            return Router()
+            Router()
         }
     }
 
