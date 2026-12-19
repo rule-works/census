@@ -379,17 +379,63 @@
                     .init(package: package, target: target, owner: "Orchard", name: name, isStatic: true, hasLogic: logic, file: "Sources/Orchard/Orchard.swift")
                 }
                 facts.members += [
-                    member("general()"), member("own()"), member("plain()"), member("sugar()", logic: false),
+                    member("general()"), member("own()"), member("failing()"), member("plain()"), member("sugar()", logic: false),
                     member("tested()", in: "Orchard Tests"),
+                    .init(package: package, target: "Orchard", owner: "Orchard.Columns", name: "instance()", hasLogic: true, file: "Sources/Orchard/Orchard.swift"),
+                    .init(
+                        package: package,
+                        target: "Orchard",
+                        owner: "Kernel.Clock",
+                        isInExtension: true,
+                        name: "bound()",
+                        hasLogic: true,
+                        file: "Sources/Orchard/Kernel.Clock.swift",
+                        line: 2
+                    ),
                 ]
-                func named(_ name: String, in target: Package::Package.Target.Name = "Orchard", _ type: Census.Declaration.Path, of declaring: String) -> Census.Reference.Resolved {
+                facts.members += [
+                    .init(
+                        package: package,
+                        target: "Orchard",
+                        owner: "Orchard",
+                        isInExtension: true,
+                        name: "witness()",
+                        isStatic: true,
+                        hasLogic: true,
+                        file: "Sources/Orchard/Orchard+Ticking.swift",
+                        line: 2
+                    ),
+                    member("\(words)Release"),
+                ]
+                facts.extensions += [
+                    .init(package: package, target: "Orchard", extended: "Kernel.Clock", requirements: "Tick == Orchard", file: "Sources/Orchard/Kernel.Clock.swift"),
+                    .init(package: package, target: "Orchard", extended: "Orchard", conformances: ["Kernel.Ticking"], file: "Sources/Orchard/Orchard+Ticking.swift"),
+                ]
+                func named(
+                    _ name: String,
+                    in target: Package::Package.Target.Name = "Orchard",
+                    _ type: Census.Declaration.Path,
+                    of declaring: String,
+                    at position: Census.Reference.Position = .body
+                ) -> Census.Reference.Resolved {
                     let held = Census.Laws.package(declaring)
                     let declared = Package::Package.Target.Name(declaring.prefix(1).uppercased() + declaring.dropFirst())
-                    return .init(package: package, target: target, from: "Orchard", member: name, type: type, declaring: .init(package: held, target: declared))
+                    return .init(
+                        package: package,
+                        target: target,
+                        from: "Orchard",
+                        member: name,
+                        position: position,
+                        type: type,
+                        declaring: .init(package: held, target: declared)
+                    )
                 }
                 let resolved: [Census.Reference.Resolved] = [
                     named("general()", "Kernel.Clock", of: "kernel"), named("general()", "Thread", of: "thread"),
                     named("own()", "Kernel", of: "kernel"), named("own()", "Orchard", of: words),
+                    named("failing()", "Kernel", of: "kernel"), named("failing()", "Orchard", of: words, at: .thrown),
+                    named("instance()", "Kernel", of: "kernel"), named("witness()", "Kernel", of: "kernel"),
+                    named("\(words)Release", "Kernel", of: "kernel"),
                     named("sugar()", "Kernel", of: "kernel"), named("tested()", in: "Orchard Tests", "Kernel", of: "kernel"),
                     .init(
                         package: Census.Laws.package("thread"),
@@ -407,12 +453,15 @@
                 .init(
                     """
                     a body with logic in a product that names no type of its repository is found, with the highest package \
-                    it names; one that names its own type, one without logic and one in a test target are not
+                    it names, also when it throws an error type of its own; one that names its own type, an instance member \
+                    of its own type or of a type nested in it, one in an extension bound to its own type or making it conform, one named for its \
+                    repository, one without logic and one in a test target are not
                     """,
                     top(.product, "orchard"),
                     asking: [.generalBody],
                     finds: [
                         .init(rule: .generalBody, package: orchard, detail: "Orchard: Orchard.general() names at most \(Census.Laws.package("thread").underlying)"),
+                        .init(rule: .generalBody, package: orchard, detail: "Orchard: Orchard.failing() names at most \(Census.Laws.package("kernel").underlying)"),
                         .init(rule: .generalBody, package: orchard, detail: "Orchard: Orchard.plain() names no type of a package"),
                     ]
                 ),
@@ -423,6 +472,7 @@
                     asking: [.generalBody],
                     finds: [
                         .init(rule: .generalBody, package: orchard, detail: "Orchard: Orchard.general() names at most \(Census.Laws.package("thread").underlying)"),
+                        .init(rule: .generalBody, package: orchard, detail: "Orchard: Orchard.failing() names at most \(Census.Laws.package("kernel").underlying)"),
                         .init(rule: .generalBody, package: orchard, detail: "Orchard: Orchard.plain() names no type of a package"),
                     ]
                 ),

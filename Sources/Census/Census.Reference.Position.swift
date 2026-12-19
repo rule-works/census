@@ -3,6 +3,7 @@ extension Census.Reference {
         case stored
         case parameter
         case `return`
+        case thrown
         case inheritance
         case `extension`
         case constraint

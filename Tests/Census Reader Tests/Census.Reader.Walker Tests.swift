@@ -86,6 +86,27 @@
         }
 
         @Test
+        func `a type named where a body says what it throws is thrown, also in a do statement and a closure`() {
+            let facts = Self.facts(
+                """
+                enum Secret {
+                    static func text(_ make: () throws(Maker.Failure) -> Int) throws(Refusal) -> Int {
+                        do throws(Kernel.Error) {
+                            return try Kernel.random()
+                        } catch {
+                            throw .unavailable
+                        }
+                    }
+                }
+                """
+            )
+            #expect(
+                facts.references.map { "\($0.written) \($0.position.rawValue)" }.sorted()
+                    == ["Int parameter", "Int return", "Kernel body", "Kernel.Error thrown", "Maker.Failure thrown", "Refusal thrown"]
+            )
+        }
+
+        @Test
         func `a body with logic of at least the copy size has a digest that renamed names and other literals keep, and a member's name changes`() {
             let facts = Self.facts(
                 """

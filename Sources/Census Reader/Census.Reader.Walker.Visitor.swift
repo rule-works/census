@@ -609,6 +609,18 @@
             return false
         }
 
+        static func thrown(_ node: Syntax) -> Swift.Bool {
+            var current = node
+            while let parent = current.parent {
+                if parent.is(ThrowsClauseSyntax.self) { return true }
+                if parent.is(CodeBlockItemSyntax.self) || parent.is(MemberBlockSyntax.self) || parent.is(SourceFileSyntax.self) {
+                    return false
+                }
+                current = parent
+            }
+            return false
+        }
+
         static func local(_ node: Syntax) -> Swift.Bool {
             var current = node
             while let parent = current.parent {
@@ -644,7 +656,7 @@
 
         static func member(heading node: Syntax, at position: Census.Reference.Position) -> Swift.String {
             switch position {
-            case .parameter, .return, .stored, .case, .genericArgument, .constraint, .other, .body: break
+            case .parameter, .return, .thrown, .stored, .case, .genericArgument, .constraint, .other, .body: break
             case .inheritance, .extension, .alias: return ""
             }
             var named = ""
@@ -670,6 +682,7 @@
         }
 
         static func position(_ node: Syntax) -> Census.Reference.Position {
+            if thrown(node) { return .thrown }
             if inBody(node) { return .body }
             var current = node
             while let parent = current.parent {
