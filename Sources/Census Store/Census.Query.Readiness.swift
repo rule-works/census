@@ -47,6 +47,10 @@
                     earlier[check.repository.underlying.lowercased(), default: []].append(check)
                 }
             }
+            var zeroed: Swift.Set<Swift.String> = []
+            try SQL::SQL.Batch.forEach(repositories.map { $0.underlying.lowercased() }) { chunk throws(ISO.`9075`.Error) in
+                zeroed.formUnion(try Census.Lint.Record.zeroed(in: Swift.Array(chunk)).fetch.all(connection))
+            }
             let exceptions = try Census.Query.Exceptions().run(connection)
             return repositories.map { repository in
                 let key = repository.underlying.lowercased()
@@ -56,7 +60,8 @@
                     checks: checks[key] ?? [],
                     lint: lint[key] ?? [],
                     exceptions: exceptions.filter { $0.repository.underlying.lowercased() == key },
-                    earlier: earlier[key] ?? []
+                    earlier: earlier[key] ?? [],
+                    zeroed: zeroed.contains(key)
                 )
             }
         }

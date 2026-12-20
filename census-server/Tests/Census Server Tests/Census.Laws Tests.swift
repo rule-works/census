@@ -75,6 +75,17 @@ struct `Census.Laws on PostgreSQL: the exceptions` {
 @Suite(
     .enabled(if: postgreSQL, "POSTGRES_HOST is not set: no PostgreSQL server to ask"),
     .postgreSQL(configuration: .test, setUp: []),
+    .timeLimit(.minutes(1))
+)
+struct `Census.Laws on PostgreSQL: lint` {
+    @Test func `a lint finding makes a repository red only once it was at zero`() async throws {
+        #expect(try await Census.Laws.lint(on: PostgreSQL.Test.Database.database) == [])
+    }
+}
+
+@Suite(
+    .enabled(if: postgreSQL, "POSTGRES_HOST is not set: no PostgreSQL server to ask"),
+    .postgreSQL(configuration: .test, setUp: []),
     .serialized,
     .timeLimit(.minutes(1))
 )

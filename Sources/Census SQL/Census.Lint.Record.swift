@@ -134,3 +134,36 @@
         }
     }
 #endif
+
+#if SQL
+    extension Census.Lint.Record {
+        public static func zeroed(in repositories: [String]?) -> some SQL::SQL.Statement<String> {
+            var clean = Self.where { $0.measured && $0.findings.eq(0) }
+            if let repositories { clean = clean.where { $0.repository.in(repositories) } }
+            return
+                clean
+                .group { ($0.repository, $0.head) }
+                .having { $0.tool.count().eq(Census.Lint.Tool.allCases.count) }
+                .select { $0.repository }
+        }
+
+        public static func standing(repository: Census.Repository.ID?) -> SQL.Expression<Self> {
+            let lowered = repository?.underlying.lowercased()
+            let zeroed = Self.zeroed(in: lowered.map { [$0] })
+            var grouped = Self.where { $0.repository.in(zeroed) }
+            if let lowered { grouped = grouped.where { $0.repository.eq(lowered) } }
+            return SQL.Expression(
+                SQL::SQL.With {
+                    grouped
+                        .group { ($0.repository, $0.tool) }
+                        .select { Census.Lint.Latest.Columns(repository: $0.repository, tool: $0.tool, at: $0.at.max()) }
+                } query: {
+                    Self.join(Census.Lint.Latest.all) { row, latest in
+                        row.repository.eq(latest.repository) && row.tool.eq(latest.tool) && latest.at.is(row.at)
+                    }
+                    .select { row, _ in row }
+                }
+            )
+        }
+    }
+#endif

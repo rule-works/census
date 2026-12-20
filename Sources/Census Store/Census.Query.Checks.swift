@@ -30,6 +30,16 @@
                 if let held = latest[key], held.head.description >= check.head.description { continue }
                 latest[key] = check
             }
+            if kind == nil || kind == .lint {
+                var standing: [Swift.String: [Census.Lint]] = [:]
+                for count in try Census.Lint.Record.standing(repository: repository).fetch.all(connection).compactMap(Census.Lint.init) {
+                    standing[count.repository.underlying, default: []].append(count)
+                }
+                for (name, counts) in standing {
+                    guard let check = Census.Check(lint: counts), state == nil || state == check.state else { continue }
+                    latest["\(name)\u{0}\(check.kind.rawValue)"] = check
+                }
+            }
             let kinds = Census.Check.Kind.allCases
             return latest.values.sorted { first, second in
                 if first.repository != second.repository {

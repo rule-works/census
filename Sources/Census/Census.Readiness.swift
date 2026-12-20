@@ -28,7 +28,8 @@ extension Census.Readiness {
         checks: [Census.Check],
         lint: [Census.Lint],
         exceptions: [Census.Exception.Held] = [],
-        earlier: [Census.Check] = []
+        earlier: [Census.Check] = [],
+        zeroed: Bool = false
     ) {
         let key = repository.underlying.lowercased()
         let exceptions = exceptions.filter { $0.repository.underlying.lowercased() == key }
@@ -41,11 +42,8 @@ extension Census.Readiness {
         for tool in Census.Lint.Tool.allCases where !measured.contains(where: { $0.tool == tool }) {
             missing.append("lint: \(tool) not measured")
         }
-        let findings = measured.filter { $0.findings > 0 }
-        if !findings.isEmpty {
-            let total = findings.reduce(0) { $0 + Int(clamping: $1.findings) }
-            let tools = findings.map { "\($0.tool) \(Int(clamping: $0.findings))" }.joined(separator: ", ")
-            missing.append("lint: \(total) findings (\(tools))")
+        if measured.contains(where: { $0.findings > 0 }) {
+            missing.append("lint: \(zeroed ? "red, " : "")\(Census.Lint.named(measured))")
         }
         var states: [Census.Check.Kind: Census.Check.State] = [:]
         for check in checks.sorted(by: { $0.at.seconds < $1.at.seconds }) where check.head == head {

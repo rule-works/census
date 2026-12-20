@@ -33,3 +33,20 @@ extension Census {
         }
     }
 }
+
+extension Census.Check {
+    public init?(lint counts: [Census.Lint]) {
+        guard let newest = counts.max(by: { $0.at.seconds < $1.at.seconds }) else { return nil }
+        let held = counts.filter { $0.head == newest.head && $0.measured }
+        let found = held.filter { $0.findings > 0 }
+        self.init(
+            repository: newest.repository,
+            head: newest.head,
+            kind: .lint,
+            state: found.isEmpty ? .green : .red,
+            detail: found.isEmpty ? "zero findings" : Census.Lint.named(found),
+            run: newest.run,
+            at: newest.at
+        )
+    }
+}

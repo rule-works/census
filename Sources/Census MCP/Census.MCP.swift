@@ -24,7 +24,9 @@
                     checks and lint counts; census_findings what each rule finds; census_runs the runs stored. Every \
                     answer of these is the latest run unless a run number is given. census_checks is the latest check \
                     of each repository on each kind of build (green, red, excepted, empty: nothing to judge, or \
-                    offplatform: the package is not for that platform), and census_lint the latest \
+                    offplatform: the package is not for that platform), with a lint check for each repository once at zero lint \
+                    findings at a head: red with its findings named when a tool finds anything at its head, else green; \
+                    and census_lint the latest \
                     count of each lint tool's findings in each repository, both as the sweeps recorded them; a tool \
                     that could not measure a repository is unmeasured and has no count. census_rules is the lint by \
                     rule: the fleet's totals, a repository's counts, or the repositories that hold one rule. \
@@ -45,7 +47,7 @@
                     local, global storage, the clock, randomness, the environment, files, the network, other \
                     processes), and for one repository each function where such a dependency comes in, with its lines. \
                     census_ready says whether each repository is ready for its tag at the head the \
-                    census read last, and names what is missing: lint findings, a check that does not pass, validate not green; it lists the \
+                    census read last, and names what is missing: lint findings, red once the repository was at zero, a check that does not pass, validate not green; it lists the \
                     repository's exceptions with their issues. A check passes when it is green, empty or offplatform, \
                     or excepted while an exception whose issue is open excepts it; an excepted check with no such \
                     exception is missing as an exception without an open issue. census_results is every result kept \
@@ -188,7 +190,7 @@
                 },
                 Self.tool(
                     "census_checks",
-                    "The latest check of each repository on each kind of build: whether its build and tests passed.",
+                    "The latest check of each repository on each kind of build: whether its build and tests passed; lint, once a repository was at zero findings.",
                     [repository, kind, state]
                 ) { arguments throws(Refusal) in
                     .checks(

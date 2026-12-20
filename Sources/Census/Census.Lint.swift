@@ -34,3 +34,12 @@ extension Census {
         }
     }
 }
+
+extension Census.Lint {
+    public static func named(_ counts: [Census.Lint]) -> String {
+        let found = counts.filter { $0.findings > 0 }
+        let total = found.reduce(0) { $0 + Int(clamping: $1.findings) }
+        let tools = found.map { "\($0.tool) \(Int(clamping: $0.findings))" }.joined(separator: ", ")
+        return "\(total) findings (\(tools))"
+    }
+}
