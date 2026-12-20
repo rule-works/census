@@ -29,13 +29,27 @@
                             findings.filter { Census.Package.lies($0.package, in: repository) }
                         } ?? findings
                     let signals = input.run == nil ? try await Self.signals(on: database, of: input.repository, hiding: hidden) : []
-                    if let repository = input.repository, shown.isEmpty, signals.isEmpty,
-                        try await !Self.holds(repository, on: database, in: input.run),
-                        try await Self.placements(on: database, owner: nil, repository: repository, hiding: hidden, showing: visibilities).isEmpty
-                    {
+                    var worklist = Census.Worklist(shown, signals: signals, depths: depths)
+                    guard let repository = input.repository else { return worklist }
+                    let placed = try await Self.placements(on: database, owner: nil, repository: repository, hiding: hidden, showing: visibilities)
+                    if shown.isEmpty, signals.isEmpty, try await !Self.holds(repository, on: database, in: input.run), placed.isEmpty {
                         throw .notFound
                     }
-                    return Census.Worklist(shown, signals: signals, depths: depths)
+                    let held = try await Self.shown(on: database, hiding: hidden)
+                    do throws(ISO.`9075`.Error) {
+                        let store = Census.Store(database)
+                        worklist.checks = try await store.checks(repository: repository, kind: nil, state: nil)
+                            .filter { held.contains($0.repository.underlying.lowercased()) }
+                        worklist.lint = try await store.lint(repository: repository, tool: nil)
+                            .filter { held.contains($0.repository.underlying.lowercased()) }
+                    } catch {
+                        throw .unreadable
+                    }
+                    if let first = placed.first {
+                        let catalogue = try await Self.catalogue(on: database, hiding: hidden)
+                        worklist.placement = first.at(depth: catalogue.entry(of: .init(first.repository.description))?.depth)
+                    }
+                    return worklist
                 },
                 findings: { input throws(Census.Absence) in
                     let hidden = try await Self.hidden(on: database, showing: visibilities)

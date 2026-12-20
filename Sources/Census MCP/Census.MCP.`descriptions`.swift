@@ -1,0 +1,194 @@
+#if MCP
+    public import Census
+    import Interface
+    public import MCP
+    public import MCP_Interface
+
+    extension Census.MCP {
+        public static let descriptions: [MCP.Server.Tool.Description] = [
+            describe(
+                Census.Pages.Worklist.self,
+                [run, repository],
+                "What there is to do in the fleet: each finding with the action of its rule, by package. For one repository also its latest checks, its lint counts and its row of the inventory."
+            ),
+            describe(Census.Pages.Findings.self, [run, ("rule", "One rule; every rule when not given. One of: \(cases(Census.Rule.self)).")], "What the fleet rules find, rule by rule."),
+            describe(
+                Census.Pages.Catalogue.self,
+                [
+                    ("stated", "One class; every class when not given. One of: \(Census.Repository.Class.libraries.map(\.description).joined(separator: ", "))."),
+                    ("name", "Text a library's name holds; every library when not given."),
+                ],
+                "The fleet's libraries, by class: each with its class, its depth (0 when it depends on no package of the fleet, otherwise one more than its deepest dependency), the products it vends, the libraries it takes and those that take it."
+            ),
+            describe(
+                Census.Pages.Entry.self,
+                [("repository", "The library, as owner/name.")],
+                "One library of the catalogue: its class, its depth, the products it vends, the libraries it takes and those that take it."
+            ),
+            describe(
+                Census.Pages.Status.self,
+                [],
+                "How the catalogue's libraries stand at their latest checks, platform by platform (excepted counted with those of them no exception with an open issue excepts, empty and offplatform apart), every exception with its issue, and how many items the work list holds."
+            ),
+            describe(Census.Pages.Runs.self, [], "The runs stored, oldest first."),
+            describe(
+                Census.Pages.Checks.self,
+                [repository, kind, ("state", "Only the repositories whose latest check is in this state; every state when not given. One of: \(cases(Census.Check.State.self)).")],
+                "The latest check of each repository on each kind of build: whether its build and tests passed; lint, once a repository was at zero findings."
+            ),
+            describe(Census.Pages.Lint.self, [repository, tool], "The latest count of each lint tool's findings in each repository."),
+            describe(
+                Census.Pages.Rules.self,
+                [repository, tool, ("rule", "One lint rule as its tool names it, such as forwarder; with it, each repository that holds it.")],
+                "The latest lint counts by rule: the fleet's totals of each tool, rule and severity, and the counts of one repository or of one rule."
+            ),
+            describe(
+                Census.Pages.Sweeps.self,
+                [kind, ("sweep", "One sweep's number: that sweep with its jobs and lint totals."), limit],
+                "The sweeps kept, newest first, and the size of census's database; one sweep with its jobs, their times and its lint totals."
+            ),
+            describe(
+                Census.Pages.Plans.self,
+                [],
+                "The plans of the sweeps that run now, started in the last 8 hours, newest first: each with its kind, its run, when it started, and each part with its repositories."
+            ),
+            describe(
+                Census.Pages.Results.self,
+                [needed, kind, limit],
+                "Every result of one repository in the newest 10 sweeps of each kind, and its latest result of each kind, newest first: state, reason, tests and test seconds."
+            ),
+            describe(
+                Census.Pages.Counts.self,
+                [repository],
+                "The latest allocation count of each repository: each public call counted with its count, what it expects and whether it held, and each declaration not counted with its reason. With it the hop count, and the hidden-dependency count: how many functions read state no parameter gives them, by kind; for one repository also each function where a hidden dependency comes in, with its kinds and lines."
+            ),
+            describe(
+                Census.Pages.Ready.self,
+                [repository],
+                "Whether each repository is ready for its tag at the head the census read last, what is missing (lint findings, platform checks, validate and allocations; an excepted check without an exception whose issue is open), and its exceptions with their issues."
+            ),
+            describe(
+                Census.Pages.Harness.self,
+                [repository, ("tool", "One tool of the harness: fix, rename or retire; every tool when not given.")],
+                "The latest result of the harness in each repository for each tool: whether its change was kept, why, and the findings before and after."
+            ),
+            describe(
+                Census.Pages.Loosenings.self,
+                [repository],
+                "The test expectations that commits removed or loosened, as the sweeps found them, newest first and at most 100: each with its repository, commit, file, line and kind (expectation, test, suite, disabled, known issue, tolerance, reference), the test, and whether the commit's message names the test or its file."
+            ),
+            describe(
+                Census.Pages.Traits.self,
+                [run, needed],
+                "What each manifest of one repository asks of each dependency, and what it has to: the traits it names, the traits behind each product it takes, and the traits it names without need."
+            ),
+            describe(
+                Census.Pages.Burden.self,
+                [run, repository],
+                "What a library makes its users resolve and build that they do not use, from the manifests of the run as SwiftPM resolves them: per dependency the library's targets and products that take it and the traits behind which every one takes it (none: unconditional); per user the products it takes, the library's traits it has on, the library's dependencies it builds, those it resolves and does not build (unbuilt), every package it resolves only because of those (resolved), and the dependencies a trait it does not enable keeps away (kept). With a repository, its libraries; without, every library some user resolves a package of for nothing or is kept from one."
+            ),
+            describe(
+                Census.Pages.Symbols.self,
+                [needed],
+                "The public interface of one repository, read from the symbol graph the compiler writes for its own modules at the head given: per module, every public declaration with its kind, its name, its signature and its conformances (each with the conditions under which it holds), and the whole as text. It is the interface on the platform it was read on; code only another platform compiles is not in it."
+            ),
+            describe(
+                Census.Pages.Declarations.self,
+                [
+                    ("words", "One or more words, separated by spaces, such as \"bearer token\"."),
+                    ("limit", "At most this many declarations; 50 when not given."),
+                ],
+                "The public declarations of the fleet whose name or signature holds every word given, case ignored: each with its repository, module, kind, name and signature, and the repository's class and depth. The lowest package comes first. At most limit of them (50 when not given); left counts the rest. Ask it before you write a function, to find one the fleet already has."
+            ),
+            describe(
+                Census.Pages.Coverage.self,
+                [needed],
+                "Which functions of one repository's library targets its tests executed, at the head last read: per function its target, file, line and run count, each public declaration absent on the platform it was read on, the lines executed, whether the tests passed, and the state (green, red or excepted) that stands beside the check of kind coverage. From rule codes coverage --json."
+            ),
+            describe(
+                Census.Pages.Conformances.self,
+                [needed],
+                "Whether Sendable, Equatable and Hashable hold for each public struct and enum of one repository, as another module sees them, at the head last read: each answer declared, inferred, missing, absent or unknown, with its finding (possible and missing, declared and inferred) and the state (green, red or excepted) that stands beside the check of kind conformances. From rule codes conformances --json."
+            ),
+            describe(
+                Census.Pages.Unused.self,
+                [needed],
+                "The public names of one repository's library targets and which other repositories of the fleet use each, at the head last read: per symbol its module, kind and word, and the dependents whose sources or tests spell it. A name no dependent spells is unused. A report: it gates nothing. From rule codes unused --json."
+            ),
+            describe(
+                Census.Pages.Days.self,
+                [needed, kind],
+                "The daily summaries of one repository over the last 90 days, newest first: sweeps, green, red, median and longest test seconds."
+            ),
+            describe(
+                Census.Pages.Thinning.self,
+                [run, repository],
+                "Top-layer thinning opportunities: top-heavy downstream repositories (leaves, hosts, instances) and low-level framework or low-depth library modules imported repeatedly across downstream repositories."
+            ),
+            describe(
+                Census.Pages.Shapes.self,
+                [run, ("repository", "owner/name: only the groups this repository has a type in; every group when not given.")],
+                "Groups of public types of different repositories with the same shape under different names: structs whose stored properties have the same types in the same order (two or more, the type's own generic parameters by position), and enums with the same case names. Largest group first. A question, never a verdict. `unread` lists the repositories not yet read for their shapes."
+            ),
+            describe(
+                Census.Pages.Locks.self,
+                [run, ("repository", "owner/name: only the locks of this repository; every lock when not given.")],
+                "Every stored lock of the fleet as the latest read found it, in sources and in tests: repository, enclosing type, property name, lock type, file and line, and the reason written at its declaration (`// REASON:`) where there is one. A lock is a stored property, also a static or global one, of type Lock, Lock.Spin, Mutex, Async.Mutex, Kernel.Thread.Mutex, Kernel.Thread.Condition, Synchronizer.Blocking and its forms, Thread.Executor.Wait.Condvar, Async.Semaphore made with capacity 1, or a Foundation, Dispatch or OS lock. A list, never a verdict and never a finding. `unread` lists the repositories not yet read for their locks."
+            ),
+            describe(
+                Census.Pages.Namesakes.self,
+                [run, ("atom", "owner/name of one atom; every atom when not given.")],
+                "Each public nested type whose last name has the concept of an atom that its package does not take, by atom: where an atom may be reused. A question, never a verdict: X.Y may stand beside Y where they differ in meaning."
+            ),
+            describe(
+                Census.Pages.Settled.self,
+                [run, ("repository", "owner/name: only this repository's types; every library's when not given.")],
+                "Each public struct or enum with cases of a library that is not @frozen and kept its layout (stored properties, or cases) over \(Census.Settled.heads) heads of its repository or more, most heads first, with its layout. A question whether to freeze it, never a verdict. A type with a `// UNFROZEN:` comment before it is meant to change and is not listed."
+            ),
+            describe(
+                Census.Pages.Roles.self,
+                [
+                    run,
+                    (
+                        "role",
+                        "Words of the role asked, such as lock, json or typed statements: only the libraries whose name or description holds every word, the one named so first; every library when not given."
+                    ),
+                ],
+                "Which package plays a role: each library of the fleet by name, with its class, what it is for (its description), and every other repository that declares a public top-level type of its name. A role has one holder: code reaches the role through that package. `others` is a question, never a verdict."
+            ),
+            describe(
+                Census.Pages.Placement.self,
+                [
+                    ("owner", "One organization or account; every owner when not given."),
+                    ("repository", "owner/name of one repository; every repository when not given."),
+                ],
+                "census's inventory of each repository, by owner and then by name, the one place a repository's data is kept: its repository (owner/name), visibility, whether it is archived, its description, its depth in the latest run when it is a library the run places, and under statement what is stated of it: class, readme (its README's family), platforms, embeddedTarget, a fork's upstream and the version it matches (matches), its upstream's newest version (latest), how many tests of its upstream its latest test run ran and passed (proof), the accepted differences its README lists, a fork's tags on its upstream's history (tagged), the organization it belongs in, the layer of a platform package, how its CI runs (ci), its role, its exceptions and its former names."
+            ),
+        ]
+
+        static let run = ("run", "The run asked; the latest when not given.")
+        static let repository = ("repository", "owner/name of one repository; every repository when not given.")
+        static let needed = ("repository", "owner/name of the repository.")
+        static let limit = ("limit", "At most this many newest rows (for results: of each kind); every row when not given.")
+        static var kind: (Swift.String, Swift.String) { ("kind", "One kind of build; every kind when not given. One of: \(cases(Census.Check.Kind.self)).") }
+        static var tool: (Swift.String, Swift.String) { ("tool", "One lint tool; every tool when not given. One of: \(cases(Census.Lint.Tool.self)).") }
+
+        static func cases<Word: Swift.CaseIterable & Swift.CustomStringConvertible>(_ word: Word.Type) -> Swift.String {
+            Word.allCases.map(\.description).joined(separator: ", ")
+        }
+
+        static func describe<Operation: Interface::Interface.Operation.Declared>(
+            _ operation: Operation.Type,
+            _ members: [(Swift.String, Swift.String)],
+            _ text: Swift.String
+        ) -> MCP.Server.Tool.Description {
+            MCP.Server.Tool.Description(
+                operation,
+                prefix: "census",
+                environment: .unmodified,
+                members: Swift.Dictionary(members, uniquingKeysWith: { first, _ in first }),
+                text
+            )
+        }
+    }
+#endif

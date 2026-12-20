@@ -67,7 +67,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/html", branch: "main", traits: ["CSS", "SVG", "Site"]),
         .package(url: "https://github.com/rule-codes/ietf-rfc-5646", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-639", branch: "main"),
-        .package(url: "https://github.com/rule-codes/mcp", branch: "main"),
+        .package(url: "https://github.com/rule-codes/mcp", branch: "main", traits: ["Interface"]),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3339", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-9110", branch: "main"),
@@ -308,6 +308,8 @@ let package = Package(
                 .target(name: "Census Inventory"),
                 .product(name: "JSON", package: "json", condition: .when(traits: ["MCP"])),
                 .product(name: "MCP", package: "mcp", condition: .when(traits: ["MCP"])),
+                .product(name: "MCP Interface", package: "mcp", condition: .when(traits: ["MCP"])),
+                .product(name: "Interface", package: "interface", condition: .when(traits: ["MCP"])),
                 .product(name: "Tagged", package: "tagged", condition: .when(traits: ["MCP"])),
             ]
         ),

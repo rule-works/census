@@ -329,8 +329,8 @@
             #expect(try await refresh.covered(Self.report("stack/alpha", Self.generatedCoverage)) == 4)
             let coverage = try #require(try await Census.Store(database).coverage(repository: "stack/alpha"))
             #expect((coverage.executed, coverage.never, coverage.generated) == (1, 1, 2))
-            #expect(JSON(coverage)["skipped as generated"] == .number(2))
-            #expect(JSON(coverage)["functions"] == .number(2))
+            #expect(coverage.generated == 2)
+            #expect(coverage.executed + coverage.never == 2)
         }
 
         @Test func `a coverage record is kept as the repository's coverage`() async throws {
@@ -343,7 +343,7 @@
             #expect(coverage.functions.map(\.state) == [.executed, .never, .absent])
             #expect(coverage.functions.map(\.name) == ["Alpha.run()", "Alpha.stop()", "Alpha.metal"])
             #expect((coverage.lines.total, coverage.lines.executed, coverage.passed) == (12, 8, true))
-            #expect(JSON(coverage)["never executed"] == .number(1))
+            #expect(coverage.never == 1)
             #expect(try await refresh.covered(Self.report("stack/private", Self.coverage)) == 3)
             await #expect(throws: Census.Refresh.Failure.self) { try await refresh.covered(Self.report("stack/alpha", "")) }
         }

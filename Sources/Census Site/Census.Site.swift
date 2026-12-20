@@ -60,7 +60,7 @@
                 worklist: { application in
                     let worklist = try await application.run(on: pages)
                     guard let repository = application.input.repository else {
-                        if json { return Self.copy(JSON(worklist)) }
+                        if json { return Self.copy(worklist.json) }
                         return Self.page(
                             in: setting,
                             words: words,
@@ -69,10 +69,10 @@
                             content: Census.HTML.Worklist(worklist, words: words)
                         )
                     }
-                    let checks = try await pages.checks(repository: repository, kind: nil, state: nil)
-                    let lint = try await pages.lint(repository: repository, tool: nil)
-                    let placement = try await Census.Pages.placed(repository, in: pages)
-                    if json { return Self.copy(JSON(worklist, checks: checks, lint: lint, placement: placement)) }
+                    if json { return Self.copy(worklist.json) }
+                    let checks = worklist.checks ?? []
+                    let lint = worklist.lint ?? []
+                    let placement = worklist.placement
                     return Self.page(
                         in: setting,
                         words: words,
@@ -83,7 +83,7 @@
                 },
                 findings: { application in
                     let findings = try await application.run(on: pages)
-                    if json { return Self.copy(JSON(findings: findings)) }
+                    if json { return Self.copy(findings.json) }
                     return Self.page(
                         in: setting,
                         words: words,
@@ -94,13 +94,13 @@
                 },
                 runs: { application in
                     let runs = try await application.run(on: pages)
-                    if json { return Self.copy(JSON(runs: runs)) }
+                    if json { return Self.copy(runs.json) }
                     return Self.page(in: setting, words: words, title: words.runs, copy: asked.copy, content: Census.HTML.Runs(runs, words: words))
                 },
                 checks: { application in
                     let checks = try await application.run(on: pages)
                     let input = application.input
-                    if json { return Self.copy(JSON(checks: checks)) }
+                    if json { return Self.copy(checks.json) }
                     return Self.page(
                         in: setting,
                         words: words,
@@ -112,7 +112,7 @@
                 lint: { application in
                     let lint = try await application.run(on: pages)
                     let input = application.input
-                    if json { return Self.copy(JSON(lint: lint)) }
+                    if json { return Self.copy(lint.json) }
                     return Self.page(
                         in: setting,
                         words: words,
@@ -124,7 +124,7 @@
                 rules: { application in
                     let rules = try await application.run(on: pages)
                     let input = application.input
-                    if json { return Self.copy(JSON(rules: rules)) }
+                    if json { return Self.copy(rules.json) }
                     return Self.page(
                         in: setting,
                         words: words,
@@ -136,7 +136,7 @@
                 sweeps: { application in
                     let sweeps = try await application.run(on: pages)
                     let input = application.input
-                    if json { return Self.copy(JSON(sweeps: sweeps)) }
+                    if json { return Self.copy(sweeps.json) }
                     return Self.page(
                         in: setting,
                         words: words,
@@ -146,12 +146,12 @@
                     )
                 },
                 plans: { application in
-                    Self.copy(JSON(plans: try await application.run(on: pages)))
+                    Self.copy(try await application.run(on: pages).json)
                 },
                 harness: { application in
                     let harness = try await application.run(on: pages)
                     let input = application.input
-                    if json { return Self.copy(JSON(harness: harness)) }
+                    if json { return Self.copy(harness.json) }
                     return Self.page(
                         in: setting,
                         words: words,
@@ -163,7 +163,7 @@
                 loosenings: { application in
                     let loosenings = try await application.run(on: pages)
                     let input = application.input
-                    if json { return Self.copy(JSON(loosenings: loosenings)) }
+                    if json { return Self.copy(loosenings.json) }
                     return Self.page(
                         in: setting,
                         words: words,
@@ -175,7 +175,7 @@
                 traits: { application in
                     let traits = try await application.run(on: pages)
                     let input = application.input
-                    if json { return Self.copy(JSON(traits: traits)) }
+                    if json { return Self.copy(traits.json) }
                     return Self.page(
                         in: setting,
                         words: words,
@@ -187,7 +187,7 @@
                 burden: { application in
                     let burdens = try await application.run(on: pages)
                     let input = application.input
-                    if json { return Self.copy(JSON(burdens: burdens)) }
+                    if json { return Self.copy(burdens.json) }
                     return Self.page(
                         in: setting,
                         words: words,
@@ -199,7 +199,7 @@
                 counts: { application in
                     let allocations = try await application.run(on: pages)
                     let input = application.input
-                    if json { return Self.copy(JSON(allocations: allocations)) }
+                    if json { return Self.copy(allocations.json) }
                     return Self.page(
                         in: setting,
                         words: words,
@@ -211,7 +211,7 @@
                 ready: { application in
                     let ready = try await application.run(on: pages)
                     let input = application.input
-                    if json { return Self.copy(JSON(ready: ready)) }
+                    if json { return Self.copy(ready.json) }
                     return Self.page(
                         in: setting,
                         words: words,
@@ -223,7 +223,7 @@
                 results: { application in
                     let results = try await application.run(on: pages)
                     let input = application.input
-                    if json { return Self.copy(JSON(results: results)) }
+                    if json { return Self.copy(results.json) }
                     return Self.page(
                         in: setting,
                         words: words,
@@ -235,7 +235,7 @@
                 days: { application in
                     let days = try await application.run(on: pages)
                     let input = application.input
-                    if json { return Self.copy(JSON(days: days)) }
+                    if json { return Self.copy(days.json) }
                     return Self.page(
                         in: setting,
                         words: words,
@@ -273,7 +273,7 @@
                         )
                     }
                     let shown = asked.platform.map { catalogue.filtered(platform: $0) } ?? catalogue
-                    if json { return Self.copy(JSON(catalogue: shown)) }
+                    if json { return Self.copy(shown.json) }
                     let whole = input.stated == nil && input.name == nil ? catalogue : try await pages.catalogue(stated: nil, name: nil)
                     return Self.page(
                         in: setting,
@@ -295,7 +295,7 @@
                 },
                 entry: { application in
                     let entry = try await application.run(on: pages)
-                    if json { return Self.copy(JSON(entry, licence: licence)) }
+                    if json { return Self.copy(entry.json) }
                     let checks = try await pages.checks(repository: entry.repository, kind: nil, state: nil)
                     let lint = try await pages.lint(repository: entry.repository, tool: nil)
                     let placement = try await Census.Pages.placed(entry.repository, in: pages)
@@ -310,7 +310,7 @@
                 },
                 status: { application in
                     let status = try await application.run(on: pages)
-                    if json { return Self.copy(JSON(status: status)) }
+                    if json { return Self.copy(status.json) }
                     let catalogue = try await pages.catalogue(stated: nil, name: nil)
                     return Self.page(
                         in: setting,
@@ -336,7 +336,7 @@
                 thinning: { application in
                     let thinning = try await application.run(on: pages)
                     let input = application.input
-                    if json { return Self.copy(JSON(thinning: thinning)) }
+                    if json { return Self.copy(thinning.json) }
                     return Self.page(
                         in: setting,
                         words: words,
@@ -348,7 +348,7 @@
                 shapes: { application in
                     let shapes = try await application.run(on: pages)
                     let input = application.input
-                    if json { return Self.copy(JSON(shapes: shapes)) }
+                    if json { return Self.copy(shapes.json) }
                     return Self.page(
                         in: setting,
                         words: words,
@@ -360,7 +360,7 @@
                 locks: { application in
                     let locks = try await application.run(on: pages)
                     let input = application.input
-                    if json { return Self.copy(JSON(locks: locks)) }
+                    if json { return Self.copy(locks.json) }
                     return Self.page(
                         in: setting,
                         words: words,
@@ -372,7 +372,7 @@
                 namesakes: { application in
                     let namesakes = try await application.run(on: pages)
                     let input = application.input
-                    if json { return Self.copy(JSON(namesakes: namesakes)) }
+                    if json { return Self.copy(namesakes.json) }
                     return Self.page(
                         in: setting,
                         words: words,
@@ -384,7 +384,7 @@
                 settled: { application in
                     let settled = try await application.run(on: pages)
                     let input = application.input
-                    if json { return Self.copy(JSON(settled: settled)) }
+                    if json { return Self.copy(settled.json) }
                     return Self.page(
                         in: setting,
                         words: words,
@@ -407,7 +407,7 @@
                 },
                 symbols: { application in
                     let interface = try await application.run(on: pages)
-                    if json { return Self.copy(JSON(interface)) }
+                    if json { return Self.copy(interface.json) }
                     return Self.page(
                         in: setting,
                         words: words,
@@ -418,7 +418,7 @@
                 },
                 declarations: { application in
                     let matches = try await application.run(on: pages)
-                    if json { return Self.copy(JSON(matches)) }
+                    if json { return Self.copy(matches.json) }
                     return Self.page(
                         in: setting,
                         words: words,
@@ -429,7 +429,7 @@
                 },
                 coverage: { application in
                     let held = try await application.run(on: pages)
-                    if json { return Self.copy(JSON(held)) }
+                    if json { return Self.copy(held.json) }
                     return Self.page(
                         in: setting,
                         words: words,
@@ -440,7 +440,7 @@
                 },
                 conformances: { application in
                     let held = try await application.run(on: pages)
-                    if json { return Self.copy(JSON(held)) }
+                    if json { return Self.copy(held.json) }
                     return Self.page(
                         in: setting,
                         words: words,
@@ -451,7 +451,7 @@
                 },
                 unused: { application in
                     let held = try await application.run(on: pages)
-                    if json { return Self.copy(JSON(held)) }
+                    if json { return Self.copy(held.json) }
                     return Self.page(
                         in: setting,
                         words: words,

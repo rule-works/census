@@ -5,3 +5,12 @@ extension Census {
         case unreachable
     }
 }
+
+extension Census.Absence: Swift.CustomStringConvertible {
+    public var description: Swift.String {
+        switch self {
+        case .notFound: "not held by the census"
+        case .unreadable, .unreachable: "the census could not be read just now; try again"
+        }
+    }
+}

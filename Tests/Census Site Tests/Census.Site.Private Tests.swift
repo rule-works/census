@@ -209,13 +209,12 @@
                 let signed = Census.Pages(database, showing: [.public, .private, .internal])
                 let checks = try await signed.checks(repository: Self.closed, kind: nil, state: nil)
                 #expect(checks.map(\.state) == [.red])
-                let call = Census.Pages.Call.checks(.init(repository: Self.closed, kind: nil, state: nil))
-                #expect(try await Census.MCP.answer(call, from: signed) == JSON(checks: checks))
-                let server = Census.MCP.server(signed, version: "invented")
-                let tool = try #require(server.tools.first { $0.definition.name == "census_checks" })
-                let result = String(describing: await tool.call(.object([("repository", .string(Self.closed.underlying))])))
+                let asked: [(String, JSON)] = [("repository", .string(Self.closed.underlying))]
+                let result = try await `Census.Site Tests`.tool("census_checks", asked, of: signed)
+                #expect(result == checks.json.serialize())
                 #expect(result.contains(Self.name) && result.contains("red"))
-                await #expect(throws: Census.Absence.notFound) { try await Census.MCP.answer(call, from: Census.Pages(database)) }
+                let shown = try await `Census.Site Tests`.tool("census_checks", asked, of: Census.Pages(database))
+                #expect(shown.contains("not held by the census"))
             }
         }
     }

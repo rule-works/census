@@ -4,12 +4,19 @@ import JSON_Tagged
 public import Tagged
 
 extension Census {
-    @Coded
+    // UNFROZEN: The work list of the fleet or of one repository; gains a field for each new part of a repository's standing.
+    @Coded(nulls: .omitted)
     public struct Worklist: Hashable, Sendable {
         public let items: [Item]
+        public var checks: [Census.Check]?
+        public var lint: [Census.Lint]?
+        public var placement: Census.Placement?
 
-        public init(items: [Item]) {
+        public init(items: [Item], checks: [Census.Check]? = nil, lint: [Census.Lint]? = nil, placement: Census.Placement? = nil) {
             self.items = items
+            self.checks = checks
+            self.lint = lint
+            self.placement = placement
         }
     }
 }

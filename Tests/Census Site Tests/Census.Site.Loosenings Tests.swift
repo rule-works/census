@@ -49,15 +49,14 @@
                 #expect(sweep.loosenings.map(\.repository) == ["stack/alpha"])
                 _ = try await store.record(sweep)
 
-                let server = Census.MCP.server(Census.Pages(database), version: "invented")
-                let tool = try #require(server.tools.first { $0.definition.name == "census_loosenings" })
-                let answer = try await Census.MCP.answer(.loosenings(.init(repository: nil)), from: Census.Pages(database))
-                let listed = answer["loosenings"].array ?? []
+                let pages = Census.Pages(database)
+                let listed = try await pages.loosenings(repository: nil)
                 #expect(listed.count == 1)
-                #expect(String(listed.first?["repository"] ?? .null) == "stack/alpha")
-                #expect(String(listed.first?["commit"] ?? .null) == commit)
-                #expect(listed.first?["named"] == .bool(false))
-                let result = String(describing: await tool.call(.object([])))
+                #expect(listed.first?.repository == "stack/alpha")
+                #expect(listed.first.map { "\($0.commit)" } == commit)
+                #expect(listed.first?.named == false)
+                let result = try await `Census.Site Tests`.tool("census_loosenings", of: pages)
+                #expect(result == listed.json.serialize())
                 #expect(result.contains(commit))
             }
         }
