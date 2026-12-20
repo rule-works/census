@@ -5,11 +5,8 @@ import JSON
 import Tagged
 
 extension Census.Server.CLI {
-    /// `census worklist`: what there is to do in one run, as a view over what the rules find in it and, for the latest
-    /// run, what the sweeps' results signal.
     public struct Worklist: Swift.Sendable, Command::Command.`Protocol` {
         public var database: Swift.String
-        /// The run asked; 0 asks the latest.
         public var run: Swift.Int
 
         public init(database: Swift.String = "", run: Swift.Int = 0) {
@@ -73,15 +70,13 @@ extension Census.Server.CLI.Worklist {
                 throw error
             }
             await session.close()
-            for item in worklist.items { print(JSON(item).serialize()) }
+            for item in worklist.items { print(Self.line(item).serialize()) }
             for line in Self.summary(of: worklist, findings: findings, kinds: kinds) { Census.Server.CLI.say(line) }
         } catch {
             throw Census.Server.CLI.failure(error)
         }
     }
 
-    /// What standard error says of a work list: a line per rule that found something, where the kinds stand, and the
-    /// total.
     public static func summary(of worklist: Census.Worklist, findings: [Census.Finding], kinds: [Census.Kind]) -> [Swift.String] {
         var lines = Census.Rule.allCases
             .map { Census.Finding.Count(of: $0, in: findings) }
@@ -89,11 +84,27 @@ extension Census.Server.CLI.Worklist {
             .map(\.description)
         if !kinds.isEmpty {
             let standings = Census.Kind.Standing.allCases
-                .map { standing in "\(kinds.count { $0.standing == standing }) \(standing.rawValue)" }
+                .map { standing in "\(kinds.count { $0.standing == standing }) \(standing)" }
                 .joined(separator: ", ")
             lines.append("kinds: \(kinds.count) packages: \(standings)")
         }
         lines.append("\(worklist.items.count) items in \(Swift.Set(worklist.items.map(\.package)).count) packages")
         return lines
+    }
+}
+
+extension Census.Server.CLI.Worklist {
+    static func line(_ item: Census.Worklist.Item) -> JSON {
+        let source: (Swift.String, JSON) =
+            switch item.source {
+            case .rule(let rule): ("rule", rule.json)
+            case .signal(let signal): ("signal", signal.json)
+            }
+        return .object([
+            source,
+            ("package", .string(item.package.underlying)),
+            ("action", .string(item.action)),
+            ("detail", .string(item.detail)),
+        ])
     }
 }

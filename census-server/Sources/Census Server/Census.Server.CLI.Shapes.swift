@@ -68,7 +68,7 @@ extension Census.Server.CLI.Shapes {
             }
             await session.close()
             let report = rows.report(hiding: { _ in false })
-            for shape in report.shapes { print(JSON(shape).serialize()) }
+            for shape in report.shapes { print(shape.json.serialize()) }
             Census.Server.CLI.say("\(report.shapes.count) shapes; \(report.unread.count) repositories not read for their shapes")
         } catch {
             throw Census.Server.CLI.failure(error)

@@ -66,7 +66,7 @@ extension Census.Server.CLI.Burden {
                 throw error
             }
             await session.close()
-            for burden in burdens { print(JSON(burdens: [burden]).serialize()) }
+            for burden in burdens { print([burden].json.serialize()) }
         } catch {
             throw Census.Server.CLI.failure(error)
         }

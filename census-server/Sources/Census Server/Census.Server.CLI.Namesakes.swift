@@ -68,7 +68,7 @@ extension Census.Server.CLI.Namesakes {
                 throw error
             }
             await session.close()
-            for namesake in namesakes { print(JSON(namesake).serialize()) }
+            for namesake in namesakes { print(namesake.json.serialize()) }
             Census.Server.CLI.say(Self.summary(of: namesakes))
         } catch {
             throw Census.Server.CLI.failure(error)

@@ -4,7 +4,6 @@ public import Command
 import JSON
 
 extension Census.Server.CLI {
-    /// `census runs`: print the runs stored, oldest first.
     public struct Runs: Swift.Sendable, Command::Command.`Protocol` {
         public var database: Swift.String
 
@@ -48,7 +47,7 @@ extension Census.Server.CLI.Runs {
                 throw error
             }
             await session.close()
-            for run in runs { print(JSON(run).serialize()) }
+            for run in runs { print(run.json.serialize()) }
         } catch {
             throw Census.Server.CLI.failure(error)
         }

@@ -5,10 +5,8 @@ import JSON
 import Tagged
 
 extension Census.Server.CLI {
-    /// `census kinds`: the kind packages of one run, and where each stands.
     public struct Kinds: Swift.Sendable, Command::Command.`Protocol` {
         public var database: Swift.String
-        /// The run asked; 0 asks the latest.
         public var run: Swift.Int
 
         public init(database: Swift.String = "", run: Swift.Int = 0) {
@@ -69,9 +67,21 @@ extension Census.Server.CLI.Kinds {
                 throw error
             }
             await session.close()
-            for kind in kinds { print(JSON(kind).serialize()) }
+            for kind in kinds { print(Self.line(kind).serialize()) }
         } catch {
             throw Census.Server.CLI.failure(error)
         }
+    }
+}
+
+extension Census.Server.CLI.Kinds {
+    static func line(_ kind: Census.Kind) -> JSON {
+        var fields: [(Swift.String, JSON)] = [
+            ("package", .string(kind.package.underlying)),
+            ("parent", .string(kind.parent.underlying)),
+            ("standing", .string("\(kind.standing)")),
+        ]
+        if let round = kind.round { fields.append(("round", .number(Int(clamping: round)))) }
+        return .object(fields)
     }
 }

@@ -5,12 +5,9 @@ import JSON
 import Tagged
 
 extension Census.Server.CLI {
-    /// `census findings`: what the fleet rules find in one run.
     public struct Findings: Swift.Sendable, Command::Command.`Protocol` {
         public var database: Swift.String
-        /// The run asked; 0 asks the latest.
         public var run: Swift.Int
-        /// The rules asked; none asks them all.
         public var rules: [Census.Rule]
 
         public init(database: Swift.String = "", run: Swift.Int = 0, rules: [Census.Rule] = []) {
@@ -85,7 +82,7 @@ extension Census.Server.CLI.Findings {
                 throw error
             }
             await session.close()
-            for finding in findings { print(JSON(finding).serialize()) }
+            for finding in findings { print(finding.json.serialize()) }
             for rule in asked { Census.Server.CLI.say("\(Census.Finding.Count(of: rule, in: findings))") }
         } catch {
             throw Census.Server.CLI.failure(error)
