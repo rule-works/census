@@ -1,5 +1,6 @@
 public import Census
 import Environment
+import IETF_RFC_3986
 public import Path
 public import PostgreSQL
 
@@ -30,7 +31,13 @@ extension Census.Server.Database {
         }
         var configuration: PostgreSQL.Configuration
         do throws(PostgreSQL.Configuration.Error) {
-            configuration = try PostgreSQL.Configuration(url: text)
+            let uri: IETF.RFC.`3986`.URI
+            do {
+                uri = try IETF.RFC.`3986`.URI(text)
+            } catch {
+                throw .invalidURI(error)
+            }
+            configuration = try PostgreSQL.Configuration(uri)
         } catch {
             throw .configuration("\(error)")
         }

@@ -14,6 +14,7 @@ import GitHub
 import HTTP
 import HTTP_Router
 import HTTP_Router_Interface
+import IETF_RFC_3986
 import IETF_RFC_9110
 import ISO_9075_Call_Level_Interface
 import ISO_9945_Kernel_Identity
@@ -39,7 +40,7 @@ import Time
 
     @Test func `a URL without a host names the socket of the server on this machine, as the user the process runs as`() throws {
         let account = try #require(try ISO.`9945`.Kernel.User.Database.find(uid: ISO.`9945`.Kernel.User.Effective.id())?.name)
-        let expected = PostgreSQL.Configuration(host: PostgreSQL.Configuration.defaultSocketDirectory, user: account, database: "census")
+        let expected = PostgreSQL.Configuration(host: .socket(PostgreSQL.Configuration.defaultSocketDirectory), user: account, database: "census")
         #expect(try Census.Server.Database("postgres:///census", password: nil) == .postgreSQL(expected))
         #expect(expected.socket == "\(PostgreSQL.Configuration.defaultSocketDirectory)/.s.PGSQL.5432")
     }
