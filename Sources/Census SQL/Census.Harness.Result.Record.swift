@@ -66,7 +66,7 @@
         public static func upsertion(_ rows: [Self]) -> SQL::SQL.Insert<Self, ()> {
             Self.insert(
                 values: { rows },
-                onConflict: { ($0.repository, $0.tool) },
+                existing: { ($0.repository, $0.tool) },
                 where: { _ in return [] },
                 doUpdate: { row, excluded in
                     row.head = excluded.head

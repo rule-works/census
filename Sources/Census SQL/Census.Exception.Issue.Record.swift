@@ -24,7 +24,7 @@
         public static func upsertion(_ rows: [Self]) -> SQL::SQL.Insert<Self, ()> {
             Self.insert(
                 values: { rows },
-                onConflict: { $0.issue },
+                existing: { $0.issue },
                 where: { _ in return [] },
                 doUpdate: { row, excluded in
                     row.state = excluded.state

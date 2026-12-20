@@ -99,7 +99,7 @@
         public static func upsertion(_ rows: [Self]) -> SQL::SQL.Insert<Self, ()> {
             Self.insert(
                 values: { rows },
-                onConflict: { ($0.repository, $0.sweep) },
+                existing: { ($0.repository, $0.sweep) },
                 doUpdate: { row, excluded in
                     row.head = excluded.head
                     row.state = excluded.state

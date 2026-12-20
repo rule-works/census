@@ -67,7 +67,7 @@
                             }
                     }
                 },
-                onConflict: { ($0.repository, $0.kind, $0.day) },
+                existing: { ($0.repository, $0.kind, $0.day) },
                 doUpdate: { row, excluded in
                     row.sweeps = excluded.sweeps
                     row.green = excluded.green

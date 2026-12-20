@@ -81,7 +81,7 @@
             let verdicts = Census.Check.State.allCases.filter(\.isVerdict).map(\.description)
             return Self.insert(
                 values: { rows },
-                onConflict: { ($0.repository, $0.head, $0.kind) },
+                existing: { ($0.repository, $0.head, $0.kind) },
                 where: { _ in return [] },
                 doUpdate: { row, excluded in
                     row.since = SQL::SQL.Case<Bool, Time.Instant>()
