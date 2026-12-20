@@ -4,8 +4,8 @@
 
     extension Census.Reader {
         struct Manifest: Sendable {
-            var path: Swift.String
-            var repository: Swift.String
+            var id: Census.Package.ID
+            var repository: Census.Repository.ID
             var evaluation: Package.Manifest.Evaluation
             var sources: [Sources]
         }

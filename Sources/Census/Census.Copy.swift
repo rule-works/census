@@ -6,9 +6,9 @@ extension Census {
         public let package: Census.Package.ID
         public let target: Package::Package.Target.Name
         public let declaration: String
-        public let digest: String
+        public let digest: Census.Member.Digest
 
-        public init(package: Census.Package.ID, target: Package::Package.Target.Name, declaration: String, digest: String) {
+        public init(package: Census.Package.ID, target: Package::Package.Target.Name, declaration: String, digest: Census.Member.Digest) {
             self.package = package
             self.target = target
             self.declaration = declaration

@@ -569,7 +569,7 @@
                 let package = Census.Laws.package(words)
                 let tests = Package::Package.Target.Name(name + " Tests")
                 func member(_ body: (String, String), in target: Package::Package.Target.Name) -> Census.Member {
-                    .init(package: package, target: target, owner: .init([name]), name: body.0, hasLogic: true, digest: body.1, file: "Sources/\(name)/\(name).swift")
+                    .init(package: package, target: target, owner: .init([name]), name: body.0, hasLogic: true, digest: .init(body.1), file: "Sources/\(name)/\(name).swift")
                 }
                 facts.members += bodies.map { member($0, in: .init(name)) } + tested.map { member($0, in: tests) }
                 return facts
@@ -1279,7 +1279,7 @@
             var defaulted = router
             defaulted.traits.append(.init(package: defaulted.packages[0].id, name: "default", enables: ["Either"]))
 
-            func site(_ name: GitHub.Repository.Name, takes product: String, of provider: Census.Revision.Facts, asking traits: [String]) -> Census.Revision.Facts {
+            func site(_ name: GitHub.Repository.Name, takes product: Package::Package.Product.Name, of provider: Census.Revision.Facts, asking traits: [String]) -> Census.Revision.Facts {
                 Census.Revision.Facts.consumer(name, takes: product, of: provider, asking: traits)
             }
             func fleet(_ revisions: [Census.Revision.Facts]) -> Census.Run.Reading {

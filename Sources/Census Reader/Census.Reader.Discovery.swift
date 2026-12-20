@@ -1,26 +1,27 @@
 #if Reader
     public import Census
     internal import File_System
+    public import Tagged
 
     extension Census.Reader {
         public struct Discovery: Sendable {
-            public var packages: [Swift.String] = []
-            public var repositories: [Swift.String] = []
+            public var packages: [Census.Package.ID] = []
+            public var repositories: [Census.Repository.ID] = []
 
             public init(root: Swift.String, excluding excluded: [Swift.String]) {
                 let excluded = excluded.map { $0.hasSuffix("/") ? Swift.String($0.dropLast()) : $0 }
                 var stack = [""]
                 while let relative = stack.popLast() {
                     let absolute = relative.isEmpty ? root : root + "/" + relative
-                    guard let entries = Self.entries(at: absolute) else { continue }
+                    guard let directory = Self.path(absolute), let entries = Self.entries(at: File.Directory(directory)) else { continue }
                     let name = relative.isEmpty ? "." : relative
                     if entries.contains(where: { $0.name == "Package.swift" && $0.kind == .file }),
                         !relative.split(separator: "/").contains("Sources")
                     {
-                        packages.append(name)
+                        packages.append(.init(name))
                     }
                     if entries.contains(where: { $0.name == ".git" }) {
-                        repositories.append(name)
+                        repositories.append(.init(name))
                     }
                     for entry in entries where entry.kind == .directory && !Self.skipped.contains(entry.name) {
                         let child = relative.isEmpty ? entry.name : relative + "/" + entry.name
@@ -28,8 +29,8 @@
                         stack.append(child)
                     }
                 }
-                packages.sort()
-                repositories.sort()
+                packages.sort { $0.underlying < $1.underlying }
+                repositories.sort { $0.underlying < $1.underlying }
             }
         }
     }
@@ -47,11 +48,10 @@
             }
         }
 
-        static func entries(at path: Swift.String) -> [(name: Swift.String, kind: Kind)]? {
-            guard let directory = Self.path(path) else { return nil }
+        static func entries(at directory: File.Directory) -> [(name: Swift.String, kind: Kind)]? {
             let entries: [File.Directory.Entry]
             do throws(File.Directory.Contents.Error) {
-                entries = try File.Directory.Contents.list(at: File.Directory(directory))
+                entries = try File.Directory.Contents.list(at: directory)
             } catch {
                 return nil
             }
@@ -72,7 +72,7 @@
             var stack = [""]
             while let relative = stack.popLast() {
                 let absolute = relative.isEmpty ? directory : directory + "/" + relative
-                guard let entries = entries(at: absolute) else { continue }
+                guard let path = Self.path(absolute), let entries = entries(at: File.Directory(path)) else { continue }
                 if !relative.isEmpty, entries.contains(where: { $0.name == "Package.swift" && $0.kind == .file }),
                     !(target + "/" + relative).split(separator: "/").contains("Sources")
                 {
@@ -90,15 +90,13 @@
             return files.sorted()
         }
 
-        static func isDirectory(_ path: Swift.String) -> Swift.Bool {
-            guard let file = Self.path(path) else { return false }
-            return File(file).stat.isDirectory
+        static func isDirectory(_ path: File.Path) -> Swift.Bool {
+            File(path).stat.isDirectory
         }
 
-        static func text(at path: Swift.String) -> Swift.String? {
-            guard let file = Self.path(path) else { return nil }
+        static func text(at path: File.Path) -> Swift.String? {
             do throws(Either<File.System.Read.Full.Error, Never>) {
-                return try File(file).read.full { view in
+                return try File(path).read.full { view in
                     var storage = [Swift.UInt8]()
                     storage.reserveCapacity(view.count)
                     for index in view.indices { storage.append(view[index].bitPattern) }

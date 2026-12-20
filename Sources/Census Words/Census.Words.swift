@@ -16,6 +16,8 @@ extension Census {
         public let buildSeconds: Swift.String
         public let burden: Swift.String
         public let byAtom: Swift.String
+        // swift-linter:disable:next raw concept
+        // REASON: a label of the census pages, a word in the page's language, not the value it names; looked at GitHub.Repository.Slug.
         public let byRepository: Swift.String
         public let call: Swift.String
         public let calls: Swift.String
@@ -27,6 +29,8 @@ extension Census {
         public let classes: Swift.String
         public let clean: Swift.String
         public let closeMenu: Swift.String
+        // swift-linter:disable:next raw concept
+        // REASON: a label of the census pages, a word in the page's language, not the value it names; looked at Git.Object.ID.
         public let commit: Swift.String
         public let compositions: Swift.String
         public let compositionsHold: Swift.String
@@ -54,6 +58,8 @@ extension Census {
         public let expected: Swift.String
         public let extensions: Swift.String
         public let extensionsHold: Swift.String
+        // swift-linter:disable:next raw concept
+        // REASON: a label of the census pages, a word in the page's language, not the value it names; looked at Path.
         public let file: Swift.String
         public let files: Swift.String
         public let find: Swift.String
@@ -80,6 +86,8 @@ extension Census {
         public let interface: Swift.String
         public let issue: Swift.String
         public let issueState: Swift.String
+        // swift-linter:disable:next raw concept
+        // REASON: a label of the census pages, a word in the page's language, not the value it names; looked at Package.Product.Name.
         public let itVendsNoLibraryProduct: Swift.String
         public let job: Swift.String
         public let jobs: Swift.String
@@ -90,6 +98,8 @@ extension Census {
         public let leafLines: Swift.String
         public let leafTargets: Swift.String
         public let library: Swift.String
+        // swift-linter:disable:next raw concept
+        // REASON: a label of the census pages, a word in the page's language, not the value it names; looked at Version.
         public let libraryAndVersion: Swift.String
         public let licence: Swift.String
         public let line: Swift.String
@@ -252,6 +262,8 @@ extension Census {
             buildSeconds: Swift.String,
             burden: Swift.String,
             byAtom: Swift.String,
+            // swift-linter:disable:next raw concept
+            // REASON: a label of the census pages, a word in the page's language, not the value it names; looked at GitHub.Repository.Slug.
             byRepository: Swift.String,
             call: Swift.String,
             calls: Swift.String,
@@ -263,6 +275,8 @@ extension Census {
             classes: Swift.String,
             clean: Swift.String,
             closeMenu: Swift.String,
+            // swift-linter:disable:next raw concept
+            // REASON: a label of the census pages, a word in the page's language, not the value it names; looked at Git.Object.ID.
             commit: Swift.String,
             compositions: Swift.String,
             compositionsHold: Swift.String,
@@ -290,6 +304,8 @@ extension Census {
             expected: Swift.String,
             extensions: Swift.String,
             extensionsHold: Swift.String,
+            // swift-linter:disable:next raw concept
+            // REASON: a label of the census pages, a word in the page's language, not the value it names; looked at Path.
             file: Swift.String,
             files: Swift.String,
             find: Swift.String,
@@ -316,6 +332,8 @@ extension Census {
             interface: Swift.String,
             issue: Swift.String,
             issueState: Swift.String,
+            // swift-linter:disable:next raw concept
+            // REASON: a label of the census pages, a word in the page's language, not the value it names; looked at Package.Product.Name.
             itVendsNoLibraryProduct: Swift.String,
             job: Swift.String,
             jobs: Swift.String,
@@ -326,6 +344,8 @@ extension Census {
             leafLines: Swift.String,
             leafTargets: Swift.String,
             library: Swift.String,
+            // swift-linter:disable:next raw concept
+            // REASON: a label of the census pages, a word in the page's language, not the value it names; looked at Version.
             libraryAndVersion: Swift.String,
             licence: Swift.String,
             line: Swift.String,

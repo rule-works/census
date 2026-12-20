@@ -20,7 +20,7 @@
             }
 
             var from: [Swift.String] {
-                scopes.last { $0.kind != .generics }?.path ?? []
+                scopes.last { $0.kind != .generics }?.path.components ?? []
             }
 
             var moduleSelector: Swift.String {
@@ -187,7 +187,7 @@
                 scopes.append(
                     .init(
                         kind: .extension,
-                        path: chain,
+                        path: .init(chain),
                         generics: [],
                         moduleSelector: module,
                         access: written == .private ? .fileprivate : written,
@@ -421,7 +421,7 @@
                 scopes.append(
                     .init(
                         kind: .type,
-                        path: path,
+                        path: .init(path),
                         generics: parameters + extraGenerics,
                         moduleSelector: moduleSelector,
                         access: effective
@@ -462,7 +462,7 @@
                         result: signature.result,
                         isStored: signature.stored,
                         hasLogic: signature.logic,
-                        digest: signature.digest,
+                        digest: .init(signature.digest),
                         condition: Self.condition(Syntax(node)),
                         file: location.file,
                         line: line(node)

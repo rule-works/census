@@ -11,7 +11,7 @@ extension Array where Element == Census.Body {
         let own = Set(facts.packages.map(\.id))
         let tests = Set(facts.targets.filter { $0.kind == .test }.map { Census.Revision.Exposed(package: $0.package, target: $0.name) })
         let declared = Set(facts.declarations.map(\.path.description))
-        let product = Self.identifier(of: facts.revision.repository.id.underlying)
+        let identifier = Self.identifier(of: facts.revision.repository.id)
         var named: [Census.Body: Set<Census.Package.ID>] = [:]
         var owned: Set<Census.Body> = []
         for reference in resolved where own.contains(reference.package) && !reference.member.isEmpty {
@@ -30,7 +30,7 @@ extension Array where Element == Census.Body {
             let body = Census.Body(package: member.package, target: member.target, owner: member.owner, member: member.name)
             guard !owned.contains(body), seen.insert(body).inserted else { continue }
             if !member.isStatic, Self.isDeclared(member.owner, in: declared) { continue }
-            if Self.isNamed(member.name, for: product) { continue }
+            if Self.isNamed(member.name, for: identifier) { continue }
             if member.isInExtension, Self.binds(member, in: facts.extensions, to: declared) { continue }
             let highest = Census.Body.Uses.highest(of: named[body] ?? [], in: uses)
             bodies.append(.init(package: body.package, target: body.target, owner: body.owner, member: body.member, highest: highest))
@@ -56,16 +56,16 @@ extension Array where Element == Census.Body {
         return components.indices.contains { declared.contains(components[...$0].joined(separator: ".")) }
     }
 
-    static func identifier(of repository: String) -> String {
-        let name = repository.split(separator: "/").last.map(String.init) ?? repository
+    static func identifier(of repository: Census.Repository.ID) -> String {
+        let name = repository.underlying.split(separator: "/").last.map(String.init) ?? repository.underlying
         let words = name.split { !($0.isLetter || $0.isNumber) }.map(String.init)
         guard let first = words.first else { return "" }
         return first.lowercased() + words.dropFirst().map { $0.prefix(1).uppercased() + $0.dropFirst().lowercased() }.joined()
     }
 
-    static func isNamed(_ member: String, for product: String) -> Bool {
-        guard !product.isEmpty, member.hasPrefix(product) else { return false }
-        guard let next = member.dropFirst(product.count).first else { return true }
+    static func isNamed(_ member: String, for identifier: String) -> Bool {
+        guard !identifier.isEmpty, member.hasPrefix(identifier) else { return false }
+        guard let next = member.dropFirst(identifier.count).first else { return true }
         return next.isUppercase || next == "("
     }
 }

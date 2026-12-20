@@ -44,7 +44,7 @@
             progress: @escaping @Sendable (Swift.String) -> Void
         ) async throws(Census.Reader.Error) -> [Census.Fetched] {
             let owners = Swift.Set(roster.repositories.map(\.owner.underlying)).sorted()
-            for owner in owners { try Census.Reader.create("\(cache.directory.string)/\(owner)") }
+            for owner in owners { try Census.Reader.create(Census.Reader.directory("\(cache.directory.string)/\(owner)")) }
             let total = roster.repositories.count
             let outcomes = await fanout.map(roster.repositories) { repository -> (fetched: Census.Fetched?, reason: Swift.String) in
                 do throws(Git.Client.Error) {
@@ -62,7 +62,7 @@
 
         static func strays(_ cache: Self, beyond roster: Census.Reader.Roster) -> [Swift.String] {
             let named = Swift.Set(roster.repositories.map(\.description))
-            return Census.Reader.Discovery(root: cache.directory.string, excluding: []).repositories.filter { !named.contains($0) }
+            return Census.Reader.Discovery(root: cache.directory.string, excluding: []).repositories.map(\.underlying).filter { !named.contains($0) }
         }
 
         static func clone(_ cache: Self, of repository: GitHub.Repository.Slug) -> Swift.String {
@@ -73,7 +73,7 @@
             let git = Git.Client()
             let text = cache.clone(of: repository)
             guard let directory = Census.Reader.Discovery.path(text) else { throw .object(text) }
-            guard Census.Reader.Discovery.isDirectory(text + "/.git") else {
+            guard let held = Census.Reader.Discovery.path(text + "/.git"), Census.Reader.Discovery.isDirectory(held) else {
                 try git.clone("\(cache.remote)\(repository).git", depth: 1 as Cardinal, to: directory)
                 return .init(repository: repository, head: try git.head(at: directory), change: .cloned)
             }

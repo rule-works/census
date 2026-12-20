@@ -3,7 +3,7 @@ import Tagged
 
 extension Array where Element == Census.Finding {
     public init(copying places: [Census.Copy.Place]) {
-        var held: [String: [Census.Copy.Place]] = [:]
+        var held: [Census.Member.Digest: [Census.Copy.Place]] = [:]
         for place in Set(places) { held[place.copy.digest, default: []].append(place) }
         var findings: [Census.Finding] = []
         for (_, group) in held where Set(group.map(\.repository)).count > 1 {

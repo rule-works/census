@@ -23,7 +23,7 @@ extension Census {
         public let result: String
         public let isStored: Bool
         public let hasLogic: Bool
-        public let digest: String
+        public let digest: Digest
         public let condition: String
         public let file: Path
         public let line: Text.Line.Number
@@ -47,7 +47,7 @@ extension Census {
             result: String = "",
             isStored: Bool = false,
             hasLogic: Bool = false,
-            digest: String = "",
+            digest: Digest = "",
             condition: String = "",
             file: Path,
             line: Text.Line.Number = 1
@@ -76,4 +76,8 @@ extension Census {
             self.line = line
         }
     }
+}
+
+extension Census.Member {
+    public typealias Digest = Tagged<Census.Member, Swift.String>
 }

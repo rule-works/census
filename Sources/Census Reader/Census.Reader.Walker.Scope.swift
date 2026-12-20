@@ -4,7 +4,7 @@
     extension Census.Reader.Walker {
         struct Scope {
             var kind: Kind
-            var path: [Swift.String]
+            var path: Census.Declaration.Path
             var generics: [Swift.String]
             var moduleSelector: Swift.String
             var access: Census.Access?

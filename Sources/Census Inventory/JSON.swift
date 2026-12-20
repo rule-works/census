@@ -124,7 +124,7 @@
                                     .array(
                                         derived.required.map { requirement in
                                             .object([
-                                                ("product", .string(requirement.product)),
+                                                ("product", .string(requirement.product.underlying)),
                                                 ("target", .string(requirement.target.underlying)),
                                                 ("traits", .array(requirement.traits.map(JSON.string))),
                                                 ("named", .bool(requirement.isNamed)),

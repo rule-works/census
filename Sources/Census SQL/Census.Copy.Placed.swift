@@ -36,7 +36,7 @@
         public init(_ placed: Census.Copy.Placed) {
             self.init(
                 repository: .init(placed.repository),
-                copy: .init(package: .init(placed.package), target: .init(placed.target), declaration: placed.declaration, digest: placed.digest)
+                copy: .init(package: .init(placed.package), target: .init(placed.target), declaration: placed.declaration, digest: .init(placed.digest))
             )
         }
     }

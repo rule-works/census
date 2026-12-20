@@ -72,10 +72,10 @@
         }
 
         public func write(into directory: File.Directory) throws(Census.Inventory.Error) {
-            try Self.write(self, at: "\(directory)")
+            try Self.write(self, into: directory)
         }
 
-        static func write(_ tables: Self, at directory: Swift.String) throws(Census.Inventory.Error) {
+        static func write(_ tables: Self, into directory: File.Directory) throws(Census.Inventory.Error) {
             for table in Census.Inventory.Table.allCases {
                 let file: File
                 let path = "\(directory)/\(table.rawValue).json"
@@ -319,7 +319,7 @@
                     ("result", .text(member.result)),
                     ("stored", .flag(member.isStored)),
                     ("logic", .flag(member.hasLogic)),
-                    ("digest", .text(member.digest)),
+                    ("digest", .text(member.digest.underlying)),
                     ("condition", .text(member.condition)),
                     ("file", .text(member.file.string)),
                     ("line", .number(Int(clamping: member.line.underlying))),

@@ -31,7 +31,7 @@
         }
 
         public init(file path: File.Path) throws(Census.Reader.Error) {
-            guard let text = Census.Reader.Discovery.text(at: path.string) else {
+            guard let text = Census.Reader.Discovery.text(at: path) else {
                 throw .filesystem("cannot read the roster \(path.string)")
             }
             try self.init(lines: text)

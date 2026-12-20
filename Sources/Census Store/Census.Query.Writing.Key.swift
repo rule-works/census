@@ -6,7 +6,7 @@
 
     extension Census.Query.Writing {
         struct Key: Hashable {
-            let repository: Swift.String
+            let repository: Census.Repository.ID
             let head: Swift.String
             let reader: Swift.Int
         }
@@ -14,7 +14,7 @@
 
     extension Census.Query.Writing.Key {
         init(_ revision: Census.Revision) {
-            self.init(repository: revision.repository.id.underlying, head: revision.commit.rawValue, reader: Census.Revision.Facts.version.underlying)
+            self.init(repository: revision.repository.id, head: revision.commit.rawValue, reader: Census.Revision.Facts.version.underlying)
         }
     }
 #endif

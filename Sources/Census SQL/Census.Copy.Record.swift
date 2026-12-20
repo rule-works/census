@@ -18,7 +18,7 @@
                 package = copy.package.underlying
                 target = copy.target.underlying
                 declaration = copy.declaration
-                digest = copy.digest
+                digest = copy.digest.underlying
             }
         }
     }

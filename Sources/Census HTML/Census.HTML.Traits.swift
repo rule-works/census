@@ -25,7 +25,7 @@
                                 derived.package.underlying, derived.dependency.identity.underlying,
                                 derived.named.joined(separator: ", "),
                                 derived.required.filter { !$0.isNamed }
-                                    .map { "\($0.traits.joined(separator: " or ")) for \($0.product)" }
+                                    .map { "\($0.traits.joined(separator: " or ")) for \($0.product.underlying)" }
                                     .joined(separator: "; "),
                                 derived.unneeded.joined(separator: ", "),
                             ],

@@ -16,7 +16,7 @@
             var manifests: [Manifest]
             var sources: [Sources]
             var files: [(Swift.Int, Swift.String, Facts?)]
-            var failures: [(path: Swift.String, reason: Swift.String)]
+            var failures: [(package: Census.Package.ID, reason: Swift.String)]
         }
     }
 
@@ -47,11 +47,11 @@
             summary.failures = failures.count
 
             var facts = revisions
-            var repositories: [Swift.String: Swift.Int] = [:]
-            for (offset, revision) in revisions.enumerated() { repositories[revision.revision.repository.id.underlying] = offset }
+            var repositories: [Census.Repository.ID: Swift.Int] = [:]
+            for (offset, revision) in revisions.enumerated() { repositories[revision.revision.repository.id] = offset }
             var homes: [Swift.Int] = []
             for manifest in manifests {
-                guard let home = repositories[manifest.repository] else { throw .unversioned(manifest.path) }
+                guard let home = repositories[manifest.repository] else { throw .unversioned(manifest.id.underlying) }
                 homes.append(home)
             }
             func home(_ index: Swift.Int) -> Swift.Int { homes[sources[index].package] }
@@ -84,7 +84,7 @@
                         package: assembly.package(index),
                         name: target.manifest.name,
                         kind: target.manifest.kind,
-                        path: target.path.isEmpty ? nil : Census.Reader.file(target.path),
+                        path: target.path,
                         files: Cardinal(Swift.UInt(counts[index].files)),
                         lines: Cardinal(Swift.UInt(counts[index].lines)),
                         gates: Package.Trait.Gate.traits(of: gates[index], declared: declared[target.package]).sorted(),
@@ -117,8 +117,8 @@
             }
 
             let ordered = files.sorted { left, right in
-                (manifests[sources[left.0].package].path, sources[left.0].name, left.1)
-                    < (manifests[sources[right.0].package].path, sources[right.0].name, right.1)
+                (manifests[sources[left.0].package].id.underlying, sources[left.0].name, left.1)
+                    < (manifests[sources[right.0].package].id.underlying, sources[right.0].name, right.1)
             }
             var declarations: [(path: Census.Declaration.Path, target: Swift.Int)] = []
             for (target, _, read) in ordered {
@@ -147,9 +147,9 @@
             summary.unresolved = resolution.unresolved.count
 
             for failure in failures {
-                let enclosing = Census.Reader.enclosing(failure.path, in: revisions.map(\.revision.repository.id.underlying))
-                guard let home = repositories[enclosing] else { throw .unversioned(failure.path) }
-                facts[home].failures.append(.init(package: .init(failure.path), reason: failure.reason))
+                let enclosing = Census.Reader.enclosing(failure.package, in: revisions.map(\.revision.repository.id))
+                guard let home = repositories[enclosing] else { throw .unversioned(failure.package.underlying) }
+                facts[home].failures.append(.init(package: failure.package, reason: failure.reason))
             }
             return (
                 .init(name: name, at: at, revisions: facts, resolved: resolution.resolved, unresolved: resolution.unresolved),
@@ -158,16 +158,16 @@
         }
 
         static func package(_ assembly: Self, _ index: Swift.Int) -> Census.Package.ID {
-            .init(assembly.manifests[assembly.sources[index].package].path)
+            assembly.manifests[assembly.sources[index].package].id
         }
     }
 
     extension Census.Reader.Assembly {
         static func package(_ manifest: Census.Reader.Manifest) -> Census.Package {
             .init(
-                id: .init(manifest.path),
+                id: manifest.id,
                 name: manifest.evaluation.name,
-                isNested: manifest.path != manifest.repository,
+                isNested: manifest.id.underlying != manifest.repository.underlying,
                 tools: manifest.evaluation.toolsVersion
             )
         }
@@ -175,7 +175,7 @@
         static func dependencies(_ manifest: Census.Reader.Manifest) -> [Census.Dependency] {
             manifest.evaluation.dependencies.map { dependency in
                 .init(
-                    package: .init(manifest.path),
+                    package: manifest.id,
                     identity: dependency.identity,
                     kind: Self.kind(dependency.source),
                     location: Self.location(dependency.source),
@@ -187,12 +187,12 @@
         }
 
         static func traits(_ manifest: Census.Reader.Manifest) -> [Census.Trait] {
-            manifest.evaluation.traits.map { .init(package: .init(manifest.path), name: $0.name, enables: $0.enabledTraits) }
+            manifest.evaluation.traits.map { .init(package: manifest.id, name: $0.name, enables: $0.enabledTraits) }
         }
 
         static func products(_ manifest: Census.Reader.Manifest) -> [Census.Product] {
             manifest.evaluation.products.map {
-                .init(package: .init(manifest.path), name: $0.name, kind: $0.kind, targets: $0.targets)
+                .init(package: manifest.id, name: $0.name, kind: $0.kind, targets: $0.targets)
             }
         }
 
@@ -268,8 +268,8 @@
 
         static func dependencyPackages(_ assembly: Self) -> [[Swift.String: Swift.Int]] {
             let (manifests, revisions, root) = (assembly.manifests, assembly.revisions, assembly.root)
-            var byPath: [Swift.String: Swift.Int] = [:]
-            for (offset, manifest) in manifests.enumerated() { byPath[manifest.path] = offset }
+            var byPath: [Census.Package.ID: Swift.Int] = [:]
+            for (offset, manifest) in manifests.enumerated() { byPath[manifest.id] = offset }
             var byOrigin: [Swift.String: [Swift.String]] = [:]
             for revision in revisions.map(\.revision) {
                 guard let origin = revision.repository.origin else { continue }
@@ -277,23 +277,27 @@
             }
             func canonical(_ slug: GitHub.Repository.Slug) -> Swift.Int? {
                 let lowered = slug.description.lowercased()
-                let candidates = (byOrigin[lowered] ?? []).filter { byPath[$0] != nil }
+                let candidates = (byOrigin[lowered] ?? []).filter { byPath[.init($0)] != nil }
                 let preferred =
                     candidates.first { $0.lowercased() == lowered || $0.lowercased().hasSuffix("/" + lowered) }
                     ?? candidates.min { ($0.count, $0) < ($1.count, $1) }
-                return preferred.flatMap { byPath[$0] }
+                return preferred.flatMap { byPath[.init($0)] }
             }
             return manifests.map { manifest in
                 var result: [Swift.String: Swift.Int] = [:]
-                let directory = Census.Reader.absolute(manifest.path, root: root)
+                let directory = Census.Reader.file(Census.Reader.absolute(manifest.id.underlying, root: root))
+                func package(at location: Swift.String) -> Swift.Int? {
+                    guard let directory, let written = Census.Reader.file(location), let root = Census.Reader.file(root) else { return nil }
+                    return Self.relative(Self.normalize(written, in: directory), root: root).flatMap { byPath[$0] }
+                }
                 for dependency in manifest.evaluation.dependencies {
                     let found: Swift.Int?
                     switch dependency.source {
                     case .fileSystem(_, let path):
-                        found = Self.relative(Self.normalize(path, in: directory), root: root).flatMap { byPath[$0] }
+                        found = package(at: path)
 
                     case .sourceControl(_, .local(let path), _):
-                        found = Self.relative(Self.normalize(path, in: directory), root: root).flatMap { byPath[$0] }
+                        found = package(at: path)
 
                     case .sourceControl(_, .remote(let uri), _):
                         found = GitHub.Repository.Slug(remote: "\(uri)").flatMap(canonical)
@@ -307,8 +311,8 @@
             }
         }
 
-        static func normalize(_ path: Swift.String, in directory: Swift.String) -> Swift.String {
-            let joined = path.hasPrefix("/") ? path : directory + "/" + path
+        static func normalize(_ path: Path::Path, in directory: Path::Path) -> Path::Path? {
+            let joined = path.string.hasPrefix("/") ? path.string : directory.string + "/" + path.string
             var components: [Swift.Substring] = []
             for component in joined.split(separator: "/") {
                 switch component {
@@ -317,13 +321,15 @@
                 default: components.append(component)
                 }
             }
-            return "/" + components.joined(separator: "/")
+            return Census.Reader.file("/" + components.joined(separator: "/"))
         }
 
-        static func relative(_ path: Swift.String, root: Swift.String) -> Swift.String? {
-            if path == root { return "." }
-            guard path.hasPrefix(root + "/") else { return nil }
-            return Swift.String(path.dropFirst(root.count + 1))
+        static func relative(_ path: Path::Path?, root: Path::Path) -> Census.Package.ID? {
+            guard let path else { return nil }
+            let (text, root) = (path.string, root.string)
+            if text == root { return "." }
+            guard text.hasPrefix(root + "/") else { return nil }
+            return .init(Swift.String(text.dropFirst(root.count + 1)))
         }
 
         static func moduleName(_ target: Swift.String) -> Swift.String {

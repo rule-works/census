@@ -44,17 +44,17 @@
         ) async throws(Census.Reader.Error) -> (reading: Census.Run.Reading, summary: Summary) {
             let root = configuration.root
             let fanout = configuration.fanout
-            try Self.create(configuration.output)
+            try Self.create(Self.directory(configuration.output))
 
             let discovery = Discovery(root: root, excluding: configuration.excluded)
             progress("found \(discovery.packages.count) packages in \(discovery.repositories.count) repositories")
 
-            let read = await fanout.map(discovery.repositories) { path in
-                Self.revision(path, root: root)
+            let read = await fanout.map(discovery.repositories) { repository in
+                Self.revision(repository, root: root)
             }
             var revisions: [Census.Revision.Facts] = []
-            for (path, revision) in zip(discovery.repositories, read) {
-                guard let revision else { throw .unborn(path) }
+            for (repository, revision) in zip(discovery.repositories, read) {
+                guard let revision else { throw .unborn(repository.underlying) }
                 revisions.append(revision)
             }
             progress("read \(revisions.count) repositories")
@@ -62,11 +62,11 @@
             let scratch = configuration.output + "/.scratch"
             let total = discovery.packages.count
             let indexed = Swift.Array(discovery.packages.enumerated())
-            let evaluated = await fanout.map(indexed) { offset, path in
+            let evaluated = await fanout.map(indexed) { offset, package in
                 Self.evaluate(
-                    path,
+                    package,
                     root: root,
-                    repository: Self.enclosing(path, in: discovery.repositories),
+                    repository: Self.enclosing(package, in: discovery.repositories),
                     scratch: scratch + "/\(offset)"
                 )
             } completed: { done in
@@ -79,11 +79,11 @@
             }
 
             var manifests: [Manifest] = []
-            var failures: [(path: Swift.String, reason: Swift.String)] = []
-            for (path, outcome) in zip(discovery.packages, evaluated) {
+            var failures: [(package: Census.Package.ID, reason: Swift.String)] = []
+            for (package, outcome) in zip(discovery.packages, evaluated) {
                 switch outcome {
                 case .manifest(let manifest): manifests.append(manifest)
-                case .failure(let reason): failures.append((path, reason))
+                case .failure(let reason): failures.append((package, reason))
                 }
             }
             for index in manifests.indices {
@@ -98,12 +98,13 @@
             let fileCount = jobs.count
             let facts = await fanout.map(jobs) { job -> Facts? in
                 let target = sources[job.target]
-                let package = packages[target.package].path
-                let relative = target.path == "." ? job.file : target.path + "/" + job.file
+                let package = packages[target.package].id
+                guard let directory = target.path else { return nil }
+                let relative = directory.string == "." ? job.file : directory.string + "/" + job.file
                 guard let file = Self.file(relative) else { return nil }
-                let location = Walker.Location(package: .init(package), target: target.manifest.name, file: file)
-                let absolute = Self.absolute(package, root: root) + "/" + relative
-                return Discovery.text(at: absolute).map { Walker.facts(source: $0, at: location) }
+                let location = Walker.Location(package: package, target: target.manifest.name, file: file)
+                let absolute = Self.absolute(package.underlying, root: root) + "/" + relative
+                return Discovery.path(absolute).flatMap(Discovery.text(at:)).map { Walker.facts(source: $0, at: location) }
             } completed: { done in
                 if done % 5000 == 0 || done == fileCount { progress("parsed \(done)/\(fileCount) files") }
             }
@@ -119,15 +120,17 @@
             return try assembly.reading(name: name, at: at)
         }
 
-        static func create(_ directory: Swift.String) throws(Census.Reader.Error) {
-            let path: File.Path
+        static func directory(_ text: Swift.String) throws(Census.Reader.Error) -> File.Directory {
             do throws(File.Path.Error) {
-                path = try File.Path(directory)
+                return File.Directory(try File.Path(text))
             } catch {
-                throw .filesystem("cannot create \(directory): \(error)")
+                throw .filesystem("cannot create \(text): \(error)")
             }
+        }
+
+        static func create(_ directory: File.Directory) throws(Census.Reader.Error) {
             do throws(File.System.Create.Directory.Error) {
-                try File.Directory(path).create.recursive()
+                try directory.create.recursive()
             } catch {
                 throw .filesystem("cannot create \(directory): \(error)")
             }
@@ -137,19 +140,20 @@
             relative == "." ? root : root + "/" + relative
         }
 
-        static func enclosing(_ path: Swift.String, in repositories: [Swift.String]) -> Swift.String {
-            func depth(_ repository: Swift.String) -> Swift.Int { repository == "." ? 0 : repository.count }
-            var best: Swift.String?
+        static func enclosing(_ package: Census.Package.ID, in repositories: [Census.Repository.ID]) -> Census.Repository.ID {
+            func depth(_ repository: Census.Repository.ID) -> Swift.Int { repository.underlying == "." ? 0 : repository.underlying.count }
+            let package = package.underlying
+            var best: Census.Repository.ID?
             for repository in repositories
-            where repository == "." || path == repository || path.hasPrefix(repository + "/") {
+            where repository.underlying == "." || package == repository.underlying || package.hasPrefix(repository.underlying + "/") {
                 if best.map({ depth(repository) > depth($0) }) ?? true { best = repository }
             }
             return best ?? ""
         }
 
-        static func revision(_ path: Swift.String, root: Swift.String) -> Census.Revision.Facts? {
+        static func revision(_ repository: Census.Repository.ID, root: Swift.String) -> Census.Revision.Facts? {
             let git = Git.Client()
-            guard let directory = Discovery.path(absolute(path, root: root)) else { return nil }
+            guard let directory = Discovery.path(absolute(repository.underlying, root: root)) else { return nil }
             let head: Git.Object.ID
             do throws(Git.Client.Error) {
                 head = try git.head(at: directory)
@@ -166,7 +170,7 @@
             } catch {}
             return .init(
                 revision: .init(
-                    repository: .init(id: .init(path), origin: origin, organization: origin?.owner ?? ""),
+                    repository: .init(id: repository, origin: origin, organization: origin?.owner ?? ""),
                     commit: head,
                     dirty: dirty
                 )
@@ -182,12 +186,12 @@
         }
 
         static func evaluate(
-            _ path: Swift.String,
+            _ package: Census.Package.ID,
             root: Swift.String,
-            repository: Swift.String,
+            repository: Census.Repository.ID,
             scratch: Swift.String
         ) -> Evaluated {
-            let directory = absolute(path, root: root)
+            let directory = absolute(package.underlying, root: root)
             let evaluation: Package.Manifest.Evaluation
             do throws(Package.Manager.Error) {
                 let validated: File.Directory
@@ -203,9 +207,9 @@
             let sources = evaluation.targets.map { target in
                 let relative = Self.sourceDirectory(target, package: directory)
                 let files = relative.isEmpty ? [] : Discovery.swiftFiles(in: directory, target: relative)
-                return Sources(package: 0, manifest: target, path: relative, files: files)
+                return Sources(package: 0, manifest: target, path: relative.isEmpty ? nil : Self.file(relative), files: files)
             }
-            return .manifest(.init(path: path, repository: repository, evaluation: evaluation, sources: sources))
+            return .manifest(.init(id: package, repository: repository, evaluation: evaluation, sources: sources))
         }
 
         static func sourceDirectory(_ target: Package.Manifest.Target, package: Swift.String) -> Swift.String {
@@ -223,7 +227,7 @@
                 case .binary: []
                 default: ["Sources", "Source", "src", "srcs"]
                 }
-            for parent in parents where Discovery.isDirectory(package + "/" + parent + "/" + name) {
+            for parent in parents where Discovery.path(package + "/" + parent + "/" + name).map(Discovery.isDirectory) ?? false {
                 return parent + "/" + name
             }
             return ""

@@ -24,36 +24,40 @@
             for revision in revisions {
                 try Census.Query.Proceeding().run(connection)
                 var held: [Swift.String: Census.Declaration.Layout] = [:]
-                for row in try Census.Declaration.Layout.of(revision.repository).fetch.all(connection) {
-                    held[Census.Query.Tracking.key(row.package, row.path, row.requirements)] = row
+                for row in try Census.Declaration.Layout.of(revision.repository.underlying).fetch.all(connection) {
+                    held[Census.Query.Tracking.key(row)] = row
                 }
                 var kept: [Swift.String: Census.Declaration.Layout] = [:]
                 for declaration in revision.declarations {
-                    let named = Census.Query.Tracking.key(declaration.package, declaration.path, declaration.requirements)
+                    let named = Census.Query.Tracking.key(declaration)
                     guard kept[named] == nil else { continue }
                     kept[named] = Census.Query.Tracking.next(held[named], declaration, repository: revision.repository, head: revision.head, at: at)
                 }
-                try Census.Declaration.Layout.removal(of: revision.repository).execute(connection)
+                try Census.Declaration.Layout.removal(of: revision.repository.underlying).execute(connection)
                 try Census.Query.Storing(kept.values.sorted { $0.path.utf8.lexicographicallyPrecedes($1.path.utf8) }).run(connection)
             }
         }
     }
 
     extension Census.Query.Tracking {
-        static func key(_ package: Swift.String, _ path: Swift.String, _ requirements: Swift.String) -> Swift.String {
-            "\(package)\u{0}\(path)\u{0}\(requirements)"
+        static func key(_ layout: Census.Declaration.Layout) -> Swift.String {
+            "\(layout.package)\u{0}\(layout.path)\u{0}\(layout.requirements)"
+        }
+
+        static func key(_ declaration: Census.Declaration.Record) -> Swift.String {
+            "\(declaration.package)\u{0}\(declaration.path)\u{0}\(declaration.requirements)"
         }
 
         static func next(
             _ held: Census.Declaration.Layout?,
             _ declaration: Census.Declaration.Record,
-            repository: Swift.String,
+            repository: Census.Repository.ID,
             head: Swift.String,
             at: Time.Instant
         ) -> Census.Declaration.Layout {
             func layout(_ layout: Swift.String, frozen: Swift.Bool, heads: Swift.Int, since: Time.Instant) -> Census.Declaration.Layout {
                 .init(
-                    repository: repository,
+                    repository: repository.underlying,
                     package: declaration.package,
                     path: declaration.path,
                     requirements: declaration.requirements,

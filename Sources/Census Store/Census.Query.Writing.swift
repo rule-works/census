@@ -37,7 +37,7 @@
             var known: [Key: Int] = [:]
             try SQL::SQL.Batch.forEach(names) { chunk throws(ISO.`9075`.Error) in
                 for (id, repository, head, reader) in try Census.Revision.Record.clean(in: Swift.Array(chunk)).fetch.all(connection) {
-                    known[Key(repository: repository, head: head, reader: reader)] = id
+                    known[Key(repository: .init(repository), head: head, reader: reader)] = id
                 }
             }
 
@@ -118,7 +118,7 @@
                 if !facts.revision.dirty {
                     tracked.append(
                         .init(
-                            repository: facts.revision.repository.id.underlying,
+                            repository: facts.revision.repository.id,
                             head: stored.head,
                             declarations: declared.filter(\.hasLayout)
                         )

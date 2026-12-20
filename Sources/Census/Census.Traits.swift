@@ -47,7 +47,7 @@ extension Census.Traits {
                                     rule: .unnamedTrait,
                                     package: derived.package,
                                     detail: "\(derived.dependency.identity.underlying): \(requirement.traits.joined(separator: " or ")) "
-                                        + "for \(requirement.product)"
+                                        + "for \(requirement.product.underlying)"
                                 )
                             }
                         }
@@ -166,7 +166,7 @@ extension Array where Element == Census.Traits.Derived {
                 guard let product = productsOf[from]?[requirement.name] else { continue }
                 for target in product.targets {
                     guard let gates = targetsOf[from]?[target]?.gates, !gates.isEmpty else { continue }
-                    required.append(.init(product: product.name.underlying, target: target, traits: gates, isNamed: !on.isDisjoint(with: gates)))
+                    required.append(.init(product: product.name, target: target, traits: gates, isNamed: !on.isDisjoint(with: gates)))
                 }
                 for target in closure(of: product, in: from) {
                     reached.formUnion(target.gates)

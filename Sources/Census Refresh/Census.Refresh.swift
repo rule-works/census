@@ -77,7 +77,7 @@
 
     extension Census.Refresh {
         public func pushed(_ repository: GitHub.Repository.Slug) {
-            guard holds(repository.description) else { return }
+            guard holds(.init(repository.description)) else { return }
             signal.yield()
         }
 
@@ -128,7 +128,7 @@
             guard !reading.revisions.isEmpty else { throw .refused("the document holds no repository") }
             for facts in reading.revisions {
                 let repository = facts.revision.repository.id.underlying
-                guard holds(repository) else {
+                guard holds(facts.revision.repository.id) else {
                     throw .refused("\(repository) is no repository of this census")
                 }
                 guard !facts.revision.dirty else { throw .refused("\(repository) was read with uncommitted changes") }
@@ -276,7 +276,7 @@
             }
             do throws(Census.Sweep.Failure<Census.Refresh.Failure>) {
                 try Census.Sweep.parts(reading: span, header: header, organization: organization, renamed: renamed) { part throws(Census.Refresh.Failure) in
-                    guard holds(part.repository.underlying) else { throw .refused("\(part.repository.underlying) is no repository of this census") }
+                    guard holds(part.repository) else { throw .refused("\(part.repository.underlying) is no repository of this census") }
                 }
             } catch {
                 switch error {
@@ -372,7 +372,7 @@
             } catch {
                 throw .document("\(error)")
             }
-            if let hidden = harness.results.first(where: { !holds($0.repository.underlying) }) {
+            if let hidden = harness.results.first(where: { !holds($0.repository) }) {
                 throw .refused("\(hidden.repository.underlying) is no repository of this census")
             }
             let written: Cardinal
@@ -420,9 +420,10 @@
     }
 
     extension Census.Refresh {
-        func holds(_ repository: Swift.String) -> Swift.Bool {
-            guard let slash = repository.firstIndex(of: "/") else { return false }
-            let owner = repository[..<slash].lowercased()
+        func holds(_ repository: Census.Repository.ID) -> Swift.Bool {
+            let id = repository.underlying
+            guard let slash = id.firstIndex(of: "/") else { return false }
+            let owner = id[..<slash].lowercased()
             return source.owners.contains { $0.underlying.lowercased() == owner }
         }
 
@@ -683,7 +684,7 @@
             } catch {
                 throw .document("\(error)")
             }
-            if let hidden = plan.parts.flatMap(\.repositories).first(where: { !holds($0.underlying) }) {
+            if let hidden = plan.parts.flatMap(\.repositories).first(where: { !holds($0) }) {
                 throw .refused("\(hidden.underlying) is no repository of this census")
             }
             do throws(ISO.`9075`.Error) {

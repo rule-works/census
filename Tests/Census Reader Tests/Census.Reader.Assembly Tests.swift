@@ -26,7 +26,7 @@
             let target = Package.Manifest.Target(name: "Beta", kind: .regular)
             let sources = Census.Reader.Sources(package: 0, manifest: target, path: "Sources/Beta", files: ["Beta.swift"])
             let manifest = Census.Reader.Manifest(
-                path: "invented/swift-alpha-beta",
+                id: "invented/swift-alpha-beta",
                 repository: "invented/swift-alpha-beta",
                 evaluation: .init(
                     name: "swift-alpha-beta",
@@ -74,7 +74,7 @@
                 manifests: [manifest],
                 sources: [sources],
                 files: [(0, "Beta.swift", facts)],
-                failures: [(path: "invented/swift-alpha-beta/Examples", reason: "invented")]
+                failures: [(package: "invented/swift-alpha-beta/Examples", reason: "invented")]
             )
         }
 

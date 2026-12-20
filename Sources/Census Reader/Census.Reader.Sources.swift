@@ -1,12 +1,13 @@
 #if Reader
     internal import Census
     internal import Package_Manager
+    internal import Path
 
     extension Census.Reader {
         struct Sources: Sendable {
             var package: Swift.Int
             var manifest: Package.Manifest.Target
-            var path: Swift.String
+            var path: Path::Path?
             var files: [Swift.String]
         }
     }

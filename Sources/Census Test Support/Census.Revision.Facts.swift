@@ -130,7 +130,7 @@
 
         static func consumer(
             _ name: GitHub.Repository.Name,
-            takes product: String,
+            takes product: Package::Package.Product.Name,
             of provider: Self,
             asking traits: [String],
             above: [GitHub.Repository.Name] = []
@@ -148,7 +148,7 @@
             facts.dependencies.append(
                 .init(package: package, identity: .init(identity), location: "https://github.com/stack/\(identity).git", traits: traits)
             )
-            facts.requirements.append(.init(package: package, target: .init(name.underlying), name: product, provider: .init(identity)))
+            facts.requirements.append(.init(package: package, target: .init(name.underlying), name: product.underlying, provider: .init(identity)))
             return facts
         }
     }

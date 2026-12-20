@@ -145,7 +145,7 @@
                 }
                 """
             )
-            let digests = facts.members.map(\.digest)
+            let digests = facts.members.map(\.digest.underlying)
             #expect(digests.count == 6)
             #expect(!digests[0].isEmpty && digests[0].utf8.count == 16)
             #expect(digests[0] == digests[1])
