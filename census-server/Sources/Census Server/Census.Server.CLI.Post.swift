@@ -11,23 +11,24 @@ import IETF_RFC_9110
 import JSON
 
 extension Census.Server.CLI {
-    /// `census post`: sweep records, harness records, reader documents or listings of where repositories are held, sent
-    /// to a census, each signed with the census's secret.
     public struct Post: Swift.Sendable, Command::Command.`Protocol` {
         public var kind: Swift.String
         public var census: Swift.String
         public var strict: Swift.Bool
+        public var waits: Swift.String
         public var files: [Swift.String]
 
         public init(
             kind: Swift.String = "sweep",
             census: Swift.String = "",
             strict: Swift.Bool = false,
+            waits: Swift.String = "30,60,120,180,240",
             files: [Swift.String] = []
         ) {
             self.kind = kind
             self.census = census
             self.strict = strict
+            self.waits = waits
             self.files = files
         }
     }
@@ -50,16 +51,24 @@ extension Census.Server.CLI.Post {
                 signed with CENSUS_READING_SECRET in X-Hub-Signature-256. A record the census does not take is a warning \
                 and the command ends well, so that a sweep never fails on its post; with --strict, and always for \
                 documents and listings, the command fails when one was not taken or the secret is not set. One line per file goes to \
-                standard output, then the counts.
+                standard output, then the counts. A file is sent again while the census does not answer or answers \
+                401, 429 or a 5xx, after each wait of --waits in turn; another answer is not tried again. A sweep \
+                record that was not taken with --strict ends with how to post it again with the workflow sweep-post.
                 """
         )
     }
 
     public static var schema: Command::Command.Schema.Definition<Self> {
         .init {
-            Command::Command.Option(\.kind, name: .long(.literal("kind")), placeholder: "sweep|plan|harness|reading|placement|interface|coverage|conformances|unused", help: .init(abstract: "What the files are."))
+            Command::Command.Option(
+                \.kind,
+                name: .long(.literal("kind")),
+                placeholder: "sweep|plan|harness|reading|placement|interface|coverage|conformances|unused",
+                help: .init(abstract: "What the files are.")
+            )
             Command::Command.Option(\.census, name: .long(.literal("census")), placeholder: "address", help: .init(abstract: "The census's hook; <CENSUS_SITE>/hooks/census when not given."))
             Command::Command.Flag(\.strict, name: .long(.literal("strict")), help: .init(abstract: "Fail when a record was not taken."))
+            Command::Command.Option(\.waits, name: .long(.literal("waits")), placeholder: "seconds,...", help: .init(abstract: "The seconds waited before each next try of a file, comma-separated."))
             Command::Command.Positional.Many(\.files, name: "files", placeholder: "file", help: .init(abstract: "The records or documents, in the order they are sent."))
         }
     }
@@ -70,6 +79,7 @@ extension Census.Server.CLI.Post {
         guard ["sweep", "plan", "harness", "reading", "placement", "interface"].contains(kind) || Census.Server.CLI.Report.kinds.contains(kind) else {
             throw .validationFailed(reason: "--kind is sweep, plan, harness, reading, placement, interface, coverage, conformances or unused")
         }
+        guard Self.pauses(waits) != nil else { throw .validationFailed(reason: "--waits is whole seconds, comma-separated") }
     }
 
     public mutating func run() async throws(Command::Command.Error) {
@@ -83,10 +93,10 @@ extension Census.Server.CLI.Post {
         let address = kind == "reading" ? census : "\(census)/\(sweep ? "sweeps" : kind == "plan" ? "sweeps/plans" : kind)"
         let content = "application/vnd.census.\(kind)+json"
         let http = HTTP.Client.network(limit: 33_554_432, timeout: .seconds(120))
+        let pauses = Self.pauses(waits) ?? []
         var taken = 0
-        var missed = 0
+        var missed: [Swift.String] = []
         for file in files {
-            // A sweep of some repositories only, or one a part of which did not run, is not held by the census.
             if sweep && (file.contains("-probe/") || file.contains("-partial/")) {
                 print(JSON.object([("file", .string(file)), ("posted", .bool(false)), ("why", .string("a probe or a partial sweep"))]).serialize())
                 continue
@@ -94,28 +104,49 @@ extension Census.Server.CLI.Post {
             let answer: Swift.String
             do throws(Census.Server.Error) {
                 let body = try await Census.Server.CLI.Read.bytes(of: file, option: "a file")
-                answer = try await Self.send(body, to: address, content: content, secret: secret, http: http)
+                answer = try await Self.send(body, to: address, content: content, secret: secret, http: http, pauses: pauses)
                 taken += 1
                 print(JSON.object([("file", .string(file)), ("posted", .bool(true)), ("answer", .string(answer))]).serialize())
             } catch {
-                missed += 1
+                missed.append(file)
                 Census.Server.CLI.say("::warning::the census did not take \(file): \(error)")
             }
         }
-        print(JSON.object([("taken", .number(taken)), ("missed", .number(missed))]).serialize())
-        if strict && missed > 0 { throw .exit(code: 1) }
+        print(JSON.object([("taken", .number(taken)), ("missed", .number(missed.count))]).serialize())
+        guard strict, !missed.isEmpty else { return }
+        for file in missed {
+            Census.Server.CLI.say(sweep ? Self.again(file) : "::error::the census did not take \(file)")
+        }
+        throw .exit(code: 1)
     }
 }
 
 extension Census.Server.CLI.Post {
-    /// Sends `body` to `address`, signed with `secret`, at most five times while it fails; what the census answered
-    /// to the one it took.
+    static func pauses(_ text: Swift.String) -> [Swift.Int]? {
+        var pauses: [Swift.Int] = []
+        for part in text.split(separator: ",", omittingEmptySubsequences: true) {
+            guard let seconds = Swift.Int(Swift.String(part.filter { $0 != " " })), seconds >= 0 else { return nil }
+            pauses.append(seconds)
+        }
+        return pauses
+    }
+
+    static func retried(_ code: Swift.Int) -> Swift.Bool {
+        code == 401 || code == 429 || code >= 500
+    }
+
+    static func again(_ file: Swift.String) -> Swift.String {
+        let glob = file.firstRange(of: "/records/").map { Swift.String(file[$0.upperBound...]) } ?? file
+        return "::error::the census did not take \(file). Post it again with the workflow sweep-post: gh workflow run sweep-post.yml --repo rule-codes/.github --field records='\(glob)'"
+    }
+
     static func send(
         _ body: [Swift.UInt8],
         to address: Swift.String,
         content: Swift.String,
         secret: Swift.String,
-        http: HTTP.Client
+        http: HTTP.Client,
+        pauses: [Swift.Int]
     ) async throws(Census.Server.Error) -> Swift.String {
         let resource: IETF.RFC.`3986`.URI
         do throws(IETF.RFC.`3986`.Error) {
@@ -138,17 +169,24 @@ extension Census.Server.CLI.Post {
             content: body.map { Byte($0) }
         )
         var failure = "not sent"
-        for _ in 0..<5 {
+        let tries = pauses.count + 1
+        for attempt in 1...tries {
             do throws(HTTP.Client.Error) {
                 let response = try await http.send(message)
                 let text = Swift.String(decoding: (response.content ?? []).map(\.underlying), as: Swift.UTF8.self)
                 if response.status.isSuccessful { return text }
                 failure = "\(response.status.code) \(text.prefix(300))"
-                // A refusal is the census's answer; only a server's failure is worth sending again.
-                if response.status.code < 500 { break }
+                guard Self.retried(Swift.Int(response.status.code)) else {
+                    Census.Server.CLI.say("try \(attempt) of \(tries): the census refused it with \(response.status.code); it is not tried again")
+                    break
+                }
             } catch {
                 failure = "\(error)"
             }
+            guard attempt < tries else { break }
+            let pause = pauses[attempt - 1]
+            Census.Server.CLI.say("try \(attempt) of \(tries): not taken (\(failure.prefix(80))); the next try in \(pause) seconds")
+            do { try await Swift.ContinuousClock().sleep(for: .seconds(pause)) } catch { break }
         }
         throw .configuration(failure)
     }
