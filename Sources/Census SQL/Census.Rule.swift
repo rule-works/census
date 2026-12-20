@@ -104,7 +104,7 @@
             path + "\n" + requirements
         }
 
-        static func shipping(_ package: Census.Package.Record.TableColumns) -> some SQL::SQL.Query.Expression<Bool> {
+        static func shipping(_ package: Census.Package.Record.Definition) -> some SQL::SQL.Query.Expression<Bool> {
             Census.Target.Record
                 .where { g in
                     let same: some SQL::SQL.Query.Expression<Bool> = g.revision.eq(package.revision) && g.package.eq(package.package)
@@ -114,7 +114,7 @@
                 .exists()
         }
 
-        static func owning(_ package: Census.Package.Record.TableColumns) -> some SQL::SQL.Query.Expression<Bool> {
+        static func owning(_ package: Census.Package.Record.Definition) -> some SQL::SQL.Query.Expression<Bool> {
             let enumeration = Census.Declaration.Kind.enum.rawValue
             let targeted = Census.Declaration.Record
                 .join(Census.Target.Record.all) { y, g in
@@ -128,7 +128,7 @@
         }
 
         static func declares(
-            _ taking: Census.Rule.Takes.TableColumns,
+            _ taking: Census.Rule.Takes.Definition,
             concept: some SQL::SQL.Query.Expression<Swift.String>,
             enclosing: some SQL::SQL.Query.Expression<Swift.String>
         ) -> some SQL::SQL.Query.Expression<Bool> {
@@ -143,7 +143,7 @@
             return placed.exists()
         }
 
-        static func glued(_ taking: Census.Rule.Takes.TableColumns) -> some SQL::SQL.Query.Expression<Bool> {
+        static func glued(_ taking: Census.Rule.Takes.Definition) -> some SQL::SQL.Query.Expression<Bool> {
             let extensions = Census.Repository.Class.extensions.rawValue
             return Census.Package.Record
                 .join(Census.Revision.Record.all) { o, r in r.id.eq(o.revision) && r.class.neq(extensions) }
@@ -178,7 +178,7 @@
             return SQL.Expression(rows)
         }
 
-        static func high(_ package: Census.Package.Record.TableColumns) -> some SQL::SQL.Query.Expression<Bool> {
+        static func high(_ package: Census.Package.Record.Definition) -> some SQL::SQL.Query.Expression<Bool> {
             let atom = Census.Repository.Class.atom.rawValue
             return
                 Takes
@@ -188,7 +188,7 @@
                 .exists()
         }
 
-        static func placed(_ dependency: Census.Dependency.Record.TableColumns, in run: Census.Run.ID) -> some SQL::SQL.Query.Expression<Bool> {
+        static func placed(_ dependency: Census.Dependency.Record.Definition, in run: Census.Run.ID) -> some SQL::SQL.Query.Expression<Bool> {
             let libraries = Census.Repository.Class.libraries.map { Swift.String?.some($0.description) }
             return Census.Run.Member.all.as(Origin.self)
                 .join(Census.Revision.Record.all.as(Held.self)) { n, t in t.id.eq(n.revision) && t.class.in(libraries) }
@@ -196,7 +196,7 @@
                 .exists()
         }
 
-        static func external(_ package: Census.Package.Record.TableColumns, in run: Census.Run.ID) -> some SQL::SQL.Query.Expression<Bool> {
+        static func external(_ package: Census.Package.Record.Definition, in run: Census.Run.ID) -> some SQL::SQL.Query.Expression<Bool> {
             let product = Census.Requirement.Kind.product.rawValue
             let targeted = Census.Requirement.Record
                 .join(Census.Target.Record.all) { e, g in
@@ -214,8 +214,8 @@
         }
 
         static func primary(
-            _ package: Census.Package.Record.TableColumns,
-            of revision: Census.Revision.Record.TableColumns
+            _ package: Census.Package.Record.Definition,
+            of revision: Census.Revision.Record.Definition
         ) -> some SQL::SQL.Query.Expression<Bool> {
             Census.Target.Record
                 .where { c in c.revision.eq(package.revision) && c.package.eq(package.package) }
@@ -223,7 +223,7 @@
                 .exists()
         }
 
-        static func declared(_ module: Census.Import.Record.TableColumns) -> some SQL::SQL.Query.Expression<Bool> {
+        static func declared(_ module: Census.Import.Record.Definition) -> some SQL::SQL.Query.Expression<Bool> {
             Census.Requirement.Record
                 .where { e in
                     let same: some SQL::SQL.Query.Expression<Bool> = e.revision.eq(module.revision) && e.package.eq(module.package)
@@ -234,8 +234,8 @@
         }
 
         static func framework(
-            _ package: Census.Package.Record.TableColumns,
-            of revision: Census.Revision.Record.TableColumns
+            _ package: Census.Package.Record.Definition,
+            of revision: Census.Revision.Record.Definition
         ) -> some SQL::SQL.Query.Expression<Bool> {
             let frameworks = Census.Import.frameworks.sorted()
             let imported = Census.Import.Record
@@ -250,7 +250,7 @@
             return undeclared.exists()
         }
 
-        static func exposing(_ package: Census.Package.Record.TableColumns) -> some SQL::SQL.Query.Expression<Bool> {
+        static func exposing(_ package: Census.Package.Record.Definition) -> some SQL::SQL.Query.Expression<Bool> {
             Census.Target.Record
                 .where { g in g.revision.eq(package.revision) && g.package.eq(package.package) }
                 .where { g in Census.Target.Record.shipped(g) }
@@ -453,7 +453,7 @@
             return revised.union(placed)
         }
 
-        static func read(_ placement: Census.Placement.Record.TableColumns, in run: Census.Run.ID) -> some SQL::SQL.Query.Expression<Bool> {
+        static func read(_ placement: Census.Placement.Record.Definition, in run: Census.Run.ID) -> some SQL::SQL.Query.Expression<Bool> {
             let slug: some SQL::SQL.Query.Expression<Swift.String> = (placement.owner + "/" + placement.name).lower()
             return Census.Run.Member
                 .join(Census.Revision.Record.all) { m, r in r.id.eq(m.revision) && r.class.isNot(nil) }
@@ -494,7 +494,7 @@
             }
         }
 
-        static func internalProduct(_ edge: Edge.TableColumns) -> SQL::SQL.Expression<Bool> {
+        static func internalProduct(_ edge: Edge.Definition) -> SQL::SQL.Expression<Bool> {
             let suffixes: [Swift.String] = [
                 " Store", " Feature", " SwiftUI", " SQL", " Schema", " HTML", " Site", " MCP", " Command",
                 " Dependency", " Test Support", " Intents", " App", " Server",
@@ -587,7 +587,7 @@
             )
         }
 
-        static func substantial(_ declaration: Census.Declaration.Record.TableColumns) -> some SQL::SQL.Query.Expression<Bool> {
+        static func substantial(_ declaration: Census.Declaration.Record.Definition) -> some SQL::SQL.Query.Expression<Bool> {
             let macro = Census.Declaration.Kind.macro.rawValue
             let enumeration = Census.Declaration.Kind.enum.rawValue
             let empty: some SQL::SQL.Query.Expression<Bool> = declaration.kind.eq(enumeration) && declaration.cases.eq(0)

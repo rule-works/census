@@ -72,7 +72,7 @@
                 .select { r, s in Self.columns(r, s) }
         }
 
-        private static func newer(than s: Census.Sweep.Record.TableColumns, in repository: String) -> some SQL::SQL.Query.Expression<Int> {
+        private static func newer(than s: Census.Sweep.Record.Definition, in repository: String) -> some SQL::SQL.Query.Expression<Int> {
             let later = Census.Result.Record.join(Census.Sweep.Record.all) { r2, s2 in
                 let held: some SQL::SQL.Query.Expression<Bool> = r2.sweep.eq(s2.id) && r2.repository.eq(repository)
                 let after: some SQL::SQL.Query.Expression<Bool> = s2.kind.eq(s.kind) && s2.at.gt(s.at)
@@ -81,7 +81,7 @@
             return later.select { r2, _ in r2.sweep.count() }
         }
 
-        static func columns(_ r: Census.Result.Record.TableColumns, _ s: Census.Sweep.Record.TableColumns) -> Columns {
+        static func columns(_ r: Census.Result.Record.Definition, _ s: Census.Sweep.Record.Definition) -> Columns {
             Columns(
                 sweep: r.sweep,
                 kind: s.kind,

@@ -32,7 +32,7 @@
         }
     }
 
-    extension Census.Interface.Symbol.Record.TableColumns {
+    extension Census.Interface.Symbol.Record.Definition {
         public func holds(_ word: Swift.String) -> some SQL::SQL.Query.Expression<Swift.Bool> {
             let lowered = word.lowercased()
             let named: some SQL::SQL.Query.Expression<Swift.Bool> = name.lower().contains(literal: lowered)

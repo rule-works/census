@@ -48,15 +48,15 @@
     }
 
     extension Census.Target.Record {
-        static func support(_ target: TableColumns) -> some SQL::SQL.Query.Expression<Bool> {
+        static func support(_ target: Definition) -> some SQL::SQL.Query.Expression<Bool> {
             target.name.hasSuffix(" Test Support")
         }
 
-        static func regular(_ target: TableColumns) -> some SQL::SQL.Query.Expression<Bool> {
+        static func regular(_ target: Definition) -> some SQL::SQL.Query.Expression<Bool> {
             target.kind.eq("regular") && !support(target)
         }
 
-        static func shipped(_ target: TableColumns) -> some SQL::SQL.Query.Expression<Bool> {
+        static func shipped(_ target: Definition) -> some SQL::SQL.Query.Expression<Bool> {
             regular(target) && target.exposed
         }
     }
