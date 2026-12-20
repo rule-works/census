@@ -1,3 +1,4 @@
+public import JSON
 extension Census.Repository {
     public enum Class: String, CaseIterable, Hashable, Sendable {
         case atom
@@ -33,3 +34,5 @@ extension Census.Repository.Class: LosslessStringConvertible {
         self.init(rawValue: description)
     }
 }
+
+extension Census.Repository.Class: JSON.Coded {}

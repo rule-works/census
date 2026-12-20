@@ -1,9 +1,14 @@
-public import Cardinal
 public import Git
+import Git_JSON
+public import JSON
+import JSON_Macros
+import JSON_Tagged
+import JSON_Time
 public import Time
 
 extension Census {
     // UNFROZEN: A record of fields still being designed.
+    @Coded
     public struct Coverage: Hashable, Sendable {
         public let repository: Census.Repository.ID
         public let head: Git.Object.ID
@@ -75,3 +80,5 @@ extension Array where Element == String {
         self = coverage.functions.map(\.target).filter { seen.insert($0).inserted }
     }
 }
+
+extension Census.Coverage: JSON.Coded {}

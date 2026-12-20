@@ -1,7 +1,11 @@
 public import Cardinal
+public import JSON
+import JSON_Macros
+import JSON_Time
 public import Time
 
 extension Census.Sweep {
+    @Coded
     public struct Job: Hashable, Sendable {
         public let name: String
         public let part: String?
@@ -66,3 +70,5 @@ extension Int64 {
         self = started.seconds - queued.seconds
     }
 }
+
+extension Census.Sweep.Job: JSON.Coded {}

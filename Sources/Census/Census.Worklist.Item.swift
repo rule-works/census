@@ -1,6 +1,10 @@
+public import JSON
+import JSON_Macros
+import JSON_Tagged
 public import Tagged
 
 extension Census.Worklist {
+    @Coded
     public struct Item: Hashable, Sendable {
         public let source: Source
         public let package: Census.Package.ID
@@ -53,3 +57,5 @@ extension String {
             }
     }
 }
+
+extension Census.Worklist.Item: JSON.Coded {}

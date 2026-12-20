@@ -1,7 +1,13 @@
 public import Git
+import Git_JSON
+public import JSON
+import JSON_Macros
+import JSON_Tagged
+import JSON_Time
 public import Time
 
 extension Census {
+    @Coded
     public struct Check: Hashable, Sendable {
         public let repository: Census.Repository.ID
         public let head: Git.Object.ID
@@ -50,3 +56,5 @@ extension Census.Check {
         )
     }
 }
+
+extension Census.Check: JSON.Coded {}

@@ -34,7 +34,7 @@
                             Row(
                                 cells: [
                                     function.target, function.name, function.state.rawValue, Swift.String(Swift.Int(clamping: function.count)),
-                                    function.file?.string ?? "", function.state == .absent ? "" : Swift.String(function.line.underlying),
+                                    function.file?.description ?? "", function.state == .absent ? "" : Swift.String(function.line.underlying),
                                 ],
                                 link: nil
                             )

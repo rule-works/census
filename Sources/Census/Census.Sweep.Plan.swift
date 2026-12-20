@@ -1,6 +1,11 @@
+public import JSON
+import JSON_Macros
+import JSON_Tagged
+import JSON_Time
 public import Time
 
 extension Census.Sweep {
+    @Coded
     public struct Plan: Hashable, Sendable {
         public let kind: Census.Check.Kind
         public let run: String
@@ -26,3 +31,5 @@ extension Census.Sweep.Plan {
         )
     }
 }
+
+extension Census.Sweep.Plan: JSON.Coded {}

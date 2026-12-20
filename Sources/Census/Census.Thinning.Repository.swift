@@ -1,6 +1,10 @@
+public import JSON
+import JSON_Macros
+import JSON_Tagged
 public import Tagged
 
 extension Census.Thinning {
+    @Coded
     public struct Repository: Hashable, Sendable {
         public let repository: Census.Repository.ID
         public let `class`: Census.Repository.Class
@@ -23,3 +27,5 @@ extension Census.Thinning {
         }
     }
 }
+
+extension Census.Thinning.Repository: JSON.Coded {}

@@ -1,6 +1,10 @@
+public import JSON
+import JSON_Macros
+import JSON_Tagged
 public import Package
 
 extension Census.Traits {
+    @Coded
     public struct Requirement: Hashable, Sendable {
         public let product: Package::Package.Product.Name
         public let target: Package::Package.Target.Name
@@ -15,3 +19,5 @@ extension Census.Traits {
         }
     }
 }
+
+extension Census.Traits.Requirement: JSON.Coded {}

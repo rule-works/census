@@ -1,13 +1,18 @@
 public import Cardinal
 public import Git
-public import Path
+import Git_JSON
+public import JSON
+import JSON_Macros
+import JSON_Tagged
+import JSON_Time
 public import Time
 
 extension Census {
+    @Coded
     public struct Loosening: Hashable, Sendable {
         public let repository: Census.Repository.ID
         public let commit: Git.Object.ID
-        public let file: Path
+        public let file: Git.Path
         public let line: Cardinal
         public let kind: String
         public let test: String
@@ -18,7 +23,7 @@ extension Census {
         public init(
             repository: Census.Repository.ID,
             commit: Git.Object.ID,
-            file: Path,
+            file: Git.Path,
             line: Cardinal,
             kind: String,
             test: String,
@@ -42,3 +47,5 @@ extension Census {
 extension Census.Loosening {
     public static var listed: Cardinal { 100 }
 }
+
+extension Census.Loosening: JSON.Coded {}

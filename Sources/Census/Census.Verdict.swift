@@ -1,6 +1,10 @@
+public import JSON
+import JSON_Macros
+import JSON_Tagged
 public import Tagged
 
 extension Census {
+    @Coded
     public struct Verdict: Hashable, Sendable {
         public let report: Report
         public let key: String
@@ -46,3 +50,5 @@ extension Census.Verdict {
         return nil
     }
 }
+
+extension Census.Verdict: JSON.Coded {}

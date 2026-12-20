@@ -1,6 +1,9 @@
+public import JSON
+import JSON_Macros
 import Version
 
 extension Census.Repository {
+    @Coded
     public struct Statement: Hashable, Sendable {
         public var `class`: Census.Repository.Class?
         public var readme: String?
@@ -107,3 +110,5 @@ extension Census.Repository.Statement {
         return found
     }
 }
+
+extension Census.Repository.Statement: JSON.Coded {}

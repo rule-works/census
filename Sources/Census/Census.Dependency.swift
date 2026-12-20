@@ -1,7 +1,11 @@
+public import JSON
+import JSON_Macros
+import JSON_Tagged
 public import Package_Manager_Model
 public import Tagged
 
 extension Census {
+    @Coded
     public struct Dependency: Hashable, Sendable {
         public let package: Census.Package.ID
         public let identity: Package::Package.Dependency.Evaluation.Identity
@@ -30,3 +34,5 @@ extension Census {
         }
     }
 }
+
+extension Census.Dependency: JSON.Coded {}

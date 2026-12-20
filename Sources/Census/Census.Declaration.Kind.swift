@@ -1,3 +1,4 @@
+public import JSON
 extension Census.Declaration {
     public enum Kind: String, CaseIterable, Hashable, Sendable {
         case `struct`
@@ -9,3 +10,5 @@ extension Census.Declaration {
         case macro
     }
 }
+
+extension Census.Declaration.Kind: JSON.Coded {}

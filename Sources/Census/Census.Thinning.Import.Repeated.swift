@@ -1,7 +1,11 @@
 public import Cardinal
+public import JSON
+import JSON_Macros
+import JSON_Tagged
 public import Tagged
 
 extension Census.Thinning.Import {
+    @Coded
     public struct Repeated: Hashable, Sendable {
         public let module: String
         public let kind: Kind
@@ -27,3 +31,5 @@ extension Census.Thinning.Import {
         }
     }
 }
+
+extension Census.Thinning.Import.Repeated: JSON.Coded {}

@@ -1,6 +1,6 @@
 #if SQL
     public import Census
-    import Path
+    import Git
     public import SQL
     import SQL_Macros
     public import Tagged
@@ -50,12 +50,7 @@
     extension Census.Lock.Entry {
         public init?(_ listed: Census.Lock.Listed) {
             guard let line = UInt(exactly: listed.line) else { return nil }
-            let file: Path
-            do throws(Path.Error) {
-                file = try Path(validating: listed.file)
-            } catch {
-                return nil
-            }
+            guard let file = Git.Path(rawValue: listed.file) else { return nil }
             self.init(
                 repository: Census.Repository.ID(listed.repository),
                 owner: Census.Declaration.Path(dotted: listed.owner),

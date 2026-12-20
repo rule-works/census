@@ -1,6 +1,9 @@
 public import Cardinal
+public import JSON
+import JSON_Macros
 
 extension Census.Thinning {
+    @Coded
     public struct Size: Hashable, Sendable {
         public let lines: Cardinal
         public let targets: Cardinal
@@ -11,3 +14,5 @@ extension Census.Thinning {
         }
     }
 }
+
+extension Census.Thinning.Size: JSON.Coded {}

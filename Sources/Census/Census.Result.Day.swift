@@ -1,7 +1,11 @@
 public import Cardinal
+public import JSON
+import JSON_Macros
+import JSON_Tagged
 public import Tagged
 
 extension Census.Result {
+    @Coded
     public struct Day: Hashable, Sendable {
         public let repository: Census.Repository.ID
         public let kind: Census.Check.Kind
@@ -72,3 +76,5 @@ extension Census.Result.Day {
 extension Census.Result.Day {
     public typealias Number = Tagged<Census.Result.Day, Int>
 }
+
+extension Census.Result.Day: JSON.Coded {}

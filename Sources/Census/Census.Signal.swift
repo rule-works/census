@@ -1,5 +1,6 @@
 import Cardinal
 import Git
+public import JSON
 import Tagged
 import Time
 
@@ -75,3 +76,5 @@ extension Census.Signal {
         return found
     }
 }
+
+extension Census.Signal: JSON.Coded {}

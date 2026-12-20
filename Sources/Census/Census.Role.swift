@@ -1,6 +1,10 @@
+public import JSON
+import JSON_Macros
+import JSON_Tagged
 public import Tagged
 
 extension Census {
+    @Coded
     public struct Role: Hashable, Sendable {
         public let holder: Census.Repository.ID
         public let `class`: Census.Repository.Class
@@ -92,3 +96,5 @@ extension String {
         self = role.holder.underlying.split(separator: "/").last.map(String.init) ?? role.holder.underlying
     }
 }
+
+extension Census.Role: JSON.Coded {}

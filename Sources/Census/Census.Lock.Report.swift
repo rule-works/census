@@ -1,7 +1,12 @@
+import Git
+public import JSON
+import JSON_Macros
+import JSON_Tagged
 import Path
 public import Tagged
 
 extension Census.Lock {
+    @Coded
     public struct Report: Hashable, Sendable {
         public let locks: [Entry]
         public let unread: [Census.Repository.ID]
@@ -28,7 +33,7 @@ extension Census.Lock.Report {
 
     static func ordered(_ locks: [Census.Lock.Entry]) -> [Census.Lock.Entry] {
         func key(_ entry: Census.Lock.Entry) -> [String] {
-            [entry.repository.underlying, entry.isInTests ? "1" : "0", entry.file.string, entry.owner.description, entry.name]
+            [entry.repository.underlying, entry.isInTests ? "1" : "0", entry.file.description, entry.owner.description, entry.name]
         }
         return locks.sorted { left, right in
             for (first, second) in zip(key(left), key(right)) where first != second {
@@ -38,3 +43,5 @@ extension Census.Lock.Report {
         }
     }
 }
+
+extension Census.Lock.Report: JSON.Coded {}

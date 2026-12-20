@@ -1,7 +1,11 @@
 public import Cardinal
+public import JSON
+import JSON_Macros
+import JSON_Tagged
 public import Tagged
 
 extension Census {
+    @Coded
     public struct Thinning: Hashable, Sendable {
         public let repositories: [Repository]
         public let imports: [Import.Repeated]
@@ -177,3 +181,5 @@ extension Census.Thinning {
         return Self(repositories: keptRepos, imports: keptImports)
     }
 }
+
+extension Census.Thinning: JSON.Coded {}

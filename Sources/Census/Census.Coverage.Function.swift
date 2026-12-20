@@ -1,18 +1,22 @@
 public import Cardinal
-public import Path
+public import Git
+import Git_JSON
+public import JSON
+import JSON_Macros
 public import Tagged
 
 extension Census.Coverage {
     // UNFROZEN: A record of fields still being designed.
+    @Coded
     public struct Function: Hashable, Sendable {
         public let target: String
         public let name: String
-        public let file: Path?
+        public let file: Git.Path?
         public let line: Line
         public let count: Cardinal
         public let state: State
 
-        public init(target: String, name: String, file: Path? = nil, line: Line = 0, count: Cardinal = 0, state: State) {
+        public init(target: String, name: String, file: Git.Path? = nil, line: Line = 0, count: Cardinal = 0, state: State) {
             self.target = target
             self.name = name
             self.file = file
@@ -26,3 +30,5 @@ extension Census.Coverage {
 extension Census.Coverage.Function {
     public typealias Line = Tagged<Census.Coverage.Function, Int>
 }
+
+extension Census.Coverage.Function: JSON.Coded {}

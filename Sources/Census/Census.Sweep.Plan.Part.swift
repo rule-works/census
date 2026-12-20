@@ -1,4 +1,9 @@
+public import JSON
+import JSON_Macros
+import JSON_Tagged
+
 extension Census.Sweep.Plan {
+    @Coded
     public struct Part: Hashable, Sendable {
         public let id: String
         public let repositories: [Census.Repository.ID]
@@ -9,3 +14,5 @@ extension Census.Sweep.Plan {
         }
     }
 }
+
+extension Census.Sweep.Plan.Part: JSON.Coded {}

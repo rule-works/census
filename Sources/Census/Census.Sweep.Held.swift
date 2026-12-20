@@ -1,8 +1,13 @@
 public import Cardinal
+public import JSON
+import JSON_Macros
+import JSON_Tagged
+import JSON_Time
 public import Tagged
 public import Time
 
 extension Census.Sweep {
+    @Coded
     public struct Held: Hashable, Sendable {
         public let id: ID
         public let kind: Census.Check.Kind
@@ -87,3 +92,5 @@ extension Census.Sweep.Held {
         )
     }
 }
+
+extension Census.Sweep.Held: JSON.Coded {}

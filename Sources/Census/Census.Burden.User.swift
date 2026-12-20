@@ -1,4 +1,9 @@
+public import JSON
+import JSON_Macros
+import JSON_Tagged
+
 extension Census.Burden {
+    @Coded
     public struct User: Hashable, Sendable {
         public let package: Census.Package.ID
         public let products: [Swift.String]
@@ -27,3 +32,5 @@ extension Census.Burden {
         }
     }
 }
+
+extension Census.Burden.User: JSON.Coded {}

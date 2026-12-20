@@ -1,6 +1,10 @@
+public import JSON
+import JSON_Macros
+import JSON_Tagged
 public import Tagged
 
 extension Census.Shape {
+    @Coded
     public struct Report: Hashable, Sendable {
         public let shapes: [Census.Shape]
         public let unread: [Census.Repository.ID]
@@ -11,3 +15,5 @@ extension Census.Shape {
         }
     }
 }
+
+extension Census.Shape.Report: JSON.Coded {}

@@ -1,8 +1,12 @@
 public import Cardinal
+public import JSON
+import JSON_Macros
+import JSON_Tagged
 public import Tagged
 
 extension Census {
     // UNFROZEN: A record of fields still being designed.
+    @Coded
     public struct Settled: Hashable, Sendable {
         public let repository: Census.Repository.ID
         public let path: Census.Declaration.Path
@@ -32,3 +36,5 @@ extension Census.Settled {
         }
     }
 }
+
+extension Census.Settled: JSON.Coded {}

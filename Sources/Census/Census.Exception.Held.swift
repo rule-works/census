@@ -1,6 +1,10 @@
 public import GitHub
+public import JSON
+import JSON_Macros
+import JSON_Tagged
 
 extension Census.Exception {
+    @Coded
     public struct Held: Hashable, Sendable {
         public let repository: Census.Repository.ID
         public let exception: Census.Exception
@@ -24,3 +28,5 @@ extension Array where Element == Census.Exception.Held {
         return contains { $0.isOpen && $0.exception.kind == kind && $0.repository.underlying.lowercased() == key }
     }
 }
+
+extension Census.Exception.Held: JSON.Coded {}

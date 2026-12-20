@@ -1,7 +1,11 @@
 import Cardinal
+public import JSON
+import JSON_Macros
+import JSON_Tagged
 public import Tagged
 
 extension Census {
+    @Coded
     public struct Catalogue: Hashable, Sendable {
         public let entries: [Entry]
 
@@ -141,3 +145,5 @@ extension Census.Catalogue {
         catalogue.entries.first { $0.repository.underlying.lowercased() == repository.underlying.lowercased() }
     }
 }
+
+extension Census.Catalogue: JSON.Coded {}

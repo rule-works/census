@@ -1,6 +1,10 @@
 public import Cardinal
+public import JSON
+import JSON_Macros
+import JSON_Tagged
 
 extension Census.Interface {
+    @Coded
     public struct Match: Hashable, Sendable {
         public let repository: Census.Repository.ID
         public let module: String
@@ -29,3 +33,5 @@ extension Census.Interface {
         }
     }
 }
+
+extension Census.Interface.Match: JSON.Coded {}

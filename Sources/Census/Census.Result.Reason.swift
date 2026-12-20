@@ -1,3 +1,4 @@
+public import JSON
 extension Census.Result {
     public enum Reason: String, CaseIterable, Hashable, Sendable {
         case compile
@@ -51,3 +52,5 @@ extension Census.Result.Reason {
         }
     }
 }
+
+extension Census.Result.Reason: JSON.Coded {}

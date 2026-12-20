@@ -1,3 +1,4 @@
+public import JSON
 extension Census.Check {
     // UNFROZEN: The kinds of check; gains a case for each new check.
     public enum Kind: String, CaseIterable, Hashable, Sendable {
@@ -57,3 +58,5 @@ extension Census.Check.Kind: LosslessStringConvertible {
         self.init(rawValue: description)
     }
 }
+
+extension Census.Check.Kind: JSON.Coded {}

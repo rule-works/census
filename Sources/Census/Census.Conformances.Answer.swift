@@ -1,5 +1,9 @@
+public import JSON
+import JSON_Macros
+
 extension Census.Conformances {
     // UNFROZEN: A record of fields still being designed.
+    @Coded
     public struct Answer: Hashable, Sendable {
         public let target: String
         public let type: String
@@ -31,3 +35,5 @@ extension Census.Conformances {
         }
     }
 }
+
+extension Census.Conformances.Answer: JSON.Coded {}

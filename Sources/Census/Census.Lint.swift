@@ -1,8 +1,14 @@
 public import Cardinal
 public import Git
+import Git_JSON
+public import JSON
+import JSON_Macros
+import JSON_Tagged
+import JSON_Time
 public import Time
 
 extension Census {
+    @Coded
     public struct Lint: Hashable, Sendable {
         public let repository: Census.Repository.ID
         public let head: Git.Object.ID
@@ -43,3 +49,5 @@ extension Census.Lint {
         return "\(total) findings (\(tools))"
     }
 }
+
+extension Census.Lint: JSON.Coded {}

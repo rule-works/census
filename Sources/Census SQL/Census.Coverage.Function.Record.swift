@@ -1,6 +1,6 @@
 #if SQL
     public import Cardinal
-    import Path
+    import Git
     public import Census
     public import SQL
     import SQL_Macros
@@ -24,7 +24,7 @@
                 self.ordinal = Int(clamping: ordinal)
                 target = function.target
                 name = function.name
-                file = function.file?.string ?? ""
+                file = function.file?.rawValue ?? ""
                 line = function.line.underlying
                 count = Int(clamping: function.count)
                 state = function.state.rawValue
@@ -35,12 +35,7 @@
     extension Census.Coverage.Function {
         public init?(_ record: Record) {
             guard let state = State(rawValue: record.state) else { return nil }
-            let file: Path?
-            do throws(Path.Error) {
-                file = try Path(validating: record.file)
-            } catch {
-                file = nil
-            }
+            let file = Git.Path(rawValue: record.file)
             self.init(target: record.target, name: record.name, file: file, line: .init(record.line), count: Cardinal(UInt(max(0, record.count))), state: state)
         }
     }

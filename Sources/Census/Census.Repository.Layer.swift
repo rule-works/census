@@ -1,3 +1,4 @@
+public import JSON
 extension Census.Repository {
     public enum Layer: String, CaseIterable, Hashable, Sendable {
         case standard
@@ -42,3 +43,5 @@ extension Census.Repository.Layer: LosslessStringConvertible {
         self.init(rawValue: description)
     }
 }
+
+extension Census.Repository.Layer: JSON.Coded {}

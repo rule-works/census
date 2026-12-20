@@ -1,6 +1,10 @@
+public import JSON
+import JSON_Macros
+import JSON_Tagged
 public import Tagged
 
 extension Census {
+    @Coded
     public struct Burden: Hashable, Sendable {
         public let package: Census.Package.ID
         public let dependencies: [Dependency]
@@ -25,3 +29,5 @@ extension Census.Traits {
         Census.Burden.Graph(self).burdens(of: package).first
     }
 }
+
+extension Census.Burden: JSON.Coded {}

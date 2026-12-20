@@ -1,10 +1,13 @@
 public import Cardinal
 public import GitHub
 public import Interface
+public import JSON
+import JSON_Macros
+import JSON_Tagged
 
 extension Census {
     // UNFROZEN: A witness of the pages; gains a field for each new page.
-    @Interface(inputConformances: ["Swift.Equatable", "Swift.Sendable"])
+    @Interface(inputConformances: ["Swift.Equatable", "Swift.Sendable", "JSON.Coded"], inputAttributes: "@Coded")
     public struct Pages: Pages.Interface, Sendable {
         public protocol Interface {
             func worklist(
@@ -52,3 +55,5 @@ extension Census {
         }
     }
 }
+
+extension Census.Absence: JSON.Coded {}

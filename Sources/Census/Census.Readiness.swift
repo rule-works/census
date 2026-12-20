@@ -1,23 +1,28 @@
 import Cardinal
 public import Git
+import Git_JSON
+public import JSON
+import JSON_Macros
+import JSON_Tagged
 public import Tagged
 import Time
 
 extension Census {
+    @Coded
     public struct Readiness: Hashable, Sendable {
         public let repository: Census.Repository.ID
         public let head: Git.Object.ID?
         public let missing: [String]
         public let exceptions: [Census.Exception.Held]
-        public let isReady: Bool
 
         public init(repository: Census.Repository.ID, head: Git.Object.ID?, missing: [String], exceptions: [Census.Exception.Held] = []) {
             self.repository = repository
             self.head = head
             self.missing = missing
             self.exceptions = exceptions
-            self.isReady = head != nil && missing.isEmpty
         }
+
+        public var isReady: Bool { head != nil && missing.isEmpty }
     }
 }
 
@@ -81,3 +86,5 @@ extension Census.Check.State {
         return state.description
     }
 }
+
+extension Census.Readiness: JSON.Coded {}

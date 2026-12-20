@@ -1,7 +1,11 @@
+public import JSON
+import JSON_Macros
+import JSON_Tagged
 import Package
 public import Tagged
 
 extension Census.Declaration {
+    @Coded
     public struct Path: Hashable, Sendable {
         public var components: [String]
 
@@ -64,3 +68,5 @@ extension Census.Declaration.Path {
         return false
     }
 }
+
+extension Census.Declaration.Path: JSON.Coded {}

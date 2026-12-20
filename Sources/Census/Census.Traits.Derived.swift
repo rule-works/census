@@ -1,4 +1,9 @@
+public import JSON
+import JSON_Macros
+import JSON_Tagged
+
 extension Census.Traits {
+    @Coded
     public struct Derived: Hashable, Sendable {
         public let package: Census.Package.ID
         public let dependency: Census.Dependency
@@ -24,3 +29,5 @@ extension Census.Traits {
         }
     }
 }
+
+extension Census.Traits.Derived: JSON.Coded {}

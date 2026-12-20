@@ -1,7 +1,11 @@
 public import Cardinal
 public import GitHub
+public import JSON
+import JSON_Macros
+import JSON_Tagged
 
 extension Census {
+    @Coded
     public struct Placement: Hashable, Sendable {
         public let repository: GitHub.Repository.Slug
         public let visibility: GitHub.Repository.Visibility
@@ -102,3 +106,5 @@ extension Census.Placement {
         return Census.Repository.Class.libraries.contains(stated) ? "E" : nil
     }
 }
+
+extension Census.Placement: JSON.Coded {}

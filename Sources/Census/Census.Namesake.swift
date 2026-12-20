@@ -1,6 +1,10 @@
+public import JSON
+import JSON_Macros
+import JSON_Tagged
 public import Tagged
 
 extension Census {
+    @Coded
     public struct Namesake: Hashable, Sendable {
         public let atom: Census.Repository.ID
         public let repository: Census.Repository.ID
@@ -69,3 +73,5 @@ extension Census.Namesake {
         }
     }
 }
+
+extension Census.Namesake: JSON.Coded {}

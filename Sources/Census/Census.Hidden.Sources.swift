@@ -1,6 +1,9 @@
 public import Cardinal
+public import JSON
+import JSON_Macros
 
 extension Census.Hidden {
+    @Coded
     public struct Sources: Hashable, Sendable {
         public let taskLocal: Cardinal
         public let global: Cardinal
@@ -45,3 +48,5 @@ extension Array where Element == Cardinal {
         ]
     }
 }
+
+extension Census.Hidden.Sources: JSON.Coded {}

@@ -1,4 +1,8 @@
+public import JSON
+import JSON_Macros
+
 extension Census {
+    @Coded
     public struct Allocations: Hashable, Sendable {
         public let counts: [Census.Allocation.Count]
         public let uncounted: [Census.Allocation.Uncounted]
@@ -21,3 +25,5 @@ extension Census {
         }
     }
 }
+
+extension Census.Allocations: JSON.Coded {}

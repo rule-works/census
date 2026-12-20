@@ -1,3 +1,4 @@
+public import JSON
 import Tagged
 
 extension Census {
@@ -50,3 +51,5 @@ extension Census.Rule {
 extension Census.Rule: CustomStringConvertible {
     public var description: String { rawValue }
 }
+
+extension Census.Rule: JSON.Coded {}

@@ -1,8 +1,13 @@
+public import JSON
+import JSON_Macros
+import JSON_Tagged
+import JSON_Version
 public import Package
 public import Tagged
 public import Version
 
 extension Census {
+    @Coded
     public struct Package: Hashable, Sendable {
         public let id: ID
         public let name: Package::Package.Name
@@ -37,3 +42,5 @@ extension Census.Package {
         return inside.split(separator: "/").contains("Tests")
     }
 }
+
+extension Census.Package: JSON.Coded {}

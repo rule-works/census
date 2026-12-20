@@ -1,7 +1,11 @@
 public import Cardinal
+public import JSON
+import JSON_Macros
+import JSON_Tagged
 public import Tagged
 
 extension Census.Catalogue {
+    @Coded
     public struct Entry: Hashable, Sendable {
         public let repository: Census.Repository.ID
         public let `class`: Census.Repository.Class
@@ -59,3 +63,5 @@ extension String {
         self = entry.repository.underlying.split(separator: "/").last.map(String.init) ?? entry.repository.underlying
     }
 }
+
+extension Census.Catalogue.Entry: JSON.Coded {}

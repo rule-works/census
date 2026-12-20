@@ -1,3 +1,4 @@
+public import JSON
 extension Census.Lint {
     public enum Tool: String, CaseIterable, Hashable, Sendable {
         case swiftLinter = "swift-linter"
@@ -15,3 +16,5 @@ extension Census.Lint.Tool: LosslessStringConvertible {
         self.init(rawValue: description)
     }
 }
+
+extension Census.Lint.Tool: JSON.Coded {}

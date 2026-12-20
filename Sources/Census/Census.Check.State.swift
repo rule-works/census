@@ -1,3 +1,4 @@
+public import JSON
 extension Census.Check {
     public enum State: String, CaseIterable, Hashable, Sendable {
         case green
@@ -43,3 +44,5 @@ extension Census.Check.State: LosslessStringConvertible {
         self.init(rawValue: description)
     }
 }
+
+extension Census.Check.State: JSON.Coded {}

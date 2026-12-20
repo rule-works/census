@@ -266,7 +266,7 @@
                 ("lock", .string(lock.type)),
                 ("in", .string(lock.isInTests ? "tests" : "sources")),
                 ("reason", .string(lock.reason)),
-                ("file", .string(lock.file.string)),
+                ("file", .string(lock.file.rawValue)),
                 ("line", .number(Int(clamping: lock.line.underlying))),
             ])
         }
@@ -511,7 +511,7 @@
                                         coverage.functions.filter { $0.target == target && $0.state != .generated }.map { function in
                                             JSON.object([
                                                 ("function", .string(function.name)),
-                                                ("file", .string(function.file?.string ?? "")),
+                                                ("file", .string(function.file?.description ?? "")),
                                                 ("line", .number(function.line.underlying)),
                                                 ("count", .number(Int(clamping: function.count))),
                                                 ("state", .string(function.state.rawValue)),
@@ -719,7 +719,7 @@
             self.init([
                 ("repository", .text(loosening.repository.underlying)),
                 ("commit", .text(loosening.commit.rawValue)),
-                ("file", .text(loosening.file.string)),
+                ("file", .text(loosening.file.rawValue)),
                 ("line", .number(Int(clamping: loosening.line))),
                 ("kind", .text(loosening.kind)),
                 ("test", .text(loosening.test)),

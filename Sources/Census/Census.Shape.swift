@@ -1,6 +1,10 @@
+public import JSON
+import JSON_Macros
+import JSON_Tagged
 public import Tagged
 
 extension Census {
+    @Coded
     public struct Shape: Hashable, Sendable {
         public let kind: Census.Declaration.Kind
         public let text: String
@@ -107,3 +111,5 @@ extension Census.Shape {
         return shapes.filter { $0.types.contains { $0.repository.underlying.lowercased() == lowered } }
     }
 }
+
+extension Census.Shape: JSON.Coded {}

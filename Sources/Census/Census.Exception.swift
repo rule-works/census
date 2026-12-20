@@ -1,6 +1,10 @@
+public import JSON
+import JSON_Macros
+import JSON_Time
 public import Time
 
 extension Census {
+    @Coded
     public struct Exception: Hashable, Sendable {
         public let kind: Census.Check.Kind
         public let issue: Issue
@@ -21,3 +25,5 @@ extension Census.Exception {
         .init(kind: kind, issue: issue, who: who, at: instant)
     }
 }
+
+extension Census.Exception: JSON.Coded {}

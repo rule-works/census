@@ -1,6 +1,10 @@
+public import JSON
+import JSON_Macros
+import JSON_Tagged
 public import Tagged
 
 extension Census.Role {
+    @Coded
     public struct Other: Hashable, Sendable {
         public let repository: Census.Repository.ID
         public let path: Census.Declaration.Path
@@ -13,3 +17,5 @@ extension Census.Role {
         }
     }
 }
+
+extension Census.Role.Other: JSON.Coded {}

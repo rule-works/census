@@ -1,6 +1,10 @@
+public import JSON
+import JSON_Macros
+import JSON_Tagged
 public import Tagged
 
 extension Census.Shape {
+    @Coded
     public struct Bearer: Hashable, Sendable {
         public let repository: Census.Repository.ID
         public let path: Census.Declaration.Path
@@ -11,3 +15,5 @@ extension Census.Shape {
         }
     }
 }
+
+extension Census.Shape.Bearer: JSON.Coded {}

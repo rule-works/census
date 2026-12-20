@@ -1,7 +1,11 @@
 public import GitHub
+public import JSON
+import JSON_Macros
+import JSON_Tagged
 import Tagged
 
 extension Census.Exception {
+    @Coded
     public struct Issue: Hashable, Sendable {
         public let repository: GitHub.Repository.Slug
         public let number: GitHub.Issue.Number
@@ -26,3 +30,5 @@ extension Census.Exception.Issue: LosslessStringConvertible {
 
     public var description: String { "\(repository)#\(number.underlying)" }
 }
+
+extension Census.Exception.Issue: JSON.Coded {}

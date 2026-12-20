@@ -1,6 +1,9 @@
 public import Cardinal
+public import JSON
+import JSON_Macros
 
 extension Census.Lint {
+    @Coded
     public struct Total: Hashable, Sendable {
         public let tool: Census.Lint.Tool
         public let rule: String
@@ -38,3 +41,5 @@ extension Census.Lint.Total {
         return first.severity.rawValue < second.severity.rawValue
     }
 }
+
+extension Census.Lint.Total: JSON.Coded {}

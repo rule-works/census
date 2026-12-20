@@ -1,3 +1,4 @@
+public import JSON
 extension Census.Dependency {
     public enum Kind: String, CaseIterable, Hashable, Sendable {
         case url
@@ -6,3 +7,5 @@ extension Census.Dependency {
         case registry
     }
 }
+
+extension Census.Dependency.Kind: JSON.Coded {}

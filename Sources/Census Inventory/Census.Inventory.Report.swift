@@ -2,7 +2,6 @@
     import Cardinal
     public import Census
     import Git
-    import Path
     import IETF_RFC_3339
     import JSON
     import Tagged
@@ -58,12 +57,8 @@
 
         static func number(_ json: JSON) -> Swift.Int { Swift.Int(json) ?? 0 }
 
-        static func path(_ json: JSON) -> Path? {
-            do throws(Path.Error) {
-                return try Path(validating: Swift.String(json))
-            } catch {
-                return nil
-            }
+        static func path(_ json: JSON) -> Git.Path? {
+            Git.Path(rawValue: Swift.String(json))
         }
     }
 
@@ -78,7 +73,7 @@
                     return .init(target: target, name: Swift.String(line["declaration"]), state: .absent)
                 }
                 let file = Census.Inventory.Report.path(line["file"])
-                let generated = file?.string.split(separator: "/").contains("Generated") ?? false
+                let generated = file?.components.contains("Generated") ?? false
                 return .init(
                     target: target,
                     name: Swift.String(line["function"]),

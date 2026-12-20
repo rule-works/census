@@ -1,4 +1,8 @@
+public import JSON
+import JSON_Macros
+
 extension Census.Burden {
+    @Coded
     public struct Dependency: Hashable, Sendable {
         public let name: Swift.String
         public let targets: [Swift.String]
@@ -13,3 +17,5 @@ extension Census.Burden {
         }
     }
 }
+
+extension Census.Burden.Dependency: JSON.Coded {}

@@ -2,7 +2,6 @@
     import Cardinal
     public import Census
     import Git
-    import Path
     public import SQL
     import SQL_Macros
     import Tagged
@@ -24,7 +23,7 @@
             public init(_ loosening: Census.Loosening) {
                 repository = loosening.repository.underlying.lowercased()
                 commit = loosening.commit.rawValue
-                file = loosening.file.string
+                file = loosening.file.rawValue
                 line = Int(clamping: loosening.line)
                 kind = loosening.kind
                 test = loosening.test
@@ -38,12 +37,7 @@
     extension Census.Loosening {
         public init?(_ record: Record) {
             guard let commit = Git.Object.ID(rawValue: record.commit), let line = UInt(exactly: record.line) else { return nil }
-            let file: Path
-            do throws(Path.Error) {
-                file = try Path(validating: record.file)
-            } catch {
-                return nil
-            }
+            guard let file = Git.Path(rawValue: record.file) else { return nil }
             self.init(
                 repository: .init(record.repository),
                 commit: commit,

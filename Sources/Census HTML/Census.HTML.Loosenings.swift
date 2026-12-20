@@ -24,7 +24,7 @@
                     rows: loosenings.map { loosening in
                         Row(
                             cells: [
-                                loosening.repository.underlying, loosening.commit.description, loosening.file.string,
+                                loosening.repository.underlying, loosening.commit.description, loosening.file.description,
                                 Swift.String(Swift.Int(clamping: loosening.line)), loosening.kind, loosening.test,
                                 loosening.named ? "yes" : "no",
                             ],

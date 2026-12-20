@@ -1,5 +1,10 @@
+public import JSON
+import JSON_Macros
+import JSON_Tagged
 public import Tagged
+
 extension Census {
+    @Coded
     public struct Finding: Hashable, Sendable {
         public let rule: Census.Rule
         public let package: Census.Package.ID
@@ -12,3 +17,5 @@ extension Census {
         }
     }
 }
+
+extension Census.Finding: JSON.Coded {}

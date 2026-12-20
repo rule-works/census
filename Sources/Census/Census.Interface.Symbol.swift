@@ -1,4 +1,8 @@
+public import JSON
+import JSON_Macros
+
 extension Census.Interface {
+    @Coded
     public struct Symbol: Hashable, Sendable {
         public let module: String
         public let kind: String
@@ -15,3 +19,5 @@ extension Census.Interface {
         }
     }
 }
+
+extension Census.Interface.Symbol: JSON.Coded {}

@@ -1,6 +1,9 @@
 public import Cardinal
+public import JSON
+import JSON_Macros
 
 extension Census.Coverage {
+    @Coded
     public struct Lines: Hashable, Sendable {
         public let total: Cardinal
         public let executed: Cardinal
@@ -11,3 +14,5 @@ extension Census.Coverage {
         }
     }
 }
+
+extension Census.Coverage.Lines: JSON.Coded {}

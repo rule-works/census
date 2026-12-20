@@ -1,5 +1,9 @@
+public import JSON
+import JSON_Macros
+
 extension Census.Unused {
     // UNFROZEN: A record of fields still being designed.
+    @Coded
     public struct Symbol: Hashable, Sendable {
         public let module: String
         public let name: String
@@ -16,3 +20,5 @@ extension Census.Unused {
         }
     }
 }
+
+extension Census.Unused.Symbol: JSON.Coded {}

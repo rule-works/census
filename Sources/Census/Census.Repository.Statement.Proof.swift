@@ -1,4 +1,5 @@
 public import Cardinal
+public import JSON
 
 extension Census.Repository.Statement {
     public struct Proof: Hashable, Sendable {
@@ -11,4 +12,8 @@ extension Census.Repository.Statement {
             self.passing = passing
         }
     }
+}
+
+extension Census.Repository.Statement.Proof: JSON.Coded {
+    public static var coder: Coder { Coder() }
 }

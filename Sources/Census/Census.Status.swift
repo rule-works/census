@@ -1,6 +1,9 @@
 public import Cardinal
+public import JSON
+import JSON_Macros
 
 extension Census {
+    @Coded
     public struct Status: Hashable, Sendable {
         public let packages: Cardinal
         public let platforms: [Platform]
@@ -42,3 +45,5 @@ extension Census.Status {
         )
     }
 }
+
+extension Census.Status: JSON.Coded {}
