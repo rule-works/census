@@ -80,4 +80,27 @@ import Testing
         #expect(Census.Server.Settings.slice(names, number: 26, of: 2) == ["a", "c", "e"])
         #expect(Census.Server.Settings.slice(names, number: 7, of: 1) == ["a", "b", "c", "d", "e"])
     }
+
+    @Test func `a ci.yml is standard only when it is the standard one, whatever its line endings and trailing blank space`() {
+        let standard = Census.Server.Settings.standardWorkflow
+        #expect(Census.Server.Settings.workflow(of: standard) == .standard)
+        #expect(Census.Server.Settings.workflow(of: standard + "\n\n") == .standard)
+        #expect(Census.Server.Settings.workflow(of: standard.split(separator: "\n", omittingEmptySubsequences: false).joined(separator: "\r\n")) == .standard)
+        #expect(Census.Server.Settings.workflow(of: standard + "\n  live:\n    runs-on: ubuntu-latest\n") == .differs)
+        #expect(Census.Server.Settings.workflow(of: standard.split(separator: "workflow_dispatch:").joined(separator: "workflow_call:")) == .differs)
+        #expect(Census.Server.Settings.workflow(of: nil) == .missing)
+    }
+
+    @Test func `a missing or different ci.yml is red, and one that was not read is not`() {
+        func line(_ workflow: Census.Server.Settings.Workflow?) -> JSON {
+            Census.Server.Settings(main: true, tags: true, reporting: true, scanning: true, workflow: workflow).line(name: "a", sha: sha)
+        }
+        #expect(String(line(.standard)["state"]) == "green")
+        #expect(String(line(nil)["state"]) == "green")
+        #expect(String(line(.missing)["state"]) == "red")
+        #expect(String(line(.missing)["detail"]) == "no ci.yml")
+        #expect(String(line(.differs)["state"]) == "red")
+        #expect(String(line(.differs)["detail"]) == "ci.yml differs from the standard one")
+        #expect(String(line(.differs)["ci"]) == "differs")
+    }
 }

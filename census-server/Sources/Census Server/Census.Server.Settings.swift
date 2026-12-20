@@ -13,8 +13,25 @@ extension Census.Server {
         public var scanning: Swift.Bool?
         /// Whether the repository has a description on GitHub.
         public var described: Swift.Bool
+        /// How the repository's `.github/workflows/ci.yml` stands against the standard one; nil when it was not read.
+        public var workflow: Workflow?
 
-        public init(main: Swift.Bool, tags: Swift.Bool, reporting: Swift.Bool, scanning: Swift.Bool?, described: Swift.Bool = true) {
+        /// How a repository's `ci.yml` stands against the standard one.
+        public enum Workflow: Swift.String, Swift.Sendable, Swift.Equatable {
+            case standard
+            case differs
+            case missing
+        }
+
+        public init(
+            main: Swift.Bool,
+            tags: Swift.Bool,
+            reporting: Swift.Bool,
+            scanning: Swift.Bool?,
+            described: Swift.Bool = true,
+            workflow: Workflow? = .standard
+        ) {
+            self.workflow = workflow
             self.described = described
             self.main = main
             self.tags = tags
@@ -33,7 +50,8 @@ extension Census.Server.Settings {
         rulesets: [GitHub.Ruleset],
         reporting: GitHub.Repository.Reporting,
         security: GitHub.Repository.Security?,
-        description: Swift.String? = ""
+        description: Swift.String? = "",
+        workflow: Workflow? = .standard
     ) {
         let types = Swift.Set(rules.map(\.type))
         self.init(
@@ -41,7 +59,8 @@ extension Census.Server.Settings {
             tags: rulesets.contains { $0.target == "tag" && $0.enforcement == "active" },
             reporting: reporting.isEnabled,
             scanning: security?.isScanning,
-            described: description.map { !$0.allSatisfy(\.isWhitespace) } ?? false
+            described: description.map { !$0.allSatisfy(\.isWhitespace) } ?? false,
+            workflow: workflow
         )
     }
 
@@ -54,6 +73,8 @@ extension Census.Server.Settings {
         if !reporting { missing.append("private vulnerability reporting is off") }
         if scanning == false { missing.append("secret scanning is off") }
         if !described { missing.append("the repository has no description") }
+        if workflow == .missing { missing.append("no ci.yml") }
+        if workflow == .differs { missing.append("ci.yml differs from the standard one") }
         return missing
     }
 
@@ -74,7 +95,56 @@ extension Census.Server.Settings {
             ("name", .string(name)), ("sha", .string(sha)), ("state", .string(missing.isEmpty ? "green" : "red")),
             ("detail", .string(detail.joined(separator: ", "))),
             ("main", .bool(main)), ("tags", .bool(tags)), ("reporting", .bool(reporting)), ("scanning", scanning.map(JSON.bool) ?? .null), ("described", .bool(described)),
+            ("ci", workflow.map { .string($0.rawValue) } ?? .null),
         ])
+    }
+
+    /// The `.github/workflows/ci.yml` every package repository holds: it calls the shared workflow of the organization's
+    /// `.github` repository, with no inputs.
+    public static let standardWorkflow = """
+        name: CI
+
+        on:
+          push:
+            branches:
+              - main
+          pull_request:
+            branches:
+              - main
+          merge_group:
+            types:
+              - checks_requested
+          workflow_dispatch:
+
+        permissions:
+          actions: read
+          contents: read
+
+        concurrency:
+          group: ci-${{ github.ref }}
+          cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+        jobs:
+          ci:
+            if: ${{ !github.event.repository.private }}
+            name: ci / matrix
+            uses: rule-codes/.github/.github/workflows/swift-ci.yml@main
+        """
+
+    /// How `text`, the content of a repository's `ci.yml` (nil when it holds none), stands against the standard one.
+    /// Line endings and blank space at the end of a line or of the file do not count.
+    public static func workflow(of text: Swift.String?) -> Workflow {
+        guard let text else { return .missing }
+        func normalized(_ text: Swift.String) -> [Swift.String] {
+            var lines = text.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline).map { line -> Swift.String in
+                var line = Swift.String(line)
+                while let last = line.last, last.isWhitespace { line.removeLast() }
+                return line
+            }
+            while lines.last?.isEmpty == true { lines.removeLast() }
+            return lines
+        }
+        return normalized(text) == normalized(standardWorkflow) ? .standard : .differs
     }
 
     /// The line of a repository GitHub did not answer about: the check did not run.

@@ -1,7 +1,12 @@
+import Byte
 public import Census
 public import Command
 import GitHub
+import HTTP
+import HTTP_Client
 import HTTP_Client_Network
+import IETF_RFC_3986
+import IETF_RFC_9110
 public import JSON
 import Path
 
@@ -34,7 +39,8 @@ extension Census.Server.CLI.Settings {
                 one slice of it, or of those --only names, it asks GitHub, at the owner its line names (--owner for \
                 a line that names none), four questions any reader of a public repository may ask: \
                 rules/branches/main, rulesets?includes_parents=true, private-vulnerability-reporting and the \
-                repository itself. The token is GH_TOKEN, or else what gh auth token prints. It writes one line for \
+                repository itself, and reads the repository's .github/workflows/ci.yml at its head from raw.githubusercontent.com and \
+                compares it with the standard one. The token is GH_TOKEN, or else what gh auth token prints. It writes one line for \
                 each repository to <work>/settings-1.jsonl, the lines census record reads as the check settings: \
                 green when all that is known is set, red with what is not, notrun when GitHub did not answer. GitHub \
                 tells only a token with admin rights whether secret scanning is on; without it the line says that \
@@ -70,11 +76,12 @@ extension Census.Server.CLI.Settings {
                 ? Census.Server.Settings.slice(Swift.Array(heads.keys), number: slice, of: slices)
                 : only.filter { heads[$0] != nil }.sorted()
             let github = try Census.Server.Token.read().api(over: .network(limit: 33_554_432, timeout: .seconds(60)))
+            let http = HTTP.Client.network(limit: 33_554_432, timeout: .seconds(60))
             var lines = ""
             var counts: [Swift.String: Swift.Int] = [:]
             for name in names {
                 let head = heads[name] ?? .init(owner: owner, name: name, sha: "")
-                let line = await Self.line(owner: head.owner, name: name, sha: head.sha, github: github.repositories)
+                let line = await Self.line(owner: head.owner, name: name, sha: head.sha, github: github.repositories, http: http)
                 counts[Swift.String(line["state"]), default: 0] += 1
                 lines += line.serialize() + "\n"
                 print("\(name): settings \(Swift.String(line["state"])) (\(Swift.String(line["detail"])))")
@@ -121,7 +128,8 @@ extension Census.Server.CLI.Settings {
         owner: Swift.String,
         name: Swift.String,
         sha: Swift.String,
-        github: some GitHub.Repositories.Interface
+        github: some GitHub.Repositories.Interface,
+        http: HTTP.Client
     ) async -> JSON {
         guard let repository = GitHub.Repository.Slug("\(owner)/\(name)") else {
             return Census.Server.Settings.notrun(name: name, sha: sha, detail: "\(owner)/\(name) is no repository")
@@ -133,11 +141,26 @@ extension Census.Server.CLI.Settings {
                 rulesets: try await github.rulesets(repository, parents: true).items,
                 reporting: try await github.reporting(repository),
                 security: metadata.security,
-                description: metadata.description
+                description: metadata.description,
+                workflow: await Self.workflow(owner: owner, name: name, sha: sha, http: http)
             )
             return settings.line(name: name, sha: sha)
         } catch {
             return Census.Server.Settings.notrun(name: name, sha: sha, detail: "GitHub did not answer about \(repository): \(error)")
         }
+    }
+
+    /// How the `ci.yml` of `owner`/`name` at `sha` (else at main) stands against the standard one, read from
+    /// raw.githubusercontent.com, which a reader of a public repository may ask; nil when it did not answer.
+    static func workflow(owner: Swift.String, name: Swift.String, sha: Swift.String, http: HTTP.Client) async -> Census.Server.Settings.Workflow? {
+        let address = "https://raw.githubusercontent.com/\(owner)/\(name)/\(sha.isEmpty ? "main" : sha)/.github/workflows/ci.yml"
+        guard let resource = try? IETF.RFC.`3986`.URI(address) else { return nil }
+        var headers = IETF.RFC.`9110`.Message.Headers()
+        guard (try? headers.append(.init(name: "User-Agent", value: "census"))) != nil else { return nil }
+        let message = IETF.RFC.`9110`.Message.Request<[Byte]>(method: .get, target: .resource(resource), headers: headers, content: nil)
+        guard let response = try? await http.send(message) else { return nil }
+        if response.status.code == 404 { return Census.Server.Settings.workflow(of: nil) }
+        guard response.status.isSuccessful else { return nil }
+        return Census.Server.Settings.workflow(of: Swift.String(decoding: (response.content ?? []).map(\.underlying), as: Swift.UTF8.self))
     }
 }
