@@ -75,3 +75,14 @@ extension Census.Placement {
         placement.isFound && placement.organization.underlying.lowercased() == organization.underlying.lowercased()
     }
 }
+
+extension Census.Placement {
+    public var family: String? { Self.family(of: self) }
+
+    static func family(of placement: Self) -> String? {
+        if let stated = placement.statement.readme, !stated.isEmpty { return stated }
+        guard !placement.archived, placement.statement.upstream == nil else { return nil }
+        guard let stated = placement.class else { return "E" }
+        return Census.Repository.Class.libraries.contains(stated) ? "E" : nil
+    }
+}
