@@ -31,6 +31,16 @@
             #expect(written.contains(#""upstream-tests":12,"upstream-passing":11"#))
         }
 
+        @Test func `a listing writes the derived family and reads it back as unstated, and a stated one as stated`() throws {
+            let derived = Census.Placement(repository: .init(owner: "invented", name: "alpha"), visibility: .public, archived: false, statement: .init(class: .atom))
+            let stated = Census.Placement(repository: .init(owner: "invented", name: "beta"), visibility: .public, archived: false, statement: .init(class: .atom, readme: "F"))
+            let listing = Census.Placement.Listing(owners: ["invented"], placements: [derived, stated], at: .init(secondsSinceUnixEpoch: 2), complete: false)
+            let written = JSON(listing).serialize()
+            #expect(try Census.Placement.Listing(parsing: Array(written.utf8)) == listing)
+            #expect(written.ranges(of: #""readme":"E""#).count == 1)
+            #expect(written.ranges(of: #""readme":"F""#).count == 1)
+        }
+
         @Test func `a listing gives the layer and platform only for a platform package, and reads it back`() throws {
             let platform = Census.Placement(
                 repository: .init(owner: "invented", name: "posix"),

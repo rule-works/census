@@ -577,7 +577,7 @@
                 let placed = try await pages.placement(owner: nil, repository: nil)
                 #expect(placed == [Self.open, alpha.at(depth: 0), kappa.at(depth: 2)])
                 let copy = `Census.Site Tests`.text(await `Census.Site Tests`.get(Census.Pages.Page.placement(nil).copy, from: Census.Site(pages: pages)))
-                #expect(copy.contains(#""repository":"stack/kappa","owner":"stack","visibility":"public","archived":false,"class":"atom","depth":2"#))
+                #expect(copy.contains(#""repository":"stack/kappa","owner":"stack","visibility":"public","archived":false,"class":"atom","readme":"E","depth":2"#))
                 let page = `Census.Site Tests`.text(await `Census.Site Tests`.get(Census.Pages.address(placement: nil), from: Census.Site(pages: pages)))
                 #expect(page.contains("Depth"))
             }

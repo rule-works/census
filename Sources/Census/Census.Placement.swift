@@ -79,6 +79,22 @@ extension Census.Placement {
 extension Census.Placement {
     public var family: String? { Self.family(of: self) }
 
+    public var stated: String? { Self.stated(of: self) }
+
+    static func stated(of placement: Self) -> String? {
+        var bare = placement.statement
+        bare.readme = nil
+        let unstated = Self(
+            repository: placement.repository,
+            visibility: placement.visibility,
+            archived: placement.archived,
+            description: placement.description,
+            statement: bare,
+            depth: placement.depth
+        )
+        return placement.statement.readme == Self.family(of: unstated) ? nil : placement.statement.readme
+    }
+
     static func family(of placement: Self) -> String? {
         if let stated = placement.statement.readme, !stated.isEmpty { return stated }
         guard !placement.archived, placement.statement.upstream == nil else { return nil }

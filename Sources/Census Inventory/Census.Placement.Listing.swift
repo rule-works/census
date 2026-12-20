@@ -43,13 +43,21 @@
                 let description =
                     row["description"].isString && !Swift.String(row["description"]).isEmpty
                     ? Swift.String(row["description"]) : nil
+                var statement = try Census.Repository.Statement(row, of: repository)
+                statement.readme =
+                    Census.Placement(
+                        repository: repository,
+                        visibility: visibility,
+                        archived: archived,
+                        statement: statement
+                    ).stated
                 placements.append(
                     .init(
                         repository: repository,
                         visibility: visibility,
                         archived: archived,
                         description: description,
-                        statement: try .init(row, of: repository)
+                        statement: statement
                     )
                 )
             }
