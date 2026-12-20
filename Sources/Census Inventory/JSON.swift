@@ -996,8 +996,9 @@
                 .map { (Swift.String($0["name"]), .object([("sha", $0["sha"]), ("run", .string(work.run))])) }
             members = Self.merged(members, [("green", .object(Self.merged(Self.members(members, "green"), green)))])
             if !work.lint.isEmpty {
+                let reading = work.lintID.isEmpty ? work.rule : work.lintID
                 let linted: [(Swift.String, JSON)] = work.lint.map {
-                    (Swift.String($0["name"]), .string("\(Swift.String($0["sha"])) \(work.rule)"))
+                    (Swift.String($0["name"]), .string("\(Swift.String($0["sha"])) \(reading)"))
                 }
                 members = Self.merged(members, [("lint", .object(Self.merged(Self.members(members, "lint"), linted)))])
             }

@@ -14,6 +14,7 @@
             public var started: Swift.String
             public var finished: Swift.String
             public var rule: Swift.String
+            public var lintID: Swift.String
             public var plan: JSON
             public var heads: [JSON]
             public var results: [JSON]
@@ -41,6 +42,7 @@
                 started: Swift.String,
                 finished: Swift.String,
                 rule: Swift.String = "",
+                lintID: Swift.String = "",
                 plan: JSON,
                 heads: [JSON],
                 results: [JSON] = [],
@@ -67,6 +69,7 @@
                 self.started = started
                 self.finished = finished
                 self.rule = rule
+                self.lintID = lintID
                 self.plan = plan
                 self.heads = heads
                 self.results = results

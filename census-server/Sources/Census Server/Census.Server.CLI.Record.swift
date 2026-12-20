@@ -26,6 +26,7 @@ extension Census.Server.CLI {
         public var run: Swift.String
         public var started: Swift.String
         public var rule: Swift.String
+        public var lintID: Swift.String
         public var probe: Swift.Bool
         public var narrow: Swift.Bool
         public var partial: Swift.Bool
@@ -37,6 +38,7 @@ extension Census.Server.CLI {
             run: Swift.String = "",
             started: Swift.String = "",
             rule: Swift.String = "",
+            lintID: Swift.String = "",
             probe: Swift.Bool = false,
             narrow: Swift.Bool = false,
             partial: Swift.Bool = false
@@ -47,6 +49,7 @@ extension Census.Server.CLI {
             self.run = run
             self.started = started
             self.rule = rule
+            self.lintID = lintID
             self.probe = probe
             self.narrow = narrow
             self.partial = partial
@@ -85,6 +88,12 @@ extension Census.Server.CLI.Record {
             Command::Command.Option(\.run, name: .long(.literal("run")), placeholder: "address", help: .init(abstract: "The address of the workflow run."))
             Command::Command.Option(\.started, name: .long(.literal("started")), placeholder: "time", help: .init(abstract: "When the sweep started, in RFC 3339."))
             Command::Command.Option(\.rule, name: .long(.literal("rule")), placeholder: "commit", help: .init(abstract: "The commit of rule the sweep ran."))
+            Command::Command.Option(
+                \.lintID,
+                name: .long(.literal("lint-id")),
+                placeholder: "id",
+                help: .init(abstract: "The id of rule's lint rules (rule codes sweep lint-id): the state keeps it as what each lint read, in place of the commit.")
+            )
             Command::Command.Flag(\.probe, name: .long(.literal("probe")), help: .init(abstract: "The sweep tested some repositories only."))
             Command::Command.Flag(\.narrow, name: .long(.literal("narrow")), help: .init(abstract: "The sweep tested the moved repositories and their dependents only."))
             Command::Command.Flag(\.partial, name: .long(.literal("partial")), help: .init(abstract: "A part was cancelled or got no runner."))
@@ -126,6 +135,7 @@ extension Census.Server.CLI.Record {
                 started: started,
                 finished: finished,
                 rule: rule,
+                lintID: lintID,
                 plan: try await object("plan.json"),
                 heads: try await object("heads.json").array ?? [],
                 results: try await each("results-", ".jsonl"),

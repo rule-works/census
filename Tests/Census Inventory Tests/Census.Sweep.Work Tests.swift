@@ -102,6 +102,13 @@
             #expect(backward.lint.filter(\.measured).map(\.findings) == [5, 2, 0])
         }
 
+        @Test func `the state keeps the id of the lint rules when the sweep has one, else the commit of rule`() throws {
+            var work = try Self.work()
+            work.lintID = "lint:abc"
+            let state = JSON(state: .null, after: work, record: "records/linux/a.json")
+            #expect(String(state["lint"]["alpha"]) == "000000000000000000000000000000000000000a lint:abc")
+        }
+
         @Test func `the state takes the heads, the green repositories and the lint, and keeps what it held`() throws {
             let held = try JSON.parse(#"{"heads": {"old": "1"}, "green": {"old": {"sha": "1", "run": "r0"}}, "record": "x"}"#)
             let state = JSON(state: held, after: try Self.work(), record: "records/linux/a.json")
