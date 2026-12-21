@@ -17,6 +17,7 @@
             case members
             case locks
             case memberUses = "member_uses"
+            case memberCalls = "member_calls"
             case references
             case resolvedReferences = "resolved_references"
             case unresolvedReferences = "unresolved_references"

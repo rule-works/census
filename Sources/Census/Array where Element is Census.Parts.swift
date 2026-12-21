@@ -66,6 +66,29 @@ extension Array where Element == Census.Parts {
             shown.insert(source)
             if source != type { linked.formUnion([source, type]) }
         }
+        var callable: [String: [(key: String, member: Census.Member)]] = [:]
+        for member in facts.members where member.package == package && member.target == target.name {
+            guard member.owner.components.isEmpty || !declared.contains(member.owner) else { continue }
+            guard member.kind != .`init` || member.name.dropFirst("init(".count).contains(where: \.isLetter) else { continue }
+            guard let key = node(member.owner, member.name) else { continue }
+            callable[member.name, default: []].append((key, member))
+        }
+        for call in facts.calls where call.package == package && call.target == target.name {
+            guard let source = node(call.from, call.member) else { continue }
+            for (key, member) in callable[call.name] ?? [] where key != source {
+                if member.access == .private || member.access == .fileprivate, member.file != call.file { continue }
+                link(source, key)
+                shown.insert(source)
+                linked.formUnion([source, key])
+            }
+        }
+        let owners = facts.members.filter { $0.package == package && $0.target == target.name }.map(\.owner)
+        for owner in Set(owners) where owner.components.count > 1 && !declared.contains(owner) {
+            let enclosing = Census.Declaration.Path(Swift.Array(owner.components.dropLast()))
+            guard declared.contains(enclosing) else { continue }
+            link("extension " + owner.description, enclosing.description)
+            linked.formUnion(["extension " + owner.description, enclosing.description])
+        }
         let types = Set(own.map(\.path.description))
         var enclosing: Set<Census.Declaration.Path> = []
         for path in declared where path.components.count > 1 {

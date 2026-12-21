@@ -132,6 +132,24 @@
                 summary.members += read.members.count
             }
 
+            var named = [Swift.Set<Swift.String>](repeating: [], count: sources.count)
+            var calls = [[Census.Member.Call: Swift.Int]](repeating: [:], count: sources.count)
+            for (target, _, read) in ordered {
+                guard let read else { continue }
+                named[target].formUnion(read.members.map(\.name))
+            }
+            for (target, _, read) in ordered {
+                guard let read else { continue }
+                for call in read.calls where named[target].contains(call.name) { calls[target][call, default: 0] += 1 }
+            }
+            for index in sources.indices {
+                facts[home(index)].calls += calls[index].sorted { Self.precedes($0.key, $1.key) }.map { call, count in
+                    var call = call
+                    call.count = Cardinal(Swift.UInt(count))
+                    return call
+                }
+            }
+
             var written: [(target: Swift.Int, reference: Census.Reference)] = []
             for index in sources.indices {
                 for (reference, count) in references[index].sorted(by: { Self.precedes($0.key, $1.key) }) {
@@ -240,6 +258,10 @@
             let left = (lhs.module, lhs.access?.rawValue ?? "", lhs.attributes.joined(separator: ","), lhs.condition, lhs.isExported ? 1 : 0)
             let right = (rhs.module, rhs.access?.rawValue ?? "", rhs.attributes.joined(separator: ","), rhs.condition, rhs.isExported ? 1 : 0)
             return left < right
+        }
+
+        static func precedes(_ lhs: Census.Member.Call, _ rhs: Census.Member.Call) -> Swift.Bool {
+            (lhs.file.string, lhs.from.description, lhs.member, lhs.name) < (rhs.file.string, rhs.from.description, rhs.member, rhs.name)
         }
 
         static func precedes(_ lhs: Census.Reference, _ rhs: Census.Reference) -> Swift.Bool {

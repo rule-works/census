@@ -530,6 +530,28 @@
                 Plum: 3 parts share no type: Plum.Skin, Plum.Skin.Tone, peel(), used by no target read; Kernel.Plum, extension \
                 Kernel, used by no target read; Plum.Pit, Plum.Stem, used by Orchard
                 """
+            func called() -> Census.Run.Reading {
+                var reading = plum(.atom)
+                let package = Census.Laws.package("plum")
+                reading.revisions[1].members += [
+                    .init(package: package, target: "Plum", owner: "Plum.Pit.Seeds", isInExtension: true, kind: .var, name: "count", file: "Sources/Plum/Plum.swift"),
+                    .init(package: package, target: "Plum", owner: [], name: "core()", access: .fileprivate, file: "Sources/Plum/Core.swift"),
+                    .init(package: package, target: "Plum", owner: "Thread", isInExtension: true, kind: .`init`, name: "init(_:)", file: "Sources/Plum/Plum.swift"),
+                    .init(package: package, target: "Plum", owner: "Seed", isInExtension: true, kind: .`init`, name: "init(count:)", file: "Sources/Plum/Plum.swift"),
+                ]
+                reading.revisions[1].calls += [
+                    .init(package: package, target: "Plum", from: "Plum.Skin", member: "color()", name: "plum()", file: "Sources/Plum/Plum.swift"),
+                    .init(package: package, target: "Plum", from: "Plum.Skin", member: "color()", name: "core()", file: "Sources/Plum/Plum.swift"),
+                    .init(package: package, target: "Plum", from: "Plum.Pit", member: "weight", name: "init(_:)", file: "Sources/Plum/Plum.swift"),
+                    .init(package: package, target: "Plum", from: "Plum.Pit", member: "weight", name: "init(count:)", file: "Sources/Plum/Plum.swift"),
+                ]
+                return reading
+            }
+            let linked = """
+                Plum: 4 parts share no type: Kernel.Plum, Plum.Skin, Plum.Skin.Tone, extension Kernel and 1 more, used by no \
+                target read; Plum.Pit, Plum.Stem, extension Plum.Pit.Seeds, extension Seed, used by Orchard; core(), no type to trace its users; \
+                extension Thread, no type to trace its users
+                """
             return [
                 .init(
                     """
@@ -539,6 +561,16 @@
                     plum(.atom),
                     asking: [.unlinkedParts],
                     finds: [.init(rule: .unlinkedParts, package: Census.Laws.package("plum"), detail: detail)]
+                ),
+                .init(
+                    """
+                    a member of a free function or of an extension of a type from outside the package that a declaration uses by \
+                    name is in that declaration's part, unless it is private to another file or an initializer without a label; an extension of a type that the package \
+                    does not declare, nested in one it does, is in that type's part
+                    """,
+                    called(),
+                    asking: [.unlinkedParts],
+                    finds: [.init(rule: .unlinkedParts, package: Census.Laws.package("plum"), detail: linked)]
                 ),
                 .init(
                     "a revision read without a class is judged by the class census places its repository in",

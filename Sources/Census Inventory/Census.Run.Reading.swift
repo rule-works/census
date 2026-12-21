@@ -228,6 +228,20 @@
                     )
                 )
             }
+            for row in tables.rows(.memberCalls) {
+                let (package, index) = try home(row)
+                revisions[index].calls.append(
+                    .init(
+                        package: package,
+                        target: .init(try row.string("target")),
+                        from: try row.declared("from"),
+                        member: try row.string("member"),
+                        name: try row.string("name"),
+                        file: try row.path("file"),
+                        count: try row.cardinal("count")
+                    )
+                )
+            }
             for row in tables.rows(.references) {
                 let (package, index) = try home(row)
                 revisions[index].references.append(

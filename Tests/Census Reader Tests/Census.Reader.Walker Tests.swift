@@ -589,5 +589,28 @@
                 .map { "\($0.written) \($0.position.rawValue) \($0.member)" }
             #expect(references == ["Beta parameter move(to:)", "Gamma return move(to:)", "Delta stored delta", "Epsilon body body()"])
         }
+
+        @Test
+        func `a name a body uses is a call from its declaration and member, and a type inside an extended array is its argument`() {
+            let facts = Self.facts(
+                """
+                enum Alpha {}
+                extension [Alpha] {
+                    func first() -> Int { helper(1, by: Self.rank) + $flag.count + [Alpha](copying: 1).count }
+                }
+                let flag = [1]
+                func helper(_ value: Int, by step: Int) -> Int { value }
+                """
+            )
+            let calls = facts.calls.map { "\($0.from) \($0.member) \($0.name)" }
+            #expect(calls.contains("[Alpha] first() helper(_:by:)"))
+            #expect(calls.contains("[Alpha] first() rank"))
+            #expect(calls.contains("[Alpha] first() flag"))
+            #expect(calls.contains("[Alpha] first() count"))
+            #expect(calls.contains("[Alpha] first() init(copying:)"))
+            #expect(calls.contains(" helper(_:by:) value"))
+            let alpha = facts.references.filter { $0.written.description == "Alpha" }.map { "\($0.from) \($0.position.rawValue)" }
+            #expect(alpha == ["[Alpha] generic_argument", "[Alpha] body"])
+        }
     }
 #endif

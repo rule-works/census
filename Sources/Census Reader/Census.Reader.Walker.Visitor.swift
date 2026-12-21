@@ -252,7 +252,10 @@
             }
 
             override func visit(_ node: MemberAccessExprSyntax) -> SyntaxVisitorContinueKind {
-                if !Self.called(Syntax(node)) { use(Self.spelled(node.declName)) }
+                if !Self.called(Syntax(node)) {
+                    use(Self.spelled(node.declName))
+                    call(Self.spelled(node.declName), at: Syntax(node))
+                }
                 return .visitChildren
             }
 
@@ -260,13 +263,19 @@
                 var callee = node.calledExpression
                 if let specialised = callee.as(GenericSpecializationExprSyntax.self) { callee = specialised.expression }
                 let named = callee.as(MemberAccessExprSyntax.self)?.declName ?? callee.as(DeclReferenceExprSyntax.self)
-                guard let named else { return .visitChildren }
-                if named.argumentNames != nil {
-                    use(Self.spelled(named))
-                } else {
-                    let labels = node.arguments.map { $0.label?.text ?? "_" }
-                    use(Self.strip(named.baseName.text) + Census.Reader.Walker.Signature.labels(labels))
+                let labels = node.arguments.map { $0.label?.text ?? "_" }
+                if callee.is(ArrayExprSyntax.self) || callee.is(DictionaryExprSyntax.self) || named.map({ Self.capitalised(Self.strip($0.baseName.text)) }) == true {
+                    call("init" + Census.Reader.Walker.Signature.labels(labels), at: Syntax(node))
                 }
+                guard let named else { return .visitChildren }
+                let spelled: Swift.String
+                if named.argumentNames != nil {
+                    spelled = Self.spelled(named)
+                } else {
+                    spelled = Self.strip(named.baseName.text) + Census.Reader.Walker.Signature.labels(labels)
+                }
+                use(spelled)
+                call(spelled, at: Syntax(node))
                 return .visitChildren
             }
 
@@ -311,6 +320,7 @@
                     return .visitChildren
                 }
                 let name = Self.strip(node.baseName.text)
+                if !Self.called(Syntax(node)) { call(Self.projected(name), at: Syntax(node)) }
                 guard Self.capitalised(name) else { return .visitChildren }
                 var chain = [name]
                 var current = Syntax(node)
@@ -466,6 +476,20 @@
                         condition: Self.condition(Syntax(node)),
                         file: location.file,
                         line: line(node)
+                    )
+                )
+            }
+
+            func call(_ name: Swift.String, at node: Syntax) {
+                guard !name.isEmpty else { return }
+                facts.calls.append(
+                    .init(
+                        package: location.package,
+                        target: location.target,
+                        from: .init(from),
+                        member: Self.member(heading: node, at: .body),
+                        name: name,
+                        file: location.file
                     )
                 )
             }
@@ -648,6 +672,10 @@
             return current.parent?.as(FunctionCallExprSyntax.self)?.calledExpression.id == current.id
         }
 
+        static func projected(_ name: Swift.String) -> Swift.String {
+            name.hasPrefix("$") && name.count > 1 ? Swift.String(name.dropFirst()) : name
+        }
+
         static func spelled(_ reference: DeclReferenceExprSyntax) -> Swift.String {
             let name = strip(reference.baseName.text)
             guard let labels = reference.argumentNames else { return name }
@@ -692,7 +720,7 @@
                     return .constraint
                 }
                 if let declaration = parent.as(ExtensionDeclSyntax.self), declaration.extendedType.id == current.id {
-                    return .extension
+                    return current.id == node.id ? .extension : .genericArgument
                 }
                 if parent.is(TypeInitializerClauseSyntax.self) {
                     return parent.parent?.is(TypeAliasDeclSyntax.self) == true ? .alias : .other

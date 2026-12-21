@@ -20,6 +20,7 @@ extension Census.Revision {
         public var members: [Census.Member]
         public var locks: [Census.Lock]
         public var uses: [Census.Member.Use]
+        public var calls: [Census.Member.Call]
         public var references: [Census.Reference]
         public var failures: [Census.Failure]
 
@@ -39,6 +40,7 @@ extension Census.Revision {
             members: [Census.Member] = [],
             locks: [Census.Lock] = [],
             uses: [Census.Member.Use] = [],
+            calls: [Census.Member.Call] = [],
             references: [Census.Reference] = [],
             failures: [Census.Failure] = []
         ) {
@@ -57,6 +59,7 @@ extension Census.Revision {
             self.members = members
             self.locks = locks
             self.uses = uses
+            self.calls = calls
             self.references = references
             self.failures = failures
         }
@@ -64,7 +67,7 @@ extension Census.Revision {
 }
 
 extension Census.Revision.Facts {
-    public static let version: Version = 14
+    public static let version: Version = 15
 
     public typealias Version = Tagged<Census.Revision.Facts, Int>
 }
@@ -102,6 +105,7 @@ extension Census.Revision.Facts {
         stored.members.removeAll { $0.access != .public }
         stored.extensions = []
         stored.uses = []
+        stored.calls = []
         stored.references = []
         return stored
     }

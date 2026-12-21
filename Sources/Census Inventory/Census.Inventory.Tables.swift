@@ -342,6 +342,20 @@
                     ([("package", .text(use.package.underlying)), ("target", .text(use.target.underlying)), ("name", .text(use.name))], use.count)
                 }
             )
+            rows[.memberCalls] = counted(
+                byTarget(revisions.flatMap(\.calls)) { ($0.package, $0.target) }.map { call in
+                    (
+                        [
+                            ("package", .text(call.package.underlying)),
+                            ("target", .text(call.target.underlying)),
+                            ("from", .text(call.from.description)),
+                            ("member", .text(call.member)),
+                            ("name", .text(call.name)),
+                            ("file", .text(call.file.string)),
+                        ], call.count
+                    )
+                }
+            )
             rows[.references] = counted(
                 byTarget(revisions.flatMap(\.references)) { ($0.package, $0.target) }.map { reference in
                     (
