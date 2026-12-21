@@ -136,7 +136,7 @@ extension Census.Server.CLI.Fork {
     }
 
     public static func stating(tests: Swift.Int, passing: Swift.Int, readme: Swift.String?, of fork: Census.Placement) -> Census.Placement {
-        var statement = fork.statement
+        var statement = Census.Repository.Statement()
         if let ran = Swift.UInt(exactly: tests), let passed = Swift.UInt(exactly: passing),
             let proof = Census.Repository.Statement.Proof(tests: Cardinal(ran), passing: Cardinal(passed))
         {

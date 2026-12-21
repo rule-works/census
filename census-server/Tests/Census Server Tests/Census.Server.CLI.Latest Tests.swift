@@ -1,15 +1,17 @@
 import Census
 import Census_Inventory
 import Census_Server
+import Census_Store
 import GitHub
 import JSON
 import Process
+import SQLite
 import Tagged
 import Testing
 import Time
 
 @Suite struct `Census.Server.CLI.Latest Tests` {
-    @Test func `the forks with an upstream are listed with their latest, each with all that is stated of it, and none is removed`() throws {
+    @Test func `the forks with an upstream are listed with their latest and nothing else of their statement, and none is removed`() throws {
         let document = try JSON.parse(
             """
             {"owners":["stack-forks","stack"],"placement":[
@@ -29,11 +31,29 @@ import Time
         #expect(!read.complete)
         #expect(read.owners.map(\.underlying) == ["stack-forks"])
         #expect(read.placements.map(\.description) == ["A tagged value."])
-        #expect(
-            read.placements.map(\.statement) == [
-                .init(class: .fork, readme: "E", upstream: "https://github.com/outside/swift-tagged", matches: "1.0.0", latest: "1.1.0")
-            ]
-        )
+        #expect(read.placements.map(\.statement) == [.init(latest: "1.1.0")])
+    }
+
+    @Test func `a fork's statement changed after census latest and census fork read it is kept when they post`() async throws {
+        let store = Census.Store(try SQLite.Database())
+        try await store.install()
+        let slug = GitHub.Repository.Slug(owner: "stack-forks", name: "swift-tagged")
+        let stated = Census.Repository.Statement(class: .fork, platforms: ["linux"], upstream: "https://github.com/outside/swift-tagged", matches: "1.0.0")
+        let placed = Census.Placement(repository: slug, visibility: .public, archived: false, description: "A tagged value.", statement: stated)
+        _ = try await store.place(.init(owners: ["stack-forks"], placements: [placed], at: .init(secondsSinceUnixEpoch: 1), complete: true))
+        let held = try await store.placements()
+        let fork = try #require(Census.Server.CLI.Latest.forks(held).first?.fork)
+        let platforms = Census.Repository.Statement.Change(.init(platforms: ["apple", "linux"]), naming: [.platforms])
+        #expect(try await store.state([(slug, platforms)], at: .init(secondsSinceUnixEpoch: 2)) == .success(1))
+        let latest = Census.Server.CLI.Latest.listing([Census.Server.CLI.Latest.stating("1.1.0", of: fork)], of: held, at: .init(secondsSinceUnixEpoch: 3))
+        _ = try await store.place(try Census.Placement.Listing(parsing: Array(JSON(latest).serialize().utf8)))
+        let proven = Census.Server.CLI.Fork.stating(tests: 12, passing: 11, readme: nil, of: fork)
+        _ = try await store.place(.init(owners: [slug.owner], placements: [proven], at: .init(secondsSinceUnixEpoch: 4), complete: false))
+        var expected = stated
+        expected.platforms = ["apple", "linux"]
+        expected.latest = "1.1.0"
+        expected.proof = .init(tests: 12, passing: 11)
+        #expect(try await store.placements().map(\.statement) == [expected])
     }
 
     @Test func `with no fork to state the listing is empty, and a census takes it`() throws {

@@ -139,9 +139,7 @@ extension Census.Server.CLI.Latest {
     }
 
     public static func stating(_ latest: Swift.String?, tagged: [Swift.String]? = nil, of fork: Census.Placement) -> Census.Placement {
-        var statement = fork.statement
-        if let latest { statement.latest = latest }
-        if let tagged { statement.tagged = tagged }
+        let statement = Census.Repository.Statement(latest: latest, tagged: tagged)
         return .init(repository: fork.repository, visibility: fork.visibility, archived: fork.archived, description: fork.description, statement: statement, id: fork.id)
     }
 
