@@ -334,10 +334,11 @@
             let database = try SQLite.Database()
             try await Census.Store(database).install()
             let refresh = Self.refresh(over: database)
-            #expect(try await refresh.covered(Self.report("stack/alpha", Self.generatedCoverage)) == 4)
+            #expect(try await refresh.covered(Self.report("stack/alpha", Self.generatedCoverage)) == 2)
             let coverage = try #require(try await Census.Store(database).coverage(repository: "stack/alpha"))
             #expect((coverage.executed, coverage.never, coverage.generated) == (1, 1, 2))
-            #expect(coverage.generated == 2)
+            #expect(coverage.functions.map(\.name) == ["Alpha.run()", "Alpha.stop()"])
+            #expect(coverage.json["generated"] == .number(2))
             #expect(coverage.executed + coverage.never == 2)
         }
 

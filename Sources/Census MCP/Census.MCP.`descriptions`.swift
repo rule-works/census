@@ -113,7 +113,7 @@
             describe(
                 Census.Pages.Coverage.self,
                 [needed],
-                "Which functions of one repository's library targets its tests executed, at the head last read: per function its target, file, line and run count, each public declaration absent on the platform it was read on, the lines executed, whether the tests passed, and the state (green, red or excepted) that stands beside the check of kind coverage. From rule codes coverage --json."
+                "Which functions of one repository's library targets its tests executed, at the head last read: per function its target, file, line and run count, each public declaration absent on the platform it was read on, the lines executed, whether the tests passed, how many functions were skipped because a generator writes their file (a file under a folder named Generated; they are not among the functions), and the state (green, red or excepted) that stands beside the check of kind coverage. From rule codes coverage --json."
             ),
             describe(
                 Census.Pages.Conformances.self,

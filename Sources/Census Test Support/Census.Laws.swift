@@ -1121,7 +1121,8 @@
                     functions: [
                         .init(target: "Box", name: "Box.map(_:)", file: "Sources/Box/Box.swift", line: 4, count: state == .green ? 2 : 0, state: state == .green ? .executed : .never),
                         .init(target: "Box", name: "Box.metal", state: .absent),
-                    ]
+                    ],
+                    generated: state == .green ? 3 : 1
                 )
             }
             func conformances(_ letter: Swift.String, _ seconds: Swift.Int64) -> Census.Conformances {
@@ -1179,7 +1180,8 @@
                     state: held.state,
                     lines: held.lines,
                     passed: held.passed,
-                    functions: held.functions
+                    functions: held.functions,
+                    generated: held.generated
                 )
             }
             let answered: [Census.Conformances?] = [first.1, later.1, later.1].map { held in

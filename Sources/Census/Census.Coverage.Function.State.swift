@@ -4,7 +4,6 @@ extension Census.Coverage.Function {
         case executed
         case never = "never executed"
         case absent
-        case generated
     }
 }
 

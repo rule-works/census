@@ -65,6 +65,7 @@ column coverages 006 state text NOT NULL
 column coverages 007 lines integer NOT NULL
 column coverages 008 executedLines integer NOT NULL
 column coverages 009 passed boolean NOT NULL
+column coverages 010 generated integer NOT NULL DEFAULT 0
 column declarations 001 revision integer NOT NULL
 column declarations 002 package text NOT NULL
 column declarations 003 target text NOT NULL

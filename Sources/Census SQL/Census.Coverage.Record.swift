@@ -19,6 +19,7 @@
             public let lines: Int
             public let executedLines: Int
             public let passed: Bool
+            public let generated: Int
 
             public init(_ coverage: Census.Coverage) {
                 repository = coverage.repository.underlying.lowercased()
@@ -30,6 +31,7 @@
                 lines = Int(clamping: coverage.lines.total)
                 executedLines = Int(clamping: coverage.lines.executed)
                 passed = coverage.passed
+                generated = Int(clamping: coverage.generated)
             }
         }
     }

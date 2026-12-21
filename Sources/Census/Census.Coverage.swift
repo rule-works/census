@@ -1,3 +1,4 @@
+public import Cardinal
 public import Git
 import Git_JSON
 public import JSON
@@ -19,6 +20,7 @@ extension Census {
         public let lines: Lines
         public let passed: Bool
         public let functions: [Function]
+        public let generated: Cardinal
 
         public init(
             repository: Census.Repository.ID,
@@ -29,7 +31,8 @@ extension Census {
             state: Census.Check.State,
             lines: Lines,
             passed: Bool,
-            functions: [Function]
+            functions: [Function],
+            generated: Cardinal = 0
         ) {
             self.repository = repository
             self.head = head
@@ -40,6 +43,7 @@ extension Census {
             self.lines = lines
             self.passed = passed
             self.functions = functions
+            self.generated = generated
         }
     }
 }
@@ -51,8 +55,6 @@ extension Census.Coverage {
 
     public var absent: Int { Int(absent: self) }
 
-    public var generated: Int { Int(generated: self) }
-
     public var targets: [String] { .init(targets: self) }
 }
 
@@ -63,10 +65,6 @@ extension Int {
 
     init(never coverage: Census.Coverage) {
         self = coverage.functions.count { $0.state == .never }
-    }
-
-    init(generated coverage: Census.Coverage) {
-        self = coverage.functions.count { $0.state == .generated }
     }
 
     init(absent coverage: Census.Coverage) {

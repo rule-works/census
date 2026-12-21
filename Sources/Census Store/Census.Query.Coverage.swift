@@ -37,7 +37,8 @@
                 state: state,
                 lines: .init(total: Cardinal(Swift.UInt(Swift.max(0, held.lines))), executed: Cardinal(Swift.UInt(Swift.max(0, held.executedLines)))),
                 passed: held.passed,
-                functions: functions
+                functions: functions,
+                generated: Cardinal(Swift.UInt(Swift.max(0, held.generated)))
             )
         }
     }

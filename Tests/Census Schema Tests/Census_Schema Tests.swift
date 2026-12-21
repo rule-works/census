@@ -17,7 +17,7 @@
                     "Census 1", "Census 2", "Census 3", "Census 4", "Census 5", "Census 6", "Census 7", "Census 8", "Census 9", "Census 10", "Census 11", "Census 12", "Census 13", "Census 14",
                     "Census 15", "Census 16", "Census 17", "Census 18", "Census 19", "Census 20", "Census 21", "Census 22", "Census 23", "Census 24", "Census 25", "Census 26", "Census 27",
                     "Census 28", "Census 29", "Census 30", "Census 31", "Census 32", "Census 33", "Census 34", "Census 35", "Census 36", "Census 37", "Census 38", "Census 39", "Census 40",
-                    "Census 41", "Census 42",
+                    "Census 41", "Census 42", "Census 43",
                 ]
             )
         }
@@ -85,6 +85,38 @@
             }
             #expect(seconds.map(\.0) == [600, nil])
             #expect(seconds.map(\.1) == [30, nil])
+        }
+
+        @Test func `the migration that counts skipped functions takes them out of the functions kept`() async throws {
+            let database = try SQLite.Database()
+            try await Census_Schema::Census_Schema.migrator().migrate(database)
+            let found = try await database.write { connection -> ([Int], [Swift.String]) in
+                try #sql(#"ALTER TABLE "coverages" DROP COLUMN "generated""#, as: Void.self).execute(connection)
+                try #sql(
+                    """
+                    INSERT INTO "coverages" ("repository", "head", "platform", "run", "at", "state", "lines", "executedLines", "passed")
+                    VALUES ('stack/alpha', '', '', '', 0, 'red', 2, 1, TRUE), ('stack/beta', '', '', '', 0, 'red', 2, 1, TRUE)
+                    """,
+                    as: Void.self
+                )
+                .execute(connection)
+                try #sql(
+                    """
+                    INSERT INTO "coverageFunctions" ("repository", "ordinal", "target", "name", "file", "line", "count", "state")
+                    VALUES ('stack/alpha', 0, 'Alpha', 'a', '', 1, 0, 'generated'), ('stack/alpha', 1, 'Alpha', 'b', '', 2, 0, 'never executed'),
+                    ('stack/beta', 0, 'Beta', 'c', '', 1, 1, 'executed')
+                    """,
+                    as: Void.self
+                )
+                .execute(connection)
+                for statement in Census_Schema::Census_Schema.Version43.statements { _ = try connection.execute(statement.query) }
+                return (
+                    try #sql(#"SELECT "generated" FROM "coverages" ORDER BY "repository""#, as: Int.self).fetch.all(connection),
+                    try #sql(#"SELECT "name" FROM "coverageFunctions" ORDER BY "name""#, as: Swift.String.self).fetch.all(connection)
+                )
+            }
+            #expect(found.0 == [1, 0])
+            #expect(found.1 == ["b", "c"])
         }
 
         @Test func `migrating twice changes nothing`() async throws {

@@ -74,6 +74,7 @@ TABLE "coverages"
   "lines" INT NOT NULL
   "executedLines" INT NOT NULL
   "passed" BOOL NOT NULL
+  "generated" INT NOT NULL
 TABLE "declarations"
   "revision" INT NOT NULL
   "package" TEXT NOT NULL

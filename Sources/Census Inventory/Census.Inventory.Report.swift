@@ -66,6 +66,7 @@
         public init(parsing bytes: [Swift.UInt8]) throws(Census.Inventory.Error) {
             let report = try Census.Inventory.Report(parsing: bytes)
             let state = try Census.Inventory.Report.state(of: report)
+            var generated: Cardinal = 0
             let functions = report.lines.compactMap { line -> Census.Coverage.Function? in
                 let target = Swift.String(line["target"])
                 guard !target.isEmpty, let state = Census.Coverage.Function.State(rawValue: Swift.String(line["state"])) else { return nil }
@@ -73,14 +74,17 @@
                     return .init(target: target, name: Swift.String(line["declaration"]), state: .absent)
                 }
                 let file = Census.Inventory.Report.path(line["file"])
-                let generated = file?.components.contains("Generated") ?? false
+                if file?.components.contains("Generated") ?? false {
+                    generated += 1
+                    return nil
+                }
                 return .init(
                     target: target,
                     name: Swift.String(line["function"]),
                     file: file,
                     line: .init(Census.Inventory.Report.number(line["line"])),
                     count: Cardinal(UInt(max(0, Census.Inventory.Report.number(line["count"])))),
-                    state: generated ? .generated : state
+                    state: state
                 )
             }
             self.init(
@@ -95,7 +99,8 @@
                     executed: Cardinal(UInt(max(0, Census.Inventory.Report.number(report.package["lines executed"]))))
                 ),
                 passed: Swift.Bool(report.package["tests passed"]) ?? false,
-                functions: functions
+                functions: functions,
+                generated: generated
             )
         }
     }
