@@ -236,6 +236,30 @@ column partedTargets 001 revision integer NOT NULL
 column partedTargets 002 package text NOT NULL
 column partedTargets 003 target text NOT NULL
 column partedTargets 004 parts text NOT NULL
+column placementDepartures 001 owner text NOT NULL
+column placementDepartures 002 name text NOT NULL
+column placementDepartures 003 visibility text NOT NULL
+column placementDepartures 004 archived boolean NOT NULL
+column placementDepartures 005 description text
+column placementDepartures 006 class text
+column placementDepartures 007 readme text
+column placementDepartures 008 platforms text
+column placementDepartures 009 embeddedTarget text
+column placementDepartures 010 upstream text
+column placementDepartures 011 matches text
+column placementDepartures 012 ci text
+column placementDepartures 013 role text
+column placementDepartures 014 latest text
+column placementDepartures 015 organization text
+column placementDepartures 016 layer text
+column placementDepartures 017 tests integer
+column placementDepartures 018 passing integer
+column placementDepartures 019 differences text
+column placementDepartures 020 tagged text
+column placementDepartures 021 exceptions text
+column placementDepartures 022 former text
+column placementDepartures 023 at timestamp with time zone NOT NULL
+column placementDepartures 024 gone timestamp with time zone NOT NULL
 column placements 001 owner text NOT NULL
 column placements 002 name text NOT NULL
 column placements 003 visibility text NOT NULL
@@ -463,6 +487,7 @@ index packageDependenciesRepository CREATE INDEX "packageDependenciesRepository"
 index packageTraitsKey CREATE UNIQUE INDEX "packageTraitsKey" ON public."packageTraits" USING btree (revision, package, name)
 index packages_pkey CREATE UNIQUE INDEX packages_pkey ON public.packages USING btree (revision, package)
 index partedTargetsRevision CREATE INDEX "partedTargetsRevision" ON public."partedTargets" USING btree (revision)
+index placementDeparturesKey CREATE UNIQUE INDEX "placementDeparturesKey" ON public."placementDepartures" USING btree (owner, name)
 index placementsKey CREATE UNIQUE INDEX "placementsKey" ON public.placements USING btree (owner, name)
 index productsKey CREATE UNIQUE INDEX "productsKey" ON public.products USING btree (revision, package, name)
 index repositoryRevisionsClean CREATE UNIQUE INDEX "repositoryRevisionsClean" ON public."repositoryRevisions" USING btree (repository, head, reader) WHERE (NOT dirty)

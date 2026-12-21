@@ -21,12 +21,15 @@
             try Census.Query.Proceeding().run(connection)
             let before = Census.Query.Inventory(try Census.Placement.Record.fetch.all(connection))
             var held = before
+            let departed = try Census.Query.Departures.held(connection)
+            var departures = departed
             let named = Swift.Set(listing.owners.map { $0.underlying.lowercased() })
             var listed: [Swift.String: Census.Placement.Record] = [:]
             for placement in listing.placements {
                 let row = Census.Placement.Record(placement, at: listing.at)
                 let key = Census.Query.Inventory.key(row)
-                listed[key] = held.rows[key].map { row.stating($0) } ?? row
+                let returned = departures.return(key)
+                listed[key] = (held.rows[key] ?? returned).map { row.stating($0) } ?? row
             }
             let gone = Swift.Set(listing.gone.map { $0.underlying.lowercased() })
             var moved: [Swift.String: Census.Placement.Record] = [:]
@@ -34,15 +37,18 @@
             where (listing.complete && named.contains(row.owner) || gone.contains(row.owner)) && listed[key] == nil {
                 moved[row.name.lowercased()] = moved[row.name.lowercased()] == nil ? row : nil
                 held.rows[key] = nil
+                departures.rows[key] = .init(row, gone: listing.at)
             }
             for (key, row) in listed {
                 if held.rows[key] == nil, let from = moved[row.name.lowercased()], row.class == nil, row.readme == nil {
                     held.rows[key] = row.stating(from)
+                    departures.rows[Census.Query.Inventory.key(from)] = nil
                 } else {
                     held.rows[key] = row
                 }
             }
             let count = Cardinal(Swift.UInt(listed.count))
+            try departures.run(connection, replacing: departed)
             guard !held.states(as: before) else { return count }
             try held.run(connection, replacing: before)
             try Census.Query.Unsettling().run(connection)

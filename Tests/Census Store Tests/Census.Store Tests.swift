@@ -237,6 +237,40 @@
             #expect(try await store.placements().map(\.statement) == [.init(class: .product)])
         }
 
+        @Test func `a repository that leaves a listing is hidden, and its statement returns when it is listed again`() async throws {
+            let store = Census.Store(try SQLite.Database())
+            try await store.install()
+            let alpha = GitHub.Repository.Slug(owner: "invented", name: "alpha")
+            let beta = GitHub.Repository.Slug(owner: "invented", name: "beta")
+            let issue = try #require(Census.Exception.Issue("invented/alpha#7"))
+            let former = GitHub.Repository.Slug(owner: "invented", name: "old-alpha")
+            var stated = Census.Repository.Statement(
+                class: .atom,
+                platforms: ["linux"],
+                role: "typed statements",
+                exceptions: [.init(kind: .windows, issue: issue, who: "law", at: .init(secondsSinceUnixEpoch: 1))]
+            )
+            let placed = [alpha, beta].map { Census.Placement(repository: $0, visibility: .public, archived: false) }
+            let first = [Census.Placement(repository: former, visibility: .public, archived: false), placed[1]]
+            #expect(try await store.state([(former, stated), (beta, .init(class: .product))], placing: first, at: .init(secondsSinceUnixEpoch: 1)) == .success(2))
+            let renaming = [Census.Placement.Rename(of: former, to: alpha)]
+            #expect(try await store.state([(alpha, Census.Repository.Statement.Change(.init(), naming: []))], renaming: renaming, at: .init(secondsSinceUnixEpoch: 1)) == .success(1))
+            stated.former = ["invented/old-alpha"]
+            #expect(try await store.placements().map(\.statement) == [stated, .init(class: .product)])
+            _ = try await store.place(.init(owners: [], placements: [], at: .init(secondsSinceUnixEpoch: 2), complete: true, gone: ["invented"]))
+            #expect(try await store.placements().isEmpty)
+            _ = try await store.place(.init(owners: ["invented"], placements: placed, at: .init(secondsSinceUnixEpoch: 3), complete: true))
+            #expect(try await store.placements().map(\.statement) == [stated, .init(class: .product)])
+            _ = try await store.place(.init(owners: ["invented"], placements: [placed[1]], at: .init(secondsSinceUnixEpoch: 4), complete: true))
+            #expect(try await store.placements().map(\.repository) == [beta])
+            #expect(try await store.state([(alpha, .init(role: "again"))], at: .init(secondsSinceUnixEpoch: 5)) == .failure(.init(unplaced: ["invented/alpha"])))
+            let change = Census.Repository.Statement.Change(.init(role: "again"), naming: [.role])
+            #expect(try await store.state([(alpha, change)], placing: [placed[0]], at: .init(secondsSinceUnixEpoch: 6)) == .success(1))
+            var again = stated
+            again.role = "again"
+            #expect(try await store.placements().map(\.statement) == [again, .init(class: .product)])
+        }
+
         @Test func `a revision takes its class from the inventory when it is stored, and again when the inventory changes`() async throws {
             let database = try SQLite.Database()
             let store = Census.Store(database)

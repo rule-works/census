@@ -267,6 +267,31 @@ TABLE "partedTargets"
   "package" TEXT NOT NULL
   "target" TEXT NOT NULL
   "parts" TEXT NOT NULL
+TABLE "placementDepartures"
+  "owner" TEXT NOT NULL
+  "name" TEXT NOT NULL
+  "visibility" TEXT NOT NULL
+  "archived" BOOL NOT NULL
+  "description" TEXT
+  "class" TEXT
+  "readme" TEXT
+  "platforms" TEXT
+  "embeddedTarget" TEXT
+  "upstream" TEXT
+  "matches" TEXT
+  "ci" TEXT
+  "role" TEXT
+  "latest" TEXT
+  "organization" TEXT
+  "layer" TEXT
+  "tests" INT
+  "passing" INT
+  "differences" TEXT
+  "tagged" TEXT
+  "exceptions" TEXT
+  "former" TEXT
+  "at" TIMESTAMP NOT NULL
+  "gone" TIMESTAMP NOT NULL
 TABLE "placements"
   "owner" TEXT NOT NULL
   "name" TEXT NOT NULL

@@ -49,6 +49,8 @@
             try Census.Query.Proceeding().run(connection)
             let before = Census.Query.Inventory(try Census.Placement.Record.fetch.all(connection))
             var held = before
+            let departed = try Census.Query.Departures.held(connection)
+            var departures = departed
             let placing = Swift.Dictionary(
                 placements.map { (Census.Query.Inventory.key(Census.Placement.Record($0, at: at)), $0) },
                 uniquingKeysWith: { _, last in last }
@@ -85,6 +87,9 @@
                     stated = placement.statement
                 } else if let placement = placing[key] {
                     base = placement
+                    if let returned = departures.return(key), let placement = Census.Placement(returned) {
+                        stated = placement.statement
+                    }
                 } else {
                     unplaced.append(repository.description)
                     continue
@@ -109,6 +114,7 @@
             }
             guard unplaced.isEmpty else { return .failure(.init(unplaced: unplaced)) }
             let count = Cardinal(Swift.UInt(changes.count))
+            try departures.run(connection, replacing: departed)
             guard !held.states(as: before) else { return .success(count) }
             try held.run(connection, replacing: before)
             for repository in unclassed {

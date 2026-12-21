@@ -1,0 +1,97 @@
+#if SQL
+    public import Census
+    public import SQL
+    import SQL_Macros
+    public import Time
+
+    extension Census.Placement {
+        @Table("placementDepartures")
+        public struct Departure: SQL::SQL.Table, Equatable, Sendable {
+            public let owner: String
+            public let name: String
+            public let visibility: String
+            public let archived: Bool
+            public let description: String?
+            public let `class`: String?
+            public let readme: String?
+            public let platforms: String?
+            public let embeddedTarget: String?
+            public let upstream: String?
+            public let matches: String?
+            public let ci: String?
+            public let role: String?
+            public let latest: String?
+            public let organization: String?
+            public let layer: String?
+            public let tests: Int?
+            public let passing: Int?
+            public let differences: String?
+            public let tagged: String?
+            public let exceptions: String?
+            public let former: String?
+            public let at: Time.Instant
+            public let gone: Time.Instant
+
+            public init(_ row: Census.Placement.Record, gone: Time.Instant) {
+                owner = row.owner
+                name = row.name
+                visibility = row.visibility
+                archived = row.archived
+                description = row.description
+                `class` = row.class
+                readme = row.readme
+                platforms = row.platforms
+                embeddedTarget = row.embeddedTarget
+                upstream = row.upstream
+                matches = row.matches
+                ci = row.ci
+                role = row.role
+                latest = row.latest
+                organization = row.organization
+                layer = row.layer
+                tests = row.tests
+                passing = row.passing
+                differences = row.differences
+                tagged = row.tagged
+                exceptions = row.exceptions
+                former = row.former
+                at = row.at
+                self.gone = gone
+            }
+        }
+    }
+
+    extension Census.Placement.Record {
+        public init(_ departure: Census.Placement.Departure) {
+            owner = departure.owner
+            name = departure.name
+            visibility = departure.visibility
+            archived = departure.archived
+            description = departure.description
+            `class` = departure.class
+            readme = departure.readme
+            platforms = departure.platforms
+            embeddedTarget = departure.embeddedTarget
+            upstream = departure.upstream
+            matches = departure.matches
+            ci = departure.ci
+            role = departure.role
+            latest = departure.latest
+            organization = departure.organization
+            layer = departure.layer
+            tests = departure.tests
+            passing = departure.passing
+            differences = departure.differences
+            tagged = departure.tagged
+            exceptions = departure.exceptions
+            former = departure.former
+            at = departure.at
+        }
+    }
+
+    extension Census.Placement.Departure {
+        public static var removal: SQL::SQL.DeleteOf<Self> {
+            Self.delete()
+        }
+    }
+#endif
