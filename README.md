@@ -46,9 +46,9 @@ Read a fleet and store it as one run, from exactly one of three places:
     census ingest --root ~/fleet                                               # checkouts as they are
     census ingest --tables ~/runs/monday                                       # a run written earlier as JSON tables
 
-Or read for a census elsewhere, without a database: `census read --cache <directory> --pushed pushed.json --held
-held.json --out <directory>` reads the repositories whose pushed head (`{"owner/name": "<commit>"}`) the census does
-not hold (what it answers: `{"reader": 3, "heads": {…}}`) and writes them as `reading-0001.json` and so on, at most
+Or read for a census elsewhere, without a database: `census read --cache <directory> --heads heads.json --held
+held.json --out <directory>` reads the repositories whose pushed head (the file `rule codes sweep heads` writes) the
+census does not hold (what it answers: `{"reader": 3, "heads": {…}}`) and writes them as `reading-0001.json` and so on, at most
 `--documents` repositories each (10), for that census to store. Each document names its reading (`"reading"`), so
 the census stores the documents of one reading as one run.
 

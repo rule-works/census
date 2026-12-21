@@ -42,20 +42,31 @@
             self.init(reader: .init(reader), heads: heads)
         }
 
-        public static func heads(parsing bytes: [Swift.UInt8]) -> [Census.Repository.ID: Swift.String]? {
+        public static func pushed(
+            parsing bytes: [Swift.UInt8]
+        ) -> (heads: [Census.Repository.ID: Swift.String], descriptions: [Census.Repository.ID: Swift.String])? {
             let document: JSON
             do throws(JSON.Error) {
                 document = try JSON.parse(Swift.String(decoding: bytes, as: Swift.UTF8.self))
             } catch {
                 return nil
             }
-            guard let stated = document.object else { return nil }
+            guard let entries = document.array else { return nil }
             var heads: [Census.Repository.ID: Swift.String] = [:]
-            for (repository, head) in stated {
-                guard let commit = Swift.String(Swift.Optional(head)) else { return nil }
-                heads[Census.Repository.ID(repository)] = commit
+            var descriptions: [Census.Repository.ID: Swift.String] = [:]
+            for entry in entries {
+                guard
+                    let owner = Swift.String(Swift.Optional(entry["owner"])),
+                    let name = Swift.String(Swift.Optional(entry["name"])),
+                    let commit = Swift.String(Swift.Optional(entry["sha"]))
+                else { return nil }
+                let repository = Census.Repository.ID(owner + "/" + name)
+                heads[repository] = commit
+                if let description = Swift.String(Swift.Optional(entry["description"])), !description.isEmpty {
+                    descriptions[repository] = description
+                }
             }
-            return heads
+            return (heads, descriptions)
         }
     }
 

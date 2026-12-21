@@ -192,6 +192,14 @@
             #expect(Census.Refresh.Held.moved(among: pushed, beyond: held) == ["stack/beta", "stack/gamma"])
         }
 
+        @Test func `the heads rule writes give each head and each description that is not empty`() throws {
+            let file = #"[{"name":"alpha","owner":"stack","sha":"a","description":"First"},{"name":"beta","owner":"stack","sha":"b","description":""}]"#
+            let pushed = try #require(Census.Refresh.Held.pushed(parsing: Array(file.utf8)))
+            #expect(pushed.heads == ["stack/alpha": "a", "stack/beta": "b"])
+            #expect(pushed.descriptions == ["stack/alpha": "First"])
+            #expect(Census.Refresh.Held.pushed(parsing: Array(#"{"stack/alpha":"a"}"#.utf8)) == nil)
+        }
+
         @Test func `a document of another reader, of another fleet or of no reading is not stored`() async throws {
             let database = try SQLite.Database()
             try await Census.Store(database).install()

@@ -11,12 +11,10 @@ import Thread
 import Time
 
 extension Census.Server.CLI {
-    /// `census read`: what moved in a fleet, read and written as documents for a census elsewhere to store.
     public struct Read: Swift.Sendable, Command::Command.`Protocol` {
         public var cache: Swift.String
-        public var pushed: Swift.String
+        public var heads: Swift.String
         public var held: Swift.String
-        public var described: Swift.String
         public var out: Swift.String
         public var documents: Swift.Int
         public var remote: Swift.String
@@ -25,9 +23,8 @@ extension Census.Server.CLI {
 
         public init(
             cache: Swift.String = "",
-            pushed: Swift.String = "",
+            heads: Swift.String = "",
             held: Swift.String = "",
-            described: Swift.String = "",
             out: Swift.String = "",
             documents: Swift.Int = 10,
             remote: Swift.String = "https://github.com/",
@@ -35,9 +32,8 @@ extension Census.Server.CLI {
             jobs: Swift.Int = 4
         ) {
             self.cache = cache
-            self.pushed = pushed
+            self.heads = heads
             self.held = held
-            self.described = described
             self.out = out
             self.documents = documents
             self.remote = remote
@@ -53,10 +49,10 @@ extension Census.Server.CLI.Read {
             name: "read",
             abstract: "Read the repositories a census does not hold at their pushed heads, and write them as documents.",
             discussion: """
-                --pushed is a file that states the fleet's pushed heads, {"owner/name": "<commit>"}. --held is what the \
-                census answers when asked what it holds, {"reader": 3, "heads": {"owner/name": "<commit>"}}; without it \
-                every repository is read. --described is a file that states the one line GitHub shows of each \
-                repository, {"owner/name": "<description>"}; a repository it does not name has none. The repositories whose head the census does not hold are fetched into --cache \
+                --heads is the file `rule codes sweep heads` writes: the fleet's pushed heads, each with the one line \
+                GitHub shows of the repository, [{"owner", "name", "sha", "description"}]. --held is what the census \
+                answers when asked what it holds, {"reader": 3, "heads": {"owner/name": "<commit>"}}; without it every \
+                repository is read. The repositories whose head the census does not hold are fetched into --cache \
                 and read there, as census ingest reads them. They are written into --out as reading-0001.json and so on, \
                 each a document of at most --documents repositories that the census stores as one run. Nothing is \
                 written when nothing moved. A census that stores another reader's version is not written for: the \
@@ -75,22 +71,16 @@ extension Census.Server.CLI.Read {
                 help: .init(abstract: "The directory of clones the repositories are fetched into.")
             )
             Command::Command.Option(
-                \.pushed,
-                name: .long(.literal("pushed")),
+                \.heads,
+                name: .long(.literal("heads")),
                 placeholder: "file",
-                help: .init(abstract: "The fleet's pushed heads, as one JSON object of owner/name and commit.")
+                help: .init(abstract: "The fleet's pushed heads and descriptions, as rule codes sweep heads writes them.")
             )
             Command::Command.Option(
                 \.held,
                 name: .long(.literal("held")),
                 placeholder: "file",
                 help: .init(abstract: "What the census holds, as it answers; every repository is read without it.")
-            )
-            Command::Command.Option(
-                \.described,
-                name: .long(.literal("described")),
-                placeholder: "file",
-                help: .init(abstract: "The one line GitHub shows of each repository, as one JSON object of owner/name and description.")
             )
             Command::Command.Option(
                 \.out,
@@ -126,7 +116,7 @@ extension Census.Server.CLI.Read {
     }
 
     public mutating func validate() throws(Command::Command.Error) {
-        guard !cache.isEmpty, !pushed.isEmpty, !out.isEmpty else { throw .validationFailed(reason: "read needs --cache, --pushed and --out") }
+        guard !cache.isEmpty, !heads.isEmpty, !out.isEmpty else { throw .validationFailed(reason: "read needs --cache, --heads and --out") }
         guard documents > 0 else { throw .validationFailed(reason: "--documents is at least 1") }
     }
 
@@ -136,8 +126,8 @@ extension Census.Server.CLI.Read {
             let now = Census.Server.Clock.now()
             let clones = try Census.Server.CLI.directory(cache, option: "--cache", creating: true)
             let written = try Census.Server.CLI.directory(out, option: "--out", creating: true)
-            guard let heads = Census.Refresh.Held.heads(parsing: try await Self.bytes(of: pushed, option: "--pushed")) else {
-                throw .configuration("--pushed \(pushed) is no JSON object of owner/name and commit")
+            guard let pushed = Census.Refresh.Held.pushed(parsing: try await Self.bytes(of: heads, option: "--heads")) else {
+                throw .configuration("--heads \(heads) is not the heads rule codes sweep heads writes")
             }
             var holding = Census.Refresh.Held(reader: Census.Revision.Facts.version, heads: [:])
             if !held.isEmpty {
@@ -151,13 +141,13 @@ extension Census.Server.CLI.Read {
                     "the census stores reader version \(holding.reader.underlying) and this reader is version \(Census.Revision.Facts.version.underlying): release the census's server first"
                 )
             }
-            let moved = Census.Refresh.Held.moved(among: heads, beyond: holding)
+            let moved = Census.Refresh.Held.moved(among: pushed.heads, beyond: holding)
             guard !moved.isEmpty else {
-                Census.Server.CLI.say("nothing moved: the census holds all \(heads.count) repositories at their pushed heads")
+                Census.Server.CLI.say("nothing moved: the census holds all \(pushed.heads.count) repositories at their pushed heads")
                 print(JSON.object([("repositories", .number(0)), ("documents", .number(0))]).serialize())
                 return
             }
-            Census.Server.CLI.say("\(moved.count) of \(heads.count) repositories moved")
+            Census.Server.CLI.say("\(moved.count) of \(pushed.heads.count) repositories moved")
             let roster: Census.Reader.Roster
             do throws(Census.Reader.Error) {
                 roster = try Census.Reader.Roster(names: moved.map(\.underlying))
@@ -165,13 +155,8 @@ extension Census.Server.CLI.Read {
                 throw .reader(error)
             }
             var descriptions: [Swift.String: Swift.String] = [:]
-            if !described.isEmpty {
-                guard let stated = Census.Refresh.Held.heads(parsing: try await Self.bytes(of: described, option: "--described")) else {
-                    throw .configuration("--described \(described) is no JSON object of owner/name and description")
-                }
-                for (repository, description) in stated where !description.isEmpty {
-                    descriptions[repository.underlying.lowercased()] = description
-                }
+            for (repository, description) in pushed.descriptions {
+                descriptions[repository.underlying.lowercased()] = description
             }
             var reading = try await Census.Server.Source.heads(Census.Reader.Cache(directory: clones, remote: remote), roster).reading(
                 name: "\(now.seconds)",
@@ -204,7 +189,6 @@ extension Census.Server.CLI.Read {
 }
 
 extension Census.Server.CLI.Read {
-    /// The bytes of the file `text` names, read on a thread made for it.
     static func bytes(of text: Swift.String, option: Swift.String) async throws(Census.Server.Error) -> [Swift.UInt8] {
         let path: File.Path
         do throws(File.Path.Error) {
@@ -221,7 +205,6 @@ extension Census.Server.CLI.Read {
         }
     }
 
-    /// Writes `bytes` to the file `text` names, whole or not at all, on a thread made for it.
     static func write(_ bytes: [Swift.UInt8], to text: Swift.String) async throws(Census.Server.Error) {
         let path: File.Path
         do throws(File.Path.Error) {
