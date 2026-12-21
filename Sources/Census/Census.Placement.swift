@@ -13,6 +13,7 @@ extension Census {
         public let description: String?
         public let statement: Census.Repository.Statement
         public let depth: Cardinal?
+        public let id: Int?
 
         public init(
             repository: GitHub.Repository.Slug,
@@ -20,7 +21,8 @@ extension Census {
             archived: Bool,
             description: String? = nil,
             statement: Census.Repository.Statement = .init(),
-            depth: Cardinal? = nil
+            depth: Cardinal? = nil,
+            id: Int? = nil
         ) {
             self.repository = repository
             self.visibility = visibility
@@ -28,6 +30,7 @@ extension Census {
             self.description = description
             self.statement = statement
             self.depth = depth
+            self.id = id
         }
     }
 }
@@ -44,7 +47,8 @@ extension Census.Placement {
             archived: placement.archived,
             description: placement.description,
             statement: placement.statement,
-            depth: depth
+            depth: depth,
+            id: placement.id
         )
     }
 }
@@ -94,7 +98,8 @@ extension Census.Placement {
             archived: placement.archived,
             description: placement.description,
             statement: bare,
-            depth: placement.depth
+            depth: placement.depth,
+            id: placement.id
         )
         return placement.statement.readme == Self.family(of: unstated) ? nil : placement.statement.readme
     }

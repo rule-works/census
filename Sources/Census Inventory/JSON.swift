@@ -74,6 +74,7 @@
             if let differences = statement.differences { fields.append(("differences", .list(differences))) }
             if let tagged = statement.tagged { fields.append(("tagged", .list(tagged))) }
             if let depth = placement.depth { fields.append(("depth", .number(Int(clamping: depth)))) }
+            if let id = placement.id { fields.append(("id", .number(id))) }
             var members = fields.map { column, field in (column, field.json) }
             if !statement.exceptions.isEmpty { members.append(("exceptions", .array(statement.exceptions.map(JSON.init)))) }
             self = .object(members)

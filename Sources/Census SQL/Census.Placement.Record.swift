@@ -33,6 +33,7 @@
             public let tagged: String?
             public let exceptions: String?
             public let former: String?
+            public let id: Int?
             public let at: Time.Instant
 
             public init(_ placement: Census.Placement, at: Time.Instant) {
@@ -59,6 +60,7 @@
                 tagged = statement.tagged.map { JSON.array($0.map(JSON.string)).serialize() }
                 exceptions = statement.exceptions.isEmpty ? nil : JSON.array(statement.exceptions.map(JSON.init(stored:))).serialize()
                 former = statement.former.isEmpty ? nil : JSON.array(statement.former.map(JSON.string)).serialize()
+                id = placement.id
                 self.at = at
             }
         }
@@ -135,7 +137,8 @@
                     tagged: tagged,
                     exceptions: exceptions,
                     former: former
-                )
+                ),
+                id: record.id
             )
         }
     }
@@ -164,13 +167,33 @@
     extension Census.Placement.Record {
         public func stating(_ other: Self) -> Self {
             guard let placement = Census.Placement(self), let stated = Census.Placement(other) else { return self }
+            var statement = Census.Repository.Statement(stated.statement, changing: .init(stating: placement.statement))
+            for name in placement.statement.former where !statement.former.contains(name) { statement.former.append(name) }
             return .init(
                 Census.Placement(
                     repository: placement.repository,
                     visibility: placement.visibility,
                     archived: placement.archived,
                     description: placement.description,
-                    statement: .init(stated.statement, changing: .init(stating: placement.statement))
+                    statement: statement,
+                    id: placement.id ?? stated.id
+                ),
+                at: at
+            )
+        }
+
+        public func formerly(named name: String) -> Self {
+            guard let placement = Census.Placement(self) else { return self }
+            var statement = placement.statement
+            for former in [name] + placement.statement.former where !statement.former.contains(former) { statement.former.append(former) }
+            return .init(
+                Census.Placement(
+                    repository: placement.repository,
+                    visibility: placement.visibility,
+                    archived: placement.archived,
+                    description: placement.description,
+                    statement: statement,
+                    id: placement.id
                 ),
                 at: at
             )

@@ -24,25 +24,41 @@
             let departed = try Census.Query.Departures.held(connection)
             var departures = departed
             let named = Swift.Set(listing.owners.map { $0.underlying.lowercased() })
+            var numbered: [Swift.Int: Swift.String] = [:]
+            for (key, row) in held.rows { if let id = row.id { numbered[id] = key } }
+            for (key, row) in departures.rows { if let id = row.id, numbered[id] == nil { numbered[id] = key } }
             var listed: [Swift.String: Census.Placement.Record] = [:]
+            var fresh: Swift.Set<Swift.String> = []
             for placement in listing.placements {
                 let row = Census.Placement.Record(placement, at: listing.at)
                 let key = Census.Query.Inventory.key(row)
                 let returned = departures.return(key)
-                listed[key] = (held.rows[key] ?? returned).map { row.stating($0) } ?? row
+                if let prior = held.rows[key] ?? returned {
+                    listed[key] = row.stating(prior)
+                } else if let id = row.id, let former = numbered[id], former != key,
+                    let prior = held.rows[former] ?? departures.rows[former].map(Census.Placement.Record.init),
+                    Census.Placement(prior) != nil
+                {
+                    listed[key] = row.stating(prior.formerly(named: "\(prior.owner)/\(prior.name)"))
+                    held.rows[former] = nil
+                    departures.rows[former] = nil
+                } else {
+                    listed[key] = row
+                    fresh.insert(key)
+                }
             }
             let gone = Swift.Set(listing.gone.map { $0.underlying.lowercased() })
-            var moved: [Swift.String: Census.Placement.Record] = [:]
+            var moved: [Swift.String: (key: Swift.String, row: Census.Placement.Record)] = [:]
             for (key, row) in held.rows
             where (listing.complete && named.contains(row.owner) || gone.contains(row.owner)) && listed[key] == nil {
-                moved[row.name.lowercased()] = moved[row.name.lowercased()] == nil ? row : nil
+                moved[row.name.lowercased()] = moved[row.name.lowercased()] == nil ? (key, row) : nil
                 held.rows[key] = nil
                 departures.rows[key] = .init(row, gone: listing.at)
             }
             for (key, row) in listed {
-                if held.rows[key] == nil, let from = moved[row.name.lowercased()], row.class == nil, row.readme == nil {
-                    held.rows[key] = row.stating(from)
-                    departures.rows[Census.Query.Inventory.key(from)] = nil
+                if fresh.contains(key), let from = moved[row.name.lowercased()], row.id == nil || from.row.id == nil || row.id == from.row.id {
+                    held.rows[key] = row.stating(from.row)
+                    departures.rows[from.key] = nil
                 } else {
                     held.rows[key] = row
                 }

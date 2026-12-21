@@ -58,7 +58,12 @@ extension Census.Server.CLI.Latest {
                 help: .init(abstract: "postgres://user@host:port/database, with the password in POSTGRES_PASSWORD, or the path of a SQLite file."),
                 environment: "CENSUS_DATABASE"
             )
-            Command::Command.Option(\.inventory, name: .long(.literal("inventory")), placeholder: "url", help: .init(abstract: "Where census's inventory names its forks, when no database is named; <CENSUS_SITE>/repositories/placement.json when not given."))
+            Command::Command.Option(
+                \.inventory,
+                name: .long(.literal("inventory")),
+                placeholder: "url",
+                help: .init(abstract: "Where census's inventory names its forks, when no database is named; <CENSUS_SITE>/repositories/placement.json when not given.")
+            )
             Command::Command.Option(\.out, name: .long(.literal("out")), placeholder: "file", help: .init(abstract: "Write the forks to this file instead of storing them."))
         }
     }
@@ -137,15 +142,13 @@ extension Census.Server.CLI.Latest {
         var statement = fork.statement
         if let latest { statement.latest = latest }
         if let tagged { statement.tagged = tagged }
-        return .init(repository: fork.repository, visibility: fork.visibility, archived: fork.archived, description: fork.description, statement: statement)
+        return .init(repository: fork.repository, visibility: fork.visibility, archived: fork.archived, description: fork.description, statement: statement, id: fork.id)
     }
 
     public static func remote(_ upstream: Swift.String) -> Swift.String {
         upstream.contains("://") ? upstream : "https://github.com/" + upstream
     }
 
-    /// The listing that states `stated` and removes none. With nothing stated it still names the owners of `held`, so
-    /// that `census post --kind placement` takes it and stores nothing.
     public static func listing(_ stated: [Census.Placement], of held: [Census.Placement], at: Time.Instant) -> Census.Placement.Listing {
         var owners: [GitHub.Owner.Login] = []
         for placement in (stated.isEmpty ? held : stated) where !owners.contains(where: { $0.underlying.lowercased() == placement.repository.owner.underlying.lowercased() }) {
@@ -168,8 +171,6 @@ extension Census.Server.CLI.Latest {
 }
 
 extension Census.Server.CLI.Latest {
-    /// The tags of `fork` whose commit is in the history of `upstream`, each as its name and its commit; empty when
-    /// the fork holds no tag. The upstream is fetched, without trees, only when the fork holds a tag.
     public static func tagged(fork: Swift.String, upstream: Swift.String) throws(Census.Server.Error) -> [Swift.String] {
         let advertised = try Census.Server.CLI.Interface.spawn("git", ["ls-remote", "--tags", fork], in: nil, seconds: 120)
         guard !(try Self.commits(advertised)).isEmpty else { return [] }
@@ -185,8 +186,6 @@ extension Census.Server.CLI.Latest {
         return try Self.tagged(advertised, history: history)
     }
 
-    /// The tags `git ls-remote --tags` advertised whose commit, annotated tags peeled, `history` holds, each as its
-    /// name and its commit, by name.
     public static func tagged(_ advertised: [Swift.UInt8], history: Swift.Set<Swift.String>) throws(Census.Server.Error) -> [Swift.String] {
         try Self.commits(advertised).filter { history.contains($0.commit) }.map { "\($0.name) \($0.commit)" }
     }

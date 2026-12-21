@@ -58,7 +58,8 @@
                         visibility: visibility,
                         archived: archived,
                         description: description,
-                        statement: statement
+                        statement: statement,
+                        id: Int(row["id"])
                     )
                 )
             }

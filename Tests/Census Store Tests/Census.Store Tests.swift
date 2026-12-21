@@ -271,6 +271,52 @@
             #expect(try await store.placements().map(\.statement) == [again, .init(class: .product)])
         }
 
+        @Test func `a repository renamed before formerly is stated keeps its statement under the new name`() async throws {
+            let store = Census.Store(try SQLite.Database())
+            try await store.install()
+            let former = GitHub.Repository.Slug(owner: "invented", name: "old-alpha")
+            let alpha = GitHub.Repository.Slug(owner: "invented", name: "alpha")
+            let placed = Census.Placement(repository: former, visibility: .public, archived: false)
+            let stated = Census.Repository.Statement(class: .atom, platforms: ["linux"])
+            #expect(try await store.state([(former, stated)], placing: [placed], at: .init(secondsSinceUnixEpoch: 1)) == .success(1))
+            let listed = Census.Placement(repository: alpha, visibility: .public, archived: false, statement: .init(readme: "D"))
+            _ = try await store.place(.init(owners: ["invented"], placements: [listed], at: .init(secondsSinceUnixEpoch: 2), complete: false))
+            let renaming = [Census.Placement.Rename(of: former, to: alpha)]
+            let none = Census.Repository.Statement.Change(.init(), naming: [])
+            #expect(try await store.state([(alpha, none)], renaming: renaming, at: .init(secondsSinceUnixEpoch: 3)) == .success(1))
+            let expected = Census.Repository.Statement(class: .atom, readme: "D", platforms: ["linux"], former: ["invented/old-alpha"])
+            #expect(try await store.placements().map(\.repository) == [alpha])
+            #expect(try await store.placements().map(\.statement) == [expected])
+        }
+
+        @Test func `a repository moved to another owner keeps its statement when the listing states its README family`() async throws {
+            let store = Census.Store(try SQLite.Database())
+            try await store.install()
+            let alpha = GitHub.Repository.Slug(owner: "invented", name: "alpha")
+            let placed = Census.Placement(repository: alpha, visibility: .public, archived: false)
+            let stated = Census.Repository.Statement(class: .atom, platforms: ["apple", "linux"])
+            #expect(try await store.state([(alpha, stated)], placing: [placed], at: .init(secondsSinceUnixEpoch: 1)) == .success(1))
+            let moved = Census.Placement(repository: .init(owner: "elsewhere", name: "alpha"), visibility: .public, archived: false, statement: .init(readme: "D"))
+            _ = try await store.place(.init(owners: ["invented", "elsewhere"], placements: [moved], at: .init(secondsSinceUnixEpoch: 2), complete: true))
+            #expect(try await store.placements().map(\.statement) == [.init(class: .atom, readme: "D", platforms: ["apple", "linux"])])
+        }
+
+        @Test func `a repository renamed within its owner is known by GitHub's number and keeps its statement`() async throws {
+            let store = Census.Store(try SQLite.Database())
+            try await store.install()
+            let alpha = GitHub.Repository.Slug(owner: "invented", name: "alpha")
+            let beta = GitHub.Repository.Slug(owner: "invented", name: "beta")
+            let first = Census.Placement(repository: alpha, visibility: .public, archived: false, id: 5)
+            _ = try await store.place(.init(owners: ["invented"], placements: [first], at: .init(secondsSinceUnixEpoch: 1), complete: true))
+            #expect(try await store.state([(alpha, Census.Repository.Statement(class: .atom))], at: .init(secondsSinceUnixEpoch: 2)) == .success(1))
+            let renamed = Census.Placement(repository: beta, visibility: .public, archived: false, id: 5)
+            _ = try await store.place(.init(owners: ["invented"], placements: [renamed], at: .init(secondsSinceUnixEpoch: 3), complete: true))
+            let held = try await store.placements()
+            #expect(held.map(\.repository) == [beta])
+            #expect(held.map(\.statement) == [.init(class: .atom, former: ["invented/alpha"])])
+            #expect(held.map(\.id) == [5])
+        }
+
         @Test func `a revision takes its class from the inventory when it is stored, and again when the inventory changes`() async throws {
             let database = try SQLite.Database()
             let store = Census.Store(database)

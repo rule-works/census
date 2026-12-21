@@ -16,9 +16,7 @@ extension Census.Server.CLI {
         public var out: Swift.String
         public var repository: Swift.String
         public var readme: Swift.String
-        /// How many tests of the upstream the fork's test run ran; -1 states no count.
         public var tests: Swift.Int
-        /// How many of them passed; -1 states no count.
         public var passing: Swift.Int
 
         public init(
@@ -68,7 +66,12 @@ extension Census.Server.CLI.Fork {
                 help: .init(abstract: "postgres://user@host:port/database, with the password in POSTGRES_PASSWORD, or the path of a SQLite file."),
                 environment: "CENSUS_DATABASE"
             )
-            Command::Command.Option(\.inventory, name: .long(.literal("inventory")), placeholder: "url", help: .init(abstract: "Where census's inventory names its forks, when no database is named; <CENSUS_SITE>/repositories/placement.json when not given."))
+            Command::Command.Option(
+                \.inventory,
+                name: .long(.literal("inventory")),
+                placeholder: "url",
+                help: .init(abstract: "Where census's inventory names its forks, when no database is named; <CENSUS_SITE>/repositories/placement.json when not given.")
+            )
             Command::Command.Option(\.out, name: .long(.literal("out")), placeholder: "file", help: .init(abstract: "Write the fork to this file instead of storing it."))
             Command::Command.Option(\.repository, name: .long(.literal("repository")), placeholder: "owner/name", help: .init(abstract: "The fork."))
             Command::Command.Option(\.readme, name: .long(.literal("readme")), placeholder: "file", help: .init(abstract: "The fork's README, for its accepted differences."))
@@ -128,13 +131,10 @@ extension Census.Server.CLI.Fork {
 }
 
 extension Census.Server.CLI.Fork {
-    /// The fork `repository` names among `held`, as GitHub compares names; none when it is not held or is no fork.
     public static func fork(_ repository: Swift.String, among held: [Census.Placement]) -> Census.Placement? {
         held.first { $0.statement.class == .fork && $0.repository.description.lowercased() == repository.lowercased() }
     }
 
-    /// `fork` with the counts of its test run, unless one is negative, and the accepted differences `readme` lists,
-    /// unless it lists none; what else is stated of it stays.
     public static func stating(tests: Swift.Int, passing: Swift.Int, readme: Swift.String?, of fork: Census.Placement) -> Census.Placement {
         var statement = fork.statement
         if let ran = Swift.UInt(exactly: tests), let passed = Swift.UInt(exactly: passing),
@@ -143,6 +143,6 @@ extension Census.Server.CLI.Fork {
             statement.proof = proof
         }
         if let differences = readme.flatMap(Census.Repository.Statement.differences(readme:)) { statement.differences = differences }
-        return .init(repository: fork.repository, visibility: fork.visibility, archived: fork.archived, description: fork.description, statement: statement)
+        return .init(repository: fork.repository, visibility: fork.visibility, archived: fork.archived, description: fork.description, statement: statement, id: fork.id)
     }
 }

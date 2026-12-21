@@ -16,11 +16,6 @@ extension Census.Server {
 }
 
 extension Census.Server.Placement {
-    /// Every repository of `owners`, archived ones included, each with its visibility, listed at `at` over `http` with
-    /// `token`; with `public`, the public ones alone, and the listing is not complete. An account's private
-    /// repositories are listed only when `token` is that account's. A listing is whole or fails: an owner that answers
-    /// fewer repositories than it counts fails it. An owner GitHub does not know is listed as gone, so that its
-    /// repositories leave the inventory. It states nothing of any repository: what census's inventory states stays.
     public static func listing(
         owners: [GitHub.Owner.Login],
         public: Swift.Bool = false,
@@ -49,8 +44,6 @@ extension Census.Server.Placement {
         return Census.Placement.Listing(owners: listed, placements: placements, at: at, complete: !`public`, gone: gone)
     }
 
-    /// Every repository of `owner`, page by page, with what kind of owner it is; no kind when GitHub knows no such
-    /// owner. It fails when the pages hold fewer repositories than GitHub counts.
     static func entries(
         of owner: GitHub.Owner.Login,
         public: Swift.Bool,
@@ -87,7 +80,8 @@ extension Census.Server.Placement {
             repository: .init(owner: owner, name: entry.name),
             visibility: entry.visibility,
             archived: entry.archived,
-            description: entry.description
+            description: entry.description,
+            id: entry.id
         )
     }
 

@@ -58,23 +58,26 @@
             for rename in renames {
                 let former = Self.key(rename.former)
                 let key = Self.key(rename.repository)
-                guard former != key, let row = held.rows[former], let placement = Census.Placement(row) else { continue }
+                guard former != key, let row = held.rows[former] ?? departures.rows[former].map(Census.Placement.Record.init),
+                    let placement = Census.Placement(row.formerly(named: rename.former.description))
+                else { continue }
                 held.rows[former] = nil
-                var renamed = placement.statement
-                for name in [rename.former.description] + placement.statement.former where !renamed.former.contains(name) {
-                    renamed.former.append(name)
+                departures.rows[former] = nil
+                guard let existing = held.rows[key] else {
+                    held.rows[key] = Census.Placement.Record(
+                        Census.Placement(
+                            repository: rename.repository,
+                            visibility: placement.visibility,
+                            archived: placement.archived,
+                            description: placement.description,
+                            statement: placement.statement,
+                            id: placement.id
+                        ),
+                        at: row.at
+                    )
+                    continue
                 }
-                guard held.rows[key] == nil else { continue }
-                held.rows[key] = Census.Placement.Record(
-                    Census.Placement(
-                        repository: rename.repository,
-                        visibility: placement.visibility,
-                        archived: placement.archived,
-                        description: placement.description,
-                        statement: renamed
-                    ),
-                    at: row.at
-                )
+                held.rows[key] = existing.stating(Census.Placement.Record(placement, at: row.at))
             }
             var unplaced: [Swift.String] = []
             var unclassed: [GitHub.Repository.Slug] = []
@@ -107,7 +110,8 @@
                         visibility: base.visibility,
                         archived: base.archived,
                         description: base.description,
-                        statement: statement
+                        statement: statement,
+                        id: base.id
                     ),
                     at: held.rows[key]?.at ?? at
                 )

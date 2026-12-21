@@ -160,7 +160,11 @@ only a listing that states `"complete": true` (not `--public`) takes out a repos
 list, a listing without `placements` is refused, and one it lists
 under another of its owners keeps what was stated of it (`Census.Store.place(_:)`). A repository taken out, or of an
 owner the listing names as gone, is not removed: its row is kept with what was stated of it and the time it left, no
-page or tool lists it, and its statement returns when a listing or `census_state` places it again. What is stated of a repository is
+page or tool lists it, and its statement returns when a listing or `census_state` places it again. A listing holds
+GitHub's number for each repository (`id`), which a rename or a transfer keeps: a repository listed under a new name
+with the number of a held one keeps what was stated of it, and its former name; one moved to another owner of the
+listing under the same name keeps it too. `census_state` with `formerly` moves what was stated under the former name
+to the new one, also when a listing placed the new name first; what the new name's row states wins. What is stated of a repository is
 written by `Census.Store.state(_:placing:at:)`, which a server mounts as the tool `census_state`
 (`Census.MCP.state(_:)`) for those who may write it.
 

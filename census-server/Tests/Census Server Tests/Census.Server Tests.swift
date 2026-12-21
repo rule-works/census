@@ -238,15 +238,15 @@ import Time
             kind: .user,
             total: 3,
             entries: [
-                .init(name: "alpha", visibility: .public, archived: false, description: "An alpha library."),
-                .init(name: "beta", visibility: .private, archived: true, empty: true, description: nil),
+                .init(id: 1, name: "alpha", visibility: .public, archived: false, description: "An alpha library."),
+                .init(id: 2, name: "beta", visibility: .private, archived: true, empty: true, description: nil),
             ],
             next: "c1"
         )
         let second = GitHub.Owner.Repositories.Page(
             kind: .user,
             total: 3,
-            entries: [.init(name: "gamma", visibility: .public, archived: false, description: nil)],
+            entries: [.init(id: 3, name: "gamma", visibility: .public, archived: false, description: nil)],
             next: nil
         )
         let github = GitHub.API(sending: { request in Self.owner(request, pages: [nil: first, "c1": second]) })
@@ -254,9 +254,9 @@ import Time
         #expect(read.kind == .user)
         #expect(
             read.entries.map { Census.Server.Placement.placement($0, of: "invented") } == [
-                Census.Placement(repository: .init("invented/alpha")!, visibility: .public, archived: false, description: "An alpha library."),
-                Census.Placement(repository: .init("invented/beta")!, visibility: .private, archived: true),
-                Census.Placement(repository: .init("invented/gamma")!, visibility: .public, archived: false),
+                Census.Placement(repository: .init("invented/alpha")!, visibility: .public, archived: false, description: "An alpha library.", id: 1),
+                Census.Placement(repository: .init("invented/beta")!, visibility: .private, archived: true, id: 2),
+                Census.Placement(repository: .init("invented/gamma")!, visibility: .public, archived: false, id: 3),
             ]
         )
         #expect(try await Census.Server.Fleet.account("invented", github: github).map(\.description) == ["invented/alpha", "invented/gamma"])

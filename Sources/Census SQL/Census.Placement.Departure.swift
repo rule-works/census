@@ -29,6 +29,7 @@
             public let tagged: String?
             public let exceptions: String?
             public let former: String?
+            public let id: Int?
             public let at: Time.Instant
             public let gone: Time.Instant
 
@@ -55,6 +56,7 @@
                 tagged = row.tagged
                 exceptions = row.exceptions
                 former = row.former
+                id = row.id
                 at = row.at
                 self.gone = gone
             }
@@ -85,6 +87,7 @@
             tagged = departure.tagged
             exceptions = departure.exceptions
             former = departure.former
+            id = departure.id
             at = departure.at
         }
     }

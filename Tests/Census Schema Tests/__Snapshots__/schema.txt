@@ -292,6 +292,7 @@ TABLE "placementDepartures"
   "former" TEXT
   "at" TIMESTAMP NOT NULL
   "gone" TIMESTAMP NOT NULL
+  "id" INT
 TABLE "placements"
   "owner" TEXT NOT NULL
   "name" TEXT NOT NULL
@@ -316,6 +317,7 @@ TABLE "placements"
   "exceptions" TEXT
   "layer" TEXT
   "former" TEXT
+  "id" INT
 TABLE "products"
   "revision" INT NOT NULL
   "package" TEXT NOT NULL

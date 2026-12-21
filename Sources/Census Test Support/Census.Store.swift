@@ -33,7 +33,8 @@
                     visibility: .private,
                     archived: placement.archived,
                     description: placement.description,
-                    statement: placement.statement
+                    statement: placement.statement,
+                    id: placement.id
                 )
             }
             for repository in try await store.repositories() + Swift.Array(hidden) where held.insert(repository.underlying.lowercased()).inserted {
