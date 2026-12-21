@@ -4,7 +4,7 @@ import Testing
 
 @testable import Census_Server
 
-@Suite struct `Census.Server.CLI.Post Tests` {
+@Suite(.timeLimit(.minutes(1))) struct `Census.Server.CLI.Post Tests` {
     @Test func `a refusal for the secret or the rate and a server's failure are tried again, another refusal is not`() {
         #expect([401, 429, 500, 502, 503].allSatisfy(Census.Server.CLI.Post.retried))
         #expect(![400, 403, 404, 413, 422].contains(where: Census.Server.CLI.Post.retried))
@@ -54,5 +54,21 @@ import Testing
         try await Census.Server.CLI.Read.write(Swift.Array("{}".utf8), to: root + "made/placement.json")
         let expanded = Census.Server.CLI.Post.expanded(["a.json", root, root + "missing/", root + "made/"])
         #expect(expanded == ["a.json", root + "reading-0001.json", root + "reading-0002.json", root + "made/placement.json"])
+    }
+
+    @Test func `a pattern sends the files it matches by their own names, whatever their folder`() async throws {
+        let folder = "/tmp/census-post-\(Swift.UInt.random(in: 0...Swift.UInt.max))"
+        for name in ["linux/2026-12-21-2.json", "macos/2026-12-21-1.json", "linux/2026-12-21-3.txt", "linux-probe/2026-12-20-1.json"] {
+            try await Census.Server.CLI.Read.write(Swift.Array("{}".utf8), to: folder + "/records/" + name)
+        }
+        let records = folder + "/records/"
+        #expect(
+            Census.Server.CLI.Post.expanded([records + "*/*.json"]) == [
+                records + "linux-probe/2026-12-20-1.json", records + "macos/2026-12-21-1.json", records + "linux/2026-12-21-2.json",
+            ]
+        )
+        #expect(Census.Server.CLI.Post.expanded([records + "linux/2026-12-2?-*"]) == [records + "linux/2026-12-21-2.json", records + "linux/2026-12-21-3.txt"])
+        #expect(Census.Server.CLI.Post.expanded([records + "windows/*.json"]).isEmpty)
+        #expect(Census.Server.CLI.Post.fits("abc", "a*c") && Census.Server.CLI.Post.fits("ac", "a*c") && !Census.Server.CLI.Post.fits("abd", "a*c"))
     }
 }

@@ -3,6 +3,7 @@ public import Census
 import Census_Refresh
 public import Command
 import Environment
+import File_System
 import HTTP
 import HTTP_Client
 import HTTP_Client_Network
@@ -65,7 +66,10 @@ extension Census.Server.CLI.Post {
                 401, 429 or a 5xx, after each wait of --waits in turn; another answer is not tried again. A sweep \
                 record that was not taken with --strict ends with how to post it again with the workflow sweep-post. \
                 A file named with a final slash is a folder: its .json files are sent in the order of their names, and \
-                a folder that does not exist sends none.
+                a folder that does not exist sends none. A file named with * or ? is a pattern: each part of its path \
+                between slashes matches the names of that folder, * any run of characters and ? one; the files it \
+                matches are sent in the order of their own names, whatever their folder, and a pattern that matches \
+                nothing sends none.
                 """
         )
     }
@@ -84,7 +88,12 @@ extension Census.Server.CLI.Post {
             Command::Command.Option(\.platform, name: .long(.literal("platform")), placeholder: "name", help: .init(abstract: "With --kind plan: the sweep's platform, such as linux."))
             Command::Command.Option(\.started, name: .long(.literal("started")), placeholder: "time", help: .init(abstract: "With --kind plan: when the sweep started, in RFC 3339."))
             Command::Command.Option(\.run, name: .long(.literal("run")), placeholder: "address", help: .init(abstract: "With --kind plan: the address of the workflow run."))
-            Command::Command.Positional.Many(\.files, name: "files", placeholder: "file", help: .init(abstract: "The records or documents, in the order they are sent; a name with a final slash is a folder of them."))
+            Command::Command.Positional.Many(
+                \.files,
+                name: "files",
+                placeholder: "file",
+                help: .init(abstract: "The records or documents, in the order they are sent; a name with a final slash is a folder of them, one with * or ? a pattern.")
+            )
         }
     }
 
@@ -141,8 +150,6 @@ extension Census.Server.CLI.Post {
 }
 
 extension Census.Server.CLI.Post {
-    /// The body of a plan post: the sweep's platform, run and start, and each part of rule's plan.json by its id and
-    /// its tested repositories.
     static func plan(
         _ bytes: [Swift.UInt8],
         file: Swift.String,
@@ -158,12 +165,66 @@ extension Census.Server.CLI.Post {
         return Swift.Array(body.serialize().utf8)
     }
 
-    /// Each file as given, and in the place of each folder (a name with a final slash) its .json files by name.
     static func expanded(_ files: [Swift.String]) -> [Swift.String] {
         files.flatMap { file -> [Swift.String] in
+            if file.contains("*") || file.contains("?") { return Self.matched(file) }
             guard file.hasSuffix("/") else { return [file] }
             return Census.Server.CLI.Record.names(in: Swift.String(file.dropLast())).filter { $0.hasSuffix(".json") }.map { file + $0 }
         }
+    }
+
+    static func matched(_ pattern: Swift.String) -> [Swift.String] {
+        let parts = pattern.split(separator: "/").map(Swift.String.init)
+        var paths = [pattern.hasPrefix("/") ? "/" : ""]
+        for (index, part) in parts.enumerated() {
+            let last = index == parts.indices.last
+            paths = paths.flatMap { base -> [Swift.String] in
+                Self.entries(in: base.isEmpty ? "." : base)
+                    .filter { $0.folder != last && Self.fits($0.name, part) }
+                    .map { base + $0.name + (last ? "" : "/") }
+            }
+        }
+        return paths.sorted { ($0.split(separator: "/").last ?? "", $0) < ($1.split(separator: "/").last ?? "", $1) }
+    }
+
+    static func entries(in path: Swift.String) -> [(name: Swift.String, folder: Swift.Bool)] {
+        let entries: [File.Directory.Entry]
+        do {
+            entries = try File.Directory.Contents.list(at: File.Directory(try File.Path(path)))
+        } catch {
+            return []
+        }
+        return entries.compactMap { entry in
+            switch entry.type {
+            case .file: (Swift.String(lossy: entry.name), false)
+            case .directory: (Swift.String(lossy: entry.name), true)
+            default: nil
+            }
+        }
+    }
+
+    static func fits(_ name: Swift.String, _ part: Swift.String) -> Swift.Bool {
+        let name = Swift.Array(name)
+        let part = Swift.Array(part)
+        var (n, p) = (0, 0)
+        var star: (part: Swift.Int, name: Swift.Int)?
+        while n < name.count {
+            if p < part.count, part[p] == "?" || part[p] == name[n] {
+                n += 1
+                p += 1
+            } else if p < part.count, part[p] == "*" {
+                star = (p, n)
+                p += 1
+            } else if let back = star {
+                star = (back.part, back.name + 1)
+                p = back.part + 1
+                n = back.name + 1
+            } else {
+                return false
+            }
+        }
+        while p < part.count, part[p] == "*" { p += 1 }
+        return p == part.count
     }
 
     static func pauses(_ text: Swift.String) -> [Swift.Int]? {
