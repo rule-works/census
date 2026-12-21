@@ -113,7 +113,8 @@
                         .init(
                             repository: facts.revision.repository.id,
                             head: stored.head,
-                            declarations: declared.filter(\.hasLayout)
+                            declarations: declared.filter(\.hasLayout),
+                            failed: Swift.Set(facts.failures.map(\.package.underlying))
                         )
                     )
                 }

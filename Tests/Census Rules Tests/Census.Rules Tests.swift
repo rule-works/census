@@ -176,6 +176,30 @@
             #expect(try await settled(Census.Settled.heads + 2, frozen: true) == [])
         }
 
+        @Test func `a head whose package fails to read keeps the layout history of that package`() async throws {
+            let database = try SQLite.Database()
+            let store = Census.Store(database)
+            try await store.install()
+            let rules = Census.Rules(database)
+            func settled(_ commit: Swift.Int, failed: Swift.Bool = false) async throws -> [Census.Settled] {
+                var facts = Self.point(commit, frozen: false, stored: ["x", "y"])
+                if failed {
+                    facts.failures = [.init(package: facts.packages[0].id, reason: "invented: the manifest does not evaluate")]
+                    facts.declarations = []
+                    facts.members = []
+                }
+                let reading = Census.Run.Reading(name: "point \(commit)", at: .init(secondsSinceUnixEpoch: Swift.Int64(commit)), revisions: [facts])
+                return try await rules.settled(in: try await store.ingest(reading).run)
+            }
+            #expect(Census.Settled.heads == 5)
+            #expect(try await settled(1) == [])
+            #expect(try await settled(2) == [])
+            #expect(try await settled(3, failed: true) == [])
+            #expect(try await settled(4) == [])
+            let point = Census.Settled(repository: "stack/point", path: "Point", kind: .struct, layout: "x: Double, y: Double", heads: 5)
+            #expect(try await settled(5) == [point])
+        }
+
         static func point(_ commit: Swift.Int, frozen: Swift.Bool, staysUnfrozen: Swift.Bool = false, stored: [Swift.String]) -> Census.Revision.Facts {
             var facts = Census.Revision.Facts.invented(
                 organization: "stack",

@@ -28,6 +28,9 @@
                     held[Census.Query.Tracking.key(row)] = row
                 }
                 var kept: [Swift.String: Census.Declaration.Layout] = [:]
+                for (named, row) in held where revision.failed.contains(row.package) {
+                    kept[named] = Census.Query.Tracking.unread(row, head: revision.head)
+                }
                 for declaration in revision.declarations {
                     let named = Census.Query.Tracking.key(declaration)
                     guard kept[named] == nil else { continue }
@@ -46,6 +49,20 @@
 
         static func key(_ declaration: Census.Declaration.Record) -> Swift.String {
             "\(declaration.package)\u{0}\(declaration.path)\u{0}\(declaration.requirements)"
+        }
+
+        static func unread(_ held: Census.Declaration.Layout, head: Swift.String) -> Census.Declaration.Layout {
+            .init(
+                repository: held.repository,
+                package: held.package,
+                path: held.path,
+                requirements: held.requirements,
+                layout: held.layout,
+                isFrozen: held.isFrozen,
+                head: head,
+                heads: Cardinal(Swift.UInt(Swift.max(0, held.head == head ? held.heads : held.heads + 1))),
+                since: held.since
+            )
         }
 
         static func next(

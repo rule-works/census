@@ -8,6 +8,7 @@
             let repository: Census.Repository.ID
             let head: Swift.String
             let declarations: [Census.Declaration.Record]
+            let failed: Swift.Set<Swift.String>
         }
     }
 #endif
