@@ -26,7 +26,7 @@
             for placement in listing.placements {
                 let row = Census.Placement.Record(placement, at: listing.at)
                 let key = Census.Query.Inventory.key(row)
-                listed[key] = placement.statement == .init() ? held.rows[key].map { row.stating($0) } ?? row : row
+                listed[key] = held.rows[key].map { row.stating($0) } ?? row
             }
             let gone = Swift.Set(listing.gone.map { $0.underlying.lowercased() })
             var moved: [Swift.String: Census.Placement.Record] = [:]

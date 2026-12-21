@@ -201,6 +201,19 @@
             #expect(try await store.placements().map(\.statement) == [.init(platforms: ["linux"])])
         }
 
+        @Test func `a listing that states only some fields keeps every other stated field`() async throws {
+            let store = Census.Store(try SQLite.Database())
+            try await store.install()
+            let alpha = GitHub.Repository.Slug(owner: "invented", name: "alpha")
+            let stated = Census.Repository.Statement(class: .composition, readme: "D", platforms: ["apple", "linux"], embeddedTarget: "Alpha", role: "typed statements")
+            let placed = Census.Placement(repository: alpha, visibility: .public, archived: false)
+            #expect(try await store.state([(alpha, stated)], placing: [placed], at: .init(secondsSinceUnixEpoch: 1)) == .success(1))
+            let read = Census.Placement(repository: alpha, visibility: .public, archived: false, statement: .init(readme: "E"))
+            _ = try await store.place(.init(owners: ["invented"], placements: [read], at: .init(secondsSinceUnixEpoch: 2)))
+            let expected = Census.Repository.Statement(class: .composition, readme: "E", platforms: ["apple", "linux"], embeddedTarget: "Alpha", role: "typed statements")
+            #expect(try await store.placements().map(\.statement) == [expected])
+        }
+
         @Test func `a listing keeps what the inventory states, and only a complete one removes a repository`() async throws {
             let store = Census.Store(try SQLite.Database())
             try await store.install()

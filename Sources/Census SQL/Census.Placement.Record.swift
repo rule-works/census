@@ -170,7 +170,7 @@
                     visibility: placement.visibility,
                     archived: placement.archived,
                     description: placement.description,
-                    statement: stated.statement
+                    statement: .init(stated.statement, changing: .init(stating: placement.statement))
                 ),
                 at: at
             )

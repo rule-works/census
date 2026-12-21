@@ -36,3 +36,26 @@ extension Census.Repository.Statement {
         self = stated
     }
 }
+
+extension Census.Repository.Statement.Change {
+    public init(stating values: Census.Repository.Statement) {
+        let stated: [(Census.Repository.Statement.Field, Bool)] = [
+            (.class, values.class != nil),
+            (.readme, values.readme != nil),
+            (.platforms, !values.platforms.isEmpty),
+            (.embeddedTarget, values.embeddedTarget != nil),
+            (.upstream, values.upstream != nil),
+            (.matches, values.matches != nil),
+            (.ci, values.ci != nil),
+            (.role, values.role != nil),
+            (.latest, values.latest != nil),
+            (.organization, values.organization != nil),
+            (.layer, values.layer != nil),
+            (.proof, values.proof != nil),
+            (.differences, values.differences != nil),
+            (.tagged, values.tagged != nil),
+            (.exceptions, !values.exceptions.isEmpty),
+        ]
+        self.init(values, naming: Set(stated.filter(\.1).map(\.0)))
+    }
+}
