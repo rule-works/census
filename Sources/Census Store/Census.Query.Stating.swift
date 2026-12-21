@@ -11,13 +11,13 @@
     extension Census.Query {
         public struct Stating: Sendable {
             public let changes: [(GitHub.Repository.Slug, Census.Repository.Statement.Change)]
-            public let placements: [Census.Placement]
+            public let placements: [Census.Placement.Change]
             public let renames: [Census.Placement.Rename]
             public let at: Time.Instant
 
             public init(
                 _ changes: [(GitHub.Repository.Slug, Census.Repository.Statement.Change)],
-                placing placements: [Census.Placement] = [],
+                placing placements: [Census.Placement.Change] = [],
                 renaming renames: [Census.Placement.Rename] = [],
                 at: Time.Instant
             ) {
@@ -36,7 +36,7 @@
             renaming renames: [Census.Placement.Rename] = [],
             at: Time.Instant
         ) {
-            self.init(statements.map { ($0.0, .init($0.1)) }, placing: placements, renaming: renames, at: at)
+            self.init(statements.map { ($0.0, .init($0.1)) }, placing: placements.map(Census.Placement.Change.init), renaming: renames, at: at)
         }
 
         static func key(_ repository: GitHub.Repository.Slug) -> Swift.String {
@@ -54,7 +54,7 @@
             let unreadable = (before.unreadable + departed.unreadable).sorted()
             guard unreadable.isEmpty else { return .failure(.init(unreadable: unreadable)) }
             let placing = Swift.Dictionary(
-                placements.map { (Census.Query.Inventory.key(Census.Placement.Record($0, at: at)), $0) },
+                placements.map { (Self.key($0.repository), $0) },
                 uniquingKeysWith: { _, last in last }
             )
             for rename in renames {
@@ -88,13 +88,24 @@
                 let base: Census.Placement
                 var stated = Census.Repository.Statement()
                 if let row = held.rows[key], let placement = Census.Placement(row) {
-                    base = placing[key] ?? placement
+                    base = Census.Placement(
+                        repository: placement.repository,
+                        visibility: placing[key]?.visibility ?? placement.visibility,
+                        archived: placing[key]?.archived ?? placement.archived,
+                        description: placement.description,
+                        id: placement.id
+                    )
                     stated = placement.statement
-                } else if let placement = placing[key] {
-                    base = placement
-                    if let returned = departures.return(key), let placement = Census.Placement(returned) {
-                        stated = placement.statement
-                    }
+                } else if let placed = placing[key], let visibility = placed.visibility {
+                    let returned = departures.return(key).flatMap(Census.Placement.init)
+                    base = Census.Placement(
+                        repository: placed.repository,
+                        visibility: visibility,
+                        archived: placed.archived ?? returned?.archived ?? false,
+                        description: returned?.description,
+                        id: returned?.id
+                    )
+                    stated = returned?.statement ?? stated
                 } else {
                     unplaced.append(repository.description)
                     continue

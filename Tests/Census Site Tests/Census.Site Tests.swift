@@ -19,6 +19,7 @@
     import MCP
     import Operation
     import IETF_RFC_9110
+    import ISO_9075_Call_Level_Interface
     import SQLite
     import Tagged
     import Testing
@@ -60,6 +61,25 @@
                 return ""
             }
             return text
+        }
+
+        @Test func `census_state with a visibility and no archived keeps an archived, described repository as it is held`() async throws {
+            let store = Census.Store(try SQLite.Database())
+            try await store.install()
+            let alpha = GitHub.Repository.Slug(owner: "invented", name: "alpha")
+            let held = Census.Placement(repository: alpha, visibility: .public, archived: true, description: "Described.")
+            _ = try await store.place(.init(owners: ["invented"], placements: [held], at: .init(secondsSinceUnixEpoch: 1), complete: true))
+            let tool = Census.MCP.state { changes, placing, renames throws(Census.MCP.Fault) in
+                do throws(ISO.`9075`.Error) {
+                    return try await store.state(changes, placing: placing, renaming: renames, at: .init(secondsSinceUnixEpoch: 2)).map { Swift.Int(clamping: $0) }
+                } catch {
+                    throw .failed("\(error)")
+                }
+            }
+            let row: JSON = .object([("repository", "invented/alpha"), ("visibility", "public"), ("role", "Stated.")])
+            _ = await tool.call(.object([("repositories", .array([row]))]))
+            let expected = Census.Placement(repository: alpha, visibility: .public, archived: true, description: "Described.", statement: .init(role: "Stated."))
+            #expect(try await store.placements() == [expected])
         }
 
         @Test func `a page stands in the setting it is given, and one that names a signed-in person is stored nowhere`() async throws {
@@ -118,11 +138,14 @@
             let first = try #require(try await pages.catalogue(stated: nil, name: nil).entries.first)
             let slug = try #require(GitHub.Repository.Slug(first.repository.underlying))
             #expect(first.description == "Old revision line.")
-            _ = try await store.state(
-                [(slug, .init(class: first.class, platforms: ["apple"]))],
-                placing: [.init(repository: slug, visibility: .public, archived: false, description: "Fresh placement line.")],
-                at: .init(secondsSinceUnixEpoch: 10)
+            let described = Census.Placement(
+                repository: slug,
+                visibility: .public,
+                archived: false,
+                description: "Fresh placement line.",
+                statement: .init(class: first.class, platforms: ["apple"])
             )
+            _ = try await store.place(.init(owners: [slug.owner], placements: [described], at: .init(secondsSinceUnixEpoch: 10), complete: false))
             _ = try await store.derive()
             let updatedPage = Self.text(await Self.get("/packages", from: site))
             #expect(updatedPage.contains("Fresh placement line."))
@@ -634,7 +657,9 @@
                 #expect(try await store.place(.init(owners: ["invented"], placements: [moved], at: .init(secondsSinceUnixEpoch: 2_000), complete: true)) == .success(1))
                 #expect(try await store.placements().map(\.repository.description) == ["invented/moved", "someone/inside", "someone/kept", "someone/secret"])
                 #expect(throws: Census.Inventory.Error.self) {
-                    try Census.Placement.Listing(parsing: Array(JSON(Census.Placement.Listing(owners: ["invented"], placements: [Self.kept], at: .init(secondsSinceUnixEpoch: 1), complete: true)).serialize().utf8))
+                    try Census.Placement.Listing(
+                        parsing: Array(JSON(Census.Placement.Listing(owners: ["invented"], placements: [Self.kept], at: .init(secondsSinceUnixEpoch: 1), complete: true)).serialize().utf8)
+                    )
                 }
             }
         }

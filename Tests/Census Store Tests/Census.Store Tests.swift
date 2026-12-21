@@ -183,7 +183,7 @@
             let alpha = GitHub.Repository.Slug(owner: "invented", name: "alpha")
             let placed = Census.Placement(repository: alpha, visibility: .public, archived: false)
             let classing = Census.Repository.Statement.Change(.init(class: .atom), naming: [.class])
-            #expect(try await store.state([(alpha, classing)], placing: [placed], at: .init(secondsSinceUnixEpoch: 1)) == .success(1))
+            #expect(try await store.state([(alpha, classing)], placing: [.init(placed)], at: .init(secondsSinceUnixEpoch: 1)) == .success(1))
             let platforms = Census.Repository.Statement.Change(.init(platforms: ["linux"]), naming: [.platforms])
             #expect(try await store.state([(alpha, platforms)], at: .init(secondsSinceUnixEpoch: 2)) == .success(1))
             #expect(try await store.placements().map(\.statement) == [.init(class: .atom, platforms: ["linux"])])
@@ -265,7 +265,7 @@
             #expect(try await store.placements().map(\.repository) == [beta])
             #expect(try await store.state([(alpha, .init(role: "again"))], at: .init(secondsSinceUnixEpoch: 5)) == .failure(.init(unplaced: ["invented/alpha"])))
             let change = Census.Repository.Statement.Change(.init(role: "again"), naming: [.role])
-            #expect(try await store.state([(alpha, change)], placing: [placed[0]], at: .init(secondsSinceUnixEpoch: 6)) == .success(1))
+            #expect(try await store.state([(alpha, change)], placing: [.init(placed[0])], at: .init(secondsSinceUnixEpoch: 6)) == .success(1))
             var again = stated
             again.role = "again"
             #expect(try await store.placements().map(\.statement) == [again, .init(class: .product)])

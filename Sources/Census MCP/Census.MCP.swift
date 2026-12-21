@@ -111,7 +111,7 @@
         public typealias Stating =
             @Sendable (
                 _ changes: [(GitHub.Repository.Slug, Census.Repository.Statement.Change)],
-                _ placing: [Census.Placement],
+                _ placing: [Census.Placement.Change],
                 _ renames: [Census.Placement.Rename]
             ) async throws(Census.MCP.Fault) -> Swift.Result<Swift.Int, Census.Repository.Statement.Refusal>
 
@@ -194,9 +194,21 @@
                         ),
                         (
                             "visibility",
-                            .object([("type", "string"), ("enum", .array(["public", "private", "internal"])), ("description", "Where it is held, for a repository the inventory does not hold yet.")])
+                            .object([
+                                ("type", "string"), ("enum", .array(["public", "private", "internal"])),
+                                (
+                                    "description",
+                                    "Where it is held: needed for a repository the inventory does not hold yet; for one it holds, it changes only the visibility, and without it the visibility stays."
+                                ),
+                            ])
                         ),
-                        ("archived", .object([("type", "boolean"), ("description", "Whether it is archived, for a repository the inventory does not hold yet.")])),
+                        (
+                            "archived",
+                            .object([
+                                ("type", "boolean"),
+                                ("description", "Whether it is archived: for a repository the inventory does not hold yet, not archived when absent; for one it holds, without it what is held stays."),
+                            ])
+                        ),
                         (
                             "formerly",
                             .object([("type", "string"), ("description", "For a renamed repository, the owner/name the inventory still holds it under: its row moves to the new name.")])
@@ -216,7 +228,7 @@
                 environment: .modified,
                 call: { arguments in
                     var statements: [(GitHub.Repository.Slug, Census.Repository.Statement.Change)] = []
-                    var placing: [Census.Placement] = []
+                    var placing: [Census.Placement.Change] = []
                     var renames: [Census.Placement.Rename] = []
                     for (index, row) in (arguments["repositories"].array ?? []).enumerated() {
                         guard let repository = GitHub.Repository.Slug(Swift.String(row["repository"])) else {
@@ -227,8 +239,10 @@
                         } catch {
                             return failure("\(error)")
                         }
-                        if let visibility = GitHub.Repository.Visibility(rawValue: Swift.String(row["visibility"])) {
-                            placing.append(.init(repository: repository, visibility: visibility, archived: Bool(row["archived"]) ?? false))
+                        let visibility = GitHub.Repository.Visibility(rawValue: Swift.String(row["visibility"]))
+                        let archived = Bool(row["archived"])
+                        if visibility != nil || archived != nil {
+                            placing.append(.init(repository: repository, visibility: visibility, archived: archived))
                         }
                         if row["formerly"].isString {
                             guard let former = GitHub.Repository.Slug(Swift.String(row["formerly"])) else {
