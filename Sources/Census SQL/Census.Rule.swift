@@ -321,8 +321,10 @@
                 return d.repository.eq(slug) && t.layer.isNot(nil) && pair.in(crossings)
             }
             let rows = taken.distinct().select { d, _, _, s, t in
-                let detail: some SQL::SQL.Query.Expression<Swift.String> =
-                    (d.repository ?? "") + ": " + (s.layer ?? "") + " takes " + (t.layer ?? "")
+                let holder: some SQL::SQL.Query.Expression<Swift.String> = (d.repository ?? "") + ": "
+                let from: some SQL::SQL.Query.Expression<Swift.String> = holder + (s.layer ?? "")
+                let takes: some SQL::SQL.Query.Expression<Swift.String> = from + " takes "
+                let detail: some SQL::SQL.Query.Expression<Swift.String> = takes + (t.layer ?? "")
                 return Census.Finding.Record.Columns(rule: rule, package: d.package, detail: detail)
             }
             return SQL.Expression(rows)
