@@ -63,7 +63,9 @@ extension Census.Server.CLI.Post {
                 documents and listings, the command fails when one was not taken or the secret is not set. One line per file goes to \
                 standard output, then the counts. A file is sent again while the census does not answer or answers \
                 401, 429 or a 5xx, after each wait of --waits in turn; another answer is not tried again. A sweep \
-                record that was not taken with --strict ends with how to post it again with the workflow sweep-post.
+                record that was not taken with --strict ends with how to post it again with the workflow sweep-post. \
+                A file named with a final slash is a folder: its .json files are sent in the order of their names, and \
+                a folder that does not exist sends none.
                 """
         )
     }
@@ -82,7 +84,7 @@ extension Census.Server.CLI.Post {
             Command::Command.Option(\.platform, name: .long(.literal("platform")), placeholder: "name", help: .init(abstract: "With --kind plan: the sweep's platform, such as linux."))
             Command::Command.Option(\.started, name: .long(.literal("started")), placeholder: "time", help: .init(abstract: "With --kind plan: when the sweep started, in RFC 3339."))
             Command::Command.Option(\.run, name: .long(.literal("run")), placeholder: "address", help: .init(abstract: "With --kind plan: the address of the workflow run."))
-            Command::Command.Positional.Many(\.files, name: "files", placeholder: "file", help: .init(abstract: "The records or documents, in the order they are sent."))
+            Command::Command.Positional.Many(\.files, name: "files", placeholder: "file", help: .init(abstract: "The records or documents, in the order they are sent; a name with a final slash is a folder of them."))
         }
     }
 
@@ -112,7 +114,7 @@ extension Census.Server.CLI.Post {
         let pauses = Self.pauses(waits) ?? []
         var taken = 0
         var missed: [Swift.String] = []
-        for file in files {
+        for file in Self.expanded(files) {
             if sweep && (file.contains("-probe/") || file.contains("-partial/")) {
                 print(JSON.object([("file", .string(file)), ("posted", .bool(false)), ("why", .string("a probe or a partial sweep"))]).serialize())
                 continue
@@ -154,6 +156,14 @@ extension Census.Server.CLI.Post {
         }
         let body = JSON.object([("kind", .string(platform)), ("run", .string(run)), ("started", .string(started)), ("parts", .array(parts))])
         return Swift.Array(body.serialize().utf8)
+    }
+
+    /// Each file as given, and in the place of each folder (a name with a final slash) its .json files by name.
+    static func expanded(_ files: [Swift.String]) -> [Swift.String] {
+        files.flatMap { file -> [Swift.String] in
+            guard file.hasSuffix("/") else { return [file] }
+            return Census.Server.CLI.Record.names(in: Swift.String(file.dropLast())).filter { $0.hasSuffix(".json") }.map { file + $0 }
+        }
     }
 
     static func pauses(_ text: Swift.String) -> [Swift.Int]? {

@@ -43,4 +43,16 @@ import Testing
         #expect(Census.Server.CLI.Record.unmatched(results, in: unowned) == "no fetch")
         #expect(Census.Server.CLI.Record.unmatched(results, in: other) == "no fetch")
     }
+
+    @Test func `a folder sends its json files by name, a folder that does not exist sends none, and a write makes its folder`() async throws {
+        let folder = "/tmp/census-post-\(Swift.UInt.random(in: 0...Swift.UInt.max))"
+        _ = try Census.Server.CLI.directory(folder, option: "test", creating: true)
+        let root = folder + "/"
+        for name in ["reading-0002.json", "reading-0001.json", "notes.txt"] {
+            try await Census.Server.CLI.Read.write(Swift.Array("{}".utf8), to: root + name)
+        }
+        try await Census.Server.CLI.Read.write(Swift.Array("{}".utf8), to: root + "made/placement.json")
+        let expanded = Census.Server.CLI.Post.expanded(["a.json", root, root + "missing/", root + "made/"])
+        #expect(expanded == ["a.json", root + "reading-0001.json", root + "reading-0002.json", root + "made/placement.json"])
+    }
 }

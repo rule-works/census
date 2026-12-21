@@ -205,7 +205,11 @@ extension Census.Server.CLI.Read {
         }
     }
 
+    /// Writes the file at once, in a folder made when it is missing.
     static func write(_ bytes: [Swift.UInt8], to text: Swift.String) async throws(Census.Server.Error) {
+        if let slash = text.lastIndex(of: "/"), slash != text.startIndex {
+            _ = try Census.Server.CLI.directory(Swift.String(text[..<slash]), option: "a folder", creating: true)
+        }
         let path: File.Path
         do throws(File.Path.Error) {
             path = try File.Path(text)
