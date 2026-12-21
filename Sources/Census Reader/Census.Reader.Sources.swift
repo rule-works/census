@@ -1,6 +1,7 @@
 #if Reader
     internal import Census
     internal import Package_Manager
+    internal import Package_Manager_Model
     internal import Path
 
     extension Census.Reader {

@@ -5,6 +5,7 @@
     internal import Package
     internal import Package_Graph_Syntax
     internal import Package_Manager
+    internal import Package_Manager_Model
     internal import Path
     internal import Tagged
     internal import Time

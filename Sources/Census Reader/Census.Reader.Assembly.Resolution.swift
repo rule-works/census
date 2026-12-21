@@ -3,6 +3,7 @@
     internal import Census
     internal import Package
     internal import Package_Manager
+    internal import Package_Manager_Model
     internal import Tagged
 
     extension Census.Reader.Assembly {

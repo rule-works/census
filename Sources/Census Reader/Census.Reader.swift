@@ -6,6 +6,7 @@
     internal import Git
     internal import GitHub
     internal import Package_Manager
+    internal import Package_Manager_Model
     internal import Path
     internal import Tagged
     public import Time
