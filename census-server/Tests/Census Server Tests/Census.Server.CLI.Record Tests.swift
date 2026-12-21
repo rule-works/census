@@ -31,4 +31,15 @@ import Testing
             #expect(Census.Server.CLI.Record.names(in: "\(sweeps)/state").isEmpty)
         }
     }
+
+    @Test func `a missing checkout of the branch sweeps is made`() async throws {
+        try await File.Directory.temporary { scratch in
+            let work = "\(scratch.path.string)/work"
+            let sweeps = "\(scratch.path.string)/probe-sweeps"
+            _ = try Census.Server.CLI.directory(work, option: "--work", creating: true)
+            var record = Census.Server.CLI.Record(platform: "linux", work: work, sweeps: sweeps, run: "invented", started: "2026-01-02T03:00:00Z")
+            _ = try? await record.run()
+            #expect(File.System.Stat.exists(at: try File.Path(sweeps)))
+        }
+    }
 }

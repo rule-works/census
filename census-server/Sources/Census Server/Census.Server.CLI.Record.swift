@@ -67,7 +67,7 @@ extension Census.Server.CLI.Record {
                 toolchain-*.json, lint-*.jsonl from the lint, and allocations-*.jsonl, validate-*.jsonl, hops-*.jsonl, \
                 hidden-*.jsonl, readme-*.jsonl, interface-*.jsonl, coverage-*.jsonl, conformances-*.jsonl and settings-*.jsonl from the \
                 checks, one line per repository, and expectations-*.jsonl, one line of `rule codes sweep expectations` \
-                per loosened test expectation, with the repository as name. --sweeps is a checkout of the branch sweeps. The \
+                per loosened test expectation, with the repository as name. --sweeps is a checkout of the branch sweeps, made when it is missing. The \
                 record is written to records/<platform>/<time>-<run>.json there, under <platform>-probe for --probe, without \
                 the sites of the lint findings; the body to post, the same record with the sites, is written to \
                 post/records/<platform>/<time>-<run>.json under --work. The file \
@@ -112,7 +112,7 @@ extension Census.Server.CLI.Record {
         do throws(Census.Server.Error) {
             let now = Census.Server.Clock.now()
             let directory = try Census.Server.CLI.directory(work, option: "--work")
-            let branch = try Census.Server.CLI.directory(sweeps, option: "--sweeps")
+            let branch = try Census.Server.CLI.directory(sweeps, option: "--sweeps", creating: true)
             let names = Census.Server.CLI.Record.names(in: directory.string)
             func object(_ name: Swift.String) async throws(Census.Server.Error) -> JSON {
                 try Self.json(try await Census.Server.CLI.Read.bytes(of: "\(directory.string)/\(name)", option: "--work"), file: name)
