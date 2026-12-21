@@ -1,4 +1,5 @@
 import Census
+import JSON
 import Testing
 
 @testable import Census_Server
@@ -19,5 +20,27 @@ import Testing
     @Test func `a sweep record not taken names the glob that posts it again`() {
         let line = Census.Server.CLI.Post.again("work/sweeps/records/linux/2026-12-20-1.json")
         #expect(line.hasSuffix("--field records='linux/2026-12-20-1.json'"))
+    }
+
+    @Test func `a plan is sent as its platform, run, start and each part's id and tested repositories`() throws {
+        let plan = #"{"parts":[{"id":"1","members":["a","b"],"tested":["b"]}]}"#
+        let body = try Census.Server.CLI.Post.plan(Swift.Array(plan.utf8), file: "plan.json", platform: "linux", started: "2026-12-21T00:00:00Z", run: "r")
+        let sent = try JSON.parse(Swift.String(decoding: body, as: Swift.UTF8.self))
+        #expect(Swift.String(sent["kind"]) == "linux")
+        #expect(Swift.String(sent["run"]) == "r")
+        #expect(Swift.String(sent["started"]) == "2026-12-21T00:00:00Z")
+        #expect(Swift.String(sent["parts"][0]["id"]) == "1")
+        #expect(sent["parts"][0]["tested"].array?.map { Swift.String($0) } == ["b"])
+        #expect(sent["parts"][0]["members"].array == nil)
+    }
+
+    @Test func `a probe's result is matched only when the record holds it once with its owner`() throws {
+        let results = [try JSON.parse(#"{"name":"a","detail":"no fetch"}"#)]
+        let held = try JSON.parse(#"{"results":[{"name":"a","owner":"o","detail":"no fetch"}]}"#)
+        let unowned = try JSON.parse(#"{"results":[{"name":"a","owner":"","detail":"no fetch"}]}"#)
+        let other = try JSON.parse(#"{"results":[{"name":"a","owner":"o","detail":"census made it"}]}"#)
+        #expect(Census.Server.CLI.Record.unmatched(results, in: held) == nil)
+        #expect(Census.Server.CLI.Record.unmatched(results, in: unowned) == "no fetch")
+        #expect(Census.Server.CLI.Record.unmatched(results, in: other) == "no fetch")
     }
 }

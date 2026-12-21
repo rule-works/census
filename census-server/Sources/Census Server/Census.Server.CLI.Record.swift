@@ -70,7 +70,7 @@ extension Census.Server.CLI.Record {
                 per loosened test expectation, with the repository as name. --sweeps is a checkout of the branch sweeps. The \
                 record is written to records/<platform>/<time>-<run>.json there, under <platform>-probe for --probe, and \
                 state/<platform>.json takes the sweep's heads, its green repositories and what it linted; a probe changes \
-                no state, and a --partial sweep keeps the heads of the last whole one. --run is the address of the \
+                no state and fails unless the record holds each of its results as rule wrote it, with its owner; a --partial sweep keeps the heads of the last whole one. --run is the address of the \
                 workflow run, whose jobs and their times are read from GitHub with GH_TOKEN; without a token the record \
                 holds no jobs. The record says its scope (probe; narrow for --narrow, a sweep after a push of the \
                 moved repositories and their dependents; or whole) and the repositories it tested. One line goes to \
@@ -167,6 +167,9 @@ extension Census.Server.CLI.Record {
                 throw .configuration("the record \(name) is no path: \(error)")
             }
             let record = JSON(record: sweep)
+            if sweep.probe, let missing = Self.unmatched(sweep.results, in: record) {
+                throw .configuration("the record holds no result of rule with the detail \"\(missing)\": census made its own in its place")
+            }
             let statePath = "\(branch.string)/state/\(platform).json"
             let held: JSON
             if Self.names(in: "\(branch.string)/state").contains("\(platform).json") {
@@ -202,6 +205,17 @@ extension Census.Server.CLI.Record {
         } catch {
             throw .configuration("\(file) is no JSON: \(error)")
         }
+    }
+
+    /// The detail of the first result as rule wrote it that the record does not hold once, with its owner.
+    static func unmatched(_ results: [JSON], in record: JSON) -> Swift.String? {
+        let recorded = record["results"].array ?? []
+        for result in results {
+            let detail = Swift.String(result["detail"])
+            let matches = recorded.filter { Swift.String($0["detail"]) == detail && !Swift.String($0["owner"]).isEmpty }
+            if matches.count != 1 { return detail }
+        }
+        return nil
     }
 
     static func stamp(_ instant: Time.Instant) -> Swift.String {

@@ -16,6 +16,9 @@ extension Census.Server.CLI {
         public var census: Swift.String
         public var strict: Swift.Bool
         public var waits: Swift.String
+        public var platform: Swift.String
+        public var started: Swift.String
+        public var run: Swift.String
         public var files: [Swift.String]
 
         public init(
@@ -23,12 +26,18 @@ extension Census.Server.CLI {
             census: Swift.String = "",
             strict: Swift.Bool = false,
             waits: Swift.String = "30,60,120,180,240",
+            platform: Swift.String = "",
+            started: Swift.String = "",
+            run: Swift.String = "",
             files: [Swift.String] = []
         ) {
             self.kind = kind
             self.census = census
             self.strict = strict
             self.waits = waits
+            self.platform = platform
+            self.started = started
+            self.run = run
             self.files = files
         }
     }
@@ -42,7 +51,8 @@ extension Census.Server.CLI.Post {
             discussion: """
                 --kind sweep sends each record to <census>/sweeps, oldest first as given, and leaves out a probe's or a \
                 partial sweep's record (under records/<platform>-probe or -partial): the census does not hold one. \
-                --kind plan sends the plan of a sweep that starts to <census>/sweeps/plans. \
+                --kind plan sends the plan of a sweep that starts to <census>/sweeps/plans: each file is a plan.json of \
+                `rule codes sweep plan`, sent as its parts' ids and tested repositories with --platform, --started and --run. \
                 --kind harness sends each record of the harness to <census>/harness. \
                 --kind reading sends each document of census read to <census>, which stores it as a run. --kind placement \
                 sends each listing of census place to <census>/placement. --kind interface sends each record of census \
@@ -69,6 +79,9 @@ extension Census.Server.CLI.Post {
             Command::Command.Option(\.census, name: .long(.literal("census")), placeholder: "address", help: .init(abstract: "The census's hook; <CENSUS_SITE>/hooks/census when not given."))
             Command::Command.Flag(\.strict, name: .long(.literal("strict")), help: .init(abstract: "Fail when a record was not taken."))
             Command::Command.Option(\.waits, name: .long(.literal("waits")), placeholder: "seconds,...", help: .init(abstract: "The seconds waited before each next try of a file, comma-separated."))
+            Command::Command.Option(\.platform, name: .long(.literal("platform")), placeholder: "name", help: .init(abstract: "With --kind plan: the sweep's platform, such as linux."))
+            Command::Command.Option(\.started, name: .long(.literal("started")), placeholder: "time", help: .init(abstract: "With --kind plan: when the sweep started, in RFC 3339."))
+            Command::Command.Option(\.run, name: .long(.literal("run")), placeholder: "address", help: .init(abstract: "With --kind plan: the address of the workflow run."))
             Command::Command.Positional.Many(\.files, name: "files", placeholder: "file", help: .init(abstract: "The records or documents, in the order they are sent."))
         }
     }
@@ -78,6 +91,9 @@ extension Census.Server.CLI.Post {
         guard !census.isEmpty else { throw .validationFailed(reason: "post needs --census or CENSUS_SITE") }
         guard ["sweep", "plan", "harness", "reading", "placement", "interface"].contains(kind) || Census.Server.CLI.Report.kinds.contains(kind) else {
             throw .validationFailed(reason: "--kind is sweep, plan, harness, reading, placement, interface, coverage, conformances or unused")
+        }
+        guard kind != "plan" || (!platform.isEmpty && !started.isEmpty && !run.isEmpty) else {
+            throw .validationFailed(reason: "--kind plan needs --platform, --started and --run")
         }
         guard Self.pauses(waits) != nil else { throw .validationFailed(reason: "--waits is whole seconds, comma-separated") }
     }
@@ -103,7 +119,8 @@ extension Census.Server.CLI.Post {
             }
             let answer: Swift.String
             do throws(Census.Server.Error) {
-                let body = try await Census.Server.CLI.Read.bytes(of: file, option: "a file")
+                let read = try await Census.Server.CLI.Read.bytes(of: file, option: "a file")
+                let body = kind == "plan" ? try Self.plan(read, file: file, platform: platform, started: started, run: run) : read
                 answer = try await Self.send(body, to: address, content: content, secret: secret, http: http, pauses: pauses)
                 taken += 1
                 print(JSON.object([("file", .string(file)), ("posted", .bool(true)), ("answer", .string(answer))]).serialize())
@@ -122,6 +139,23 @@ extension Census.Server.CLI.Post {
 }
 
 extension Census.Server.CLI.Post {
+    /// The body of a plan post: the sweep's platform, run and start, and each part of rule's plan.json by its id and
+    /// its tested repositories.
+    static func plan(
+        _ bytes: [Swift.UInt8],
+        file: Swift.String,
+        platform: Swift.String,
+        started: Swift.String,
+        run: Swift.String
+    ) throws(Census.Server.Error) -> [Swift.UInt8] {
+        let plan = try Census.Server.CLI.Record.json(bytes, file: file)
+        let parts = (plan["parts"].array ?? []).map { part in
+            JSON.object([("id", part["id"]), ("tested", part["tested"])])
+        }
+        let body = JSON.object([("kind", .string(platform)), ("run", .string(run)), ("started", .string(started)), ("parts", .array(parts))])
+        return Swift.Array(body.serialize().utf8)
+    }
+
     static func pauses(_ text: Swift.String) -> [Swift.Int]? {
         var pauses: [Swift.Int] = []
         for part in text.split(separator: ",", omittingEmptySubsequences: true) {
