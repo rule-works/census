@@ -30,7 +30,7 @@ import Time
     static var unplaced: [Census.Finding] { Census.Run.Reading.Unsound.findings.filter { $0.rule != .privateDependency } }
 
     @Test func `a PostgreSQL URL names a server, and anything else a SQLite file`() throws {
-        var expected = PostgreSQL.Configuration(host: "localhost", port: 5433, user: "invented", password: "secret", database: "fleet")
+        var expected = try PostgreSQL.Configuration(host: PostgreSQL.Configuration.Host("localhost"), port: 5433, user: "invented", password: "secret", database: "fleet")
         #expect(try Census.Server.Database("postgres://invented@localhost:5433/fleet", password: "secret") == .postgreSQL(expected))
         expected.password = nil
         #expect(try Census.Server.Database("postgresql://invented@localhost:5433/fleet", password: nil) == .postgreSQL(expected))
