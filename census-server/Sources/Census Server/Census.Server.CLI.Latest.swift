@@ -107,12 +107,11 @@ extension Census.Server.CLI.Latest {
                         ]).serialize()
                     )
                 }
-                if let listing = Self.listing(stated, at: Census.Server.Clock.now()) {
-                    if out.isEmpty, let session {
-                        _ = try await session.place(listing)
-                    } else {
-                        try await Census.Server.CLI.Read.write(Swift.Array(JSON(listing).serialize().utf8), to: out)
-                    }
+                let listing = Self.listing(stated, of: held, at: Census.Server.Clock.now())
+                if out.isEmpty, let session {
+                    if !stated.isEmpty { _ = try await session.place(listing) }
+                } else {
+                    try await Census.Server.CLI.Read.write(Swift.Array(JSON(listing).serialize().utf8), to: out)
                 }
                 print(JSON.object([("forks", .number(forks.count)), ("stated", .number(stated.count))]).serialize())
             } catch {
@@ -145,10 +144,11 @@ extension Census.Server.CLI.Latest {
         upstream.contains("://") ? upstream : "https://github.com/" + upstream
     }
 
-    public static func listing(_ stated: [Census.Placement], at: Time.Instant) -> Census.Placement.Listing? {
-        guard !stated.isEmpty else { return nil }
+    /// The listing that states `stated` and removes none. With nothing stated it still names the owners of `held`, so
+    /// that `census post --kind placement` takes it and stores nothing.
+    public static func listing(_ stated: [Census.Placement], of held: [Census.Placement], at: Time.Instant) -> Census.Placement.Listing {
         var owners: [GitHub.Owner.Login] = []
-        for placement in stated where !owners.contains(where: { $0.underlying.lowercased() == placement.repository.owner.underlying.lowercased() }) {
+        for placement in (stated.isEmpty ? held : stated) where !owners.contains(where: { $0.underlying.lowercased() == placement.repository.owner.underlying.lowercased() }) {
             owners.append(placement.repository.owner)
         }
         return .init(owners: owners, placements: stated, at: at, complete: false)

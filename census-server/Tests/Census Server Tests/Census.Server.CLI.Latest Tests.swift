@@ -24,7 +24,7 @@ import Time
         #expect(forks.map(\.fork.repository.description) == ["stack-forks/swift-tagged"])
         #expect(forks.map(\.upstream) == ["https://github.com/outside/swift-tagged"])
         let stated = Census.Server.CLI.Latest.stating("1.1.0", of: forks[0].fork)
-        let listing = try #require(Census.Server.CLI.Latest.listing([stated], at: .init(secondsSinceUnixEpoch: 7)))
+        let listing = Census.Server.CLI.Latest.listing([stated], of: [], at: .init(secondsSinceUnixEpoch: 7))
         let read = try Census.Placement.Listing(parsing: Array(JSON(listing).serialize().utf8))
         #expect(!read.complete)
         #expect(read.owners.map(\.underlying) == ["stack-forks"])
@@ -34,7 +34,15 @@ import Time
                 .init(class: .fork, readme: "E", upstream: "https://github.com/outside/swift-tagged", matches: "1.0.0", latest: "1.1.0")
             ]
         )
-        #expect(Census.Server.CLI.Latest.listing([], at: .init(secondsSinceUnixEpoch: 7)) == nil)
+    }
+
+    @Test func `with no fork to state the listing is empty, and a census takes it`() throws {
+        let held = Census.Placement(repository: .init(owner: "stack", name: "alpha"), visibility: .public, archived: false, description: nil)
+        let listing = Census.Server.CLI.Latest.listing([], of: [held], at: .init(secondsSinceUnixEpoch: 7))
+        #expect(listing.placements.isEmpty && !listing.complete)
+        let read = try Census.Placement.Listing(parsing: Array(JSON(listing).serialize().utf8))
+        #expect(read.placements.isEmpty && read.owners.map(\.underlying) == ["stack"])
+        #expect(Census.Server.CLI.Latest.forks([held]).isEmpty)
     }
 
     @Test func `an upstream is read at its address, and at GitHub when it is an owner and a name`() {
