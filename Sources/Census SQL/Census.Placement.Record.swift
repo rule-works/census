@@ -110,7 +110,10 @@
             var exceptions: [Census.Exception] = []
             if let text = record.exceptions {
                 do throws(JSON.Error) {
-                    exceptions = (try JSON.parse(text).array ?? []).compactMap(Census.Exception.init(stored:))
+                    for stored in try JSON.parse(text).array ?? [] {
+                        guard let exception = Census.Exception(stored: stored) else { return nil }
+                        exceptions.append(exception)
+                    }
                 } catch {
                     return nil
                 }

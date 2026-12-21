@@ -164,7 +164,9 @@ page or tool lists it, and its statement returns when a listing or `census_state
 GitHub's number for each repository (`id`), which a rename or a transfer keeps: a repository listed under a new name
 with the number of a held one keeps what was stated of it, and its former name; one moved to another owner of the
 listing under the same name keeps it too. `census_state` with `formerly` moves what was stated under the former name
-to the new one, also when a listing placed the new name first; what the new name's row states wins. What is stated of a repository is
+to the new one, also when a listing placed the new name first; what the new name's row states wins. A listing or a
+`census_state` that finds a held row this version cannot read (a class, layer or kind of check it does not know)
+writes nothing and names the row. What is stated of a repository is
 written by `Census.Store.state(_:placing:at:)`, which a server mounts as the tool `census_state`
 (`Census.MCP.state(_:)`) for those who may write it.
 

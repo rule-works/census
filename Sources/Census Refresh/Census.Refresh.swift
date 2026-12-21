@@ -394,11 +394,16 @@
             } catch {
                 throw .document("\(error)")
             }
-            let written: Cardinal
+            let placed: Swift.Result<Cardinal, Census.Repository.Statement.Refusal>
             do throws(ISO.`9075`.Error) {
-                written = try await Self.place(listing, on: database)
+                placed = try await Self.place(listing, on: database)
             } catch {
                 throw .database("\(error)")
+            }
+            let written: Cardinal
+            switch placed {
+            case .success(let count): written = count
+            case .failure(let refusal): throw .refused("\(refusal)")
             }
             say("census: a listing of \(listing.owners.count) owners placed \(written) repositories")
             stores += 1
@@ -545,7 +550,7 @@
         static func place<Database: ISO.`9075`.Database>(
             _ listing: Census.Placement.Listing,
             on database: Database
-        ) async throws(ISO.`9075`.Error) -> Cardinal {
+        ) async throws(ISO.`9075`.Error) -> Swift.Result<Cardinal, Census.Repository.Statement.Refusal> {
             try await Census.Store(database).place(listing)
         }
 

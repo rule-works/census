@@ -31,6 +31,12 @@
     }
 
     extension Census.Query.Departures {
+        public var unreadable: [Swift.String] {
+            rows.values.filter { Census.Placement(Census.Placement.Record($0)) == nil }.map { "\($0.owner)/\($0.name)" }.sorted()
+        }
+    }
+
+    extension Census.Query.Departures {
         public func run(
             _ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable,
             replacing before: Self

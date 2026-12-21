@@ -317,6 +317,33 @@
             #expect(held.map(\.id) == [5])
         }
 
+        @Test func `a held row this version cannot read refuses every write and stays as it is`() async throws {
+            let database = try SQLite.Database()
+            let store = Census.Store(database)
+            try await store.install()
+            let alpha = GitHub.Repository.Slug(owner: "invented", name: "alpha")
+            let beta = GitHub.Repository.Slug(owner: "invented", name: "beta")
+            let placed = [alpha, beta].map { Census.Placement(repository: $0, visibility: .public, archived: false) }
+            let stated = Census.Repository.Statement(class: .atom, platforms: ["linux"])
+            #expect(try await store.state([(alpha, stated), (beta, stated)], placing: placed, at: .init(secondsSinceUnixEpoch: 1)) == .success(2))
+            try await database.write { connection in
+                try #sql(#"UPDATE "placements" SET "class" = 'renamed-class' WHERE "name" = 'alpha'"#, as: Void.self).execute(connection)
+                try #sql(
+                    #"UPDATE "placements" SET "exceptions" = '[{"kind":"renamed-kind","issue":"invented/beta#1","who":"law","at":1}]' WHERE "name" = 'beta'"#,
+                    as: Void.self
+                )
+                .execute(connection)
+            }
+            func held() async throws -> [Census.Placement.Record] {
+                try await database.read { connection in try Census.Placement.Record.fetch.all(connection) }
+            }
+            let before = try await held()
+            let refusal = Census.Repository.Statement.Refusal(unreadable: ["invented/alpha", "invented/beta"])
+            #expect(try await store.place(.init(owners: ["invented"], placements: placed, at: .init(secondsSinceUnixEpoch: 2), complete: true)) == .failure(refusal))
+            #expect(try await store.state([(alpha, Census.Repository.Statement(role: "kept"))], at: .init(secondsSinceUnixEpoch: 3)) == .failure(refusal))
+            #expect(try await held() == before)
+        }
+
         @Test func `a revision takes its class from the inventory when it is stored, and again when the inventory changes`() async throws {
             let database = try SQLite.Database()
             let store = Census.Store(database)

@@ -17,12 +17,16 @@
     }
 
     extension Census.Query.Placing: SQL::SQL.Transaction {
-        public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> Cardinal {
+        public func run(
+            _ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable
+        ) throws(ISO.`9075`.Error) -> Swift.Result<Cardinal, Census.Repository.Statement.Refusal> {
             try Census.Query.Proceeding().run(connection)
             let before = Census.Query.Inventory(try Census.Placement.Record.fetch.all(connection))
             var held = before
             let departed = try Census.Query.Departures.held(connection)
             var departures = departed
+            let unreadable = (before.unreadable + departed.unreadable).sorted()
+            guard unreadable.isEmpty else { return .failure(.init(unreadable: unreadable)) }
             let named = Swift.Set(listing.owners.map { $0.underlying.lowercased() })
             var numbered: [Swift.Int: Swift.String] = [:]
             for (key, row) in held.rows { if let id = row.id { numbered[id] = key } }
@@ -65,10 +69,10 @@
             }
             let count = Cardinal(Swift.UInt(listed.count))
             try departures.run(connection, replacing: departed)
-            guard !held.states(as: before) else { return count }
+            guard !held.states(as: before) else { return .success(count) }
             try held.run(connection, replacing: before)
             try Census.Query.Unsettling().run(connection)
-            return count
+            return .success(count)
         }
     }
 #endif

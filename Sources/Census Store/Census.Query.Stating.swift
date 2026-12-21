@@ -51,6 +51,8 @@
             var held = before
             let departed = try Census.Query.Departures.held(connection)
             var departures = departed
+            let unreadable = (before.unreadable + departed.unreadable).sorted()
+            guard unreadable.isEmpty else { return .failure(.init(unreadable: unreadable)) }
             let placing = Swift.Dictionary(
                 placements.map { (Census.Query.Inventory.key(Census.Placement.Record($0, at: at)), $0) },
                 uniquingKeysWith: { _, last in last }

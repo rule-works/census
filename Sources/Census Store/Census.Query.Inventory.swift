@@ -18,6 +18,10 @@
     extension Census.Query.Inventory {
         public static func key(_ row: Census.Placement.Record) -> Swift.String { "\(row.owner)/\(row.name.lowercased())" }
 
+        public var unreadable: [Swift.String] {
+            rows.values.filter { Census.Placement($0) == nil }.map { "\($0.owner)/\($0.name)" }.sorted()
+        }
+
         public func states(as other: Self) -> Swift.Bool {
             guard rows.count == other.rows.count else { return false }
             for (key, row) in rows {

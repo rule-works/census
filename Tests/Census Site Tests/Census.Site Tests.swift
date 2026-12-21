@@ -631,10 +631,10 @@
                 try await store.install()
                 _ = try await store.place(Self.listing)
                 let moved = Census.Placement(repository: .init("invented/moved")!, visibility: .public, archived: false, statement: .init(class: .atom))
-                #expect(try await store.place(.init(owners: ["invented"], placements: [moved], at: .init(secondsSinceUnixEpoch: 2_000), complete: true)) == 1)
+                #expect(try await store.place(.init(owners: ["invented"], placements: [moved], at: .init(secondsSinceUnixEpoch: 2_000), complete: true)) == .success(1))
                 #expect(try await store.placements().map(\.repository.description) == ["invented/moved", "someone/inside", "someone/kept", "someone/secret"])
                 #expect(throws: Census.Inventory.Error.self) {
-                    try Census.Placement.Listing(parsing: Array(JSON(Census.Placement.Listing(owners: ["invented"], placements: [Self.kept], at: .init(secondsSinceUnixEpoch: 1))).serialize().utf8))
+                    try Census.Placement.Listing(parsing: Array(JSON(Census.Placement.Listing(owners: ["invented"], placements: [Self.kept], at: .init(secondsSinceUnixEpoch: 1), complete: true)).serialize().utf8))
                 }
             }
         }

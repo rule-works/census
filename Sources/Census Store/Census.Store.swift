@@ -311,7 +311,9 @@
     }
 
     extension Census.Store {
-        public func place(_ listing: Census.Placement.Listing) async throws(ISO.`9075`.Error) -> Cardinal {
+        public func place(
+            _ listing: Census.Placement.Listing
+        ) async throws(ISO.`9075`.Error) -> Swift.Result<Cardinal, Census.Repository.Statement.Refusal> {
             try await Self.write(self, Census.Query.Placing(listing))
         }
 

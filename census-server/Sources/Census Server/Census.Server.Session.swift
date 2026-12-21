@@ -226,12 +226,16 @@ extension Census.Server.Session {
         _ listing: Census.Placement.Listing,
         on database: Database
     ) async throws(Census.Server.Error) -> Cardinal {
+        let placed: Swift.Result<Cardinal, Census.Repository.Statement.Refusal>
         do throws(ISO.`9075`.Error) {
-            let placed = try await Census.Store(database).place(listing)
+            placed = try await Census.Store(database).place(listing)
             _ = try await Census.Store(database).derive()
-            return placed
         } catch {
             throw .database("\(error)")
+        }
+        switch placed {
+        case .success(let count): return count
+        case .failure(let refusal): throw .configuration("\(refusal)")
         }
     }
 
