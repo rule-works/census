@@ -81,7 +81,7 @@ extension Census.Server.Placement {
             visibility: entry.visibility,
             archived: entry.archived,
             description: entry.description,
-            id: entry.id
+            id: Swift.Int(clamping: entry.id.underlying)
         )
     }
 
