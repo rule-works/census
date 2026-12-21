@@ -222,12 +222,12 @@ The latest run is always kept. So the server's database holds the facts of at mo
 of at most 100 runs. A command on the Mac keeps every run.
 
 What a sweep leaves is kept small by statements the database runs whole. After a sweep is recorded,
-`Census.Query.Retaining` reads when the latest sweep of each kind started, and then removes, with one statement per
-table, the results that a newer kept sweep supersedes (ranked by `row_number`, kept with `NOT EXISTS`), and the jobs
-and lint totals of the sweeps it does not keep. `Census.Query.Summarizing` writes a kind's day as one
+`Census.Query.Retaining` removes, with one statement per table, the results that a newer kept sweep supersedes (ranked
+by `row_number`, kept with `NOT EXISTS`), and the jobs and lint totals of the sweeps it does not keep: each statement
+finds the day of the latest sweep of each kind itself. `Census.Query.Summarizing` writes a kind's day as one
 `INSERT … SELECT` over a common table expression, with the lower median by `row_number`. `Census.Query.Signalling`
-still reads a kind's results into Swift and writes the signals it finds there: it becomes one `INSERT … SELECT` once
-sql's typed API has a text cast, timestamp arithmetic and an ordered string aggregate. The reads a page asks, such as
+clears a kind's signals and derives them again with one `INSERT … SELECT`, with the upper median of the seven days
+before. The reads a page asks, such as
 the newest sweeps, the heads of the newest run and the newest run itself, are narrow statements of the columns used.
 
 ## Laws

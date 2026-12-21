@@ -29,6 +29,10 @@
             #expect(try await Census.Laws.retaining(on: try SQLite.Database()) == [])
         }
 
+        @Test func `a sweep's signals follow from its kind's results, on SQLite`() async throws {
+            #expect(try await Census.Laws.signalling(on: try SQLite.Database()) == [])
+        }
+
         @Test func `the store keeps the laws of a sweep's plan on SQLite`() async throws {
             #expect(try await Census.Laws.plans(on: try SQLite.Database()) == [])
         }

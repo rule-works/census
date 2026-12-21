@@ -1,5 +1,4 @@
 #if Store
-    import Tagged
     public import Census
     public import Census_Rules
     import Census_SQL
@@ -18,13 +17,8 @@
 
     extension Census.Query.Signalling: SQL::SQL.Transaction {
         public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) {
-            var results: [Swift.String: [Census.Result]] = [:]
-            for row in try Census.Result.Swept.of(kind: kind.rawValue).fetch.all(connection) {
-                guard let result = Census.Result(row, kind: kind) else { continue }
-                results[result.repository.underlying, default: []].append(result)
-            }
             try Census.Signal.Record.removal(kind: kind.rawValue).execute(connection)
-            try Census.Query.Storing(results.values.flatMap(Census.Signal.found(in:)).map(Census.Signal.Record.init)).run(connection)
+            try Census.Signal.Record.derivation(kind: kind.rawValue).execute(connection)
         }
     }
 #endif
