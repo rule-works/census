@@ -4,10 +4,6 @@ import Tagged
 
 extension Array where Element == Census.Parts {
     public init(parted facts: Census.Revision.Facts, resolved: [Census.Reference.Resolved], users: Census.Part.Users) {
-        guard let held = facts.class, Census.Parts.classes.contains(held) else {
-            self = []
-            return
-        }
         let exposed = facts.exposed
         let resolving = Set(resolved.map(\.package))
         var found: [Census.Parts] = []

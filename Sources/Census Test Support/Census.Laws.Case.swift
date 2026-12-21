@@ -485,51 +485,53 @@
             ]
         }
 
-        static var parts: [Self] {
-            func plum(_ class: Census.Repository.Class) -> Census.Run.Reading {
-                let types: [Census.Declaration.Path] = ["Plum", "Plum.Pit", "Plum.Skin", "Plum.Stem"]
-                var facts = invented(`class`, "plum", takes: [Census.Laws.slug("kernel")], types: types)
-                facts.declarations.append(
-                    .init(package: Census.Laws.package("plum"), target: "Plum", path: "Plum.Skin.Tone", kind: .typealias, file: "Sources/Plum/Plum.swift")
-                )
-                facts.declarations.append(
-                    .init(package: Census.Laws.package("plum"), target: "Plum", path: "Kernel.Plum", kind: .typealias, file: "Sources/Plum/Plum.swift")
-                )
-                let orchard = invented(.product, "orchard", takes: [Census.Laws.slug("plum")], types: ["Orchard"])
-                let package = Census.Laws.package("plum")
-                facts.members.removeAll { $0.owner == "Plum" }
-                facts.members += [
-                    .init(package: package, target: "Plum", owner: "Plum.Pit", kind: .var, name: "weight", isStored: true, file: "Sources/Plum/Plum.swift"),
-                    .init(package: package, target: "Plum", owner: "Plum.Skin", name: "color()", file: "Sources/Plum/Plum.swift"),
-                    .init(package: package, target: "Plum", owner: [], name: "peel()", file: "Sources/Plum/Plum.swift"),
-                    .init(package: package, target: "Plum", owner: "Kernel", isInExtension: true, name: "plum()", file: "Sources/Plum/Plum.swift"),
-                ]
-                func named(_ from: Census.Declaration.Path, _ member: String, _ type: Census.Declaration.Path, in declaring: String) -> Census.Reference.Resolved {
-                    let held = Census.Laws.package(declaring)
-                    let target = Package::Package.Target.Name(declaring.prefix(1).uppercased() + declaring.dropFirst())
-                    return .init(package: package, target: "Plum", from: from, member: member, type: type, declaring: .init(package: held, target: target))
-                }
-                let resolved: [Census.Reference.Resolved] = [
-                    named("Plum.Pit", "weight", "Plum.Stem", in: "plum"),
-                    named("Plum.Skin", "color()", "Kernel", in: "kernel"),
-                    named([], "peel()", "Plum.Skin", in: "plum"),
-                    named("Kernel", "plum()", "Kernel", in: "kernel"),
-                    .init(
-                        package: Census.Laws.package("orchard"),
-                        target: "Orchard",
-                        from: "Orchard",
-                        member: "pick()",
-                        type: "Plum.Pit",
-                        declaring: .init(package: package, target: "Plum")
-                    ),
-                ]
-                let kernel = invented(.atom, "kernel", types: ["Kernel"])
-                return .init(name: "invented", at: .init(secondsSinceUnixEpoch: 1_795_000_000), revisions: [kernel, facts, orchard], resolved: resolved)
+        static func plum(_ class: Census.Repository.Class) -> Census.Run.Reading {
+            let types: [Census.Declaration.Path] = ["Plum", "Plum.Pit", "Plum.Skin", "Plum.Stem"]
+            var facts = invented(`class`, "plum", takes: [Census.Laws.slug("kernel")], types: types)
+            facts.declarations.append(
+                .init(package: Census.Laws.package("plum"), target: "Plum", path: "Plum.Skin.Tone", kind: .typealias, file: "Sources/Plum/Plum.swift")
+            )
+            facts.declarations.append(
+                .init(package: Census.Laws.package("plum"), target: "Plum", path: "Kernel.Plum", kind: .typealias, file: "Sources/Plum/Plum.swift")
+            )
+            let orchard = invented(.product, "orchard", takes: [Census.Laws.slug("plum")], types: ["Orchard"])
+            let package = Census.Laws.package("plum")
+            facts.members.removeAll { $0.owner == "Plum" }
+            facts.members += [
+                .init(package: package, target: "Plum", owner: "Plum.Pit", kind: .var, name: "weight", isStored: true, file: "Sources/Plum/Plum.swift"),
+                .init(package: package, target: "Plum", owner: "Plum.Skin", name: "color()", file: "Sources/Plum/Plum.swift"),
+                .init(package: package, target: "Plum", owner: [], name: "peel()", file: "Sources/Plum/Plum.swift"),
+                .init(package: package, target: "Plum", owner: "Kernel", isInExtension: true, name: "plum()", file: "Sources/Plum/Plum.swift"),
+            ]
+            func named(_ from: Census.Declaration.Path, _ member: String, _ type: Census.Declaration.Path, in declaring: String) -> Census.Reference.Resolved {
+                let held = Census.Laws.package(declaring)
+                let target = Package::Package.Target.Name(declaring.prefix(1).uppercased() + declaring.dropFirst())
+                return .init(package: package, target: "Plum", from: from, member: member, type: type, declaring: .init(package: held, target: target))
             }
-            let detail = """
-                Plum: 3 parts share no type: Plum.Skin, Plum.Skin.Tone, peel(), used by no target read; Kernel.Plum, extension \
-                Kernel, used by no target read; Plum.Pit, Plum.Stem, used by Orchard
-                """
+            let resolved: [Census.Reference.Resolved] = [
+                named("Plum.Pit", "weight", "Plum.Stem", in: "plum"),
+                named("Plum.Skin", "color()", "Kernel", in: "kernel"),
+                named([], "peel()", "Plum.Skin", in: "plum"),
+                named("Kernel", "plum()", "Kernel", in: "kernel"),
+                .init(
+                    package: Census.Laws.package("orchard"),
+                    target: "Orchard",
+                    from: "Orchard",
+                    member: "pick()",
+                    type: "Plum.Pit",
+                    declaring: .init(package: package, target: "Plum")
+                ),
+            ]
+            let kernel = invented(.atom, "kernel", types: ["Kernel"])
+            return .init(name: "invented", at: .init(secondsSinceUnixEpoch: 1_795_000_000), revisions: [kernel, facts, orchard], resolved: resolved)
+        }
+
+        static let plumParts = """
+            Plum: 3 parts share no type: Plum.Skin, Plum.Skin.Tone, peel(), used by no target read; Kernel.Plum, extension \
+            Kernel, used by no target read; Plum.Pit, Plum.Stem, used by Orchard
+            """
+
+        static var parts: [Self] {
             func called() -> Census.Run.Reading {
                 var reading = plum(.atom)
                 let package = Census.Laws.package("plum")
@@ -560,7 +562,7 @@
                     """,
                     plum(.atom),
                     asking: [.unlinkedParts],
-                    finds: [.init(rule: .unlinkedParts, package: Census.Laws.package("plum"), detail: detail)]
+                    finds: [.init(rule: .unlinkedParts, package: Census.Laws.package("plum"), detail: plumParts)]
                 ),
                 .init(
                     """
@@ -577,7 +579,7 @@
                     unclassed(plum(.atom)),
                     placing: [.init(repository: Census.Laws.slug("plum"), visibility: .public, archived: false, statement: .init(class: .atom))],
                     asking: [.unlinkedParts],
-                    finds: [.init(rule: .unlinkedParts, package: Census.Laws.package("plum"), detail: detail)]
+                    finds: [.init(rule: .unlinkedParts, package: Census.Laws.package("plum"), detail: plumParts)]
                 ),
                 .init(
                     "a standard's target is no finding: its document decides what it holds",

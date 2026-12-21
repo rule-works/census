@@ -22,6 +22,12 @@
             #expect(try await Census.Store(database).runs() == [])
         }
 
+        @Test func `a class stated after a reading judges what was read without it`() async throws {
+            let database = try SQLite.Database()
+            try await Census.Store(database).install()
+            #expect(try await Census.Laws.restated(on: database) == [])
+        }
+
         @Test func `no run, no findings`() async throws {
             let database = try SQLite.Database()
             try await Census.Store(database).install()

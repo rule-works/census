@@ -4,10 +4,6 @@ import Tagged
 
 extension Array where Element == Census.Body {
     public init(general facts: Census.Revision.Facts, resolved: [Census.Reference.Resolved], uses: Census.Body.Uses) {
-        guard let held = facts.class, Census.Body.classes.contains(held) else {
-            self = []
-            return
-        }
         let own = Set(facts.packages.map(\.id))
         let tests = Set(facts.targets.filter { $0.kind == .test }.map { Census.Revision.Exposed(package: $0.package, target: $0.name) })
         let declared = Set(facts.declarations.map(\.path.description))

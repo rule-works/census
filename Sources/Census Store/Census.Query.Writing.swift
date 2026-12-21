@@ -41,13 +41,6 @@
                 }
             }
 
-            var placed: [Swift.String: Census.Repository.Class] = [:]
-            try SQL::SQL.Batch.forEach(names) { chunk throws(ISO.`9075`.Error) in
-                for (repository, held) in try Census.Placement.Record.classes(of: Swift.Array(chunk)).fetch.all(connection) {
-                    if let held, let known = Census.Repository.Class(rawValue: held) { placed[repository] = known }
-                }
-            }
-
             var joined: [Census.Run.Member] = []
             var revisions: [Census.Revision.Record] = []
             var packages: [Census.Package.Record] = []
@@ -129,10 +122,8 @@
                 imports += facts.imports.map { .init($0, revision: revision) }
                 locks += facts.locks.map { .init($0, revision: revision) }
                 let read = facts.packages.flatMap { resolved[$0.id] ?? [] }
-                var judged = facts
-                judged.class = facts.class ?? placed[facts.revision.repository.id.underlying.lowercased()]
-                bodies += [Census.Body](general: judged, resolved: read, uses: uses).map { .init($0, revision: revision) }
-                parted += [Census.Parts](parted: judged, resolved: read, users: users).map { .init($0, revision: revision) }
+                bodies += [Census.Body](general: facts, resolved: read, uses: uses).map { .init($0, revision: revision) }
+                parted += [Census.Parts](parted: facts, resolved: read, users: users).map { .init($0, revision: revision) }
                 copies += [Census.Copy](copied: facts).map { .init($0, revision: revision) }
                 failures += facts.failures.map { .init($0, revision: revision, repository: facts.revision.repository.id) }
             }
