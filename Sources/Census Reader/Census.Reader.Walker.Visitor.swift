@@ -530,10 +530,7 @@
         }
 
         static func capitalised(_ name: Swift.String) -> Swift.Bool {
-            // swift-linter:disable:next string utf8 scanning
-            // REASON: an identifier may start with any Unicode letter; only its scalar properties say it is uppercase.
-            guard let first = name.unicodeScalars.first else { return false }
-            return first.properties.isUppercase
+            name.first?.isUppercase ?? false
         }
 
         static func chain(_ type: TypeSyntax) -> (Swift.String, [Swift.String])? {
