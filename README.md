@@ -156,7 +156,8 @@ visibility and whether it is archived; it clones and reads no repository, and st
 private repositories are listed only for the account signed in; `--public` lists the public ones alone. It stores the
 listing in the database, or with `--out` writes it to a file for `census post --kind placement`, which sends it to
 `<census>/placement`. A listing keeps what the inventory states of a repository, but where its row states something;
-only a complete listing (not `--public`) removes a repository of its owners that it does not list, and one it lists
+only a listing that states `"complete": true` (not `--public`) removes a repository of its owners that it does not
+list, a listing without `placements` is refused, and one it lists
 under another of its owners keeps what was stated of it (`Census.Store.place(_:)`). What is stated of a repository is
 written by `Census.Store.state(_:placing:at:)`, which a server mounts as the tool `census_state`
 (`Census.MCP.state(_:)`) for those who may write it.

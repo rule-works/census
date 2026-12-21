@@ -22,7 +22,8 @@
                     .init(
                         owners: ["stack"],
                         placements: [.init(repository: .init("stack/alpha")!, visibility: .public, archived: false, statement: .init(class: .atom))],
-                        at: .init(secondsSinceUnixEpoch: 1_000)
+                        at: .init(secondsSinceUnixEpoch: 1_000),
+                        complete: true
                     )
                 )
                 let commit = "00000000000000000000000000000000000000c1"

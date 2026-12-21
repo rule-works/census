@@ -250,7 +250,8 @@
                 .init(
                     owners: ["stack-forks"],
                     placements: [.init(repository: slug, visibility: .public, archived: false, statement: stated(latest: "1.1.0"))],
-                    at: reading.at
+                    at: reading.at,
+                    complete: true
                 )
             )
             let ingestion = try await store.ingest(reading)
@@ -291,7 +292,8 @@
                 .init(
                     owners: ["stack-forks"],
                     placements: [.init(repository: slug, visibility: .public, archived: false, statement: stated(["1.17.2 abc"]))],
-                    at: reading.at
+                    at: reading.at,
+                    complete: true
                 )
             )
             let ingestion = try await store.ingest(reading)
@@ -455,7 +457,8 @@
                         .init(repository: nlBooksSlug, visibility: .private, archived: false, statement: .init(class: .instance)),
                         .init(repository: hostSlug, visibility: .private, archived: false, statement: .init(class: .host)),
                     ],
-                    at: reading.at
+                    at: reading.at,
+                    complete: true
                 )
             )
             let ingestion = try await store.ingest(reading)

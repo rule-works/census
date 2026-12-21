@@ -544,7 +544,7 @@
             static let inside = Census.Placement(repository: .init("someone/inside")!, visibility: .internal, archived: false)
 
             static var listing: Census.Placement.Listing {
-                .init(owners: ["invented", "someone"], placements: [closed, open, secret, kept, inside], at: .init(secondsSinceUnixEpoch: 1_000))
+                .init(owners: ["invented", "someone"], placements: [closed, open, secret, kept, inside], at: .init(secondsSinceUnixEpoch: 1_000), complete: true)
             }
 
             static func site(showing shown: Set<GitHub.Repository.Visibility> = [.public]) async throws -> (Census.Site, Census.Pages) {
@@ -591,7 +591,7 @@
                 _ = try await store.ingest(.unsound)
                 let alpha = Census.Placement(repository: .init("stack/alpha")!, visibility: .public, archived: false, statement: .init(class: .atom))
                 let kappa = Census.Placement(repository: .init("stack/kappa")!, visibility: .public, archived: false, statement: .init(class: .atom))
-                _ = try await store.place(.init(owners: ["stack", "invented"], placements: [alpha, kappa, Self.open], at: .init(secondsSinceUnixEpoch: 1)))
+                _ = try await store.place(.init(owners: ["stack", "invented"], placements: [alpha, kappa, Self.open], at: .init(secondsSinceUnixEpoch: 1), complete: true))
                 let pages = Census.Pages(database)
                 let placed = try await pages.placement(owner: nil, repository: nil)
                 #expect(placed == [Self.open, alpha.at(depth: 0), kappa.at(depth: 2)])
@@ -631,7 +631,7 @@
                 try await store.install()
                 _ = try await store.place(Self.listing)
                 let moved = Census.Placement(repository: .init("invented/moved")!, visibility: .public, archived: false, statement: .init(class: .atom))
-                #expect(try await store.place(.init(owners: ["invented"], placements: [moved], at: .init(secondsSinceUnixEpoch: 2_000))) == 1)
+                #expect(try await store.place(.init(owners: ["invented"], placements: [moved], at: .init(secondsSinceUnixEpoch: 2_000), complete: true)) == 1)
                 #expect(try await store.placements().map(\.repository.description) == ["invented/moved", "someone/inside", "someone/kept", "someone/secret"])
                 #expect(throws: Census.Inventory.Error.self) {
                     try Census.Placement.Listing(parsing: Array(JSON(Census.Placement.Listing(owners: ["invented"], placements: [Self.kept], at: .init(secondsSinceUnixEpoch: 1))).serialize().utf8))
@@ -708,7 +708,7 @@
                 let store = Census.Store(database)
                 try await store.install()
                 _ = try await store.ingest(.unsound)
-                let listing = Census.Placement.Listing(owners: ["stack", "stack-forks"], placements: [fork, retired, vendor, app], at: .init(secondsSinceUnixEpoch: 1))
+                let listing = Census.Placement.Listing(owners: ["stack", "stack-forks"], placements: [fork, retired, vendor, app], at: .init(secondsSinceUnixEpoch: 1), complete: true)
                 _ = try await store.place(listing)
                 let pages = try await `Census.Site Tests`.pages(database)
                 return (Census.Site(pages: pages), pages)

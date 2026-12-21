@@ -53,7 +53,8 @@
                             .init(repository: .init("stack/hush-mint")!, visibility: .private, archived: false, statement: .init(class: .atom)),
                             .init(repository: .init(Self.runner)!, visibility: .private, archived: false, statement: .init()),
                         ],
-                        at: .init(secondsSinceUnixEpoch: 1_000)
+                        at: .init(secondsSinceUnixEpoch: 1_000),
+                        complete: true
                     )
                 )
                 _ = try await store.record(

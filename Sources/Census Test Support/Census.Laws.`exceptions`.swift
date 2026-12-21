@@ -50,7 +50,7 @@
             }
             expect("an excepted check without an exception does not pass", try await ready(), ["windows: exception without an open issue"])
             _ = try await store.place(
-                .init(owners: [slug.owner], placements: [.init(repository: slug, visibility: .public, archived: false, statement: .init(class: .atom))], at: at(1))
+                .init(owners: [slug.owner], placements: [.init(repository: slug, visibility: .public, archived: false, statement: .init(class: .atom))], at: at(1), complete: true)
             )
             guard let issue = Census.Exception.Issue("stack/alpha#7") else { return violations }
             let stated = Census.Repository.Statement(exceptions: [.init(kind: .windows, issue: issue, who: "law")])

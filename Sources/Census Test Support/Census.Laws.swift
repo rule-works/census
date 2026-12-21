@@ -67,7 +67,7 @@
             let third = try await store.ingest(unsound)
             expect("a new commit is a new revision", third, .init(run: 3, stored: count(unsound), known: 0))
             let placed = Census.Run.Reading.Unsound.placements
-            _ = try await store.place(.init(owners: [Census.Laws.organization], placements: placed, at: unsound.at))
+            _ = try await store.place(.init(owners: [Census.Laws.organization], placements: placed, at: unsound.at, complete: true))
             _ = try await store.derive()
             expect("each rule finds what breaks it, in the latest run", try await rules.findings(), Census.Run.Reading.Unsound.findings)
             for rule in Census.Rule.allCases {
@@ -819,7 +819,8 @@
                         .init(repository: other, visibility: .public, archived: false, statement: .init(class: .atom)),
                         .init(repository: former, visibility: .public, archived: false, description: "A chart."),
                     ],
-                    at: at(1)
+                    at: at(1),
+                    complete: true
                 )
             )
             expect("a placed repository is stated", try await store.state([(former, stated)], at: at(2)), .success(1))
@@ -865,7 +866,7 @@
             expect("a write that changes a statement leaves the latest run to be derived", try await store.derive() != nil, true)
             expect("a derived run has nothing left to derive", try await store.derive(), nil)
             let held = try await store.placements()
-            _ = try await store.place(.init(owners: [organization], placements: held, at: at(6)))
+            _ = try await store.place(.init(owners: [organization], placements: held, at: at(6), complete: true))
             expect("a listing that states nothing new, listed later, leaves the run derived", try await store.derive(), nil)
             _ = try await store.state([(renamed, again)], at: at(7))
             expect("a statement held already leaves the run derived", try await store.derive(), nil)
@@ -873,7 +874,7 @@
             let described = held.map {
                 Census.Placement(repository: $0.repository, visibility: $0.visibility, archived: $0.archived, description: "Moved.", statement: $0.statement)
             }
-            _ = try await store.place(.init(owners: [organization], placements: described, at: at(8)))
+            _ = try await store.place(.init(owners: [organization], placements: described, at: at(8), complete: true))
             expect("a listing that changes a description leaves the run to be derived", try await store.derive() != nil, true)
             return violations
         }
@@ -1083,7 +1084,7 @@
             let found = try await database.withRollback { connection throws(ISO.`9075`.Error) -> [Census.Namesake] in
                 let ingestion = try Census.Query.Ingesting(reading).run(connection)
                 _ = try Census.Query.Placing(
-                    .init(owners: [organization, books.owner], placements: placements, at: reading.at)
+                    .init(owners: [organization, books.owner], placements: placements, at: reading.at, complete: true)
                 )
                 .run(connection)
                 return try Census.Query.Namesakes(of: ingestion.run).run(connection)
@@ -1238,7 +1239,7 @@
             let found = try await database.withRollback { connection throws(ISO.`9075`.Error) -> [Census.Role] in
                 let ingestion = try Census.Query.Ingesting(reading).run(connection)
                 _ = try Census.Query.Placing(
-                    .init(owners: [organization, books.owner, tool.owner], placements: placements, at: reading.at)
+                    .init(owners: [organization, books.owner, tool.owner], placements: placements, at: reading.at, complete: true)
                 )
                 .run(connection)
                 return try Census.Query.Roles(of: ingestion.run).run(connection)

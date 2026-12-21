@@ -54,7 +54,8 @@
             return .init(
                 owners: ["stack"],
                 placements: placements,
-                at: Time.Instant(secondsSinceUnixEpoch: seconds)
+                at: Time.Instant(secondsSinceUnixEpoch: seconds),
+                complete: true
             )
         }
 
@@ -156,6 +157,19 @@
             _ = try await refresh.placed(Self.bytes(Self.listing(described: "First.", at: 1_800_000_100)))
             await refresh.deriving?.value
             #expect(try await Self.stored(in: database) == before)
+        }
+
+        @Test func `a placement post that does not say it is complete removes no row, and one without placements is refused`() async throws {
+            let (database, refresh, _) = try await Self.derived(settling: .zero)
+            let before = try await Self.stored(in: database).placements
+            #expect(!before.isEmpty)
+            await #expect(throws: Census.Refresh.Failure.self) {
+                _ = try await refresh.placed(Swift.Array(#"{"owners":["stack"],"at":1}"#.utf8))
+            }
+            #expect(try await Self.stored(in: database).placements == before)
+            _ = try await refresh.placed(Swift.Array(#"{"owners":["stack"],"at":1,"placements":[]}"#.utf8))
+            await refresh.deriving?.value
+            #expect(try await Self.stored(in: database).placements == before)
         }
 
         @Test func `a census_state call answers before a derived row is cleared, and derives the run once`() async throws {

@@ -13,7 +13,7 @@ extension Census.Placement {
             owners: [GitHub.Owner.Login],
             placements: [Census.Placement],
             at: Time.Instant,
-            complete: Bool = true,
+            complete: Bool,
             gone: [GitHub.Owner.Login] = []
         ) {
             self.owners = owners

@@ -62,7 +62,7 @@
                     let owners = placements.map(\.repository.owner).reduce(into: [GitHub.Owner.Login]()) { owners, owner in
                         if !owners.contains(owner) { owners.append(owner) }
                     }
-                    _ = try Census.Query.Placing(.init(owners: owners, placements: placements, at: reading.at)).run(connection)
+                    _ = try Census.Query.Placing(.init(owners: owners, placements: placements, at: reading.at, complete: true)).run(connection)
                 }
                 let ingestion = try Census.Query.Ingesting(reading).run(connection)
                 return (

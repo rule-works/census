@@ -82,7 +82,8 @@ import Time
             let listing = Census.Placement.Listing(
                 owners: [Census.Laws.organization],
                 placements: Census.Run.Reading.Unsound.placements,
-                at: Census.Run.Reading.unsound.at
+                at: Census.Run.Reading.unsound.at,
+                complete: true
             )
             _ = try await session.place(listing)
             #expect(try await Self.underived(in: session.database) == nil)
@@ -157,7 +158,7 @@ import Time
             let file = "\(scratch.path.string)/census.sqlite"
             let inventory = try await Census.Server.Session(try Census.Server.Database(file, password: nil))
             let placements = Census.Run.Reading.Unsound.placements.filter { $0.visibility == .public }
-            _ = try await inventory.place(.init(owners: [Census.Laws.organization], placements: placements, at: .init(secondsSinceUnixEpoch: 0)))
+            _ = try await inventory.place(.init(owners: [Census.Laws.organization], placements: placements, at: .init(secondsSinceUnixEpoch: 0), complete: true))
             await inventory.close()
             var command = try Command.parse(
                 Census.Server.CLI.self,

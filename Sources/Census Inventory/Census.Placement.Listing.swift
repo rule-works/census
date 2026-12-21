@@ -28,8 +28,9 @@
             let gone = try logins(document["gone"].array ?? [])
             guard !owners.isEmpty || !gone.isEmpty else { throw .placement("no owners") }
             let named = Swift.Set(owners.map { $0.underlying.lowercased() })
+            guard let rows = document["placements"].array else { throw .placement("no placements") }
             var placements: [Census.Placement] = []
-            for (index, row) in (document["placements"].array ?? []).enumerated() {
+            for (index, row) in rows.enumerated() {
                 guard let repository = GitHub.Repository.Slug(Swift.String(row["repository"])) else {
                     throw .placement("placement \(index) names no owner/name")
                 }
@@ -65,7 +66,7 @@
                 owners: owners,
                 placements: placements,
                 at: Time.Instant(secondsSinceUnixEpoch: seconds),
-                complete: Bool(document["complete"]) ?? true,
+                complete: Bool(document["complete"]) == true,
                 gone: gone
             )
         }

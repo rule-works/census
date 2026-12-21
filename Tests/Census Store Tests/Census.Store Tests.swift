@@ -44,13 +44,13 @@
             let kept = GitHub.Repository.Slug(owner: "invented", name: "Kept")
             let moved = GitHub.Repository.Slug(owner: "invented", name: "moved")
             let placed = [kept, moved].map { Census.Placement(repository: $0, visibility: .public, archived: false) }
-            _ = try await store.place(.init(owners: ["invented"], placements: placed, at: .init(secondsSinceUnixEpoch: 1)))
+            _ = try await store.place(.init(owners: ["invented"], placements: placed, at: .init(secondsSinceUnixEpoch: 1), complete: true))
             let lint: [(Census.Repository.ID, Git.Object.ID, Census.Lint.Tool, Cardinal)] = ["invented/kept", "invented/moved"].map {
                 (Census.Repository.ID($0), .invented(1), .swiftLinter, 3)
             }
             _ = try await store.record(.invented(.linux, at: 10, checks: [], lint: lint))
             #expect(try await store.lint().map(\.repository.underlying).sorted() == ["invented/kept", "invented/moved"])
-            _ = try await store.place(.init(owners: ["invented"], placements: [placed[0]], at: .init(secondsSinceUnixEpoch: 20)))
+            _ = try await store.place(.init(owners: ["invented"], placements: [placed[0]], at: .init(secondsSinceUnixEpoch: 20), complete: true))
             #expect(try await store.lint().map(\.repository.underlying) == ["invented/kept"])
         }
 
@@ -209,7 +209,7 @@
             let placed = Census.Placement(repository: alpha, visibility: .public, archived: false)
             #expect(try await store.state([(alpha, stated)], placing: [placed], at: .init(secondsSinceUnixEpoch: 1)) == .success(1))
             let read = Census.Placement(repository: alpha, visibility: .public, archived: false, statement: .init(readme: "E"))
-            _ = try await store.place(.init(owners: ["invented"], placements: [read], at: .init(secondsSinceUnixEpoch: 2)))
+            _ = try await store.place(.init(owners: ["invented"], placements: [read], at: .init(secondsSinceUnixEpoch: 2), complete: true))
             let expected = Census.Repository.Statement(class: .composition, readme: "E", platforms: ["apple", "linux"], embeddedTarget: "Alpha", role: "typed statements")
             #expect(try await store.placements().map(\.statement) == [expected])
         }
@@ -225,15 +225,15 @@
             #expect(try await store.state([(alpha, stated)], placing: [placed], at: .init(secondsSinceUnixEpoch: 1)) == .success(1))
             let archived = Census.Placement(repository: alpha, visibility: .public, archived: true, description: "Updated description.")
             let hidden = Census.Placement(repository: beta, visibility: .private, archived: false)
-            _ = try await store.place(.init(owners: ["invented"], placements: [archived, hidden], at: .init(secondsSinceUnixEpoch: 2)))
+            _ = try await store.place(.init(owners: ["invented"], placements: [archived, hidden], at: .init(secondsSinceUnixEpoch: 2), complete: true))
             #expect(try await store.placements() == [.init(repository: alpha, visibility: .public, archived: true, description: "Updated description.", statement: stated), hidden])
             _ = try await store.place(.init(owners: ["invented"], placements: [archived], at: .init(secondsSinceUnixEpoch: 3), complete: false))
             #expect(try await store.placements().map(\.repository) == [alpha, beta])
-            _ = try await store.place(.init(owners: ["invented"], placements: [hidden], at: .init(secondsSinceUnixEpoch: 4)))
+            _ = try await store.place(.init(owners: ["invented"], placements: [hidden], at: .init(secondsSinceUnixEpoch: 4), complete: true))
             #expect(try await store.placements() == [hidden])
             let moved = Census.Placement(repository: .init(owner: "elsewhere", name: "beta"), visibility: .private, archived: true)
             _ = try await store.state([(beta, .init(class: .product))], at: .init(secondsSinceUnixEpoch: 5))
-            _ = try await store.place(.init(owners: ["invented", "elsewhere"], placements: [moved], at: .init(secondsSinceUnixEpoch: 6)))
+            _ = try await store.place(.init(owners: ["invented", "elsewhere"], placements: [moved], at: .init(secondsSinceUnixEpoch: 6), complete: true))
             #expect(try await store.placements().map(\.statement) == [.init(class: .product)])
         }
 
