@@ -122,4 +122,8 @@ struct `Census.Laws on PostgreSQL: growth` {
         try await Census.Store(PostgreSQL.Test.Database.database).install()
         #expect(try await Census.Laws.growth(on: PostgreSQL.Test.Database.database) == [])
     }
+
+    @Test func `a sweep's sites replace a repository's sites, are kept without the key, and are read in pages`() async throws {
+        #expect(try await Census.Laws.sites(on: PostgreSQL.Test.Database.database) == [])
+    }
 }

@@ -68,7 +68,7 @@
                     if result.state == .green { green += 1 }
                     if result.state == .red { red += 1 }
 
-                case .lint(_, let counted, _):
+                case .lint(_, let counted, _, _):
                     if !counted.isEmpty { linted = true }
 
                 default:

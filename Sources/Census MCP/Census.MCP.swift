@@ -29,7 +29,9 @@
                     and census_lint the latest \
                     count of each lint tool's findings in each repository, both as the sweeps recorded them; a tool \
                     that could not measure a repository is unmeasured and has no count. census_rules is the lint by \
-                    rule: the fleet's totals, a repository's counts, or the repositories that hold one rule. \
+                    rule: the fleet's totals, a repository's counts, or the repositories that hold one rule. census_sites \
+                    gives the file, line and message of each open warning and error of a repository, as the newest \
+                    linux sweep found them. \
                     census_sweeps is the sweeps kept, newest first, with their toolchain, runner time and the size \
                     of the database; with a sweep number, its jobs and parts with their times and the lint totals \
                     after it. census_harness is the latest result of the harness (fix, rename, retire) in each \

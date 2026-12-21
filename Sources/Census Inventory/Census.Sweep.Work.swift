@@ -104,6 +104,15 @@
 
         var reported: [Swift.String: JSON] { .init(reported: self) }
 
+        public var kept: Self {
+            var kept = self
+            kept.lint = lint.map { result in
+                guard let members = result.object else { return result }
+                return .object(members.filter { $0.key != "sites" }.map { ($0.key, $0.value) })
+            }
+            return kept
+        }
+
         public var owners: [Swift.String: Swift.String] {
             var owners: [Swift.String: Swift.String] = [:]
             for head in heads where !Swift.String(head["owner"]).isEmpty { owners[Swift.String(head["name"])] = Swift.String(head["owner"]) }

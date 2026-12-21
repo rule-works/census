@@ -15,6 +15,8 @@ extension Census {
         public let results: [Census.Result]
         public let lint: [Census.Lint]
         public let rules: [Census.Lint.Count]
+        public let sites: [Census.Lint.Site]
+        public let sited: [Census.Repository.ID]
         public let gates: [Census.Check]
         public let counts: [Census.Allocation.Count]
         public let uncounted: [Census.Allocation.Uncounted]
@@ -36,6 +38,8 @@ extension Census {
             results: [Census.Result],
             lint: [Census.Lint],
             rules: [Census.Lint.Count] = [],
+            sites: [Census.Lint.Site] = [],
+            sited: [Census.Repository.ID] = [],
             gates: [Census.Check] = [],
             counts: [Census.Allocation.Count] = [],
             uncounted: [Census.Allocation.Uncounted] = [],
@@ -56,6 +60,8 @@ extension Census {
             self.results = results
             self.lint = lint
             self.rules = rules
+            self.sites = sites
+            self.sited = sited
             self.gates = gates
             self.counts = counts
             self.uncounted = uncounted
@@ -86,6 +92,8 @@ extension Census.Sweep {
         func key(_ repository: Census.Repository.ID) -> String { repository.underlying.lowercased() }
         let lintOf = Dictionary(grouping: lint) { key($0.repository) }
         let rulesOf = Dictionary(grouping: rules) { key($0.repository) }
+        let sitesOf = Dictionary(grouping: sites) { key($0.repository) }
+        let located = Set(sited.map(key))
         let countsOf = Dictionary(grouping: counts) { key($0.repository) }
         let uncountedOf = Dictionary(grouping: uncounted) { key($0.repository) }
         let hopsOf = Dictionary(grouping: hops) { key($0.repository) }
@@ -94,8 +102,9 @@ extension Census.Sweep {
         let looseningsOf = Dictionary(grouping: loosenings) { key($0.repository) }
         let gated = Dictionary(grouping: gates, by: \.kind).mapValues { $0.map(\.repository) }
         var parts = results.map(Part.result)
-        for repository in Self.repositories(lint.map(\.repository) + rules.map(\.repository)) {
-            parts.append(.lint(repository, lintOf[key(repository)] ?? [], rulesOf[key(repository)] ?? []))
+        for repository in Self.repositories(lint.map(\.repository) + rules.map(\.repository) + sited) {
+            let found = located.contains(key(repository)) ? sitesOf[key(repository)] ?? [] : nil
+            parts.append(.lint(repository, lintOf[key(repository)] ?? [], rulesOf[key(repository)] ?? [], found))
         }
         parts += gates.map(Part.check)
         let allocated = (gated[.allocations] ?? []) + counts.map(\.repository) + uncounted.map(\.repository)

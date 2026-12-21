@@ -31,6 +31,13 @@ extension Census {
             func plans() async throws(Census.Absence) -> [Census.Sweep.Plan]
             func harness(repository: Census.Repository.ID?, tool: Swift.String?) async throws(Census.Absence) -> [Census.Harness.Result]
             func loosenings(repository: Census.Repository.ID?) async throws(Census.Absence) -> [Census.Loosening]
+            func sites(
+                repository: Census.Repository.ID,
+                tool: Census.Lint.Tool?,
+                rule: Swift.String?,
+                limit: Cardinal?,
+                after: Cardinal?
+            ) async throws(Census.Absence) -> Census.Lint.Sites
             func traits(run: Census.Run.ID?, repository: Census.Repository.ID) async throws(Census.Absence) -> [Census.Traits.Derived]
             func burden(run: Census.Run.ID?, repository: Census.Repository.ID?) async throws(Census.Absence) -> [Census.Burden]
             func counts(repository: Census.Repository.ID?) async throws(Census.Absence) -> Census.Allocations

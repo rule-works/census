@@ -21,6 +21,7 @@
                 try Census.Query.Proceeding().run(connection)
                 try Census.Lint.Record.removal(of: Swift.Array(chunk)).execute(connection)
                 try Census.Lint.Count.Record.removal(of: Swift.Array(chunk)).execute(connection)
+                try Census.Lint.Site.Record.removal(of: Swift.Array(chunk)).execute(connection)
             }
         }
     }

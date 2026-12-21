@@ -40,7 +40,7 @@
             describe(
                 Census.Pages.Rules.self,
                 [repository, tool, ("rule", "One lint rule as its tool names it, such as forwarder; with it, each repository that holds it.")],
-                "The latest lint counts by rule: the fleet's totals of each tool, rule and severity, and the counts of one repository or of one rule."
+                "The latest lint counts by rule: the fleet's totals of each tool, rule and severity, and the counts of one repository or of one rule. census_sites gives where the findings are."
             ),
             describe(
                 Census.Pages.Sweeps.self,
@@ -76,6 +76,16 @@
                 Census.Pages.Loosenings.self,
                 [repository],
                 "The test expectations that commits removed or loosened, as the sweeps found them, newest first and at most 100: each with its repository, commit, file, line and kind (expectation, test, suite, disabled, known issue, tolerance, reference), the test, and whether the commit's message names the test or its file."
+            ),
+            describe(
+                Census.Pages.Sites.self,
+                [
+                    needed, tool,
+                    ("rule", "One lint rule as its tool names it, such as forwarder; every rule when not given."),
+                    ("limit", "At most this many sites; 100 when not given, 200 at most."),
+                    ("after", "How many sites to pass over first, as left counted them; none when not given."),
+                ],
+                "Where the open warnings and errors of one repository are, as the newest linux sweep found them: each with its tool, rule, severity, file inside the repository, line, column and message, ordered by tool, rule, severity, file, line and column; with the head and time they were measured at. At most limit of them (100 when not given, 200 at most) after the first after; left counts the rest. kept gives, per tool, rule and severity, the findings counted beside the sites kept: at most 200 sites are kept per rule and severity, so findings above kept were found and not kept."
             ),
             describe(
                 Census.Pages.Traits.self,

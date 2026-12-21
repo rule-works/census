@@ -20,6 +20,7 @@
         public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) {
             guard !sweep.lint.isEmpty else { return }
             let named = Swift.Array(Swift.Set(sweep.lint.map { $0.repository.underlying.lowercased() }))
+            let sited = Swift.Set(sweep.sited.map { $0.underlying.lowercased() })
             var replaced: Swift.Set<Swift.String> = []
             for (repository, tool) in try Census.Lint.Record.replaced(in: named, run: sweep.run, at: sweep.at).fetch.all(connection) {
                 replaced.insert("\(repository)\u{0}\(tool)")
@@ -32,12 +33,19 @@
                 try SQL::SQL.Batch.forEach(repositories) { chunk throws(ISO.`9075`.Error) in
                     try Census.Lint.Count.Record.removal(tool: tool.rawValue, repositories: Swift.Array(chunk)).execute(connection)
                 }
+                try SQL::SQL.Batch.forEach(repositories.filter { sited.contains($0) }) { chunk throws(ISO.`9075`.Error) in
+                    try Census.Lint.Site.Record.removal(tool: tool.rawValue, repositories: Swift.Array(chunk)).execute(connection)
+                }
             }
             var counts: [Swift.String: Census.Lint.Count.Record] = [:]
             for count in sweep.rules.map(Census.Lint.Count.Record.init) where replaced.contains("\(count.repository)\u{0}\(count.tool)") {
                 counts["\(count.repository)\u{0}\(count.tool)\u{0}\(count.rule)\u{0}\(count.severity)"] = count
             }
             try Census.Query.Storing(Swift.Array(counts.values)).run(connection)
+            let sites = sweep.sites.map(Census.Lint.Site.Record.init).filter { site in
+                sited.contains(site.repository) && replaced.contains("\(site.repository)\u{0}\(site.tool)")
+            }
+            try Census.Query.Storing(sites).run(connection)
         }
     }
 #endif

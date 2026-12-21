@@ -1,6 +1,7 @@
 #if Store
     import Census
     import Census_Rules
+    import Tagged
 
     extension Census.Query.Sweeping {
         struct Chunk {
@@ -9,6 +10,8 @@
             var results: [Census.Result] = []
             var lint: [Census.Lint] = []
             var rules: [Census.Lint.Count] = []
+            var sites: [Census.Lint.Site] = []
+            var sited: [Census.Repository.ID] = []
             var gates: [Census.Check] = []
             var counts: [Census.Allocation.Count] = []
             var uncounted: [Census.Allocation.Uncounted] = []
@@ -26,9 +29,15 @@
                 switch part {
                 case .result(let result): results.append(result)
 
-                case .lint(_, let counted, let ruled):
+                case .lint(let repository, let counted, let ruled, let found):
                     lint += counted
                     rules += ruled
+                    if let found {
+                        let key = repository.underlying.lowercased()
+                        sites.removeAll { $0.repository.underlying.lowercased() == key }
+                        sites += found
+                        sited.append(repository)
+                    }
 
                 case .check(let check): gates.append(check)
 
@@ -59,6 +68,8 @@
                     results: results,
                     lint: lint,
                     rules: rules,
+                    sites: sites,
+                    sited: sited,
                     gates: gates,
                     counts: counts,
                     uncounted: uncounted,

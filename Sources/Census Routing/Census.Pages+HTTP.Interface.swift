@@ -17,6 +17,7 @@
     extension Census.Pages.Plans: HTTP.Operation {}
     extension Census.Pages.Harness: HTTP.Operation {}
     extension Census.Pages.Loosenings: HTTP.Operation {}
+    extension Census.Pages.Sites: HTTP.Operation {}
     extension Census.Pages.Traits: HTTP.Operation {}
     extension Census.Pages.Burden: HTTP.Operation {}
     extension Census.Pages.Counts: HTTP.Operation {}

@@ -256,6 +256,38 @@
             #expect(sweep.lint.isEmpty)
         }
 
+        @Test func `a lint result with sites gives the sites of its measured warnings and errors, and one without gives none`() throws {
+            let sweep = try Self.parsed(
+                #"""
+                {"platform": "linux", "run": "https://invented.example/runs/7", "finished": "2026-01-02T04:05:06Z", "results": [],
+                 "lint": {"results": [
+                   {"owner": "stack", "name": "alpha", "sha": "000000000000000000000000000000000000000a", "measured": true,
+                    "findings": {"swift-linter": 2, "swift-format": 0, "swiftlint": 0}, "unmeasured_tools": [],
+                    "rules": [{"tool": "swift-linter", "rule": "forwarder", "severity": "warning", "findings": 2}],
+                    "sites": [
+                      {"tool": "swift-linter", "rule": "forwarder", "severity": "warning", "file": "Sources/A/A.swift", "line": 3, "column": 5, "message": "a forwarder"},
+                      {"tool": "swift-linter", "rule": "prose", "severity": "note", "file": "Sources/A/A.swift", "line": 1, "column": 1, "message": "a note"},
+                      {"tool": "unknown-tool", "rule": "x", "severity": "error", "file": "Sources/A/A.swift", "line": 1, "column": 1, "message": "x"}
+                    ]},
+                   {"owner": "stack", "name": "beta", "sha": "000000000000000000000000000000000000000b", "measured": true,
+                    "findings": {"swift-linter": 0, "swift-format": 0, "swiftlint": 0}, "unmeasured_tools": [], "rules": [], "sites": []},
+                   {"owner": "stack", "name": "gamma", "sha": "000000000000000000000000000000000000000c", "measured": true,
+                    "findings": {"swift-linter": 1, "swift-format": 0, "swiftlint": 0}, "unmeasured_tools": [],
+                    "rules": [{"tool": "swift-linter", "rule": "forwarder", "severity": "error", "findings": 1}]}
+                 ]}}
+                """#
+            )
+            #expect(sweep.sited == ["stack/alpha", "stack/beta"])
+            let sites = sweep.sites.map { "\($0.repository) \($0.tool) \($0.rule) \($0.severity) \($0.file):\($0.line):\($0.column) \($0.message)" }
+            #expect(sites == ["stack/alpha swift-linter forwarder warning Sources/A/A.swift:3:5 a forwarder"])
+            #expect(sweep.sites.first?.head.rawValue == "000000000000000000000000000000000000000a")
+            let parts = sweep.parts.compactMap { part -> String? in
+                guard case .lint(let repository, _, _, let sites) = part else { return nil }
+                return "\(repository) \(sites.map { "\($0.count)" } ?? "none")"
+            }
+            #expect(parts == ["stack/alpha 1", "stack/beta 0", "stack/gamma none"])
+        }
+
         @Test(arguments: [
             #"{"platform": "linux-probe", "run": "https://invented.example/runs/9", "finished": "2026-01-02T04:05:06Z"}"#,
             #"{"platform": "linux", "finished": "2026-01-02T04:05:06Z"}"#,

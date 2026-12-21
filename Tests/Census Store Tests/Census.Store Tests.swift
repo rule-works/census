@@ -89,6 +89,16 @@
             #expect(try await Census.Laws.lint(on: try SQLite.Database()) == [])
         }
 
+        @Test func `a sweep's sites replace a repository's sites, are kept without the key, and are read in pages, on SQLite`() async throws {
+            #expect(try await Census.Laws.sites(on: try SQLite.Database()) == [])
+        }
+
+        @Test func `the sweep post's reads and the sites stay their size, on SQLite`() async throws {
+            let database = try SQLite.Database()
+            try await Census.Store(database).install()
+            #expect(try await Census.Laws.growth(on: database) == [])
+        }
+
         @Test func `a head is a candidate from the verdicts of an older head, and a check is asked of a head once`() async throws {
             let store = Census.Store(try SQLite.Database())
             try await store.install()

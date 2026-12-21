@@ -94,6 +94,9 @@
                         lint: []
                     )
                 )
+                for repository in [Self.open, Self.closed] {
+                    _ = try await store.record(.sited(at: 3_500, repository: repository, head: .invented(1), found: [("forwarder", 2)], findings: 1))
+                }
                 _ = try await store.derive()
                 return database
             }
@@ -139,7 +142,8 @@
                     .unused(repository),
                     .status,
                 ]
-                return pages.map(\.address) + pages.map(\.copy)
+                let sites = "/repositories/sites.json?repository=" + repository.underlying.split(separator: "/").joined(separator: "%2F")
+                return pages.map(\.address) + pages.map(\.copy) + [sites]
             }
 
             @Test func `no public page, copy or tool names a private repository`() async throws {

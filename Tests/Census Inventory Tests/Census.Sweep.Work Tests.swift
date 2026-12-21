@@ -92,6 +92,17 @@
             #expect(sweep.lint.filter(\.measured).map(\.findings) == [5, 2, 0])
         }
 
+        @Test func `the record kept on the branch holds no sites, and the record posted holds them`() throws {
+            var work = try Self.work()
+            let site = try JSON.parse(#"{"tool": "swift-linter", "rule": "forwarder", "severity": "warning", "file": "Sources/A.swift", "line": 1, "column": 1, "message": "m"}"#)
+            work.lint = work.lint.map { result in .object((result.object?.map { ($0.key, $0.value) } ?? []) + [("sites", .array([site]))]) }
+            let posted = JSON(record: work)
+            let kept = JSON(record: work.kept)
+            #expect((posted["lint"]["results"].array ?? []).allSatisfy { $0["sites"].array?.count == 1 })
+            #expect((kept["lint"]["results"].array ?? []).allSatisfy { $0["sites"].isNull })
+            #expect(kept["lint"]["results"].array?.count == posted["lint"]["results"].array?.count)
+        }
+
         @Test func `a record whose members come in any order reads as the same sweep`() throws {
             let record = JSON(record: try Self.work())
             let members = try #require(record.object).map { ($0.key, $0.value) }

@@ -178,6 +178,17 @@ column lintRules 005 severity text NOT NULL
 column lintRules 006 findings integer NOT NULL
 column lintRules 007 run text NOT NULL
 column lintRules 008 at timestamp with time zone NOT NULL
+column lintSites 001 repository text NOT NULL
+column lintSites 002 head text NOT NULL
+column lintSites 003 tool text NOT NULL
+column lintSites 004 rule text NOT NULL
+column lintSites 005 severity text NOT NULL
+column lintSites 006 file text NOT NULL
+column lintSites 007 line integer NOT NULL
+column lintSites 008 column integer NOT NULL
+column lintSites 009 message text NOT NULL
+column lintSites 010 run text NOT NULL
+column lintSites 011 at timestamp with time zone NOT NULL
 column lintTotals 001 sweep integer NOT NULL
 column lintTotals 002 tool text NOT NULL
 column lintTotals 003 rule text NOT NULL
@@ -442,6 +453,7 @@ index lintKey CREATE UNIQUE INDEX "lintKey" ON public.lint USING btree (reposito
 index lintLatest CREATE INDEX "lintLatest" ON public.lint USING btree (repository, tool, at)
 index lintRulesKey CREATE UNIQUE INDEX "lintRulesKey" ON public."lintRules" USING btree (repository, tool, rule, severity)
 index lintRulesRule CREATE INDEX "lintRulesRule" ON public."lintRules" USING btree (rule)
+index lintSitesRule CREATE INDEX "lintSitesRule" ON public."lintSites" USING btree (repository, tool, rule)
 index lintTotalsSweep CREATE INDEX "lintTotalsSweep" ON public."lintTotals" USING btree (sweep)
 index locksRevision CREATE INDEX "locksRevision" ON public.locks USING btree (revision)
 index looseningsAt CREATE INDEX "looseningsAt" ON public.loosenings USING btree (at)

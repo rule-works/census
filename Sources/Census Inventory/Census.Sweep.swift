@@ -25,6 +25,8 @@
             var results: [Census.Result] = []
             var lint: [Census.Lint] = []
             var rules: [Census.Lint.Count] = []
+            var sites: [Census.Lint.Site] = []
+            var sited: [Census.Repository.ID] = []
             var gated: [Census.Check.Kind: [Census.Check]] = [:]
             var counts: [Census.Allocation.Count] = []
             var uncounted: [Census.Allocation.Uncounted] = []
@@ -37,9 +39,15 @@
                     switch part {
                     case .result(let result): results.append(result)
 
-                    case .lint(_, let counted, let ruled):
+                    case .lint(let repository, let counted, let ruled, let found):
                         lint += counted
                         rules += ruled
+                        if let found {
+                            let key = repository.underlying.lowercased()
+                            sites.removeAll { $0.repository.underlying.lowercased() == key }
+                            sites += found
+                            sited.append(repository)
+                        }
 
                     case .check(let check): gated[check.kind, default: []].append(check)
 
@@ -74,6 +82,8 @@
                 results: results,
                 lint: lint,
                 rules: rules,
+                sites: sites,
+                sited: sited,
                 gates: Self.order.flatMap { gated[$0] ?? [] },
                 counts: counts,
                 uncounted: uncounted,
@@ -219,7 +229,10 @@
                         )
                     )
                 }
-                emit(.lint(repository, lint, rules))
+                let sites = result["sites"].array.map { found in
+                    found.compactMap { site in Self.site(site, repository: repository, head: head, measured: measured, run: run, at: at) }
+                }
+                emit(.lint(repository, lint, rules, sites))
             }
             func gate(_ gate: Census.Check.Kind, _ result: JSON) {
                 guard
@@ -516,6 +529,39 @@
             if name.contains("/") { return .init(name) }
             guard !owner.isEmpty else { return nil }
             return .init("\(owner)/\(name)")
+        }
+
+        static func site(
+            _ site: JSON,
+            repository: Census.Repository.ID,
+            head: Git.Object.ID,
+            measured: Swift.Set<Census.Lint.Tool>,
+            run: Swift.String,
+            at: Time.Instant
+        ) -> Census.Lint.Site? {
+            guard
+                let tool = Census.Lint.Tool(rawValue: Swift.String(site["tool"])),
+                measured.contains(tool),
+                let severity = Census.Lint.Severity(rawValue: Swift.String(site["severity"])),
+                severity == .error || severity == .warning,
+                let line = Self.cardinal(site["line"]),
+                let column = Self.cardinal(site["column"]),
+                let file = Git.Path(rawValue: Swift.String(site["file"]))
+            else { return nil }
+            let rule = Swift.String(site["rule"])
+            return .init(
+                repository: repository,
+                head: head,
+                tool: tool,
+                rule: rule.isEmpty ? "unknown" : rule,
+                severity: severity,
+                file: file,
+                line: line,
+                column: column,
+                message: Swift.String(Swift.String(site["message"]).prefix(Census.Lint.Site.longest)),
+                run: run,
+                at: at
+            )
         }
 
         static func cardinal(_ json: JSON) -> Cardinal? {

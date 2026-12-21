@@ -137,6 +137,16 @@
             try await Self.loosenings(self, repository: repository, limit: limit)
         }
 
+        public func sites(
+            repository: Census.Repository.ID,
+            tool: Census.Lint.Tool? = nil,
+            rule: Swift.String? = nil,
+            limit: Cardinal = Census.Lint.Sites.bound,
+            after: Cardinal = 0
+        ) async throws(ISO.`9075`.Error) -> Census.Lint.Sites {
+            try await Self.read(self, Census.Query.Sites(repository: repository, tool: tool, rule: rule, limit: limit, after: after))
+        }
+
         public func record(_ sweep: Census.Sweep) async throws(ISO.`9075`.Error) -> Census.Sweep.Recorded {
             try await Self.record(self, Census.Query.Sweeping(sweep, sweeps: Kept.sweeps, summaries: Kept.summaries))
         }

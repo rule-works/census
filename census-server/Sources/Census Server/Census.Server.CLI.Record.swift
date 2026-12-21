@@ -68,13 +68,15 @@ extension Census.Server.CLI.Record {
                 hidden-*.jsonl, readme-*.jsonl, interface-*.jsonl, coverage-*.jsonl, conformances-*.jsonl and settings-*.jsonl from the \
                 checks, one line per repository, and expectations-*.jsonl, one line of `rule codes sweep expectations` \
                 per loosened test expectation, with the repository as name. --sweeps is a checkout of the branch sweeps. The \
-                record is written to records/<platform>/<time>-<run>.json there, under <platform>-probe for --probe, and \
+                record is written to records/<platform>/<time>-<run>.json there, under <platform>-probe for --probe, without \
+                the sites of the lint findings; the body to post, the same record with the sites, is written to \
+                post/records/<platform>/<time>-<run>.json under --work. The file \
                 state/<platform>.json takes the sweep's heads, its green repositories and what it linted; a probe changes \
                 no state and fails unless the record holds each of its results as rule wrote it, with its owner; a --partial sweep keeps the heads of the last whole one. --run is the address of the \
                 workflow run, whose jobs and their times are read from GitHub with GH_TOKEN; without a token the record \
                 holds no jobs. The record says its scope (probe; narrow for --narrow, a sweep after a push of the \
                 moved repositories and their dependents; or whole) and the repositories it tested. One line goes to \
-                standard output: the record's path and its counts by state. When \
+                standard output: the record's path, the path of the body to post, and its counts by state. When \
                 GITHUB_STEP_SUMMARY names a file, a table of the counts and the red repositories is added to it.
                 """
         )
@@ -166,7 +168,8 @@ extension Census.Server.CLI.Record {
             } catch {
                 throw .configuration("the record \(name) is no path: \(error)")
             }
-            let record = JSON(record: sweep)
+            let record = JSON(record: sweep.kept)
+            let posted = JSON(record: sweep)
             if sweep.probe, let missing = Self.unmatched(sweep.results, in: record) {
                 throw .configuration("the record holds no result of rule with the detail \"\(missing)\": census made its own in its place")
             }
@@ -180,12 +183,15 @@ extension Census.Server.CLI.Record {
             for folder in ["records/\(sweep.kind)", "state"] {
                 _ = try Census.Server.CLI.directory("\(branch.string)/\(folder)", option: "--sweeps", creating: true)
             }
+            _ = try Census.Server.CLI.directory("\(directory.string)/post/records/\(sweep.kind)", option: "--work", creating: true)
             try await Census.Server.CLI.Read.write(Swift.Array(record.serialize().utf8), to: "\(branch.string)/\(file.string)")
+            let post = "\(directory.string)/post/\(file.string)"
+            try await Census.Server.CLI.Read.write(Swift.Array(posted.serialize().utf8), to: post)
             if !sweep.probe {
                 try await Census.Server.CLI.Read.write(Swift.Array(JSON(state: held, after: sweep, record: file).serialize().utf8), to: statePath)
             }
             try await Self.summarize(record)
-            print(JSON.object([("record", .string(file.string)), ("counts", record["counts"])]).serialize())
+            print(JSON.object([("record", .string(file.string)), ("post", .string(post)), ("counts", record["counts"])]).serialize())
         } catch {
             throw Census.Server.CLI.failure(error)
         }

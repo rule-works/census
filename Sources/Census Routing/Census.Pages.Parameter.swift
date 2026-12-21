@@ -33,6 +33,17 @@
             )
         }
 
+        public static var after: some HTTP.Router.`Protocol`<Cardinal?> {
+            HTTP.Query.Field<Swift.Int>.Optional("after").map(
+                to: { number throws(HTTP.Router.Error) in
+                    guard let number else { return nil }
+                    guard number >= 0 else { throw .mismatch }
+                    return Cardinal(UInt(number))
+                },
+                from: { after throws(HTTP.Router.Error) in after.map { Swift.Int(clamping: $0) } }
+            )
+        }
+
         public static func repository(_ name: Swift.String = "repository") -> some HTTP.Router.`Protocol`<Census.Repository.ID?> {
             HTTP.Query.Field<Swift.String>.Optional(name).map(
                 to: { text in text.map { Census.Repository.ID($0) } },

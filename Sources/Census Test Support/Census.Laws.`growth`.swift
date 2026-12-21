@@ -101,6 +101,14 @@
                 try await outside(.linux, newest: Swift.Int(clamping: Census.Store<Database>.Kept.sweeps)),
                 1
             )
+            func sites() async throws(ISO.`9075`.Error) -> Int {
+                try await database.read { connection throws(ISO.`9075`.Error) -> Int in
+                    Int(clamping: try Census.Lint.Site.Record.where { $0.repository.eq(alpha.underlying) }.fetch.count(connection))
+                }
+            }
+            let sited = Census.Sweep.sited(at: day + 40 * 86_400, repository: alpha, head: head, found: [("forwarder", 1), ("forwarder", 2)], findings: 2)
+            for _ in 0..<3 { _ = try await store.record(sited) }
+            expect("a sweep posted again stores each of its sites once", try await sites(), 2)
             return violations
         }
     }

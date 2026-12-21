@@ -172,6 +172,9 @@
                         content: Census.HTML.Loosenings(loosenings, words: words)
                     )
                 },
+                sites: { application in
+                    Self.copy(try await application.run(on: pages).json)
+                },
                 traits: { application in
                     let traits = try await application.run(on: pages)
                     let input = application.input
