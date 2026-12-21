@@ -21,6 +21,18 @@ extension Census.Server {
 }
 
 extension Census.Server.Token {
+    /// The token of the organization `owner` for its settings: a fine-grained token reaches one organization only, so
+    /// each has its own, in `SETTINGS_TOKEN_` and the owner's name in capitals with `_` for `-`. Nil when it is not set.
+    static func settings(of owner: Swift.String) -> Self? {
+        guard let token = Environment.read(Self.variable(of: owner)), !token.isEmpty else { return nil }
+        return .init(token)
+    }
+
+    /// The variable that holds the token of `owner`'s settings: `SETTINGS_TOKEN_RULE_CODES` for `rule-codes`.
+    public static func variable(of owner: Swift.String) -> Swift.String {
+        "SETTINGS_TOKEN_" + Swift.String(owner.uppercased().map { $0 == "-" ? "_" : $0 })
+    }
+
     /// `GH_TOKEN` when it is set; otherwise what `gh auth token` prints, run in this process. Neither is a plain error
     /// that says how to get one.
     public static func read() throws(Census.Server.Error) -> Self {

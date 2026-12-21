@@ -64,6 +64,9 @@ extension Census.Server.Settings {
         )
     }
 
+    /// Whether the four settings `Apply` sets are known to be set.
+    public var isSet: Swift.Bool { main && tags && reporting && scanning == true }
+
     /// What is not set, in words; nothing when all four are, or when secret scanning is not known and the other three
     /// are.
     public var missing: [Swift.String] {
@@ -78,9 +81,10 @@ extension Census.Server.Settings {
         return missing
     }
 
-    /// The line of the check settings for the repository `name` at `sha`: green when all that is known is set, red
+    /// The line of the check settings for the repository `owner`/`name` at `sha`: green when all that is known is set, red
     /// with what is not. When secret scanning is not known, the detail says so and its field is null.
-    public func line(name: Swift.String, sha: Swift.String) -> JSON {
+    /// `failures` says what could not be set, and makes the line red.
+    public func line(owner: Swift.String, name: Swift.String, sha: Swift.String, failures: [Swift.String] = []) -> JSON {
         let missing = self.missing
         var detail: [Swift.String]
         if !missing.isEmpty {
@@ -91,8 +95,10 @@ extension Census.Server.Settings {
             detail = ["main and tags protected, private vulnerability reporting and secret scanning on"]
         }
         if scanning == nil { detail.append("secret scanning is not known") }
+        detail += failures
         return .object([
-            ("name", .string(name)), ("sha", .string(sha)), ("state", .string(missing.isEmpty ? "green" : "red")),
+            ("name", .string(name)), ("owner", .string(owner)), ("sha", .string(sha)),
+            ("state", .string(missing.isEmpty && failures.isEmpty ? "green" : "red")),
             ("detail", .string(detail.joined(separator: ", "))),
             ("main", .bool(main)), ("tags", .bool(tags)), ("reporting", .bool(reporting)), ("scanning", scanning.map(JSON.bool) ?? .null), ("described", .bool(described)),
             ("ci", workflow.map { .string($0.rawValue) } ?? .null),
@@ -148,8 +154,11 @@ extension Census.Server.Settings {
     }
 
     /// The line of a repository GitHub did not answer about: the check did not run.
-    public static func notrun(name: Swift.String, sha: Swift.String, detail: Swift.String) -> JSON {
-        .object([("name", .string(name)), ("sha", .string(sha)), ("state", .string("notrun")), ("detail", .string(Swift.String(detail.prefix(300))))])
+    public static func notrun(owner: Swift.String, name: Swift.String, sha: Swift.String, detail: Swift.String) -> JSON {
+        .object([
+            ("name", .string(name)), ("owner", .string(owner)), ("sha", .string(sha)), ("state", .string("notrun")),
+            ("detail", .string(Swift.String(detail.prefix(300)))),
+        ])
     }
 
     /// Slice `slice` of `names`, sorted and read in `slices` slices: every `slices`-th name, so that the slices
