@@ -11,7 +11,11 @@
                 [run, repository],
                 "What there is to do in the fleet: each finding with the action of its rule, by package. For one repository also its latest checks, its lint counts and its row of the inventory."
             ),
-            describe(Census.Pages.Findings.self, [run, ("rule", "One rule; every rule when not given. One of: \(cases(Census.Rule.self)).")], "What the fleet rules find, rule by rule."),
+            describe(
+                Census.Pages.Findings.self,
+                [run, ("rule", "One rule; every rule when not given. One of: \(cases(Census.Rule.self)).")],
+                "What the fleet rules find, rule by rule, and for each rule how many packages it read and how many it could not, with the reason. A rule that read none was not read: no finding of it says nothing."
+            ),
             describe(
                 Census.Pages.Catalogue.self,
                 [

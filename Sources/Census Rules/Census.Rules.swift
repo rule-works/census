@@ -24,6 +24,14 @@
             try await Self.findings(self, of: rules, in: run)
         }
 
+        public func reading(
+            of rules: [Census.Rule] = Census.Rule.allCases,
+            in run: Census.Run.ID? = nil,
+            hiding hidden: [Swift.String] = []
+        ) async throws(ISO.`9075`.Error) -> [Census.Rule.Reading] {
+            try await Self.reading(self, of: rules, in: run, hiding: hidden)
+        }
+
         public func traits(in run: Census.Run.ID? = nil) async throws(ISO.`9075`.Error) -> [Census.Traits.Derived] {
             try await Self.traits(self, in: run)
         }
@@ -105,6 +113,18 @@
                     return try Census.Query.Stored(of: asked, in: run).run(connection)
                 }
                 return try Census.Query.Findings(of: asked, in: run).run(connection)
+            }
+        }
+
+        static func reading(
+            _ rules: Self,
+            of asked: [Census.Rule],
+            in run: Census.Run.ID?,
+            hiding hidden: [Swift.String]
+        ) async throws(ISO.`9075`.Error) -> [Census.Rule.Reading] {
+            try await rules.database.read { connection throws(ISO.`9075`.Error) -> [Census.Rule.Reading] in
+                guard let run = try Census.Query.Shown(or: run).run(connection) else { return asked.map { .init(rule: $0, read: 0) } }
+                return try Census.Query.Reading(of: asked, in: run, hiding: hidden).run(connection)
             }
         }
 
