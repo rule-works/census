@@ -9,3 +9,890 @@ refused
 {
   "error": "verdict 0: a duplicate names the job that removes it"
 }
+
+{"verdicts":[{"report":"namesake","repository":"acme/orchard","path":"Orchard.Pair","verdict":"different","reason":"It grows."},{"report":"shape","kind":"struct","shape":"Int, String","verdict":"duplicate","job":11,"reason":"One pair."}]}
+answered
+{
+  "stated": 2
+}
+
+{}
+answered
+[
+  {
+    "atom": "stack/pair",
+    "repository": "acme/orchard",
+    "path": {
+      "components": [
+        "Orchard",
+        "Pair"
+      ]
+    },
+    "kind": "struct",
+    "sharesShape": true,
+    "verdict": {
+      "report": "namesake",
+      "key": "acme/orchard Orchard.Pair",
+      "judgement": "different",
+      "reason": "It grows."
+    }
+  }
+]
+{
+  "as-of": {
+    "run": {
+      "id": 6,
+      "name": "fleet",
+      "at": 1795003600
+    },
+    "facts": []
+  }
+}
+
+{}
+answered
+{
+  "shapes": [
+    {
+      "kind": "struct",
+      "text": "Int, String",
+      "types": [
+        {
+          "repository": "acme/hidden-ledger",
+          "path": {
+            "components": [
+              "Ledger",
+              "Pair"
+            ]
+          }
+        },
+        {
+          "repository": "acme/orchard",
+          "path": {
+            "components": [
+              "Orchard",
+              "Pair"
+            ]
+          }
+        },
+        {
+          "repository": "stack/couple",
+          "path": {
+            "components": [
+              "Couple"
+            ]
+          }
+        },
+        {
+          "repository": "stack/pair",
+          "path": {
+            "components": [
+              "Pair"
+            ]
+          }
+        }
+      ],
+      "verdict": {
+        "report": "shape",
+        "key": "struct Int, String",
+        "judgement": "duplicate",
+        "job": 11,
+        "reason": "One pair."
+      }
+    }
+  ],
+  "unread": []
+}
+{
+  "as-of": {
+    "run": {
+      "id": 6,
+      "name": "fleet",
+      "at": 1795003600
+    },
+    "facts": []
+  }
+}
+
+{"verdicts":[{"report":"general body","package":"acme/orchard","detail":"Orchard: Orchard.paired() names at most stack/pair","verdict":"moves","job":12,"destination":"stack/couple","reason":"A couple pairs."},{"report":"body copy","package":"stack/pair","detail":"Pair: Pair.copied() has the same body as stack/couple","verdict":"exception","issue":"stack/couple#3","who":"Ada","reason":"Until the split."},{"report":"thinning","repository":"acme/orchard","verdict":"rule","issue":"stack/pair#5","reason":"It is thin."}]}
+answered
+{
+  "stated": 3
+}
+
+{"rule":"general body"}
+answered
+{
+  "findings": [
+    {
+      "rule": "general body",
+      "package": "acme/hidden-ledger",
+      "detail": "Hidden Ledger: Ledger.plain() names no type of a package"
+    },
+    {
+      "rule": "general body",
+      "package": "acme/orchard",
+      "detail": "Orchard: Orchard.paired() names at most stack/pair",
+      "verdict": {
+        "report": "general body",
+        "key": "acme/orchard Orchard: Orchard.paired()",
+        "judgement": "moves",
+        "job": 12,
+        "destination": "stack/couple",
+        "reason": "A couple pairs."
+      }
+    },
+    {
+      "rule": "general body",
+      "package": "acme/orchard",
+      "detail": "Orchard: Orchard.plain() names no type of a package",
+      "verdict": {
+        "report": "general body",
+        "key": "acme/orchard Orchard: Orchard.plain()",
+        "judgement": "moves",
+        "job": 8,
+        "destination": "acme/hidden-ledger",
+        "reason": "It belongs in the ledger."
+      }
+    }
+  ],
+  "rules": [
+    {
+      "rule": "general body",
+      "read": 2,
+      "unread": []
+    }
+  ]
+}
+{
+  "as-of": {
+    "run": {
+      "id": 6,
+      "name": "fleet",
+      "at": 1795003600
+    },
+    "facts": []
+  }
+}
+
+{"repository":"stack/pair"}
+answered
+{
+  "items": [
+    {
+      "source": "red",
+      "package": "stack/pair",
+      "detail": "windows: it depends on couple, whose sources do not compile"
+    }
+  ],
+  "checks": [
+    {
+      "repository": "stack/pair",
+      "head": "00000000000000000000000000000000000000f5",
+      "kind": "linux",
+      "state": "green",
+      "since": 1795086400,
+      "detail": "its tests pass",
+      "run": "https://invented.example/runs/linux/86400",
+      "at": 1795086400
+    },
+    {
+      "repository": "stack/pair",
+      "head": "00000000000000000000000000000000000000f5",
+      "kind": "macos",
+      "state": "green",
+      "since": 1795086500,
+      "detail": "its tests pass",
+      "run": "https://invented.example/runs/macos/86500",
+      "at": 1795086500
+    },
+    {
+      "repository": "stack/pair",
+      "head": "00000000000000000000000000000000000000f5",
+      "kind": "windows",
+      "state": "notbuilt",
+      "since": 1795086600,
+      "detail": "it depends on couple, whose sources do not compile",
+      "run": "https://invented.example/runs/windows/86600",
+      "at": 1795086600
+    },
+    {
+      "repository": "stack/pair",
+      "head": "00000000000000000000000000000000000000f5",
+      "kind": "embedded",
+      "state": "green",
+      "since": 1795086700,
+      "detail": "",
+      "run": "https://invented.example/runs/embedded/86700",
+      "at": 1795086700
+    },
+    {
+      "repository": "stack/pair",
+      "head": "00000000000000000000000000000000000000f5",
+      "kind": "linux-release",
+      "state": "green",
+      "since": 1795086900,
+      "detail": "",
+      "run": "https://invented.example/runs/linux-release/86900",
+      "at": 1795086900
+    },
+    {
+      "repository": "stack/pair",
+      "head": "00000000000000000000000000000000000000f5",
+      "kind": "linux-default",
+      "state": "empty",
+      "since": 1795086800,
+      "detail": "no source without a trait",
+      "run": "https://invented.example/runs/linux-default/86800",
+      "at": 1795086800
+    },
+    {
+      "repository": "stack/pair",
+      "head": "00000000000000000000000000000000000000f5",
+      "kind": "allocations",
+      "state": "red",
+      "since": 1795086900,
+      "detail": "2 calls counted, 1 over",
+      "run": "https://invented.example/runs/linux-release/86900",
+      "at": 1795086900
+    },
+    {
+      "repository": "stack/pair",
+      "head": "00000000000000000000000000000000000000f5",
+      "kind": "validate",
+      "state": "green",
+      "since": 1795086900,
+      "detail": "",
+      "run": "https://invented.example/runs/linux-release/86900",
+      "at": 1795086900
+    },
+    {
+      "repository": "stack/pair",
+      "head": "00000000000000000000000000000000000000f5",
+      "kind": "hops",
+      "state": "green",
+      "since": 1795086900,
+      "detail": "4 of 10",
+      "run": "https://invented.example/runs/linux-release/86900",
+      "at": 1795086900
+    },
+    {
+      "repository": "stack/pair",
+      "head": "00000000000000000000000000000000000000f5",
+      "kind": "hidden",
+      "state": "green",
+      "since": 1795086900,
+      "detail": "2 of 10",
+      "run": "https://invented.example/runs/linux-release/86900",
+      "at": 1795086900
+    },
+    {
+      "repository": "stack/pair",
+      "head": "00000000000000000000000000000000000000f5",
+      "kind": "readme",
+      "state": "red",
+      "since": 1795086900,
+      "detail": "README-GENERATED 1",
+      "run": "https://invented.example/runs/linux-release/86900",
+      "at": 1795086900
+    },
+    {
+      "repository": "stack/pair",
+      "head": "00000000000000000000000000000000000000f5",
+      "kind": "lint",
+      "state": "green",
+      "since": 1795172800,
+      "detail": "zero findings",
+      "run": "https://invented.example/runs/linux/172800",
+      "at": 1795172800
+    }
+  ],
+  "lint": [
+    {
+      "repository": "stack/pair",
+      "head": "00000000000000000000000000000000000000f5",
+      "tool": "swift-linter",
+      "measured": true,
+      "findings": 0,
+      "notes": 0,
+      "run": "https://invented.example/runs/linux/172800",
+      "at": 1795172800
+    },
+    {
+      "repository": "stack/pair",
+      "head": "00000000000000000000000000000000000000f5",
+      "tool": "swift-format",
+      "measured": true,
+      "findings": 0,
+      "notes": 0,
+      "run": "https://invented.example/runs/linux/172800",
+      "at": 1795172800
+    },
+    {
+      "repository": "stack/pair",
+      "head": "00000000000000000000000000000000000000f5",
+      "tool": "swiftlint",
+      "measured": true,
+      "findings": 0,
+      "notes": 0,
+      "run": "https://invented.example/runs/linux/172800",
+      "at": 1795172800
+    }
+  ],
+  "placement": {
+    "repository": "stack/pair",
+    "visibility": "public",
+    "archived": false,
+    "description": "Two values as one.",
+    "statement": {
+      "class": "atom",
+      "governs": null,
+      "readme": "A",
+      "vendor": null,
+      "clash": null,
+      "platforms": [
+        "apple",
+        "linux",
+        "embedded"
+      ],
+      "embeddedTarget": "Pair",
+      "upstream": null,
+      "matches": null,
+      "baseline": null,
+      "ci": null,
+      "role": "pairs",
+      "latest": null,
+      "organization": null,
+      "layer": null,
+      "proof": null,
+      "differences": null,
+      "tagged": null,
+      "names": [],
+      "exceptions": [],
+      "former": [
+        "stack/duo"
+      ]
+    },
+    "depth": 0,
+    "id": 101
+  },
+  "exceptions": [
+    {
+      "source": "body copy",
+      "package": "stack/pair",
+      "detail": "Pair: Pair.copied() has the same body as stack/couple Couple: Couple.copied()",
+      "verdict": {
+        "report": "body copy",
+        "key": "stack/pair Pair: Pair.copied()",
+        "judgement": "exception",
+        "issue": {
+          "repository": "stack/couple",
+          "number": 3
+        },
+        "who": "Ada",
+        "reason": "Until the split."
+      }
+    }
+  ],
+  "heights": [
+    {
+      "package": "stack/pair",
+      "height": 0
+    }
+  ],
+  "levels": [
+    {
+      "run": 6,
+      "at": 1795003600,
+      "rule": "general body",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 6,
+      "at": 1795003600,
+      "rule": "unlinked parts",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 6,
+      "at": 1795003600,
+      "rule": "body copy",
+      "findings": 1,
+      "exceptions": 0
+    },
+    {
+      "run": 6,
+      "at": 1795003600,
+      "rule": "repeated passage",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 6,
+      "at": 1795003600,
+      "rule": "shared passage",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 6,
+      "at": 1795003600,
+      "rule": "lower passage",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 6,
+      "at": 1795003600,
+      "rule": "shared number",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 5,
+      "at": 1795000300,
+      "rule": "general body",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 5,
+      "at": 1795000300,
+      "rule": "unlinked parts",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 5,
+      "at": 1795000300,
+      "rule": "body copy",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 5,
+      "at": 1795000300,
+      "rule": "repeated passage",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 5,
+      "at": 1795000300,
+      "rule": "shared passage",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 5,
+      "at": 1795000300,
+      "rule": "lower passage",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 5,
+      "at": 1795000300,
+      "rule": "shared number",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 4,
+      "at": 1795000240,
+      "rule": "general body",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 4,
+      "at": 1795000240,
+      "rule": "unlinked parts",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 4,
+      "at": 1795000240,
+      "rule": "body copy",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 4,
+      "at": 1795000240,
+      "rule": "repeated passage",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 4,
+      "at": 1795000240,
+      "rule": "shared passage",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 4,
+      "at": 1795000240,
+      "rule": "lower passage",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 4,
+      "at": 1795000240,
+      "rule": "shared number",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 3,
+      "at": 1795000180,
+      "rule": "general body",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 3,
+      "at": 1795000180,
+      "rule": "unlinked parts",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 3,
+      "at": 1795000180,
+      "rule": "body copy",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 3,
+      "at": 1795000180,
+      "rule": "repeated passage",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 3,
+      "at": 1795000180,
+      "rule": "shared passage",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 3,
+      "at": 1795000180,
+      "rule": "lower passage",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 3,
+      "at": 1795000180,
+      "rule": "shared number",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 2,
+      "at": 1795000120,
+      "rule": "general body",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 2,
+      "at": 1795000120,
+      "rule": "unlinked parts",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 2,
+      "at": 1795000120,
+      "rule": "body copy",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 2,
+      "at": 1795000120,
+      "rule": "repeated passage",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 2,
+      "at": 1795000120,
+      "rule": "shared passage",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 2,
+      "at": 1795000120,
+      "rule": "lower passage",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 2,
+      "at": 1795000120,
+      "rule": "shared number",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 1,
+      "at": 1795000060,
+      "rule": "general body",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 1,
+      "at": 1795000060,
+      "rule": "unlinked parts",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 1,
+      "at": 1795000060,
+      "rule": "body copy",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 1,
+      "at": 1795000060,
+      "rule": "repeated passage",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 1,
+      "at": 1795000060,
+      "rule": "shared passage",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 1,
+      "at": 1795000060,
+      "rule": "lower passage",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 1,
+      "at": 1795000060,
+      "rule": "shared number",
+      "findings": 0,
+      "exceptions": 0
+    }
+  ]
+}
+{
+  "as-of": {
+    "run": {
+      "id": 6,
+      "name": "fleet",
+      "at": 1795003600
+    },
+    "facts": [
+      {
+        "repository": "stack/pair",
+        "source": "interface",
+        "tool": null,
+        "kind": null,
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086400
+      },
+      {
+        "repository": "stack/pair",
+        "source": "lint",
+        "tool": "swift-linter",
+        "kind": null,
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795172800
+      },
+      {
+        "repository": "stack/pair",
+        "source": "lint",
+        "tool": "swift-format",
+        "kind": null,
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795172800
+      },
+      {
+        "repository": "stack/pair",
+        "source": "lint",
+        "tool": "swiftlint",
+        "kind": null,
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795172800
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "linux",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086400
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "macos",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086500
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "windows",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086600
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "embedded",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086700
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "linux-release",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086900
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "linux-default",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086800
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "allocations",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086900
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "validate",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086900
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "hops",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086900
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "hidden",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086900
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "readme",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086900
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "lint",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795172800
+      }
+    ]
+  }
+}
+
+{}
+refused
+{
+  "error": "verdicts names none"
+}
+
+{"verdicts":[{"report":"general body","package":"acme/orchard","detail":"Orchard: Orchard.paired() names at most stack/pair","verdict":"stays","reason":"No such verdict."}]}
+refused
+{
+  "error": "verdict 0 is none of duplicate, different, moves, splits, connects, removed, rule, exception"
+}
+
+{"verdicts":[{"report":"general body","package":"acme/orchard","detail":"Orchard: Orchard.paired() names at most stack/pair","verdict":"exception","issue":"three","who":"Ada","reason":"No such issue."}]}
+refused
+{
+  "error": "the issue of verdict 0 is no owner/name#number"
+}
+
+{"verdicts":[{"report":"namesake","repository":"acme/orchard","verdict":"different","reason":"No path."}]}
+refused
+{
+  "error": "verdict 0 names no repository and path"
+}
+
+{"verdicts":[{"report":"shape","kind":"struct","verdict":"different","reason":"No shape."}]}
+refused
+{
+  "error": "verdict 0 names no kind and shape"
+}
+
+{"verdicts":[{"report":"thinning","verdict":"splits","reason":"No repository."}]}
+refused
+{
+  "error": "verdict 0 names no repository"
+}
+
+{"verdicts":[{"report":"general body","package":"acme/orchard","verdict":"splits","reason":"No detail."}]}
+refused
+{
+  "error": "verdict 0 names no package and detail"
+}
+
+{"verdicts":[{"report":"nothing","verdict":"splits","reason":"No such report."}]}
+refused
+{
+  "error": "verdict 0 names no report"
+}
+
+{"verdicts":[{"report":"general body","package":"acme/orchard","detail":"Orchard: Orchard.paired() names at most stack/pair","verdict":"moves","reason":"No destination."}]}
+refused
+{
+  "error": "verdict 0: what moves names the package it moves to"
+}
+
+{"verdicts":[{"report":"general body","package":"acme/orchard","detail":"Orchard: Orchard.paired() names at most stack/pair","verdict":"splits"}]}
+refused
+{
+  "error": "verdict 0: a verdict says why"
+}
