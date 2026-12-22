@@ -44,9 +44,6 @@
         ) -> SQL.Expression<Self> {
             let before = revisions.before ?? 0
             let after = revisions.after ?? 0
-            let tools = Census.Lint.Record.where { $0.repository.eq(repository) }
-                .group { ($0.repository, $0.tool) }
-                .select { Census.Lint.Latest.Columns(repository: $0.repository, tool: $0.tool, at: $0.at.max()) }
             let sides = Side.measured(of: [repository] + names, at: baseline)
                 .union(.all, Side.timed(of: repository, outside: baseline))
                 .union(.all, Side.linted(of: repository))
@@ -63,7 +60,6 @@
                 .union(.all, Side.dependencies(of: after, based: false))
             return SQL.Expression(
                 SQL::SQL.With {
-                    tools
                     sides
                 } query: {
                     Side
