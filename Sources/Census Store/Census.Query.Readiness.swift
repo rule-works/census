@@ -34,7 +34,7 @@
             var lint: [Swift.String: [Census.Lint]] = [:]
             try SQL::SQL.Batch.forEach(asked) { chunk throws(ISO.`9075`.Error) in
                 let named = Swift.Array(chunk)
-                for check in try Census.Check.Record.of(heads: named).fetch.all(connection).compactMap(Census.Check.init) {
+                for check in try Census.Check.Record.of(heads: named).fetch.all(connection).compactMap({ row in try? row.value() }) {
                     checks[check.repository.underlying.lowercased(), default: []].append(check)
                 }
                 for count in try Census.Lint.Record.of(heads: named).fetch.all(connection).compactMap(Census.Lint.init) {
@@ -43,7 +43,7 @@
             }
             var earlier: [Swift.String: [Census.Check]] = [:]
             try SQL::SQL.Batch.forEach(repositories.compactMap { names[$0.underlying.lowercased()] }) { chunk throws(ISO.`9075`.Error) in
-                for check in try Census.Check.Record.verdicts(of: Swift.Array(chunk)).fetch.all(connection).compactMap(Census.Check.init) {
+                for check in try Census.Check.Record.verdicts(of: Swift.Array(chunk)).fetch.all(connection).compactMap({ row in try? row.value() }) {
                     earlier[check.repository.underlying.lowercased(), default: []].append(check)
                 }
             }
