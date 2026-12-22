@@ -25,7 +25,7 @@
                 let same: some SQL::SQL.Query.Expression<Bool> = n.revision.eq(s.revision)
                 return same && !s.isNested
             }
-            return sourced.select { d, _, r, _, _, s in
+            return sourced.order { d, _, _, _, _, _ in (d.package, d.identity) }.select { d, _, r, _, _, s in
                 let isClassed: some SQL::SQL.Query.Expression<Bool> = r.class.isNot(nil)
                 let isListed: some SQL::SQL.Query.Expression<Bool> = r.class.in(built)
                 let isBuilt: some SQL::SQL.Query.Expression<Bool> = isClassed && isListed
