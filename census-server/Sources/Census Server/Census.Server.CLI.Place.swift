@@ -44,7 +44,8 @@ extension Census.Server.CLI.Place {
                 Each repository is listed with its visibility and whether it is archived, over GitHub's GraphQL API \
                 with GH_TOKEN or what `gh auth token` prints; no repository is cloned or read, and the listing states \
                 nothing of any: what the inventory states stays. An account's private repositories are listed only for \
-                the account signed in; with --public only public repositories are listed, and none is removed. With \
+                the account signed in; with --public only public repositories are listed: none is removed, and one \
+                held as public that is not listed is held as private from then on, unless its owner lists none. With \
                 --out the listing is written to that file, for `census post --kind placement`; else it is stored in the \
                 database. A line per owner goes to standard error, then one line to standard output: \
                 {"owners":…,"placed":…}.
@@ -63,7 +64,7 @@ extension Census.Server.CLI.Place {
             )
             Command::Command.Option(\.owners, name: .long(.literal("owners")), placeholder: "login,…", help: .init(abstract: "The owners to list, by login, joined by commas."))
             Command::Command.Option(\.inventory, name: .long(.literal("inventory")), placeholder: "url", help: .init(abstract: "Where census's inventory names its owners, when --owners names none; <CENSUS_SITE>/repositories/placement.json when not given."))
-            Command::Command.Flag(\.public, name: .long(.literal("public")), help: .init(abstract: "List the public repositories alone, and remove none."))
+            Command::Command.Flag(\.public, name: .long(.literal("public")), help: .init(abstract: "List the public repositories alone, and remove none; one held as public that is not listed becomes private."))
             Command::Command.Option(\.out, name: .long(.literal("out")), placeholder: "file", help: .init(abstract: "Write the listing to this file instead of storing it."))
         }
     }

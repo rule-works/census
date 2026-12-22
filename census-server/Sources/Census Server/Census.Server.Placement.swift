@@ -41,7 +41,7 @@ extension Census.Server.Placement {
             placements += repositories
             listed.append(owner)
         }
-        return Census.Placement.Listing(owners: listed, placements: placements, at: at, complete: !`public`, gone: gone)
+        return Census.Placement.Listing(owners: listed, placements: placements, at: at, complete: !`public`, public: true, gone: gone)
     }
 
     static func entries(
