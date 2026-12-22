@@ -102,6 +102,13 @@ extension Array where Element == Census.Parts {
             link(declaration.path.description, key)
             if shown.contains(declaration.path.description) { shown.insert(key) }
         }
+        for declaration in own where declaration.kind == .typealias && declaration.path.components.count == 1 {
+            let key = declaration.path.description
+            let named = Census.Declaration.Path(aliased: declaration.aliased).description
+            guard named != key, types.contains(named) else { continue }
+            link(key, named)
+            if !shown.contains(named) { shown.remove(key) }
+        }
         var grouped: [String: [String]] = [:]
         for key in shown { grouped[root(key), default: []].append(key) }
         guard grouped.count > 1 else { return [] }
