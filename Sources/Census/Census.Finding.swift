@@ -24,6 +24,11 @@ extension Census.Finding {
     public var isJudged: Bool { verdict.map { $0.judgement != .exception } ?? false }
 
     public var repository: Census.Repository.ID { .init(package.underlying.split(separator: "/").prefix(2).joined(separator: "/")) }
+
+    public var cycle: [Census.Package.ID] {
+        guard rule == .packageCycle else { return [] }
+        return detail.split(separator: " → ").dropLast().map { step in Census.Package.ID(String(step.prefix { $0 != " " })) }
+    }
 }
 
 extension Census.Finding: JSON.Coded {}

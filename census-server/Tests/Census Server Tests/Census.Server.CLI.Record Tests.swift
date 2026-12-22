@@ -1,8 +1,10 @@
 import Census
-@testable import Census_Server
 import File_System
 import File_System_Test_Support
+import JSON
 import Testing
+
+@testable import Census_Server
 
 @Suite struct `Census.Server.CLI.Record Tests` {
     @Test func `a sweep whose results the record would lose fails and writes no record`() async throws {
@@ -32,6 +34,38 @@ import Testing
         }
     }
 
+    @Test func `a probe of two repositories with the same detail records`() async throws {
+        try await File.Directory.temporary { scratch in
+            let work = "\(scratch.path.string)/work"
+            let sweeps = "\(scratch.path.string)/sweeps"
+            _ = try Census.Server.CLI.directory(work, option: "--work", creating: true)
+            let files = [
+                "plan.json": #"{"parts": [{"id": "linux-1", "tested": ["alpha", "beta"], "members": ["alpha", "beta"], "files": 2}]}"#,
+                "heads.json":
+                    #"[{"owner": "stack", "name": "alpha", "sha": "000000000000000000000000000000000000000a"}, {"owner": "stack", "name": "beta", "sha": "000000000000000000000000000000000000000b"}]"#,
+                "results-linux-1.jsonl": """
+                {"name": "alpha", "owner": "stack", "sha": "000000000000000000000000000000000000000a", "state": "green", "detail": "its tests pass", "part": "linux-1"}
+                {"name": "beta", "owner": "stack", "sha": "000000000000000000000000000000000000000b", "state": "green", "detail": "its tests pass", "part": "linux-1"}
+                """,
+            ]
+            for (name, text) in files {
+                try await Census.Server.CLI.Read.write(Swift.Array(text.utf8), to: "\(work)/\(name)")
+            }
+            var record = Census.Server.CLI.Record(platform: "linux", work: work, sweeps: sweeps, run: "invented", started: "2026-01-02T03:00:00Z", probe: true)
+            try await record.run()
+            #expect(Census.Server.CLI.Record.names(in: "\(sweeps)/records/linux-probe").count == 1)
+        }
+    }
+
+    @Test func `a record that lacks one repository's result does not match, though another holds the same detail`() throws {
+        let results = [
+            try JSON.parse(#"{"name":"alpha","owner":"stack","detail":"its tests pass"}"#),
+            try JSON.parse(#"{"name":"beta","owner":"stack","detail":"its tests pass"}"#),
+        ]
+        let record = try JSON.parse(#"{"results":[{"name":"alpha","owner":"stack","detail":"its tests pass"}]}"#)
+        #expect(Census.Server.CLI.Record.unmatched(results, in: record) == "its tests pass")
+    }
+
     @Test func `a missing checkout of the branch sweeps is made`() async throws {
         try await File.Directory.temporary { scratch in
             let work = "\(scratch.path.string)/work"
@@ -51,7 +85,8 @@ import Testing
             let files = [
                 "plan.json": #"{"parts": [{"id": "linux-1", "tested": ["alpha"], "members": ["alpha"], "files": 1}]}"#,
                 "heads.json": #"[{"owner": "rule-codes", "name": "alpha", "sha": "000000000000000000000000000000000000000a"}]"#,
-                "results-linux-1.jsonl": #"{"name": "alpha", "owner": "rule-codes", "sha": "000000000000000000000000000000000000000a", "state": "green", "detail": "", "part": "linux-1", "toolchain": "t"}"#,
+                "results-linux-1.jsonl":
+                    #"{"name": "alpha", "owner": "rule-codes", "sha": "000000000000000000000000000000000000000a", "state": "green", "detail": "", "part": "linux-1", "toolchain": "t"}"#,
                 "lint-1.jsonl": #"{"name": "alpha", "owner": "rule-codes", "sha": "000000000000000000000000000000000000000a", "state": "green"}"#,
                 "lintid": "lint-7\n",
             ]

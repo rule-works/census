@@ -98,7 +98,10 @@ extension Census.Server.CLI.Record {
                 \.lintID,
                 name: .long(.literal("lint-id")),
                 placeholder: "id",
-                help: .init(abstract: "The id of rule's lint rules (rule codes sweep lint-id): the state keeps it as what each lint read, in place of the commit. Empty: the file lintid in --work, when it is there.")
+                help: .init(
+                    abstract:
+                        "The id of rule's lint rules (rule codes sweep lint-id): the state keeps it as what each lint read, in place of the commit. Empty: the file lintid in --work, when it is there."
+                )
             )
             Command::Command.Flag(\.probe, name: .long(.literal("probe")), help: .init(abstract: "The sweep tested some repositories only."))
             Command::Command.Flag(\.narrow, name: .long(.literal("narrow")), help: .init(abstract: "The sweep tested the moved repositories and their dependents only."))
@@ -227,12 +230,16 @@ extension Census.Server.CLI.Record {
         }
     }
 
-    /// The detail of the first result as rule wrote it that the record does not hold once, with its owner.
     static func unmatched(_ results: [JSON], in record: JSON) -> Swift.String? {
         let recorded = record["results"].array ?? []
         for result in results {
             let detail = Swift.String(result["detail"])
-            let matches = recorded.filter { Swift.String($0["detail"]) == detail && !Swift.String($0["owner"]).isEmpty }
+            let name = Swift.String(result["name"])
+            let owner = Swift.String(result["owner"])
+            let matches = recorded.filter {
+                let holder = Swift.String($0["owner"])
+                return Swift.String($0["name"]) == name && Swift.String($0["detail"]) == detail && !holder.isEmpty && (owner.isEmpty || holder == owner)
+            }
             if matches.count != 1 { return detail }
         }
         return nil

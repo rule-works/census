@@ -53,6 +53,14 @@
             }
             let risen = Swift.Dictionary(grouping: try Census.Query.Risen(in: repositories).run(connection)) { $0.repository.underlying.lowercased() }
             let exceptions = try Census.Query.Exceptions().run(connection)
+            var cycles: [Census.Finding] = []
+            if let run = try Census.Query.Shown(or: nil).run(connection) {
+                if try Census.Query.Derived(run).run(connection) {
+                    cycles = try Census.Query.Stored(of: [.packageCycle], in: run).run(connection)
+                } else {
+                    cycles = try Census.Query.Findings(of: [.packageCycle], in: run).run(connection)
+                }
+            }
             return repositories.map { repository in
                 let key = repository.underlying.lowercased()
                 return Census.Readiness(
@@ -63,7 +71,8 @@
                     exceptions: exceptions.filter { $0.repository.underlying.lowercased() == key },
                     earlier: earlier[key] ?? [],
                     zeroed: zeroed.contains(key),
-                    risen: risen[key] ?? []
+                    risen: risen[key] ?? [],
+                    cycles: cycles
                 )
             }
         }

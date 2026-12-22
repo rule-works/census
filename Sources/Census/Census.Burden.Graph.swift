@@ -8,6 +8,7 @@ extension Census.Burden {
         let targets: [Census.Package.ID: [Package::Package.Target.Name]]
         let products: [Census.Package.ID: [Swift.String: [Package::Package.Target.Name]]]
         let traits: [Census.Package.ID: [Swift.String: [Swift.String]]]
+        let takings: [Census.Package.ID: Swift.Set<Taking>]
 
         init(_ traits: Census.Traits) {
             var dependencies: [Census.Package.ID: [Census.Traits.Located]] = [:]
@@ -27,6 +28,23 @@ extension Census.Burden {
             self.targets = targets
             self.products = products
             self.traits = declared
+            var takings: [Census.Package.ID: Swift.Set<Taking>] = [:]
+            for (package, all) in dependencies {
+                var identified: [Swift.String: [Swift.Int]] = [:]
+                var produced: [Swift.String: [Swift.Int]] = [:]
+                for (index, located) in all.enumerated() {
+                    identified[located.dependency.identity.underlying.lowercased(), default: []].append(index)
+                    guard let from = located.from else { continue }
+                    for product in (products[from] ?? [:]).keys { produced[product, default: []].append(index) }
+                }
+                for requirement in (requirements[package] ?? [:]).values.joined() where requirement.kind == .product {
+                    var indices = Swift.Set(produced[requirement.name] ?? [])
+                    if let provider = requirement.provider { indices.formUnion(identified[provider.underlying.lowercased()] ?? []) }
+                    guard !indices.isEmpty || requirement.provider == nil else { continue }
+                    takings[package, default: []].insert(.init(traits: requirement.traits, dependencies: indices))
+                }
+            }
+            self.takings = takings
         }
     }
 }
@@ -47,8 +65,8 @@ extension Census.Burden.Graph {
         return on
     }
 
-    static func isOn(_ requirement: Census.Requirement, under enabled: Swift.Set<Swift.String>) -> Bool {
-        requirement.traits.isEmpty || !enabled.isDisjoint(with: requirement.traits)
+    static func isOn(_ traits: [Swift.String], under enabled: Swift.Set<Swift.String>) -> Bool {
+        traits.isEmpty || !enabled.isDisjoint(with: traits)
     }
 
     func provides(_ requirement: Census.Requirement, _ located: Census.Traits.Located) -> Bool {
@@ -65,38 +83,27 @@ extension Census.Burden.Graph {
     func used(by package: Census.Package.ID, under enabled: Swift.Set<Swift.String>) -> [Census.Traits.Located] {
         let all = dependencies[package] ?? []
         var used: Swift.Set<Swift.Int> = []
-        for requirements in (requirements[package] ?? [:]).values {
-            for requirement in requirements where requirement.kind == .product && Self.isOn(requirement, under: enabled) {
-                let matches = all.indices.filter { provides(requirement, all[$0]) }
-                if matches.isEmpty, requirement.provider == nil { return all }
-                used.formUnion(matches)
-            }
+        for taking in takings[package] ?? [] where Self.isOn(taking.traits, under: enabled) {
+            if taking.dependencies.isEmpty { return all }
+            used.formUnion(taking.dependencies)
         }
         return all.indices.filter(used.contains).map { all[$0] }
     }
 
     func resolution(of root: Census.Package.ID, dropping dropped: Swift.Set<Swift.String> = [], of library: Census.Package.ID? = nil) -> Resolution {
         var resolution = Resolution(enabled: [root: expand([], in: root)])
-        var changed = true
-        while changed {
-            changed = false
-            var seen: Swift.Set<Census.Package.ID> = []
-            var pending = [root]
-            while let package = pending.popLast() {
-                guard seen.insert(package).inserted else { continue }
-                for located in used(by: package, under: resolution.enabled[package] ?? []) {
-                    let name = Self.name(located)
-                    if package == library, dropped.contains(name) { continue }
-                    if resolution.resolved.insert(name).inserted { changed = true }
-                    guard let from = located.from, from != root else { continue }
-                    let before = resolution.enabled[from]
-                    let after = (before ?? []).union(expand(located.dependency.traits, in: from))
-                    if before != after {
-                        resolution.enabled[from] = after
-                        changed = true
-                    }
-                    pending.append(from)
-                }
+        var pending = [root]
+        while let package = pending.popLast() {
+            for located in used(by: package, under: resolution.enabled[package] ?? []) {
+                let name = Self.name(located)
+                if package == library, dropped.contains(name) { continue }
+                resolution.resolved.insert(name)
+                guard let from = located.from, from != root else { continue }
+                let before = resolution.enabled[from]
+                let after = (before ?? []).union(expand(located.dependency.traits, in: from))
+                guard before != after else { continue }
+                resolution.enabled[from] = after
+                pending.append(from)
             }
         }
         return resolution
@@ -109,7 +116,7 @@ extension Census.Burden.Graph {
         while let (package, target) = pending.popLast() {
             guard reached[package, default: []].insert(target).inserted else { continue }
             let enabled = resolution.enabled[package] ?? []
-            for requirement in requirements[package]?[target] ?? [] where Self.isOn(requirement, under: enabled) {
+            for requirement in requirements[package]?[target] ?? [] where Self.isOn(requirement.traits, under: enabled) {
                 switch requirement.kind {
                 case .target:
                     pending.append((package, .init(requirement.name)))

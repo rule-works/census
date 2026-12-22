@@ -52,33 +52,57 @@ extension Census.Graph {
 
 extension Array where Element == Census.Finding {
     init(cycles graph: Census.Graph) {
+        func precedes(_ first: String, _ second: String) -> Bool {
+            first.utf8.lexicographicallyPrecedes(second.utf8)
+        }
         var package: [Census.Revision.ID: Census.Package.ID] = [:]
         for node in graph.nodes { package[node.revision] = package[node.revision] ?? node.package }
-        var out: [Census.Revision.ID: Set<Census.Revision.ID>] = [:]
-        for edge in graph.edges where edge.source != edge.target && package[edge.source] != nil && package[edge.target] != nil {
-            out[edge.source, default: []].insert(edge.target)
+        var witnesses: [Census.Package.ID: [Census.Package.ID: Census.Use]] = [:]
+        func rank(_ use: Census.Use) -> String {
+            "\(use.traits.isEmpty ? 0 : 1)\(use.tested ? 1 : 0)\u{0}\(use.within)\u{0}\(use.product)\u{0}\(use.traits.joined(separator: ","))"
         }
-        var reach: [Census.Revision.ID: Set<Census.Revision.ID>] = [:]
-        func reached(from start: Census.Revision.ID) -> Set<Census.Revision.ID> {
-            if let known = reach[start] { return known }
-            var seen: Set<Census.Revision.ID> = []
-            var pending = [Census.Revision.ID](out[start] ?? [])
-            while let next = pending.popLast() {
-                guard seen.insert(next).inserted else { continue }
-                pending += out[next] ?? []
+        for use in graph.uses where use.source != use.target {
+            guard let from = package[use.source], let into = package[use.target], from != into else { continue }
+            if let held = witnesses[from]?[into], !precedes(rank(use), rank(held)) { continue }
+            witnesses[from, default: [:]][into] = use
+        }
+        let next = witnesses.mapValues { $0.keys.sorted { precedes($0.underlying, $1.underlying) } }
+        func shortest(through start: Census.Package.ID) -> [Census.Package.ID]? {
+            var before: [Census.Package.ID: Census.Package.ID] = [:]
+            var queue = [start]
+            var index = 0
+            while index < queue.endIndex {
+                let from = queue[index]
+                index += 1
+                for into in next[from] ?? [] {
+                    if into == start {
+                        var path = [from]
+                        while let previous = before[path[path.endIndex - 1]] { path.append(previous) }
+                        return path.reversed()
+                    }
+                    guard before[into] == nil else { continue }
+                    before[into] = from
+                    queue.append(into)
+                }
             }
-            reach[start] = seen
-            return seen
+            return nil
         }
+        var seen: Set<[Census.Package.ID]> = []
         var findings: [Census.Finding] = []
-        for (source, targets) in out {
-            guard let from = package[source] else { continue }
-            let next =
-                targets
-                .filter { reached(from: $0).contains(source) }
-                .compactMap { package[$0]?.underlying }
-                .min { $0.utf8.lexicographicallyPrecedes($1.utf8) }
-            if let next { findings.append(.init(rule: .packageCycle, package: from, detail: next)) }
+        for start in next.keys.sorted(by: { precedes($0.underlying, $1.underlying) }) {
+            guard let path = shortest(through: start),
+                let least = path.indices.min(by: { precedes(path[$0].underlying, path[$1].underlying) })
+            else { continue }
+            let cycle = [Census.Package.ID](path[least...] + path[..<least])
+            guard seen.insert(cycle).inserted else { continue }
+            var detail = cycle[0].underlying
+            for (position, from) in cycle.enumerated() {
+                let into = cycle[(position + 1) % cycle.count]
+                guard let use = witnesses[from]?[into] else { continue }
+                let gate = use.traits.isEmpty ? "no trait" : "trait \(use.traits.sorted().joined(separator: ", "))"
+                detail += " → \(into.underlying) (target \(use.within), product \(use.product), \(gate))"
+            }
+            findings.append(.init(rule: .packageCycle, package: cycle[0], detail: detail))
         }
         self = findings
     }

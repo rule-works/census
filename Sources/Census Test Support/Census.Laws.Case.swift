@@ -818,14 +818,25 @@
             )
             return [
                 .init(
-                    "an edge only a test target or a Test Support target takes is no edge, and a gated edge makes a cycle as any other",
+                    "an edge a test target or a Test Support target takes makes a cycle, and a gated edge as any other",
                     cycle,
                     asking: [.packageCycle],
                     finds: [
-                        .init(rule: .packageCycle, package: Census.Laws.package("chi"), detail: Census.Laws.package("phi").underlying),
-                        .init(rule: .packageCycle, package: Census.Laws.package("phi"), detail: Census.Laws.package("chi").underlying),
-                        .init(rule: .packageCycle, package: Census.Laws.package("tau"), detail: Census.Laws.package("upsilon").underlying),
-                        .init(rule: .packageCycle, package: Census.Laws.package("upsilon"), detail: Census.Laws.package("tau").underlying),
+                        .init(
+                            rule: .packageCycle,
+                            package: Census.Laws.package("chi"),
+                            detail: Census.Laws.cycle("chi", ("phi", ("Chi", "phi", nil)), ("chi", ("Phi", "chi", nil)))
+                        ),
+                        .init(
+                            rule: .packageCycle,
+                            package: Census.Laws.package("rho"),
+                            detail: Census.Laws.cycle("rho", ("sigma", ("Rho Test Support", "Sigma", nil)), ("rho", ("Sigma", "rho", nil)))
+                        ),
+                        .init(
+                            rule: .packageCycle,
+                            package: Census.Laws.package("tau"),
+                            detail: Census.Laws.cycle("tau", ("upsilon", ("Tau", "upsilon", "upsilon")), ("tau", ("Upsilon", "tau", nil)))
+                        ),
                     ]
                 )
             ]

@@ -62,7 +62,7 @@
             let rows = products.distinct().select { e, g, d, _, _, _, t in
                 let tested: some SQL::SQL.Query.Expression<Int> = SQL::SQL.Case<Bool, Int>()
                     .when(g.kind.eq(test) || Census.Target.Record.support(g), then: 1).else(0)
-                return Census.Use.Record.Columns(source: d.revision, target: t.id, within: g.name, traits: e.traits, tested: tested)
+                return Census.Use.Record.Columns(source: d.revision, target: t.id, within: g.name, traits: e.traits, tested: tested, product: e.name)
             }
             return SQL.Expression(rows)
         }

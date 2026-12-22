@@ -504,7 +504,7 @@ let package = Package(
                 .target(name: "Census Test Support"),
                 .product(name: "GitHub", package: "github"),
                 .product(name: "Git", package: "git"),
-                .product(name: "HTTP Client", package: "http-client"),
+                .product(name: "HTTP Client", package: "http-client", condition: .when(traits: ["Refresh"])),
                 .product(name: "HTTP", package: "http"),
                 .product(name: "HTTP Router", package: "http-router"),
                 .product(name: "JSON", package: "json"),
@@ -521,7 +521,7 @@ let package = Package(
         .testTarget(
             name: "Census Reader Tests",
             dependencies: [
-                .product(name: "Package Graph Syntax", package: "package-graph"),
+                .product(name: "Package Graph Syntax", package: "package-graph", condition: .when(traits: ["Reader"])),
                 .target(name: "Census"),
                 .target(name: "Census Test Support"),
                 .target(name: "Census Inventory"),
@@ -530,7 +530,7 @@ let package = Package(
                 .target(name: "Census Rules"),
                 .product(name: "SQLite", package: "sqlite"),
                 .product(name: "SQLite SQL", package: "sqlite"),
-                .product(name: "Async Fanout", package: "async"),
+                .product(name: "Async Fanout", package: "async", condition: .when(traits: ["Reader"])),
                 .product(name: "File System", package: "file-system"),
                 .product(name: "File System Test Support", package: "file-system"),
                 .product(name: "Git", package: "git"),
