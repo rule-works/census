@@ -275,6 +275,7 @@
             let rule = Census.Rule.classPlacement
             let findings = await Self.get(Census.Pages.Page.findings(nil, rule).copy, from: site)
             #expect(Self.text(findings) == (try await pages.findings(run: nil, rule: rule)).json.serialize())
+            #expect((try await pages.findings(run: nil, rule: rule)).rules.map(\.rule) == [rule])
             let runs = await Self.get(Census.Pages.Page.runs.copy, from: site)
             #expect(Self.text(runs) == (try await pages.runs()).json.serialize())
         }

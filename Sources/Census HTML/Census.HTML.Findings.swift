@@ -11,10 +11,13 @@
             let rules: [Link]
             let table: Table
 
-            public init(_ findings: [Census.Finding], words: Census.Words = .english) {
+            public init(_ answer: Census.Findings, words: Census.Words = .english) {
                 self.words = words
+                let findings = answer.findings
                 rules = Census.Rule.allCases.map { rule in
-                    Link(address: Census.Pages.address(findings: rule), label: rule.rawValue + " (" + Swift.String(findings.count { $0.rule == rule }) + ")")
+                    let count = Swift.String(findings.count { $0.rule == rule })
+                    let label = Self.label(of: rule, count: count, reading: answer.rules.first { $0.rule == rule }, words: words)
+                    return Link(address: Census.Pages.address(findings: rule), label: label)
                 }
                 table = Table(
                     heads: [words.rule, words.package, words.detail],
@@ -23,6 +26,16 @@
                     }
                 )
             }
+        }
+    }
+
+    extension Census.HTML.Findings {
+        static func label(of rule: Census.Rule, count: Swift.String, reading: Census.Rule.Reading?, words: Census.Words) -> Swift.String {
+            let counted = rule.rawValue + " (" + count + ")"
+            guard let reading else { return counted }
+            guard reading.isRead else { return words.ruleNotRead(rule.rawValue) }
+            let unread = reading.unread.reduce(0) { $0 + Swift.Int(clamping: $1.packages) }
+            return unread == 0 ? counted : words.rulePartlyRead(rule.rawValue, count, Swift.String(unread))
         }
     }
 

@@ -14,7 +14,7 @@
             describe(
                 Census.Pages.Findings.self,
                 [run, ("rule", "One rule; every rule when not given. One of: \(cases(Census.Rule.self)).")],
-                "What the fleet rules find, rule by rule, each with the verdict stated on it. A finding that an exception with an open issue holds is not here but in census_worklist, under exceptions."
+                "What the fleet rules find, rule by rule, each with the verdict stated on it. A finding that an exception with an open issue holds is not here but in census_worklist, under exceptions. rules says for each rule how many packages it read and how many it could not, with the reason; a rule that read none was not read, and no finding of it says nothing."
             ),
             describe(
                 Census.Pages.Catalogue.self,

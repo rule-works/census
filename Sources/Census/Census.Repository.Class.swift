@@ -23,6 +23,8 @@ extension Census.Repository.Class {
     public static let libraries: [Self] = [.atom, .standard, .composition, .extensions, .preInstitute]
 
     public static let downstream: [Self] = [.product, .instance, .host, .film, .statuteComposition]
+
+    public static let integrated: [Self] = libraries + [.control]
 }
 
 extension Census.Repository.Class: CustomStringConvertible {
