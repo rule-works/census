@@ -1,7 +1,7 @@
 extension Census.Rule {
     // UNFROZEN: An action for each rule; gains a case for each new rule.
     public enum Action: String, CaseIterable, Hashable, Sendable {
-        case uncycle = "break the cycle: a package cycle is allowed only for glue behind a trait"
+        case uncycle = "break the cycle: no package may depend on itself, through any target, under any trait"
         case nest = "nest the type under a path the package owns, or use the owner's"
         case fold = "fold the package into its parent"
         case absorb = "fold the glue into one of the packages it joins, behind a trait named for the other"

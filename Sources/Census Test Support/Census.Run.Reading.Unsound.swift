@@ -11,9 +11,21 @@
     extension Census.Run.Reading.Unsound {
         public static var findings: [Census.Finding] {
             let findings: [Census.Finding] = [
-                .init(rule: .packageCycle, package: Census.Laws.package("alpha"), detail: Census.Laws.package("alpha-beta").underlying),
-                .init(rule: .packageCycle, package: Census.Laws.package("alpha-beta"), detail: Census.Laws.package("alpha").underlying),
-                .init(rule: .packageCycle, package: Census.Laws.package("gamma"), detail: Census.Laws.package("alpha").underlying),
+                .init(
+                    rule: .packageCycle,
+                    package: Census.Laws.package("alpha"),
+                    detail: Census.Laws.cycle("alpha", ("alpha-beta", ("Alpha", "alpha-beta", nil)), ("alpha", ("Beta", "alpha", nil)))
+                ),
+                .init(
+                    rule: .packageCycle,
+                    package: Census.Laws.package("alpha"),
+                    detail: Census.Laws.cycle(
+                        "alpha",
+                        ("alpha-beta", ("Alpha", "alpha-beta", nil)),
+                        ("gamma", ("Beta", "gamma", nil)),
+                        ("alpha", ("Gamma", "alpha", nil))
+                    )
+                ),
                 .init(rule: .duplicatePath, package: Census.Laws.package("gamma"), detail: "Alpha.Beta"),
                 .init(rule: .kindPackage, package: Census.Laws.package("alpha-delta"), detail: Census.Laws.package("alpha").underlying),
                 .init(rule: .gluePackage, package: Census.Laws.package("alpha-gamma"), detail: "alphagamma"),

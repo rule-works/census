@@ -24,6 +24,17 @@ import Time
         Census.Check.Kind.allCases.map { check($0, .green) }
     }
 
+    @Test func `a repository on a package cycle is not ready, and names the cycle`() {
+        let cycle = Census.Finding(
+            rule: .packageCycle,
+            package: "invented/zeta",
+            detail: "invented/zeta → invented/alpha (target Zeta, product Alpha, no trait) → invented/zeta (target Alpha Tests, product Zeta, no trait)"
+        )
+        let readiness = Census.Readiness(repository: "invented/alpha", head: Self.head, checks: Self.green, lint: Self.clean, cycles: [cycle])
+        #expect(readiness.missing == ["package cycle: \(cycle.detail)"])
+        #expect(Census.Readiness(repository: "invented/beta", head: Self.head, checks: Self.green, lint: Self.clean, cycles: [cycle]).missing == [])
+    }
+
     @Test func `a repository whose every gate holds at its head is ready`() {
         var checks = Self.green.filter { $0.kind != .windows && $0.kind != .allocations }
         checks += [Self.check(.windows, .offplatform), Self.check(.allocations, .empty)]

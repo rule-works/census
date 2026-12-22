@@ -54,7 +54,8 @@
                     local, global storage, the clock, randomness, the environment, files, the network, other \
                     processes), and for one repository each function where such a dependency comes in, with its lines. \
                     census_ready says whether each repository is ready for its tag at the head the \
-                    census read last, and names what is missing: lint findings, red once the repository was at zero, a check that does not pass, validate not green; it lists the \
+                    census read last, and names what is missing: lint findings, red once the repository was at zero, a check that does not pass, validate not green, a \
+                    package cycle it is on; it lists the \
                     repository's exceptions with their issues. A check passes when it is green, empty or offplatform, \
                     or excepted while an exception whose issue is open excepts it; an excepted check with no such \
                     exception is missing as an exception without an open issue. census_results is every result kept \

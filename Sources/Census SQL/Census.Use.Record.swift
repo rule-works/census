@@ -12,6 +12,7 @@
             public let within: String
             public let traits: String
             public let tested: Int
+            public let product: String
         }
     }
 
@@ -26,7 +27,8 @@
                 target: .init(record.target),
                 within: record.within,
                 traits: record.traits.split(whereSeparator: { "[]\",".contains($0) }).map(String.init),
-                tested: record.tested != 0
+                tested: record.tested != 0,
+                product: record.product
             )
         }
     }

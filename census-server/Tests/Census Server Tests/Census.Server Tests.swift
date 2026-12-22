@@ -106,10 +106,9 @@ import Time
             #expect(Set(worklist.items) == Set(findings.map(Census.Worklist.Item.init)))
             #expect(worklist.items.count == findings.count)
             #expect(
-                worklist.items.prefix(5).map { Census.Server.CLI.Worklist.line($0).serialize() } == [
-                    #"{"rule":"package cycle","package":"stack/alpha","action":"break the cycle: a package cycle is allowed only for glue behind a trait","detail":"stack/alpha-beta"}"#,
-                    #"{"rule":"package cycle","package":"stack/alpha-beta","action":"break the cycle: a package cycle is allowed only for glue behind a trait","detail":"stack/alpha"}"#,
-                    #"{"rule":"package cycle","package":"stack/gamma","action":"break the cycle: a package cycle is allowed only for glue behind a trait","detail":"stack/alpha"}"#,
+                worklist.items.prefix(4).map { Census.Server.CLI.Worklist.line($0).serialize() } == [
+                    #"{"rule":"package cycle","package":"stack/alpha","action":"break the cycle: no package may depend on itself, through any target, under any trait","detail":"stack/alpha → stack/alpha-beta (target Alpha, product alpha-beta, no trait) → stack/alpha (target Beta, product alpha, no trait)"}"#,
+                    #"{"rule":"package cycle","package":"stack/alpha","action":"break the cycle: no package may depend on itself, through any target, under any trait","detail":"stack/alpha → stack/alpha-beta (target Alpha, product alpha-beta, no trait) → stack/gamma (target Beta, product gamma, no trait) → stack/alpha (target Gamma, product alpha, no trait)"}"#,
                     #"{"rule":"duplicate path","package":"stack/gamma","action":"nest the type under a path the package owns, or use the owner's","detail":"Alpha.Beta"}"#,
                     #"{"rule":"class placement","package":"stack/gamma","action":"state the class it can have: it needs nothing beyond that class","detail":"atom"}"#,
                 ]
@@ -117,8 +116,8 @@ import Time
             #expect(kinds.map { Census.Server.CLI.Kinds.line($0).serialize() }.last == #"{"package":"stack/alpha-delta","parent":"stack/alpha","standing":"fold","round":1}"#)
             #expect(kinds.map { Census.Server.CLI.Kinds.line($0).serialize() }.first == #"{"package":"stack/alpha-beta","parent":"stack/alpha","standing":"cycle"}"#)
             let summary = Census.Server.CLI.Worklist.summary(of: worklist, findings: findings, kinds: kinds)
-            #expect(summary.first == "package cycle: 3 findings, 3 packages, 2 details")
-            #expect(summary.suffix(2) == ["kinds: 2 packages: 1 fold, 1 cycle, 0 class", "8 items in 6 packages"])
+            #expect(summary.first == "package cycle: 2 findings, 1 packages, 2 details")
+            #expect(summary.suffix(2) == ["kinds: 2 packages: 1 fold, 1 cycle, 0 class", "7 items in 5 packages"])
             #expect(Census.Server.CLI.Worklist.summary(of: .init([]), findings: [], kinds: []) == ["0 items in 0 packages"])
         }
     }

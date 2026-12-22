@@ -18,4 +18,11 @@ extension Census {
     }
 }
 
+extension Census.Finding {
+    public var cycle: [Census.Package.ID] {
+        guard rule == .packageCycle else { return [] }
+        return detail.split(separator: " → ").dropLast().map { step in Census.Package.ID(String(step.prefix { $0 != " " })) }
+    }
+}
+
 extension Census.Finding: JSON.Coded {}

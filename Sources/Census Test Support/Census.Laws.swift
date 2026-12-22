@@ -893,6 +893,18 @@
 
         public static func identity(_ words: String) -> String { words }
 
+        public static func cycle(
+            _ start: String,
+            _ steps: (words: String, via: (target: String, product: String, trait: String?))...
+        ) -> String {
+            var detail = package(start).underlying
+            for step in steps {
+                let gate = step.via.trait.map { "trait \($0)" } ?? "no trait"
+                detail += " → \(package(step.words).underlying) (target \(step.via.target), product \(step.via.product), \(gate))"
+            }
+            return detail
+        }
+
         public static func library(
             _ class: Census.Repository.Class,
             _ words: String,
