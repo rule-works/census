@@ -1,7 +1,9 @@
 #if Refresh
     public import Census
+    import Dependency
     import HTTP
     import HTTP_Router
+    import HTTP_Router_Dependency
     public import IETF_RFC_9110
     public import Optic_Case_Macro
 
@@ -26,16 +28,18 @@
         }
 
         init?(target: HTTP.Target) {
+            @Dependency(Self.self) var router
             do throws(HTTP.Router.Error) {
-                self = try HTTP.route(Self.self, HTTP.Router.Request(method: .post, target: target))
+                self = try router.call(for: HTTP.Router.Request(method: .post, target: target))
             } catch {
                 return nil
             }
         }
 
         public var target: IETF.RFC.`9110`.Target? {
+            @Dependency(Self.self) var router
             do throws(HTTP.Router.Error) {
-                return try HTTP.target(Self.self, for: self)
+                return try router.target(for: self)
             } catch {
                 return nil
             }
