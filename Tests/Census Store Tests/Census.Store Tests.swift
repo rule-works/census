@@ -108,6 +108,19 @@
             #expect(try await Census.Laws.growth(on: database) == [])
         }
 
+        @Test func `a red check with several failing tests reads back each issue line in full`() async throws {
+            let store = Census.Store(try SQLite.Database())
+            try await store.install()
+            let issues = (1...3).map { "✘ Test `case \($0)`() recorded an issue at Parser Tests.swift:\($0):9: " + Swift.String(repeating: "x", count: 700) }
+            let detail = "failed (3): `case 1`(), `case 2`(), `case 3`()\nissues:\n" + issues.joined(separator: "\n")
+            let at = Time.Instant(secondsSinceUnixEpoch: 100)
+            let run = "https://invented.example/runs/100"
+            let result = Census.Result(repository: "stack/alpha", head: .invented(1), kind: .linux, state: .red, detail: detail, run: run, at: at)
+            _ = try await store.record(Census.Sweep(kind: .linux, run: run, at: at, results: [result], lint: []))
+            let checks = try await store.checks(repository: "stack/alpha")
+            #expect(checks.map(\.detail) == [detail])
+        }
+
         @Test func `a head is a candidate from the verdicts of an older head, and a check is asked of a head once`() async throws {
             let store = Census.Store(try SQLite.Database())
             try await store.install()

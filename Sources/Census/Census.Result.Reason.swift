@@ -28,11 +28,13 @@ extension Census.Result.Reason {
             self = .dependency
 
         case .red:
+            let heads = detail.split(separator: "\n")
+            let trapped = heads.contains { $0.hasPrefix("trapped") }
             self =
                 if says("did not end within", "reached its time limit") {
                     .timeout
-                } else if says("a test fails") {
-                    says("Fatal error", "exited with signal", "crashed", "Precondition failed", "Assertion failed", "signal ")
+                } else if trapped || says("a test fails") || heads.contains(where: { $0.hasPrefix("failed (") }) {
+                    trapped || says("Fatal error", "exited with signal", "crashed", "Precondition failed", "Assertion failed", "signal ")
                         ? .crash : .test
                 } else {
                     .compile
