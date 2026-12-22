@@ -5,6 +5,7 @@
     import GitHub
     import ISO_9075_Call_Level_Interface
     import SQLite
+    import SQLite_SQL
     import Synchronization
     import Testing
     import Time
