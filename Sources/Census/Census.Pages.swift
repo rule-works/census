@@ -25,7 +25,7 @@ extension Census {
                 run: Census.Run.ID?,
                 repository: Census.Repository.ID?
             ) async throws(Census.Absence) -> Census.Worklist
-            func findings(run: Census.Run.ID?, rule: Census.Rule?) async throws(Census.Absence) -> [Census.Finding]
+            func findings(run: Census.Run.ID?, rule: Census.Rule?) async throws(Census.Absence) -> Census.Findings
             func runs() async throws(Census.Absence) -> [Census.Run]
             func checks(
                 repository: Census.Repository.ID?,

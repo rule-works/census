@@ -81,6 +81,13 @@ extension Census.Server.Session {
         try await Self.findings(of: rules, in: run, on: database)
     }
 
+    public func reading(
+        of rules: [Census.Rule] = Census.Rule.allCases,
+        in run: Census.Run.ID? = nil
+    ) async throws(Census.Server.Error) -> [Census.Rule.Reading] {
+        try await Self.reading(of: rules, in: run, on: database)
+    }
+
     public func shapes(in run: Census.Run.ID? = nil) async throws(Census.Server.Error) -> Census.Shape.Rows {
         try await Self.shapes(in: run, on: database)
     }
@@ -147,6 +154,18 @@ extension Census.Server.Session {
     ) async throws(Census.Server.Error) -> [Census.Finding] {
         do throws(ISO.`9075`.Error) {
             return try await Census.Rules(database).findings(of: rules, in: run)
+        } catch {
+            throw .database("\(error)")
+        }
+    }
+
+    static func reading<Database: ISO.`9075`.Database>(
+        of rules: [Census.Rule],
+        in run: Census.Run.ID?,
+        on database: Database
+    ) async throws(Census.Server.Error) -> [Census.Rule.Reading] {
+        do throws(ISO.`9075`.Error) {
+            return try await Census.Rules(database).reading(of: rules, in: run)
         } catch {
             throw .database("\(error)")
         }
