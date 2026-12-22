@@ -26,7 +26,8 @@ extension Census.Server.CLI.Findings {
             discussion: """
                 One line per finding goes to standard output, rule by rule: rule, package, and detail, which is the \
                 dependency, the type path, the target or the concept that breaks the rule. One line per rule goes to \
-                standard error: how many findings, in how many packages, naming how many details. The rules are: \
+                standard error: how many findings, in how many packages, naming how many details; then one line per rule \
+                says how many packages it read and how many it could not. The rules are: \
                 \(Census.Rule.allCases.map(\.rawValue).joined(separator: ", ")). Nothing is stored: a finding is \
                 an answer to a rule's query over the run. A run with no finding prints nothing and exits 0.
                 """
@@ -75,8 +76,10 @@ extension Census.Server.CLI.Findings {
             let asked = rules.isEmpty ? Census.Rule.allCases : rules
             let session = try await Census.Server.CLI.session(database)
             let findings: [Census.Finding]
+            let read: [Census.Rule.Reading]
             do throws(Census.Server.Error) {
                 findings = try await session.findings(of: asked, in: run == 0 ? nil : Census.Run.ID(run))
+                read = try await session.reading(of: asked, in: run == 0 ? nil : Census.Run.ID(run))
             } catch {
                 await session.close()
                 throw error
@@ -84,6 +87,7 @@ extension Census.Server.CLI.Findings {
             await session.close()
             for finding in findings { print(finding.json.serialize()) }
             for rule in asked { Census.Server.CLI.say("\(Census.Finding.Count(of: rule, in: findings))") }
+            for reading in read { Census.Server.CLI.say("\(reading)") }
         } catch {
             throw Census.Server.CLI.failure(error)
         }

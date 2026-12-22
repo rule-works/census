@@ -234,6 +234,8 @@ extension Census {
         public let coverageOfTitle: @Sendable (Swift.String) -> Swift.String
         public let daysOfTitle: @Sendable (Swift.String) -> Swift.String
         public let findingsOfTitle: @Sendable (Swift.String) -> Swift.String
+        public let ruleNotRead: @Sendable (Swift.String) -> Swift.String
+        public let rulePartlyRead: @Sendable (Swift.String, Swift.String, Swift.String) -> Swift.String
         public let harnessOfTitle: @Sendable (Swift.String) -> Swift.String
         public let interfaceOfTitle: @Sendable (Swift.String) -> Swift.String
         public let declarationsHoldingTitle: @Sendable (Swift.String) -> Swift.String
@@ -491,6 +493,8 @@ extension Census {
             coverageOfTitle: @escaping @Sendable (Swift.String) -> Swift.String,
             daysOfTitle: @escaping @Sendable (Swift.String) -> Swift.String,
             findingsOfTitle: @escaping @Sendable (Swift.String) -> Swift.String,
+            ruleNotRead: @escaping @Sendable (Swift.String) -> Swift.String,
+            rulePartlyRead: @escaping @Sendable (Swift.String, Swift.String, Swift.String) -> Swift.String,
             harnessOfTitle: @escaping @Sendable (Swift.String) -> Swift.String,
             interfaceOfTitle: @escaping @Sendable (Swift.String) -> Swift.String,
             declarationsHoldingTitle: @escaping @Sendable (Swift.String) -> Swift.String,
@@ -737,6 +741,8 @@ extension Census {
             self.coverageOfTitle = coverageOfTitle
             self.daysOfTitle = daysOfTitle
             self.findingsOfTitle = findingsOfTitle
+            self.ruleNotRead = ruleNotRead
+            self.rulePartlyRead = rulePartlyRead
             self.harnessOfTitle = harnessOfTitle
             self.interfaceOfTitle = interfaceOfTitle
             self.declarationsHoldingTitle = declarationsHoldingTitle

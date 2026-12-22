@@ -70,6 +70,16 @@
             _ = try await store.place(.init(owners: [Census.Laws.organization], placements: placed, at: unsound.at, complete: true))
             _ = try await store.derive()
             expect("each rule finds what breaks it, in the latest run", try await rules.findings(), Census.Run.Reading.Unsound.findings)
+            let readings = try await rules.reading(of: [.duplicatePath, .staleFork])
+            expect("a rule says it read the packages it judged", readings.first?.isRead, true)
+            expect(
+                "a manifest that does not evaluate is not read, and a fixture is no package",
+                readings.first?.unread,
+                [.init(reason: "its manifest does not evaluate", packages: 1)]
+            )
+            expect("a rule with no input reads nothing", readings.last, .init(rule: .staleFork, read: 0))
+            let without = try await rules.reading(of: [.duplicatePath], hiding: [Census.Laws.slug("gamma").description.lowercased()])
+            expect("a hidden repository is not counted", without.first?.unread, [])
             for rule in Census.Rule.allCases {
                 expect(
                     "a rule finds only its own findings: \(rule.rawValue)",
