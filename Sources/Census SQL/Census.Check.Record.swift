@@ -23,10 +23,9 @@
 
     extension Census.Check.Record {
         public static func latest(_ asked: Census.Pages.Checks.Input) -> SQL::SQL.SelectOf<Self> {
-            let compared = #matching(asked, Census.Check.Record.self, \.repository, \.kind, \.state, except: \.state)
-            let shown = #matching(asked, Census.Check.Record.self, \.repository, \.kind, \.state, except: \.repository, \.kind)
-            let newest = compared.newest(per: { ($0.repository, $0.kind) }, by: { ($0.at, $0.head) })
-            return newest + shown
+            let parts = #matching(asked, Census.Check.Record.self, \.repository, \.kind, \.state, then: \.state)
+            let newest = parts.first.newest(per: { ($0.repository, $0.kind) }, by: { ($0.at, $0.head) })
+            return newest + parts.then
         }
     }
 
