@@ -33,16 +33,20 @@
             }
             var platforms: [Census.Package.ID: [Swift.String]] = [:]
             var embeddedTargets: [Census.Package.ID: Swift.String] = [:]
-            for node in graph.nodes {
-                guard let placement = placementsByRepository[node.package.underlying.lowercased()] else { continue }
+            let unclassed = try Census.Graph.unclassed(of: run).fetch.all(connection).map {
+                Census.Catalogue.Unclassed(revision: .init($0.revision), package: .init($0.package))
+            }
+            let edges = unclassed.isEmpty ? graph.edges : try Census.Graph.catalogued(of: run).fetch.all(connection).map(Census.Edge.init)
+            for node in graph.nodes.map(\.package) + unclassed.map(\.package) {
+                guard let placement = placementsByRepository[node.underlying.lowercased()] else { continue }
                 if let description = placement.description {
-                    descriptions[node.package] = description
+                    descriptions[node] = description
                 }
                 if let stated = placement.platforms {
-                    platforms[node.package] = stated.split(separator: ",").map(Swift.String.init)
+                    platforms[node] = stated.split(separator: ",").map(Swift.String.init)
                 }
                 if let target = placement.embeddedTarget {
-                    embeddedTargets[node.package] = target
+                    embeddedTargets[node] = target
                 }
             }
             return Census.Catalogue(
@@ -50,7 +54,9 @@
                 products: products,
                 descriptions: descriptions,
                 platforms: platforms,
-                embeddedTargets: embeddedTargets
+                embeddedTargets: embeddedTargets,
+                unclassed: unclassed,
+                edges: edges
             )
         }
     }

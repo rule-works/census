@@ -175,6 +175,7 @@
                 references: facts.references,
                 bodies: facts.bodies,
                 parts: facts.parts,
+                mentions: facts.mentions,
                 failures: facts.failures
             )
         }

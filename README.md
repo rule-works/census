@@ -442,7 +442,7 @@ database the caller opened.
 
 ## What is stored
 
-Schema version 52 adds, per revision, everything the reader sees of the revision's code, so that a question about
+Schema version 53 adds, per revision, everything the reader sees of the revision's code, so that a question about
 code no other package can reach is answered from the store: `writtenDeclarations` (every declaration, at every access
 level), `members`, `extensions`, `memberUses`, `memberCalls`, `typeReferences` and `resolvedReferences`. Each
 declaration, member and extension holds its first and last line. A use, call or reference that occurs more than once
@@ -478,7 +478,7 @@ whether its repository's name claims its path; `exposed` on a target, whether a 
 `isFixture` on a package and on a failure. A target, a product, a trait and a dependency are unique by revision,
 package and name (identity).
 
-`Census.Revision.Facts.version` is the reader version, 20 since a declaration and a member carry their last line. A clean revision is one repository at one head read by one
+`Census.Revision.Facts.version` is the reader version, 21 since a declaration and a member carry their last line. A clean revision is one repository at one head read by one
 version, so bump it in the commit that changes a fact, how one is read, or a column derived at ingest: the next run
 reads every repository again, and earlier runs keep the revisions they read.
 Unresolved references are a run's and are not stored (the written references they come from are); a reading carries

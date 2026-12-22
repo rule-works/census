@@ -312,6 +312,18 @@
                     .init(package: package, target: target, declaration: declaration, kind: kind, digest: .init($0))
                 }
             }
+            for row in tables.rows(.mentions) {
+                let (package, index) = try home(row)
+                revisions[index].mentions.append(
+                    .init(
+                        package: package,
+                        target: .init(try row.string("target")),
+                        file: try row.path("file"),
+                        name: try row.string("name"),
+                        lines: try row.names("lines").compactMap { Swift.UInt($0) }.map { Text.Line.Number($0) }
+                    )
+                )
+            }
             for row in tables.rows(.failures) {
                 let package = try row.string("package")
                 guard let index = Self.enclosing(package, in: repositories) else {

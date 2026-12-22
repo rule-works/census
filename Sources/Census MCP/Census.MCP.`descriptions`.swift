@@ -22,7 +22,7 @@
                     ("stated", "One class; every class when not given. One of: \(Census.Repository.Class.libraries.map(\.description).joined(separator: ", "))."),
                     ("name", "Text a library's name holds; every library when not given."),
                 ],
-                "The fleet's libraries, by class: each with its class, its depth (0 when it depends on no package of the fleet, otherwise one more than its deepest dependency), the products it vends, the libraries it takes and those that take it. heights gives the same number for every other repository, and for each nested package of a product, an instance or a host apart."
+                "The fleet's libraries, by class, those that state none (class null) last: each with its class, its depth (0 when it depends on no package of the fleet, otherwise one more than its deepest dependency), the products it vends, the libraries it takes and those that take it. heights gives the same number for every other repository, and for each nested package of a product, an instance or a host apart."
             ),
             describe(
                 Census.Pages.Entry.self,
@@ -80,6 +80,16 @@
                 Census.Pages.Loosenings.self,
                 [repository],
                 "The test expectations that commits removed or loosened, as the sweeps found them, newest first and at most 100: each with its repository, commit, file, line and kind (expectation, test, suite, disabled, known issue, tolerance, reference), the test, and whether the commit's message names the test or its file."
+            ),
+            describe(
+                Census.Pages.Mentions.self,
+                [
+                    ("module", "The module that declares the name, such as Thread."),
+                    ("name", "The name asked, such as checkIsolated or Executor: one identifier, without labels or qualifiers."),
+                    ("limit", "At most this many files; 200 when not given, 1000 at most."),
+                    ("after", "How many files to pass over first, as left counted them; none when not given."),
+                ],
+                "Every file of the fleet that writes a name of a module, from the sweep's own reading of every repository: repository, package, target, file and lines, by repository and file. Ask before a public name is renamed or removed. It reads the repositories that declare the module's target and every repository that depends on one of them, directly or not. It matches the name as written, not what it resolves to: a namesake of another module is listed too, so read the lines. A lowercase name written bare in a file that also binds that name (a parameter or a variable) is left out. declaring names the repositories with the target; unread names the repositories not yet read for their names, whose uses are unknown; left counts the files not listed."
             ),
             describe(
                 Census.Pages.Sites.self,

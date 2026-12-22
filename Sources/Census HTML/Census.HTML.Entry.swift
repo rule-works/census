@@ -66,7 +66,8 @@
         init(summary page: Census.HTML.Entry) {
             let computed =
                 page.entry.computed.flatMap { $0 == page.entry.class ? nil : " (computed from what it takes: \($0))" } ?? ""
-            self = "A Swift package of class \(page.entry.class)\(computed), at depth \(Swift.Int(clamping: page.entry.depth))."
+            let stated = page.entry.class.map { "class \($0)" } ?? "no stated class"
+            self = "A Swift package of \(stated)\(computed), at depth \(Swift.Int(clamping: page.entry.depth))."
         }
 
         init(source page: Census.HTML.Entry) {

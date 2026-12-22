@@ -430,6 +430,15 @@
                     ("digests", joined(digests)),
                 ])
             }
+            rows[.mentions] = byTarget(revisions.flatMap(\.mentions)) { ($0.package, $0.target) }.map { mention in
+                JSON([
+                    ("package", .text(mention.package.underlying)),
+                    ("target", .text(mention.target.underlying)),
+                    ("file", .text(mention.file.string)),
+                    ("name", .text(mention.name)),
+                    ("lines", joined(mention.lines.map { Swift.String($0.underlying) })),
+                ])
+            }
             rows[.unresolvedReferences] = counted(
                 reading.unresolved.map { unresolved in
                     (

@@ -155,6 +155,16 @@
             try await Self.read(self, Census.Query.Sites(repository: repository, tool: tool, rule: rule, limit: limit, after: after))
         }
 
+        public func mentions(
+            module: Swift.String,
+            name: Swift.String,
+            hiding hidden: [Census.Repository.ID] = [],
+            limit: Cardinal = Census.Mention.Report.bound,
+            after: Cardinal = 0
+        ) async throws(ISO.`9075`.Error) -> Census.Mention.Report {
+            try await Self.read(self, Census.Query.Mentions(module: module, name: name, hiding: hidden, limit: limit, after: after))
+        }
+
         public func record(_ sweep: Census.Sweep) async throws(ISO.`9075`.Error) -> Census.Sweep.Recorded {
             try await Self.record(self, Census.Query.Sweeping(sweep, sweeps: Kept.sweeps, summaries: Kept.summaries))
         }

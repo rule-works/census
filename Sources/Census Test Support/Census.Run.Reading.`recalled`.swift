@@ -42,6 +42,7 @@
             ]
             facts.imports = [.init(package: package, target: "Recalled", module: "Path", access: .public, isExported: true, attributes: ["_exported"], files: 1)]
             facts.locks = [.init(package: package, target: "Recalled", owner: ["Recalled"], name: "held", type: "Mutex<Int>", reason: "a reason", file: file, line: 3)]
+            facts.mentions = [.init(package: package, target: "Recalled", file: file, name: "Int", lines: [5, 9])]
             facts.failures = [.init(package: package, reason: "an invented failure")]
             facts.declarations = [
                 .init(package: package, target: "Recalled", path: ["Recalled"], stored: 1, inherits: ["Sendable"], file: file, line: 1, lastLine: 20),

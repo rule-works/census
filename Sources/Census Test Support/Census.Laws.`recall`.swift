@@ -31,6 +31,7 @@
             expect("every trait is read back", listed(held.traits), listed(read.traits))
             expect("every target dependency is read back", listed(held.requirements), listed(read.requirements))
             expect("every import is read back", listed(held.imports), listed(read.imports))
+            expect("every mention is read back", listed(held.mentions), listed(read.mentions))
             expect("every lock is read back", listed(held.locks), listed(read.locks))
             expect("every failure is read back", listed(held.failures), listed(read.failures))
             expect("every declaration is read back, at every access level", listed(held.declarations), listed(read.declarations))

@@ -15,6 +15,12 @@
             let depths: Table
             let exceptions: Table
 
+            static func unclassed(of catalogue: Census.Catalogue, _ words: Census.Words) -> [Row] {
+                let count = catalogue.entries.count { $0.class == nil }
+                guard count > 0 else { return [] }
+                return [Row(cells: [words.unclassed, Swift.String(count)], link: (0, Census.Pages.address(catalogue: nil)))]
+            }
+
             public init(_ status: Census.Status, catalogue: Census.Catalogue = .init([]), words: Census.Words = .english) {
                 self.words = words
                 self.status = status
@@ -24,7 +30,7 @@
                         let count = catalogue.entries.count { $0.class == place.class }
                         guard count > 0 else { return nil }
                         return Row(cells: [place.title, Swift.String(count)], link: (0, Census.Pages.address(catalogue: place.class)))
-                    },
+                    } + Self.unclassed(of: catalogue, words),
                     numbers: [1]
                 )
                 depths = Table(

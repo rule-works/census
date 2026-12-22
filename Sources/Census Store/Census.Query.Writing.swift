@@ -60,6 +60,7 @@
             var parted: [Census.Parts.Record] = []
             var copies: [Census.Copy.Record] = []
             var passages: [Census.Passage.Record] = []
+            var mentions: [Census.Mention.Record] = []
             var tracked: [Census.Query.Tracking.Revision] = []
             var written: [Census.Declaration.Written] = []
             var membered: [Census.Member.Record] = []
@@ -138,6 +139,7 @@
                 parted += facts.parts.map { .init($0, revision: revision) }
                 copies += [Census.Copy](copied: facts).map { .init($0, revision: revision) }
                 passages += facts.passages.map { .init($0, revision: revision) }
+                mentions += facts.mentions.map { .init($0, revision: revision) }
                 failures += facts.failures.map { .init($0, revision: revision, repository: facts.revision.repository.id) }
                 written += facts.declarations.map { .init($0, revision: revision) }
                 membered += facts.members.map { .init($0, revision: revision) }
@@ -171,6 +173,7 @@
             try Census.Query.Storing(parted).run(connection)
             try Census.Query.Storing(copies).run(connection)
             try Census.Query.Storing(passages).run(connection)
+            try Census.Query.Storing(mentions).run(connection)
             try Census.Query.Storing(written).run(connection)
             try Census.Query.Storing(membered).run(connection)
             try Census.Query.Storing(extensions).run(connection)

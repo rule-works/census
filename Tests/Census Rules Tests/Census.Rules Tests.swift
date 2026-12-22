@@ -11,6 +11,7 @@
     import SQLite_SQL
     import Tagged
     import Testing
+    import Text
     import Time
     import Version
 
@@ -57,6 +58,85 @@
             #expect(derivedCatalogue == liveCatalogue)
             #expect(derivedWork.judged.findings == liveWork.judged.findings)
             #expect(derivedWork.heights == liveWork.heights)
+        }
+
+        static func threads() -> Census.Run.Reading {
+            var thread = Census.Revision.Facts.invented(
+                organization: "rule-codes",
+                name: "thread",
+                products: ["Thread"],
+                targets: ["Thread"],
+                types: ["Thread"]
+            )
+            var executor = Census.Revision.Facts.invented(
+                organization: "rule-codes",
+                name: "executor",
+                dependencies: [.init(owner: "rule-codes", name: "thread")],
+                products: ["Executor"],
+                targets: ["Executor"],
+                types: ["Executor"]
+            )
+            var other = Census.Revision.Facts.invented(
+                organization: "rule-codes",
+                name: "other",
+                class: .atom,
+                products: ["Other"],
+                targets: ["Other"],
+                types: ["Other"]
+            )
+            executor.requirements = executor.requirements.map {
+                .init(package: $0.package, target: $0.target, name: "Thread", provider: $0.provider)
+            }
+            func mention(_ facts: Census.Revision.Facts, _ target: Package::Package.Target.Name, _ lines: [Swift.UInt]) -> Census.Mention {
+                .init(
+                    package: facts.packages[0].id,
+                    target: target,
+                    file: try! Path(validating: "Sources/\(target.underlying)/Use.swift"),
+                    name: "checkIsolated",
+                    lines: lines.map { .init($0) }
+                )
+            }
+            thread.mentions = [mention(thread, "Thread", [4])]
+            executor.mentions = [mention(executor, "Executor", [3, 9])]
+            other.mentions = [mention(other, "Other", [1])]
+            return .init(name: "threads", at: .init(secondsSinceUnixEpoch: 1_000), revisions: [thread, executor, other])
+        }
+
+        @Test func `a library that states no class is in the catalogue with its takers`() async throws {
+            let database = try SQLite.Database()
+            let store = Census.Store(database)
+            try await store.install()
+            let ingestion = try await store.ingest(Self.threads())
+            let rules = Census.Rules(database)
+            let entry = try #require(try await rules.entry(of: "rule-codes/thread", in: ingestion.run))
+            #expect(entry.class == nil)
+            #expect(entry.taken == ["rule-codes/executor"])
+            let executor = try #require(try await rules.entry(of: "rule-codes/executor", in: ingestion.run))
+            #expect(executor.takes == ["rule-codes/thread"])
+            #expect(executor.depth == 1)
+            #expect(
+                try await rules.catalogue(in: ingestion.run).entries.map(\.repository) == [
+                    "rule-codes/other", "rule-codes/executor", "rule-codes/thread",
+                ]
+            )
+        }
+
+        @Test func `the uses of a name are the files of the packages that can see its module`() async throws {
+            let database = try SQLite.Database()
+            let store = Census.Store(database)
+            try await store.install()
+            _ = try await store.ingest(Self.threads())
+            let report = try await store.mentions(module: "Thread", name: "checkIsolated")
+            #expect(report.declaring == ["rule-codes/thread"])
+            #expect(report.uses.map(\.repository) == ["rule-codes/executor", "rule-codes/thread"])
+            #expect(report.uses.map(\.lines) == [[3, 9], [4]])
+            #expect(report.left == 0)
+            #expect(report.unread == [])
+            let first = try await store.mentions(module: "Thread", name: "checkIsolated", limit: 1)
+            #expect(first.uses.count == 1 && first.left == 1)
+            let hidden = try await store.mentions(module: "Thread", name: "checkIsolated", hiding: ["rule-codes/executor"])
+            #expect(hidden.uses.map(\.repository) == ["rule-codes/thread"])
+            #expect(try await store.mentions(module: "Absent", name: "checkIsolated").declaring == [])
         }
 
         @Test func `types of different repositories with one shape are grouped`() async throws {

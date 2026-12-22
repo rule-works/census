@@ -314,6 +314,13 @@ TABLE "members"
   "file" TEXT NOT NULL
   "line" INT NOT NULL
   "lastLine" INT NOT NULL
+TABLE "mentions"
+  "revision" INT NOT NULL
+  "package" TEXT NOT NULL
+  "target" TEXT NOT NULL
+  "file" TEXT NOT NULL
+  "name" TEXT NOT NULL
+  "lines" TEXT NOT NULL
 TABLE "packageDependencies"
   "revision" INT NOT NULL
   "package" TEXT NOT NULL

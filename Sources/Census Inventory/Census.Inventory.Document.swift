@@ -81,7 +81,7 @@
             for facts in reading.revisions {
                 let weight =
                     facts.declarations.count + facts.members.count + facts.extensions.count + facts.uses.count + facts.calls.count
-                    + facts.references.count + facts.packages.reduce(0) { $0 + (resolved[$1.id]?.count ?? 0) }
+                    + facts.references.count + facts.mentions.count + facts.packages.reduce(0) { $0 + (resolved[$1.id]?.count ?? 0) }
                 if let last = parts.last, last.count < size, held + weight <= Swift.Int(clamping: limit) {
                     parts[parts.count - 1].append(facts)
                     held += weight

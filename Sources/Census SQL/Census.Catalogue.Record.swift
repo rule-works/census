@@ -24,7 +24,7 @@
             public init(_ entry: Census.Catalogue.Entry, run: Census.Run.ID) {
                 self.run = run.underlying
                 self.repository = entry.repository.underlying
-                self.class = entry.class.rawValue
+                self.class = entry.class?.rawValue ?? ""
                 self.computed = entry.computed?.rawValue
                 self.depth = Int(clamping: entry.depth)
                 self.description = entry.description
@@ -39,7 +39,8 @@
 
     extension Census.Catalogue.Entry {
         public init?(_ record: Census.Catalogue.Record) {
-            guard let stated = Census.Repository.Class(rawValue: record.class) else { return nil }
+            let stated = Census.Repository.Class(rawValue: record.class)
+            guard stated != nil || record.class.isEmpty else { return nil }
             func list(_ text: Swift.String) -> [Swift.String] {
                 do throws(JSON.Error) {
                     let parsed = try JSON.parse(text)

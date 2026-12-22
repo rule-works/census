@@ -91,6 +91,7 @@
             ]
             """,
             .failures: #"[{"package":"invented/swift-alpha/Examples/Broken","reason":"invented"}]"#,
+            .mentions: #"[{"package":"invented/swift-alpha","target":"Alpha","file":"Sources/Alpha/Alpha.swift","name":"beta","lines":"3,9"}]"#,
             .types: """
             [
             {"id":1,"package":"invented/swift-alpha","target":"Alpha","path":"Alpha","name":"Alpha","kind":"enum","access":"public","generic_parameters":"","associated_types":"","cases":2,"stored_properties":0,"inherits":"Sendable","aliased":"","in_extension":false,"frozen":false,"stays_unfrozen":false,"where_clause":"","module_selector":"","condition":"","file":"Sources/Alpha/Alpha.swift","line":3,"last_line":3},
@@ -161,6 +162,11 @@
                 reading.revisions[0].bodies == [
                     .init(package: "invented/swift-alpha", target: "Alpha", owner: "Alpha", member: "beta(_:)", highest: "invented/swift-alpha-beta"),
                     .init(package: "invented/swift-alpha", target: "Alpha", owner: [], member: "gamma()"),
+                ]
+            )
+            #expect(
+                reading.revisions[0].mentions == [
+                    .init(package: "invented/swift-alpha", target: "Alpha", file: try Path(validating: "Sources/Alpha/Alpha.swift"), name: "beta", lines: [3, 9])
                 ]
             )
             #expect(

@@ -32,6 +32,37 @@
             )
         }
 
+        public static func unclassed(of run: Census.Run.ID) -> Census.Node.Statement {
+            SQL.Expression(
+                Census.Revision.Record
+                    .join(Census.Run.Member.all) { r, m in m.revision.eq(r.id) && m.run.eq(run.underlying) }
+                    .where { r, _ in
+                        let vends: some SQL::SQL.Query.Expression<Bool> = Census.Product.Record
+                            .where { o in o.revision.eq(r.id) && o.package.eq(r.repository) && o.kind.eq("library") }
+                            .exists()
+                        return r.class.is(nil) && vends
+                    }
+                    .select { r, _ in Census.Node.Record.Columns(revision: r.id, package: r.repository, class: "") }
+            )
+        }
+
+        public static func catalogued(of run: Census.Run.ID) -> Census.Edge.Statement {
+            let edges = Census.Rule.Takes
+                .where { e in !e.nested }
+                .group { e in (e.source, e.target) }
+                .select { e in
+                    let ungated: some SQL::SQL.Query.Expression<Int> = e.ungated.max() ?? 0
+                    return Census.Edge.Record.Columns(source: e.source, target: e.target, ungated: ungated)
+                }
+            return SQL.Expression(
+                SQL::SQL.With {
+                    Census.Rule.Takes.statement(in: run, unclassed: true)
+                } query: {
+                    edges
+                }
+            )
+        }
+
         public static func executions(of run: Census.Run.ID) -> Census.Edge.Statement {
             let edges = Census.Rule.Takes
                 .where { e in !e.nested }
