@@ -54,7 +54,7 @@
         static func links(_ repositories: [Census.Repository.ID]) -> [Census.HTML.Link] {
             repositories.map { repository in
                 Census.HTML.Link(
-                    address: Census.Pages.address(entry: repository),
+                    address: Census.Pages.Page.entry(repository).address,
                     label: repository.underlying.split(separator: "/").last.map(Swift.String.init)
                         ?? repository.underlying
                 )
@@ -134,13 +134,13 @@
                 " · "
                 HTML.a(href: .init(value: source + "#readme")) { words.readme }
                 " · "
-                HTML.a(href: .init(value: Census.Pages.address(interface: entry.repository))) { words.interface }
+                HTML.a(href: .init(value: Census.Pages.Page.interface(entry.repository).address)) { words.interface }
                 " · "
-                HTML.a(href: .init(value: Census.Pages.address(coverage: entry.repository))) { words.coverage }
+                HTML.a(href: .init(value: Census.Pages.Page.coverage(entry.repository).address)) { words.coverage }
                 " · "
-                HTML.a(href: .init(value: Census.Pages.address(conformances: entry.repository))) { words.conformances }
+                HTML.a(href: .init(value: Census.Pages.Page.conformances(entry.repository).address)) { words.conformances }
                 " · "
-                HTML.a(href: .init(value: Census.Pages.address(unused: entry.repository))) { words.unusedNames }
+                HTML.a(href: .init(value: Census.Pages.Page.unused(entry.repository).address)) { words.unusedNames }
                 " · "
                 HTML.a(href: .init(value: Census.Pages.address(worklist: entry.repository))) { words.workList }
             }

@@ -393,7 +393,7 @@
                 #expect(try await pages.checks(repository: nil, kind: nil, state: nil).allSatisfy { $0.repository != Self.other })
                 #expect(try await pages.lint(repository: nil, tool: nil).allSatisfy { $0.repository != Self.other })
                 #expect(await Self.get(Census.Pages.Page.checks(Self.other, nil, nil).copy, from: site)?.status == .notFound)
-                #expect(await Self.get(Census.Pages.address(lint: Self.other), from: site)?.status == .notFound)
+                #expect(await Self.get(Census.Pages.Page.lint(Self.other, nil).address, from: site)?.status == .notFound)
             }
 
             @Test func `a repository the latest run does not hold has no checks or lint counts on a page`() async throws {
@@ -411,14 +411,14 @@
 
             @Test func `the checks and the lint counts are pages`() async throws {
                 let (site, _) = try await Self.site()
-                let checks = await Self.get(Census.Pages.address(checks: nil), from: site)
+                let checks = await Self.get(Census.Pages.Page.checks(nil, nil, nil).address, from: site)
                 #expect(checks?.status == .ok)
                 #expect(Self.text(checks).contains(Self.other.underlying))
-                #expect(await Self.get(Census.Pages.address(lint: nil), from: site)?.status == .ok)
-                #expect(await Self.get(Census.Pages.address(rules: nil), from: site)?.status == .ok)
+                #expect(await Self.get(Census.Pages.Page.lint(nil, nil).address, from: site)?.status == .ok)
+                #expect(await Self.get(Census.Pages.Page.rules(nil, nil, nil).address, from: site)?.status == .ok)
                 #expect(await Self.get(Census.Pages.Page.sweeps(nil, nil, nil).copy, from: site)?.status == .ok)
-                #expect(await Self.get(Census.Pages.address(sweeps: nil, sweep: 999), from: site)?.status == .notFound)
-                #expect(await Self.get(Census.Pages.address(results: Self.other), from: site)?.status == .ok)
+                #expect(await Self.get(Census.Pages.Page.sweeps(nil, 999, nil).address, from: site)?.status == .notFound)
+                #expect(await Self.get(Census.Pages.Page.results(Self.other, nil, nil).address, from: site)?.status == .ok)
                 #expect(await Self.get(Census.Pages.Page.days(Self.other, nil).copy, from: site)?.status == .ok)
             }
 
@@ -452,21 +452,21 @@
                 let gatedSite = Census.Site(pages: gated)
                 let copy = await Self.get(Census.Pages.Page.counts(nil).copy, from: gatedSite)
                 #expect(Self.text(copy) == counts.json.serialize())
-                let page = await Self.get(Census.Pages.address(counts: Self.held), from: gatedSite)
+                let page = await Self.get(Census.Pages.Page.counts(Self.held).address, from: gatedSite)
                 #expect(page?.status == .ok)
                 #expect(Self.text(page).contains("generic"))
                 let ready = try await gated.ready(repository: nil)
                 #expect(!ready.isEmpty)
                 #expect(ready.allSatisfy { !$0.isReady })
                 #expect(Self.text(await Self.get(Census.Pages.Page.ready(nil).copy, from: gatedSite)) == ready.json.serialize())
-                #expect(await Self.get(Census.Pages.address(ready: Self.held), from: gatedSite)?.status == .ok)
-                #expect(await Self.get(Census.Pages.address(ready: Self.retired), from: gatedSite)?.status == .notFound)
+                #expect(await Self.get(Census.Pages.Page.ready(Self.held).address, from: gatedSite)?.status == .ok)
+                #expect(await Self.get(Census.Pages.Page.ready(Self.retired).address, from: gatedSite)?.status == .notFound)
                 #expect(
                     try await `Census.Site Tests`.tool("census_ready", [("repository", .string(Self.held.underlying))], of: gated) == (try await gated.ready(repository: Self.held)).json.serialize()
                 )
                 let names = Census.MCP.server(pages, version: "invented").tools.map(\.definition.name)
                 #expect(names.contains("census_counts") && names.contains("census_ready"))
-                #expect(await Self.get(Census.Pages.address(counts: nil), from: site)?.status == .ok)
+                #expect(await Self.get(Census.Pages.Page.counts(nil).address, from: site)?.status == .ok)
             }
 
             @Test func `an address asks what it names, and a word outside a vocabulary asks nothing`() {
@@ -479,7 +479,7 @@
                     return
                 }
                 #expect(checks.input == .init(repository: repository, kind: .macos, state: .red))
-                guard case .lint(let lint) = asked(Census.Pages.address(lint: repository, tool: .swiftLinter))?.call else {
+                guard case .lint(let lint) = asked(Census.Pages.Page.lint(repository, .swiftLinter).address)?.call else {
                     Issue.record("the address of the lint counts asks no lint counts")
                     return
                 }
@@ -492,7 +492,7 @@
                 #expect(asked("/repositories/checks?kind=solaris") == nil)
                 #expect(asked("/repositories/checks?state=amber") == nil)
                 #expect(asked("/repositories/lint.json?tool=pylint") == nil)
-                guard case .rules(let rules) = asked(Census.Pages.address(rules: nil, tool: .swiftLinter, rule: "compound type name"))?.call else {
+                guard case .rules(let rules) = asked(Census.Pages.Page.rules(nil, .swiftLinter, "compound type name").address)?.call else {
                     Issue.record("the address of a rule asks no rules")
                     return
                 }
@@ -507,12 +507,12 @@
                     return
                 }
                 #expect(sweeps.input == .init(kind: .linux, sweep: 3, limit: nil))
-                guard case .results(let results) = asked(Census.Pages.address(results: repository, kind: .macos))?.call else {
+                guard case .results(let results) = asked(Census.Pages.Page.results(repository, .macos, nil).address)?.call else {
                     Issue.record("the address of the results asks no results")
                     return
                 }
                 #expect(results.input == .init(repository: repository, kind: .macos, limit: nil))
-                guard case .days(let days) = asked(Census.Pages.address(days: repository))?.call else {
+                guard case .days(let days) = asked(Census.Pages.Page.days(repository, nil).address)?.call else {
                     Issue.record("the address of the days asks no days")
                     return
                 }
@@ -587,7 +587,7 @@
                 #expect(try await pages.placement(owner: nil, repository: nil) == [Self.open, Self.kept])
                 let copy = `Census.Site Tests`.text(await `Census.Site Tests`.get(Census.Pages.Page.placement(nil).copy, from: site))
                 #expect(copy == JSON(placement: [Self.open, Self.kept]).serialize())
-                let page = `Census.Site Tests`.text(await `Census.Site Tests`.get(Census.Pages.address(placement: nil), from: site))
+                let page = `Census.Site Tests`.text(await `Census.Site Tests`.get(Census.Pages.Page.placement(nil).address, from: site))
                 let tool = try await `Census.Site Tests`.tool("census_placement", of: pages)
                 for answer in [copy, page, tool] {
                     #expect(answer.contains("invented/open"))
@@ -623,7 +623,7 @@
                 let copy = `Census.Site Tests`.text(await `Census.Site Tests`.get(Census.Pages.Page.placement(nil).copy, from: Census.Site(pages: pages)))
                 #expect(copy.contains(#""repository":"stack/kappa","owner":"stack","visibility":"public","archived":false,"class":"atom","readme":"E","depth":2"#))
                 #expect(copy.contains(#""repository":"stack/alpha","owner":"stack","visibility":"public","archived":false,"class":"atom","depth":0"#))
-                let page = `Census.Site Tests`.text(await `Census.Site Tests`.get(Census.Pages.address(placement: nil), from: Census.Site(pages: pages)))
+                let page = `Census.Site Tests`.text(await `Census.Site Tests`.get(Census.Pages.Page.placement(nil).address, from: Census.Site(pages: pages)))
                 #expect(page.contains("Depth"))
             }
 
@@ -892,10 +892,10 @@
                 #expect(status.contains("<h2>Classes</h2>"))
                 #expect(status.contains("<nav class=\"site-chips\">"))
                 let work = [
-                    Census.Pages.address(worklist: nil), Census.Pages.address(findings: nil), Census.Pages.address(thinning: nil),
-                    Census.Pages.address(roles: nil), Census.Pages.address(namesakes: nil), Census.Pages.address(shapes: nil),
-                    Census.Pages.address(locks: nil), Census.Pages.Page.runs.address, Census.Pages.address(checks: nil),
-                    Census.Pages.address(lint: nil),
+                    Census.Pages.address(worklist: nil), Census.Pages.Page.findings(nil, nil).address, Census.Pages.Page.thinning(nil, nil).address,
+                    Census.Pages.Page.roles(nil, nil).address, Census.Pages.Page.namesakes(nil, nil).address, Census.Pages.Page.shapes(nil, nil).address,
+                    Census.Pages.Page.locks(nil, nil).address, Census.Pages.Page.runs.address, Census.Pages.Page.checks(nil, nil, nil).address,
+                    Census.Pages.Page.lint(nil, nil).address,
                 ]
                 for section in work {
                     #expect(status.contains("href=\"\(section)\""))

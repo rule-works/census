@@ -35,7 +35,7 @@
                                 entry.name, Census.HTML.Catalogue.title(of: entry.class, words), Swift.String(Swift.Int(clamping: entry.depth)),
                                 Swift.String(entry.products.count), Swift.String(entry.takes.count), Swift.String(entry.taken.count),
                             ],
-                            link: (0, Census.Pages.address(entry: entry.repository))
+                            link: (0, Census.Pages.Page.entry(entry.repository).address)
                         )
                     },
                     numbers: [2, 3, 4, 5]
@@ -50,7 +50,7 @@
                                 Self.number(platform.empty), Self.number(platform.offplatform),
                                 Self.number(platform.unchecked),
                             ],
-                            link: (0, Census.Pages.address(checks: nil, kind: platform.kind))
+                            link: (0, Census.Pages.Page.checks(nil, platform.kind, nil).address)
                         )
                     },
                     numbers: [1, 2, 3, 4, 5, 6, 7]
@@ -63,7 +63,7 @@
                                 held.repository.underlying, held.exception.kind.description, held.exception.issue.description,
                                 held.state.map { "\($0)" } ?? "not read", held.exception.who,
                             ],
-                            link: (0, Census.Pages.address(entry: held.repository))
+                            link: (0, Census.Pages.Page.entry(held.repository).address)
                         )
                     },
                     numbers: []

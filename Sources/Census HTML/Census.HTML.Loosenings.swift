@@ -28,7 +28,7 @@
                                 Swift.String(Swift.Int(clamping: loosening.line)), loosening.kind, loosening.test,
                                 loosening.named ? "yes" : "no",
                             ],
-                            link: (0, Census.Pages.address(loosenings: loosening.repository))
+                            link: (0, Census.Pages.Page.loosenings(loosening.repository).address)
                         )
                     }
                 )

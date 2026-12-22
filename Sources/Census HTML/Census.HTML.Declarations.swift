@@ -29,7 +29,7 @@
                                 match.name,
                                 match.declaration,
                             ],
-                            link: (0, Census.Pages.address(interface: match.repository))
+                            link: (0, Census.Pages.Page.interface(match.repository).address)
                         )
                     },
                     numbers: [1]

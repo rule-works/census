@@ -17,7 +17,7 @@
                 rules = Census.Rule.allCases.map { rule in
                     let count = Swift.String(findings.count { $0.rule == rule })
                     let label = Self.label(of: rule, count: count, reading: answer.rules.first { $0.rule == rule }, words: words)
-                    return Link(address: Census.Pages.address(findings: rule), label: label)
+                    return Link(address: Census.Pages.Page.findings(nil, rule).address, label: label)
                 }
                 table = Table(
                     heads: [words.rule, words.package, words.detail],

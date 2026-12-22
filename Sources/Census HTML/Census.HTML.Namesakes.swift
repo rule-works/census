@@ -36,7 +36,7 @@
                     rows: counts.map { entry in
                         Row(
                             cells: [entry.atom.underlying, Swift.String(entry.types), Swift.String(entry.repositories.count)],
-                            link: (0, Census.Pages.address(namesakes: entry.atom))
+                            link: (0, Census.Pages.Page.namesakes(nil, entry.atom).address)
                         )
                     },
                     numbers: [1, 2]

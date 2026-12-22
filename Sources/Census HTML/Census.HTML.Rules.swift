@@ -26,7 +26,7 @@
                                 total.rule, total.tool.description, total.severity.description,
                                 Swift.String(Swift.Int(clamping: total.findings)), Swift.String(Swift.Int(clamping: total.repositories)),
                             ],
-                            link: (0, Census.Pages.address(rules: nil, tool: total.tool, rule: total.rule))
+                            link: (0, Census.Pages.Page.rules(nil, total.tool, total.rule).address)
                         )
                     }
                 )

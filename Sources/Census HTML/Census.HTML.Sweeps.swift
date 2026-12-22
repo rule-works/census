@@ -34,7 +34,7 @@
                                 Swift.String(Swift.Int(clamping: sweep.green)), Swift.String(Swift.Int(clamping: sweep.red)),
                                 seconds(sweep.ran), seconds(sweep.waited), sweep.swift, sweep.image, sweep.rule, sweep.run,
                             ],
-                            link: (0, Census.Pages.address(sweeps: nil, sweep: sweep.id))
+                            link: (0, Census.Pages.Page.sweeps(nil, sweep.id, nil).address)
                         )
                     }
                 )
@@ -64,7 +64,7 @@
                                 total.rule, total.tool.description, total.severity.description,
                                 Swift.String(Swift.Int(clamping: total.findings)), Swift.String(Swift.Int(clamping: total.repositories)),
                             ],
-                            link: (0, Census.Pages.address(rules: nil, tool: total.tool, rule: total.rule))
+                            link: (0, Census.Pages.Page.rules(nil, total.tool, total.rule).address)
                         )
                     }
                 )

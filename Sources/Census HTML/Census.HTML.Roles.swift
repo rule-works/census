@@ -25,7 +25,7 @@
                                 role.name, role.stated ?? "", role.class.rawValue, role.description ?? "",
                                 role.others.map { $0.repository.underlying + " (" + $0.path.description + ")" }.joined(separator: ", "),
                             ],
-                            link: (0, Census.Pages.address(entry: role.holder))
+                            link: (0, Census.Pages.Page.entry(role.holder).address)
                         )
                     }
                 )

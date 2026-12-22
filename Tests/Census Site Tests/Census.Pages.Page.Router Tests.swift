@@ -107,12 +107,12 @@
             #expect(Census.Pages.address(worklist: nil) == "/repositories")
             #expect(Census.Pages.Page.repository(Self.repository, 3).copy == "/repositories/stack/buffer.json?run=3")
             #expect(Census.Pages.Page.entry(Self.repository).copy == "/packages/stack/buffer.json")
-            #expect(Census.Pages.address(interface: Self.repository) == "/packages/stack/buffer/interface")
+            #expect(Census.Pages.Page.interface(Self.repository).address == "/packages/stack/buffer/interface")
             #expect(Census.Pages.Page.status.address == "/packages/status")
             #expect(Census.Pages.address(catalogue: nil, order: .name) == "/packages")
             #expect(Census.Pages.address(catalogue: .atom, name: "a b", order: .used) == "/packages?class=atom&name=a%20b&sort=used")
-            #expect(Census.Pages.address(checks: Self.repository, kind: .macos, state: .red) == "/repositories/checks?repository=stack/buffer&kind=macos&state=red")
-            #expect(Census.Pages.address(rules: nil, rule: "a+b") == "/repositories/rules?rule=a%2Bb")
+            #expect(Census.Pages.Page.checks(Self.repository, .macos, .red).address == "/repositories/checks?repository=stack/buffer&kind=macos&state=red")
+            #expect(Census.Pages.Page.rules(nil, nil, "a+b").address == "/repositories/rules?rule=a%2Bb")
         }
 
         @Test func `a request outside the pages asks nothing`() {

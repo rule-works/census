@@ -40,7 +40,7 @@
                                 Swift.String(own.count { !$0.held }), Swift.String(left.count),
                                 (own.first?.head ?? left.first?.head)?.description ?? "",
                             ],
-                            link: (0, Census.Pages.address(counts: name))
+                            link: (0, Census.Pages.Page.counts(name).address)
                         )
                     }
                 )
@@ -54,7 +54,7 @@
                 }
                 reasons = Table(
                     heads: [words.repositoryLabel, words.reason, words.declarations],
-                    rows: byReason.map { Row(cells: [$0.0.underlying, $0.1, Swift.String($0.2)], link: (0, Census.Pages.address(counts: $0.0))) }
+                    rows: byReason.map { Row(cells: [$0.0.underlying, $0.1, Swift.String($0.2)], link: (0, Census.Pages.Page.counts($0.0).address)) }
                 )
                 hops = Table(
                     heads: [words.repositoryLabel, words.functions, words.canChangeExecutor, words.startATask, words.unknown, words.neither, words.head],
@@ -66,7 +66,7 @@
                                 Swift.String(Swift.Int(clamping: count.unknown)), Swift.String(Swift.Int(clamping: count.neither)),
                                 count.head.description,
                             ],
-                            link: (0, Census.Pages.address(counts: count.repository))
+                            link: (0, Census.Pages.Page.counts(count.repository).address)
                         )
                     }
                 )
@@ -82,7 +82,7 @@
                                 Swift.String(Swift.Int(clamping: count.unknown)), Swift.String(Swift.Int(clamping: count.clean)),
                                 count.head.description,
                             ],
-                            link: (0, Census.Pages.address(counts: count.repository))
+                            link: (0, Census.Pages.Page.counts(count.repository).address)
                         )
                     }
                 )
@@ -94,7 +94,7 @@
                                 entry.repository.underlying, entry.function, entry.sources.joined(separator: ", "),
                                 entry.lines.joined(separator: " "),
                             ],
-                            link: (0, Census.Pages.address(counts: entry.repository))
+                            link: (0, Census.Pages.Page.counts(entry.repository).address)
                         )
                     }
                 )
@@ -106,7 +106,7 @@
                                 count.repository.underlying, count.target, count.call, Swift.String(Swift.Int(clamping: count.count)),
                                 Swift.String(Swift.Int(clamping: count.expected)), count.held ? "held" : "over",
                             ],
-                            link: (0, Census.Pages.address(counts: count.repository))
+                            link: (0, Census.Pages.Page.counts(count.repository).address)
                         )
                     }
                 )

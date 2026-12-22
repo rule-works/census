@@ -86,7 +86,7 @@
             Census.HTML.Table(
                 heads: [words.package, words.whatItIs],
                 rows: catalogue.shown.entries(of: stated, orderedBy: catalogue.order).map { entry in
-                    Census.HTML.Row(cells: [entry.name, entry.description ?? ""], link: (0, Census.Pages.address(entry: entry.repository)))
+                    Census.HTML.Row(cells: [entry.name, entry.description ?? ""], link: (0, Census.Pages.Page.entry(entry.repository).address))
                 }
             )
         }
@@ -136,7 +136,7 @@
                     }
                     return Census.HTML.Row(
                         cells: cells,
-                        link: (0, held ? Census.Pages.address(entry: repository) : "https://github.com/\(placement.repository)")
+                        link: (0, held ? Census.Pages.Page.entry(repository).address : "https://github.com/\(placement.repository)")
                     )
                 }
             )

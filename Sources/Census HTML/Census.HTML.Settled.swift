@@ -25,7 +25,7 @@
                     rows: settled.map { entry in
                         Row(
                             cells: [entry.repository.underlying, entry.path.description, entry.kind.rawValue, Swift.String(Swift.Int(clamping: entry.heads)), entry.layout],
-                            link: (0, Census.Pages.address(settled: entry.repository))
+                            link: (0, Census.Pages.Page.settled(nil, entry.repository).address)
                         )
                     },
                     numbers: [3]
