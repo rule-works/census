@@ -203,6 +203,21 @@
             )
         }
 
+        public func hidden(at instant: Time.Instant) -> Self {
+            guard let placement = Census.Placement(self) else { return self }
+            return .init(
+                Census.Placement(
+                    repository: placement.repository,
+                    visibility: .private,
+                    archived: placement.archived,
+                    description: placement.description,
+                    statement: placement.statement,
+                    id: placement.id
+                ),
+                at: instant
+            )
+        }
+
         public func formerly(named name: String) -> Self {
             guard let placement = Census.Placement(self) else { return self }
             var statement = placement.statement

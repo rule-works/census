@@ -31,10 +31,11 @@
             var levels: [Census.Finding.Level.Record] = []
             var zeros: [Census.Rule.Zero] = []
             let repositories = try Census.Revision.Record.classes(in: run).fetch.all(connection)
-            for (repository, stated) in repositories {
+            for (repository, stated, reader) in repositories {
                 for (rule, count) in counts[repository] ?? [:] {
                     levels.append(.init(run: run, repository: repository, rule: rule, findings: count.findings, exceptions: count.exceptions))
                 }
+                guard reader == Census.Revision.Facts.version.underlying else { continue }
                 for rule in Census.Rule.ratchets where Census.Rule.judges(rule, stated.flatMap(Census.Repository.Class.init(rawValue:))) {
                     if counts[repository]?[rule]?.findings ?? 0 == 0 { zeros.append(.init(repository: repository, rule: rule)) }
                 }

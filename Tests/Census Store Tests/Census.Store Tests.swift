@@ -94,6 +94,10 @@
             #expect(try await Census.Laws.exceptions(on: try SQLite.Database()) == [])
         }
 
+        @Test func `a repository that leaves the public listing is private`() async throws {
+            #expect(try await Census.Laws.publicity(on: try SQLite.Database()) == [])
+        }
+
         @Test func `a repository without a package misses no check, on SQLite`() async throws {
             #expect(try await Census.Laws.packages(on: try SQLite.Database()) == [])
         }
