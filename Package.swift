@@ -322,6 +322,7 @@ let package = Package(
                 .target(name: "Census Store"),
                 .product(name: "Byte", package: "byte", condition: .when(traits: ["Refresh"])),
                 .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["Refresh"])),
+                .product(name: "Git", package: "git", condition: .when(traits: ["Refresh"])),
                 .product(name: "GitHub", package: "github", condition: .when(traits: ["Refresh"])),
                 .product(name: "GitHub HTTP Client", package: "github", condition: .when(traits: ["Refresh"])),
                 .product(name: "Operation", package: "operation", condition: .when(traits: ["Refresh"])),

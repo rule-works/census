@@ -168,7 +168,9 @@ to the new one, also when a listing placed the new name first; what the new name
 `census_state` that finds a held row this version cannot read (a class, layer or kind of check it does not know)
 writes nothing and names the row. What is stated of a repository is
 written by `Census.Store.state(_:placing:at:)`, which a server mounts as the tool `census_state`
-(`Census.MCP.state(_:)`) for those who may write it.
+(`Census.MCP.state(_:)`) for those who may write it. `Census.MCP.tools(_:writing:)` is every tool for such a
+client: the reads, `census_state` and `census_verdict`, the writes as `Census.Writing`, which `Census Refresh`
+makes over a database.
 
     census place --out placement.json                          # then: census post --kind placement placement.json
     census place --public --owners rule-codes --out placement.json
@@ -179,6 +181,10 @@ tool `census_placement`, and the page of one repository, which shows its placeme
 repository that no run holds. A repository not shown is not found, exactly as one that is not placed. A server that
 answers the people allowed to see every repository builds a second `Census.Pages` that shows them, and mounts its
 `Census.MCP.server(_:version:)` where only they are answered; that one also answers repositories no placement holds.
+
+Sweep on demand (`Census.Sweep.Demand` of `Census Refresh`) starts the sweep workflows of the controlling
+organization's `.github` for its public repositories whose gate checks are older than their head, keeps each start,
+and starts no workflow again while a start of it is outstanding.
 
 A sweep is one workflow run that builds and tests every repository of the fleet on one kind of build (`linux`,
 `macos`, `windows`, `embedded`, `linux-release`, `linux-default`), and on some Linux sweeps counts each repository's

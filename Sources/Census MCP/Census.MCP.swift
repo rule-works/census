@@ -1,7 +1,7 @@
 #if MCP
     public import Census
     import Census_Inventory
-    public import GitHub
+    import GitHub
     import Interface
     import JSON
     public import MCP
@@ -86,6 +86,10 @@
             MCP.Server.Tool.tools(of: pages, descriptions: descriptions).map { following(renames: $0, in: pages) }
         }
 
+        public static func tools(_ pages: Census.Pages, writing: Census.Writing) -> [MCP.Server.Tool] {
+            tools(pages) + [state(writing.state), judge(writing.judge)]
+        }
+
         public static func placement(_ pages: Census.Pages) -> MCP.Server.Tool {
             following(renames: MCP.Server.Tool(Census.Pages.Placement.self, of: pages, at: .root, descriptions: descriptions), in: pages)
         }
@@ -108,14 +112,7 @@
     }
 
     extension Census.MCP {
-        public typealias Stating =
-            @Sendable (
-                _ changes: [(GitHub.Repository.Slug, Census.Repository.Statement.Change)],
-                _ placing: [Census.Placement.Change],
-                _ renames: [Census.Placement.Rename]
-            ) async throws(Census.MCP.Fault) -> Swift.Result<Swift.Int, Census.Repository.Statement.Refusal>
-
-        public static func state(_ state: @escaping Stating) -> MCP.Server.Tool {
+        public static func state(_ state: @escaping Census.Writing.State) -> MCP.Server.Tool {
             let word: JSON = .object([("type", "string")])
             let row: JSON = .object([
                 ("type", "object"),
@@ -252,7 +249,7 @@
                         }
                     }
                     guard !statements.isEmpty else { return failure("repositories names none") }
-                    do throws(Census.MCP.Fault) {
+                    do throws(Census.Writing.Fault) {
                         switch try await state(statements, placing, renames) {
                         case .success(let count):
                             return ModelContextProtocol.Tool.Call.Result(value: .object([("stated", .number(count))]), layout: .indented)
@@ -269,9 +266,7 @@
     }
 
     extension Census.MCP {
-        public typealias Judging = @Sendable ([Census.Verdict]) async throws(Census.MCP.Fault) -> Swift.Int
-
-        public static func judge(_ judge: @escaping Judging) -> MCP.Server.Tool {
+        public static func judge(_ judge: @escaping Census.Writing.Judge) -> MCP.Server.Tool {
             let row: JSON = .object([
                 ("type", "object"),
                 ("required", .array(["report", "verdict", "reason"])),
@@ -340,7 +335,7 @@
                         verdicts.append(verdict)
                     }
                     guard !verdicts.isEmpty else { return failure("verdicts names none") }
-                    do throws(Census.MCP.Fault) {
+                    do throws(Census.Writing.Fault) {
                         let count = try await judge(verdicts)
                         return ModelContextProtocol.Tool.Call.Result(value: .object([("stated", .number(count))]), layout: .indented)
                     } catch {

@@ -70,7 +70,7 @@
             let alpha = GitHub.Repository.Slug(owner: "invented", name: "alpha")
             let held = Census.Placement(repository: alpha, visibility: .public, archived: true, description: "Described.")
             _ = try await store.place(.init(owners: ["invented"], placements: [held], at: .init(secondsSinceUnixEpoch: 1), complete: true))
-            let tool = Census.MCP.state { changes, placing, renames throws(Census.MCP.Fault) in
+            let tool = Census.MCP.state { changes, placing, renames throws(Census.Writing.Fault) in
                 do throws(ISO.`9075`.Error) {
                     return try await store.state(changes, placing: placing, renaming: renames, at: .init(secondsSinceUnixEpoch: 2)).map { Swift.Int(clamping: $0) }
                 } catch {
