@@ -13,7 +13,7 @@
     import GitHub
     import IETF_RFC_9110
     import JSON
-    import MCP
+    import Model_Context_Protocol_Server
     import SQLite
     import SQLite_SQL
     import Testing

@@ -4,8 +4,8 @@
     import GitHub
     import Interface
     import JSON
-    public import MCP
-    import MCP_Interface
+    public import Model_Context_Protocol_Server
+    import Model_Context_Protocol_Interface
     import Operation
     import Tagged
 
@@ -14,8 +14,8 @@
     }
 
     extension Census.MCP {
-        public static func server(_ pages: Census.Pages, version: Swift.String) -> MCP.Server {
-            MCP.Server(
+        public static func server(_ pages: Census.Pages, version: Swift.String) -> ModelContextProtocol.Server {
+            ModelContextProtocol.Server(
                 name: "census",
                 version: version,
                 instructions: """
@@ -82,19 +82,19 @@
             )
         }
 
-        public static func tools(_ pages: Census.Pages) -> [MCP.Server.Tool] {
-            MCP.Server.Tool.tools(of: pages, descriptions: descriptions).map { following(renames: $0, in: pages) }
+        public static func tools(_ pages: Census.Pages) -> [ModelContextProtocol.Server.Tool] {
+            ModelContextProtocol.Server.Tool.tools(of: pages, descriptions: descriptions).map { following(renames: $0, in: pages) }
         }
 
-        public static func tools(_ pages: Census.Pages, writing: Census.Writing) -> [MCP.Server.Tool] {
+        public static func tools(_ pages: Census.Pages, writing: Census.Writing) -> [ModelContextProtocol.Server.Tool] {
             tools(pages) + [state(writing.state), judge(writing.judge)]
         }
 
-        public static func placement(_ pages: Census.Pages) -> MCP.Server.Tool {
-            following(renames: MCP.Server.Tool(Census.Pages.Placement.self, of: pages, at: .root, descriptions: descriptions), in: pages)
+        public static func placement(_ pages: Census.Pages) -> ModelContextProtocol.Server.Tool {
+            following(renames: ModelContextProtocol.Server.Tool(Census.Pages.Placement.self, of: pages, at: .root, descriptions: descriptions), in: pages)
         }
 
-        static func following(renames tool: MCP.Server.Tool, in pages: Census.Pages) -> MCP.Server.Tool {
+        static func following(renames tool: ModelContextProtocol.Server.Tool, in pages: Census.Pages) -> ModelContextProtocol.Server.Tool {
             var tool = tool
             let call = tool.call
             tool.call = { given in
@@ -112,7 +112,7 @@
     }
 
     extension Census.MCP {
-        public static func state(_ state: @escaping Census.Writing.State) -> MCP.Server.Tool {
+        public static func state(_ state: @escaping Census.Writing.State) -> ModelContextProtocol.Server.Tool {
             let word: JSON = .object([("type", "string")])
             let row: JSON = .object([
                 ("type", "object"),
@@ -213,7 +213,7 @@
                     ])
                 ),
             ])
-            return MCP.Server.Tool(
+            return ModelContextProtocol.Server.Tool(
                 name: "census_state",
                 description:
                     "States what census's inventory holds of repositories: each one's class, README family, platforms, Embedded target, a fork's upstream, the version it matches, its upstream's newest version, the counts of its upstream's tests and its accepted differences, a fork's tags on its upstream's history, the organization it belongs in, the layer of a platform package, how its CI runs, and its exceptions, each from one kind of check with the open issue that ends it. Each field a row names takes its value; each field it does not name keeps what was stated of it. A field named as null, an empty text or an empty list clears it. A repository the inventory does not hold yet needs its visibility and whether it is archived; a renamed one needs the name it had instead (formerly), and keeps its one row.",
@@ -266,7 +266,7 @@
     }
 
     extension Census.MCP {
-        public static func judge(_ judge: @escaping Census.Writing.Judge) -> MCP.Server.Tool {
+        public static func judge(_ judge: @escaping Census.Writing.Judge) -> ModelContextProtocol.Server.Tool {
             let row: JSON = .object([
                 ("type", "object"),
                 ("required", .array(["report", "verdict", "reason"])),
@@ -296,7 +296,7 @@
                     ])
                 ),
             ])
-            return MCP.Server.Tool(
+            return ModelContextProtocol.Server.Tool(
                 name: "census_verdict",
                 description:
                     "States the verdict on types that census_namesakes or census_shapes lists, in the place of an earlier verdict on the same type or shape: a duplicate with the job that removes it, or different in meaning with the reason.",

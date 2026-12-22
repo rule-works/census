@@ -1,11 +1,11 @@
 #if MCP
     public import Census
     import Interface
-    public import MCP
-    public import MCP_Interface
+    public import Model_Context_Protocol_Server
+    public import Model_Context_Protocol_Interface
 
     extension Census.MCP {
-        public static let descriptions: [MCP.Server.Tool.Description] = [
+        public static let descriptions: [ModelContextProtocol.Server.Tool.Description] = [
             describe(
                 Census.Pages.Worklist.self,
                 [run, repository],
@@ -191,8 +191,8 @@
             _ operation: Operation.Type,
             _ members: [(Swift.String, Swift.String)],
             _ text: Swift.String
-        ) -> MCP.Server.Tool.Description {
-            MCP.Server.Tool.Description(
+        ) -> ModelContextProtocol.Server.Tool.Description {
+            ModelContextProtocol.Server.Tool.Description(
                 operation,
                 prefix: "census",
                 environment: .unmodified,

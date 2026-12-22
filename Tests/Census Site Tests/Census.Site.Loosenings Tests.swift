@@ -7,7 +7,7 @@
     import Census_Test_Support
     import GitHub
     import JSON
-    import MCP
+    import Model_Context_Protocol_Server
     import SQLite
     import SQLite_SQL
     import Testing
