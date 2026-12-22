@@ -20,5 +20,10 @@
         public static func of(_ repositories: [String]) -> SQL::SQL.Where<Self> {
             Self.where { $0.repository.in(repositories) }
         }
+
+        public static func removal(of repository: String) -> SQL::SQL.DeleteOf<Self> {
+            let lowered = repository.lowercased()
+            return Self.where { $0.repository.eq(lowered) }.delete()
+        }
     }
 #endif

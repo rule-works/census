@@ -34,7 +34,7 @@
         @Test func `a listing gives the stated README family, a stated E included, and none where none is stated`() throws {
             let unstated = Census.Placement(repository: .init(owner: "invented", name: "alpha"), visibility: .public, archived: false, statement: .init(class: .atom))
             let stated = Census.Placement(repository: .init(owner: "invented", name: "beta"), visibility: .public, archived: false, statement: .init(class: .atom, readme: "E"))
-            let listing = Census.Placement.Listing(owners: ["invented"], placements: [unstated, stated], at: .init(secondsSinceUnixEpoch: 2), complete: false)
+            let listing = Census.Placement.Listing(owners: ["invented"], placements: [unstated, stated], at: .init(secondsSinceUnixEpoch: 2), complete: false, public: true)
             let written = JSON(listing).serialize()
             #expect(try Census.Placement.Listing(parsing: Array(written.utf8)) == listing)
             #expect(written.ranges(of: #""readme""#).count == 1)

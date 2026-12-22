@@ -226,6 +226,8 @@ extension Census.Words {
         coverageOfTitle: { "Coverage of \($0)" },
         daysOfTitle: { "Days of \($0)" },
         findingsOfTitle: { "Findings of \($0)" },
+        ruleNotRead: { "\($0) (not read)" },
+        rulePartlyRead: { "\($0) (\($1), \($2) packages not read)" },
         harnessOfTitle: { "Harness of \($0)" },
         interfaceOfTitle: { "Interface of \($0)" },
         declarationsHoldingTitle: { "Declarations that hold \($0)" },

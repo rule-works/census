@@ -193,20 +193,21 @@ private repositories are listed only for the account signed in; `--public` lists
 listing in the database, or with `--out` writes it to a file for `census post --kind placement`, which sends it to
 `<census>/placement`. A listing keeps what the inventory states of a repository, but where its row states something;
 only a listing that states `"complete": true` (not `--public`) takes out a repository of its owners that it does not
-list, a listing without `placements` is refused, and one it lists
-under another of its owners keeps what was stated of it (`Census.Store.place(_:)`). A repository taken out, or of an
-owner the listing names as gone, is not removed: its row is kept with what was stated of it and the time it left, no
-page or tool lists it, and its statement returns when a listing or `census_state` places it again. A listing holds
-GitHub's number for each repository (`id`), which a rename or a transfer keeps: a repository listed under a new name
-with the number of a held one keeps what was stated of it, and its former name; one moved to another owner of the
-listing under the same name keeps it too. `census_state` with `formerly` moves what was stated under the former name
-to the new one, also when a listing placed the new name first; what the new name's row states wins. A listing or a
-`census_state` that finds a held row this version cannot read (a class, layer or kind of check it does not know)
-writes nothing and names the row. What is stated of a repository is
-written by `Census.Store.state(_:placing:at:)`, which a server mounts as the tool `census_state`
-(`Census.MCP.state(_:)`) for those who may write it. `Census.MCP.tools(_:writing:)` is every tool for such a
-client: the reads, `census_state` and `census_verdict`, the writes as `Census.Writing`, which `Census Refresh`
-makes over a database.
+list; a listing without `placements` is refused. A listing that states `"public": true` (each one `census place` writes)
+names every public repository of its owners: one held as public that it leaves out is held as private from then on, with
+all that was stated of it, and is public again once it is listed again; an owner it lists nothing of keeps its rows. One
+a listing lists under another of its owners keeps what was stated of it (`Census.Store.place(_:)`). A repository taken
+out, or of an owner the listing names as gone, is not removed: its row is kept with what was stated of it and the time
+it left, no page or tool lists it, and its statement returns when a listing or `census_state` places it again. A listing
+holds GitHub's number for each repository (`id`), which a rename or a transfer keeps: a repository listed under a new
+name with the number of a held one keeps what was stated of it, and its former name; one moved to another owner of the
+listing under the same name keeps it too. `census_state` with `formerly` moves what was stated under the former name to
+the new one, also when a listing placed the new name first; what the new name's row states wins. A listing or a
+`census_state` that finds a held row this version cannot read (a class, layer or kind of check it does not know) writes
+nothing and names the row. What is stated of a repository is written by `Census.Store.state(_:placing:at:)`, which a
+server mounts as the tool `census_state` (`Census.MCP.state(_:)`) for those who may write it.
+`Census.MCP.tools(_:writing:)` is every tool for such a client: the reads, `census_state` and `census_verdict`, the
+writes as `Census.Writing`, which `Census Refresh` makes over a database.
 
     census place --out placement.json                          # then: census post --kind placement placement.json
     census place --public --owners rule-codes --out placement.json
@@ -309,7 +310,7 @@ the newest sweeps, the heads of the newest run and the newest run itself, are na
   general body, unlinked parts or body copy, or with a repository of `census_thinning`; the finding counts until it is gone. An exception names an open
   issue and who gave it: the finding stands apart while the issue is open, and counts again when it is closed.
 - **Unlinked parts and body copy make a repository red only after zero.** A repository the rule once found nothing in
-  is not ready while such a finding has no verdict. General body is counted and never makes a repository red. The work
+  is not ready while such a finding has no verdict. Only a revision that the current reader version read counts as zero. General body is counted and never makes a repository red. The work
   list of a repository gives the counts of the last 20 runs as `levels`.
 - **A package's depth is derived per run, never stored.** It is 0 when the package takes no library of the run, and
   otherwise one more than the deepest library it takes, over every edge, gated or not. Packages on a cycle share one

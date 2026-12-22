@@ -57,7 +57,14 @@
                 },
                 findings: { input throws(Census.Absence) in
                     let hidden = try await Self.hidden(on: database, showing: visibilities)
-                    return try await Self.findings(on: database, of: input.rule.map { [$0] } ?? Census.Rule.allCases, in: input.run, hiding: hidden)
+                    let rules = input.rule.map { [$0] } ?? Census.Rule.allCases
+                    let findings = try await Self.findings(on: database, of: rules, in: input.run, hiding: hidden)
+                    do throws(ISO.`9075`.Error) {
+                        let read = try await Census.Rules(database).reading(of: rules, in: input.run, hiding: hidden.map { $0.underlying.lowercased() })
+                        return .init(findings: findings, rules: read)
+                    } catch {
+                        throw .unreadable
+                    }
                 },
                 runs: { _ throws(Census.Absence) in
                     try await Self.runs(on: database)

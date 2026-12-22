@@ -688,17 +688,15 @@
             var current = node
             while let parent = current.parent {
                 if let function = parent.as(FunctionDeclSyntax.self) {
-                    named = Census.Reader.Walker.Signature(function).name
+                    named = Census.Reader.Walker.Signature.name(function)
                 } else if let initializer = parent.as(InitializerDeclSyntax.self) {
-                    named = Census.Reader.Walker.Signature(initializer).name
+                    named = Census.Reader.Walker.Signature.name(initializer)
                 } else if let declared = parent.as(SubscriptDeclSyntax.self) {
-                    named = Census.Reader.Walker.Signature(declared).name
-                } else if let binding = parent.as(PatternBindingSyntax.self),
-                    let variable = binding.parent?.parent?.as(VariableDeclSyntax.self)
-                {
-                    named = Census.Reader.Walker.Signature(binding, in: variable).name
+                    named = Census.Reader.Walker.Signature.name(declared)
+                } else if let binding = parent.as(PatternBindingSyntax.self), binding.parent?.parent?.is(VariableDeclSyntax.self) == true {
+                    named = Census.Reader.Walker.Signature.name(binding)
                 } else if let element = parent.as(EnumCaseElementSyntax.self) {
-                    named = Census.Reader.Walker.Signature(element).name
+                    named = Census.Reader.Walker.Signature.name(element)
                 }
                 if parent.is(MemberBlockSyntax.self) || parent.is(SourceFileSyntax.self) { return named }
                 current = parent
