@@ -7,7 +7,6 @@ extension Census.Placement {
         public let placements: [Census.Placement]
         public let at: Time.Instant
         public let complete: Bool
-        /// Whether it names every public repository of its owners: one held as public that it leaves out is private now.
         public let `public`: Bool
         public let gone: [GitHub.Owner.Login]
 

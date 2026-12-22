@@ -9,7 +9,6 @@
     import Time
 
     extension Census.Laws {
-        /// A listing that names every public repository of its owners hides the one it leaves out.
         public static func publicity<Database: ISO.`9075`.Database>(
             on database: Database
         ) async throws(ISO.`9075`.Error) -> [Violation] {
