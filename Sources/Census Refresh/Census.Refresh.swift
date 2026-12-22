@@ -101,7 +101,7 @@
 
         public func held() async throws(Census.Refresh.Failure) -> Held {
             do throws(ISO.`9075`.Error) {
-                return Held(reader: Census.Revision.Facts.version, heads: try await Self.heads(on: database))
+                return Held(reader: Census.Revision.Facts.version, owners: source.owners, heads: try await Self.heads(on: database))
             } catch {
                 throw .database("\(error)")
             }
@@ -119,12 +119,13 @@
             guard document.reader == Census.Revision.Facts.version else {
                 throw .refused("the document's reader is version \(document.reader.underlying); this census stores version \(Census.Revision.Facts.version.underlying)")
             }
-            let reading: Census.Run.Reading
+            var reading: Census.Run.Reading
             do throws(Census.Inventory.Error) {
                 reading = try Census.Run.Reading(document.tables, name: document.reading ?? "\(at.seconds)", at: at)
             } catch {
                 throw .document("\(error)")
             }
+            reading.apart = document.apart
             guard !reading.revisions.isEmpty else { throw .refused("the document holds no repository") }
             for facts in reading.revisions {
                 let repository = facts.revision.repository.id.underlying
@@ -133,6 +134,7 @@
                 }
                 guard !facts.revision.dirty else { throw .refused("\(repository) was read with uncommitted changes") }
             }
+            if reading.apart { try await self.based(reading) }
             let joining: Census.Run.Joining = document.reading == nil ? .never : .latest
             let (fleet, kept, revisions, database) = (fleet.isEmpty ? nil : fleet, kept, revisions, database)
             guard !limit.passed() else {
@@ -167,6 +169,22 @@
             stores += 1
             derive()
             return ingestion
+        }
+
+        func based(_ reading: Census.Run.Reading) async throws(Census.Refresh.Failure) {
+            let placements: [Census.Placement]
+            do throws(ISO.`9075`.Error) {
+                placements = try await Self.placements(on: database)
+            } catch {
+                throw .database("\(error)")
+            }
+            for revision in reading.revisions.map(\.revision) {
+                let name = revision.repository.id.underlying
+                let stated = placements.first { $0.repository.description.lowercased() == name.lowercased() }?.statement.baseline
+                guard stated == revision.commit else {
+                    throw .refused("\(name) was read at \(revision.commit), which is not the baseline stated of it: state it first")
+                }
+            }
         }
 
         func derive() {

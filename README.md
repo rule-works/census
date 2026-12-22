@@ -48,9 +48,14 @@ Read a fleet and store it as one run, from exactly one of three places:
 
 Or read for a census elsewhere, without a database: `census read --cache <directory> --heads heads.json --held
 held.json --out <directory>` reads the repositories whose pushed head (the file `rule codes sweep heads` writes) the
-census does not hold (what it answers: `{"reader": 3, "heads": {…}}`) and writes them as `reading-0001.json` and so on, at most
+census does not hold (what it answers: `{"reader": 3, "owners": […], "heads": {…}}`) and writes them as `reading-0001.json` and so on, at most
 `--documents` repositories each (10), for that census to store. Each document names its reading (`"reading"`), so
 the census stores the documents of one reading as one run.
+
+With `--at <owner>/<name>@<commit>` in place of `--heads`, it reads that one repository at that whole commit id: a thin
+fork's baseline. Its document says it is apart (`"apart": true`), so the census keeps it beside the head's record and
+never takes it for the head. The census refuses it unless the commit is the baseline stated of the repository, so state
+the baseline first. Give it a `--cache` of its own.
 
 - `--cache` reads what is pushed. With `--control`, the fleet is every repository of that organization and of each
   `--account`, listed on GitHub, archived ones left out: `--control rule-codes` reads the repositories of rule-codes.
@@ -224,7 +229,7 @@ out.
 
 `Census Refresh` keeps a server's census fresh, and reads no repository itself: reading needs git, a Swift
 toolchain and far more processor than serving does, so a reader on another machine does it. The server answers what
-it holds (`Census.Refresh.held()`: its reader's version and the head of each repository in its latest run), and
+it holds (`Census.Refresh.held()`: its reader's version, the owners it reads and the head of each repository in its latest run), and
 stores the documents a reader sends (`received(_:)`) as a run that carries every other repository of the latest run
 over (`Census.Store.ingest(_:carrying:)`), so nothing is read twice. The documents of one reading are one run: a
 document that names the reading of the latest run joins it (`Census.Store.ingest(_:joining:)`), and a document sent

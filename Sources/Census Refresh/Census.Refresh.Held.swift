@@ -1,15 +1,18 @@
 #if Refresh
     public import Census
+    public import GitHub
     public import JSON
     public import Tagged
 
     extension Census.Refresh {
         public struct Held: Swift.Hashable, Swift.Sendable {
             public let reader: Census.Revision.Facts.Version
+            public let owners: [GitHub.Owner.Login]
             public let heads: [Census.Repository.ID: Swift.String]
 
-            public init(reader: Census.Revision.Facts.Version, heads: [Census.Repository.ID: Swift.String]) {
+            public init(reader: Census.Revision.Facts.Version, owners: [GitHub.Owner.Login] = [], heads: [Census.Repository.ID: Swift.String]) {
                 self.reader = reader
+                self.owners = owners
                 self.heads = heads
             }
         }
@@ -39,7 +42,8 @@
                 guard let commit = Swift.String(Swift.Optional(head)) else { return nil }
                 heads[Census.Repository.ID(repository)] = commit
             }
-            self.init(reader: .init(reader), heads: heads)
+            let owners = (document["owners"].array ?? []).compactMap { Swift.String(Swift.Optional($0)) }
+            self.init(reader: .init(reader), owners: owners.map { GitHub.Owner.Login($0) }, heads: heads)
         }
 
         public static func pushed(
@@ -74,6 +78,7 @@
         public init(_ held: Census.Refresh.Held) {
             self = .object([
                 ("reader", .number(held.reader.underlying)),
+                ("owners", .array(held.owners.map { .string($0.underlying) })),
                 ("heads", .object(held.heads.sorted { $0.key.underlying < $1.key.underlying }.map { ($0.key.underlying, .string($0.value)) })),
             ])
         }

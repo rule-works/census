@@ -3,6 +3,8 @@ public import Census
 import Census_Inventory
 public import Census_Reader
 public import File_System
+public import Git
+public import GitHub
 import Thread
 public import Time
 
@@ -11,6 +13,8 @@ extension Census.Server {
     public enum Source: Swift.Hashable, Swift.Sendable {
         /// The fleet at its pushed heads: the roster's repositories, fetched into the cache and read there.
         case heads(Census.Reader.Cache, Census.Reader.Roster)
+        /// One repository at the commit named, fetched into the cache and read there: a reading apart from the runs.
+        case commit(Census.Reader.Cache, GitHub.Repository.Slug, Git.Object.ID)
         /// A directory of checkouts as they are, but for the path prefixes excluded.
         case checkouts(root: File.Path, excluded: [Swift.String])
         /// A run written earlier as the sixteen JSON tables.
@@ -38,6 +42,20 @@ extension Census.Server.Source {
             }
             let checkouts = Self.checkouts(root: cache.directory, excluded: cache.strays(beyond: roster))
             return try await checkouts.reading(name: name, at: at, scratch: scratch, fanout: fanout, progress: progress)
+
+        case .commit(let cache, let repository, let commit):
+            do throws(Either<Thread.Pool.Error, Census.Reader.Error>) {
+                _ = try await Thread.Pool.shared.run { () throws(Census.Reader.Error) in try cache.fetch(repository, at: commit) }
+            } catch {
+                switch error {
+                case .left(let failure): throw .configuration("\(failure)")
+                case .right(let failure): throw .reader(failure)
+                }
+            }
+            let checkouts = Self.checkouts(root: cache.directory, excluded: cache.strays(beyond: .init([repository])))
+            var reading = try await checkouts.reading(name: name, at: at, scratch: scratch, fanout: fanout, progress: progress)
+            reading.apart = true
+            return reading
 
         case .checkouts(let root, let excluded):
             do throws(Census.Reader.Error) {

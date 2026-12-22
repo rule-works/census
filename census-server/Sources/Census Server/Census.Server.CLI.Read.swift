@@ -5,6 +5,8 @@ import Census_Reader
 import Census_Refresh
 public import Command
 import File_System
+import Git
+import GitHub
 import JSON
 import Tagged
 import Thread
@@ -15,6 +17,7 @@ extension Census.Server.CLI {
         public var cache: Swift.String
         public var heads: Swift.String
         public var held: Swift.String
+        public var at: Swift.String
         public var out: Swift.String
         public var documents: Swift.Int
         public var remote: Swift.String
@@ -25,6 +28,7 @@ extension Census.Server.CLI {
             cache: Swift.String = "",
             heads: Swift.String = "",
             held: Swift.String = "",
+            at: Swift.String = "",
             out: Swift.String = "",
             documents: Swift.Int = 10,
             remote: Swift.String = "https://github.com/",
@@ -34,6 +38,7 @@ extension Census.Server.CLI {
             self.cache = cache
             self.heads = heads
             self.held = held
+            self.at = at
             self.out = out
             self.documents = documents
             self.remote = remote
@@ -56,7 +61,10 @@ extension Census.Server.CLI.Read {
                 and read there, as census ingest reads them. They are written into --out as reading-0001.json and so on, \
                 each a document of at most --documents repositories that the census stores as one run. Nothing is \
                 written when nothing moved. A census that stores another reader's version is not written for: the \
-                command fails and says so. One line goes to standard output: how many repositories were read and how \
+                command fails and says so. With --at owner/name@commit, and no --heads, one repository is read at that \
+                commit, a fork's baseline, into a --cache that holds no other reading; its document says it is apart, \
+                so the census keeps it beside the repository's head and refuses it when it is not the baseline stated \
+                of the repository. One line goes to standard output: how many repositories were read and how \
                 many documents were written.
                 """
         )
@@ -81,6 +89,12 @@ extension Census.Server.CLI.Read {
                 name: .long(.literal("held")),
                 placeholder: "file",
                 help: .init(abstract: "What the census holds, as it answers; every repository is read without it.")
+            )
+            Command::Command.Option(
+                \.at,
+                name: .long(.literal("at")),
+                placeholder: "owner/name@commit",
+                help: .init(abstract: "Read this repository alone, at this whole commit id, in place of --heads.")
             )
             Command::Command.Option(
                 \.out,
@@ -116,7 +130,11 @@ extension Census.Server.CLI.Read {
     }
 
     public mutating func validate() throws(Command::Command.Error) {
-        guard !cache.isEmpty, !heads.isEmpty, !out.isEmpty else { throw .validationFailed(reason: "read needs --cache, --heads and --out") }
+        guard !cache.isEmpty, heads.isEmpty != at.isEmpty, !out.isEmpty else {
+            throw .validationFailed(reason: "read needs --cache, --out and either --heads or --at")
+        }
+        guard at.isEmpty || held.isEmpty else { throw .validationFailed(reason: "--at takes no --held") }
+        guard at.isEmpty || Self.named(at) != nil else { throw .validationFailed(reason: "--at \(at) is no owner/name@commit with a whole commit id") }
         guard documents > 0 else { throw .validationFailed(reason: "--documents is at least 1") }
     }
 
@@ -126,6 +144,17 @@ extension Census.Server.CLI.Read {
             let now = Census.Server.Clock.now()
             let clones = try Census.Server.CLI.directory(cache, option: "--cache", creating: true)
             let written = try Census.Server.CLI.directory(out, option: "--out", creating: true)
+            if let named = Self.named(at) {
+                let reading = try await Census.Server.Source.commit(Census.Reader.Cache(directory: clones, remote: remote), named.repository, named.commit).reading(
+                    name: "\(now.seconds)",
+                    at: now,
+                    scratch: scratch.isEmpty ? Census.Server.CLI.scratch(at: now.seconds) : scratch,
+                    fanout: .init(jobs: Cardinal(UInt(clamping: jobs))),
+                    progress: Census.Server.CLI.say
+                )
+                try await Self.write(reading, holding: documents, into: written)
+                return
+            }
             guard let pushed = Census.Refresh.Held.pushed(parsing: try await Self.bytes(of: heads, option: "--heads")) else {
                 throw .configuration("--heads \(heads) is not the heads rule codes sweep heads writes")
             }
@@ -168,20 +197,12 @@ extension Census.Server.CLI.Read {
             for index in reading.revisions.indices {
                 reading.revisions[index].description = descriptions[reading.revisions[index].revision.repository.id.underlying.lowercased()]
             }
-            let dirty = reading.revisions.filter(\.revision.dirty).map(\.revision.repository.id)
-            guard dirty.isEmpty else { throw .dirty(dirty) }
             let read = Swift.Set(reading.revisions.map { $0.revision.repository.id.underlying.lowercased() })
             let unread = moved.filter { !read.contains($0.underlying.lowercased()) }
             if !unread.isEmpty {
                 Census.Server.CLI.say("moved and not in the reading: \(unread.map(\.underlying).joined(separator: ", "))")
             }
-            let parts = Census.Run.Reading.parts(of: reading, holding: Cardinal(Swift.UInt(documents)))
-            for (offset, part) in parts.enumerated() {
-                let number = Swift.String(offset + 1)
-                let name = "reading-" + Swift.String(repeating: "0", count: Swift.max(0, 4 - number.count)) + number + ".json"
-                try await Self.write(Census.Inventory.Document.bytes(of: .init(part)), to: "\(written.string)/\(name)")
-            }
-            print(JSON.object([("repositories", .number(reading.revisions.count)), ("documents", .number(parts.count))]).serialize())
+            try await Self.write(reading, holding: documents, into: written)
         } catch {
             throw Census.Server.CLI.failure(error)
         }
@@ -189,6 +210,26 @@ extension Census.Server.CLI.Read {
 }
 
 extension Census.Server.CLI.Read {
+    /// The repository and the whole commit id `text` names as owner/name@commit; nil when it names none.
+    static func named(_ text: Swift.String) -> (repository: GitHub.Repository.Slug, commit: Git.Object.ID)? {
+        let parts = text.split(separator: "@", omittingEmptySubsequences: false).map(Swift.String.init)
+        guard parts.count == 2, let repository = GitHub.Repository.Slug(parts[0]), let commit = Git.Object.ID(rawValue: parts[1]) else { return nil }
+        return (repository, commit)
+    }
+
+    /// Writes the documents of `reading`, each of at most `count` repositories, and says how many there are.
+    static func write(_ reading: Census.Run.Reading, holding count: Swift.Int, into directory: File.Path) async throws(Census.Server.Error) {
+        let dirty = reading.revisions.filter(\.revision.dirty).map(\.revision.repository.id)
+        guard dirty.isEmpty else { throw .dirty(dirty) }
+        let parts = Census.Run.Reading.parts(of: reading, holding: Cardinal(Swift.UInt(count)))
+        for (offset, part) in parts.enumerated() {
+            let number = Swift.String(offset + 1)
+            let name = "reading-" + Swift.String(repeating: "0", count: Swift.max(0, 4 - number.count)) + number + ".json"
+            try await Self.write(Census.Inventory.Document.bytes(of: .init(part)), to: "\(directory.string)/\(name)")
+        }
+        print(JSON.object([("repositories", .number(reading.revisions.count)), ("documents", .number(parts.count))]).serialize())
+    }
+
     static func bytes(of text: Swift.String, option: Swift.String) async throws(Census.Server.Error) -> [Swift.UInt8] {
         let path: File.Path
         do throws(File.Path.Error) {

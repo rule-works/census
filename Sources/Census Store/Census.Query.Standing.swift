@@ -20,6 +20,7 @@
     extension Census.Query.Standing: SQL::SQL.Transaction {
         public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> Swift.Set<Swift.String> {
             let read = reading.revisions.map(\.revision).filter { !$0.dirty }
+            if reading.apart { return Swift.Set(read.map { $0.repository.id.underlying.lowercased() }) }
             guard !read.isEmpty, let latest = try Census.Run.Record.latest.fetch.one(connection).flatMap({ $0 }) else { return [] }
             var apart: Swift.Set<Swift.String> = []
             try SQL::SQL.Batch.forEach(read) { chunk throws(ISO.`9075`.Error) in

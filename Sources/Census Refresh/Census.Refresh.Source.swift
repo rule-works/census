@@ -40,7 +40,7 @@
     }
 
     extension Census.Refresh.Source {
-        public static var fleet: [GitHub.Owner.Login] { ["rule-codes", "rule-interfaces", "rule-works"] }
+        public static var fleet: [GitHub.Owner.Login] { ["rule-codes", "rule-forks", "rule-interfaces", "rule-works"] }
 
         var workflows: GitHub.Repository.Slug { .init(workflows: self) }
 

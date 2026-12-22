@@ -68,6 +68,29 @@
             }
         }
 
+        @Test func `a repository is fetched at a commit named, though its branch moved on`() throws {
+            try File.Directory.temporary { scratch in
+                let remotes = File.Directory(try Fleet.path("\(scratch.path.string)/remotes"))
+                let slug: GitHub.Repository.Slug = .init(owner: "invented", name: "swift-alpha")
+                let first = try Fleet.repository(slug, holding: [("alpha.txt", "one\n")], under: remotes, suffix: ".git")
+                let remote = try Fleet.path("\(remotes.path.string)/\(slug).git")
+                let git = Git.Client()
+                try git.configure("uploadpack.allowAnySHA1InWant", "true", at: remote)
+                try File(try Fleet.path("\(remote.string)/alpha.txt")).write.atomic("two\n")
+                try git.add(["alpha.txt"], at: remote)
+                let second = try git.commit(message: "invented", at: remote)
+
+                let cache = Census.Reader.Cache(directory: try Fleet.path("\(scratch.path.string)/cache"), remote: "file://\(remotes.path.string)/")
+                #expect(try cache.fetch(slug, at: first) == .init(repository: slug, head: first, change: .cloned))
+                let clone = try Fleet.path("\(cache.directory.string)/\(slug)")
+                #expect(try git.head(at: clone) == first)
+                #expect(try git.status(at: clone).isEmpty)
+                #expect(try cache.fetch(slug, at: second).head == second)
+                let absent = try #require(Git.Object.ID(rawValue: Swift.String(repeating: "a", count: 40)))
+                #expect(throws: Census.Reader.Error.self) { try cache.fetch(slug, at: absent) }
+            }
+        }
+
         @Test func `a repository that cannot be fetched fails the fetch and is named, after the others were fetched`() async throws {
             try await File.Directory.temporary { scratch in
                 let remotes = File.Directory(try Fleet.path("\(scratch.path.string)/remotes"))

@@ -99,6 +99,54 @@
             }
         }
 
+        @Test func `a reading at a named commit is kept beside the head, and refused where that commit is not the baseline stated`() async throws {
+            let database = try SQLite.Database()
+            try await Census.Store(database).install()
+            let refresh = Census.Refresh(
+                database: database,
+                source: .init(control: "rule-codes", http: .answered { _ in .init(status: .init(204), headers: [], content: []) }, token: "invented"),
+                clock: ContinuousClock(),
+                now: { .init(secondsSinceUnixEpoch: 1_800_000_000) },
+                say: { _ in }
+            )
+            #expect(try await refresh.held().owners == ["rule-codes", "rule-forks", "rule-interfaces", "rule-works"])
+            let before = try #require(Git.Object.ID(rawValue: String(repeating: "a", count: 40)))
+            let after = try #require(Git.Object.ID(rawValue: String(repeating: "b", count: 40)))
+            func document(_ commit: Git.Object.ID, apart: Bool, types: [Census.Declaration.Path]) -> [UInt8] {
+                let facts = Census.Revision.Facts.invented(
+                    organization: "rule-forks",
+                    name: "outside",
+                    commit: commit,
+                    products: ["Outside"],
+                    targets: ["Outside"],
+                    types: types
+                )
+                let reading = Census.Run.Reading(name: "\(commit)", at: .init(secondsSinceUnixEpoch: 1_795_000_000), revisions: [facts], apart: apart)
+                return Census.Inventory.Document.bytes(of: .init(reading))
+            }
+            #expect(try Census.Inventory.Document(parsing: document(before, apart: true, types: [])).apart)
+            #expect(try !Census.Inventory.Document(parsing: document(before, apart: false, types: [])).apart)
+            await #expect(throws: Census.Refresh.Failure.self) { try await refresh.received(document(before, apart: true, types: ["Outside"])) }
+            #expect(try await refresh.held().heads.isEmpty)
+
+            let store = Census.Store(database)
+            let slug = GitHub.Repository.Slug(owner: "rule-forks", name: "outside")
+            _ = try await store.state(
+                [(slug, .init(stating: .init(class: .fork, baseline: before)))],
+                placing: [.init(repository: slug, visibility: .public, archived: false)],
+                at: .init(secondsSinceUnixEpoch: 1_795_000_000)
+            )
+            _ = try await refresh.received(document(before, apart: true, types: ["Outside"]))
+            #expect(try await refresh.held().heads.isEmpty)
+            await #expect(throws: Census.Refresh.Failure.self) { try await refresh.received(document(after, apart: true, types: ["Outside"])) }
+            _ = try await refresh.received(document(after, apart: false, types: ["Outside", "Added"]))
+            _ = try await refresh.received(document(before, apart: true, types: ["Outside"]))
+            #expect(try await refresh.held().heads == ["rule-forks/outside": after.description])
+            let types = try await store.comparison(repository: "rule-forks/outside")?.measures.first { $0.metric == .types }
+            #expect(types?.before == 1)
+            #expect(types?.after == 2)
+        }
+
         @Test func `documents that name no reading are a run each, each carrying the others`() async throws {
             let database = try SQLite.Database()
             try await Census.Store(database).install()

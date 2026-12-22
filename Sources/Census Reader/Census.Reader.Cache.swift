@@ -3,8 +3,8 @@
     internal import Cardinal
     public import Census
     public import File_System
-    internal import Git
-    internal import GitHub
+    public import Git
+    public import GitHub
     internal import Path
     internal import Tagged
 
@@ -27,6 +27,15 @@
             progress: @escaping @Sendable (Swift.String) -> Void = { _ in }
         ) async throws(Census.Reader.Error) -> [Census.Fetched] {
             try await Self.fetch(self, roster, fanout: fanout, progress: progress)
+        }
+
+        public func fetch(_ repository: GitHub.Repository.Slug, at commit: Git.Object.ID) throws(Census.Reader.Error) -> Census.Fetched {
+            try Census.Reader.create(Census.Reader.directory("\(directory.string)/\(repository.owner.underlying)"))
+            do throws(Git.Client.Error) {
+                return try Self.fetch(repository, at: commit, into: self)
+            } catch {
+                throw .unfetched(["\(repository) at \(commit): \(Self.reason(error))"])
+            }
         }
 
         public func strays(beyond roster: Census.Reader.Roster) -> [Swift.String] {
@@ -89,6 +98,29 @@
             try git.merge("FETCH_HEAD", mode: .fast, at: directory)
             let head = try git.head(at: directory)
             return .init(repository: repository, head: head, change: head == before ? .unchanged : .forwarded)
+        }
+
+        static func fetch(
+            _ repository: GitHub.Repository.Slug,
+            at commit: Git.Object.ID,
+            into cache: Self
+        ) throws(Git.Client.Error) -> Census.Fetched {
+            let git = Git.Client()
+            let text = cache.clone(of: repository)
+            guard let directory = Census.Reader.Discovery.path(text) else { throw .object(text) }
+            let held = Census.Reader.Discovery.path(text + "/.git").map(Census.Reader.Discovery.isDirectory) ?? false
+            if !held {
+                try git.clone("\(cache.remote)\(repository).git", depth: 1 as Cardinal, checkout: .skipped, to: directory)
+            }
+            let named: Git.Ref.Name
+            do throws(Git.Ref.Name.Error) {
+                named = try Git.Ref.Name("refs/census/\(commit)")
+            } catch {
+                throw .object("\(commit)")
+            }
+            try git.fetch("origin", object: commit, into: named, depth: 1 as Cardinal, at: directory)
+            try git.checkout(detached: commit, at: directory)
+            return .init(repository: repository, head: try git.head(at: directory), change: held ? .forwarded : .cloned)
         }
 
         static func reason(_ error: Git.Client.Error) -> Swift.String {
