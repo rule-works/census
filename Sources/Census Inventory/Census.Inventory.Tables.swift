@@ -388,6 +388,26 @@
                     )
                 }
             )
+            rows[.bodies] = byTarget(revisions.flatMap(\.bodies)) { ($0.package, $0.target) }.map { body in
+                JSON([
+                    ("package", .text(body.package.underlying)),
+                    ("target", .text(body.target.underlying)),
+                    ("owner", .text(body.owner.description)),
+                    ("member", .text(body.member)),
+                    ("highest", .text(body.highest?.underlying ?? "")),
+                ])
+            }
+            rows[.parts] = byTarget(revisions.flatMap(\.parts)) { ($0.package, $0.target) }.flatMap { parted in
+                parted.parts.map { part in
+                    JSON([
+                        ("package", .text(parted.package.underlying)),
+                        ("target", .text(parted.target.underlying)),
+                        ("declarations", joined(part.declarations, "\n")),
+                        ("users", joined(part.users)),
+                        ("traced", .flag(part.isTraced)),
+                    ])
+                }
+            }
             rows[.unresolvedReferences] = counted(
                 reading.unresolved.map { unresolved in
                     (

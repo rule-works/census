@@ -147,6 +147,29 @@
             #expect(types?.after == 2)
         }
 
+        @Test(arguments: Census.Laws.Case.all.filter { $0.rules == [.generalBody] || $0.rules == [.unlinkedParts] })
+        func `what is judged from members and references that are not stored is found in the documents too`(_ law: Census.Laws.Case) async throws {
+            var revisions: [Census.Revision.Facts] = []
+            for part in Census.Run.Reading.parts(of: law.reading, holding: 1) {
+                #expect(part.resolved.isEmpty)
+                #expect(part.revisions.allSatisfy { $0.references.isEmpty && $0.calls.isEmpty && $0.members.allSatisfy { $0.access == .public } })
+                let document = try Census.Inventory.Document(parsing: Census.Inventory.Document.bytes(of: .init(part)))
+                revisions += try Census.Run.Reading(document.tables, name: part.name, at: part.at).revisions
+            }
+            for index in revisions.indices { revisions[index].class = law.reading.revisions[index].class }
+            let received = Census.Laws.Case(
+                law.law,
+                .init(name: law.reading.name, at: law.reading.at, revisions: revisions),
+                placing: law.placements,
+                asking: law.rules,
+                finds: law.expected,
+                ordered: law.ordered
+            )
+            let database = try SQLite.Database()
+            try await Census.Store(database).install()
+            #expect(try await Census.Laws.violations(of: received, on: database) == [])
+        }
+
         @Test func `documents that name no reading are a run each, each carrying the others`() async throws {
             let database = try SQLite.Database()
             try await Census.Store(database).install()

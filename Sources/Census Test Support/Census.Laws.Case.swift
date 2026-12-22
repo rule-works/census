@@ -446,7 +446,7 @@
                         declaring: .init(package: Census.Laws.package("kernel"), target: "Kernel")
                     ),
                 ]
-                return .init(name: "invented", at: .init(secondsSinceUnixEpoch: 1_795_000_000), revisions: [kernel, thread, facts], resolved: resolved)
+                return .init(judging: .init(name: "invented", at: .init(secondsSinceUnixEpoch: 1_795_000_000), revisions: [kernel, thread, facts], resolved: resolved))
             }
             let orchard = Census.Laws.package("orchard")
             return [
@@ -523,7 +523,7 @@
                 ),
             ]
             let kernel = invented(.atom, "kernel", types: ["Kernel"])
-            return .init(name: "invented", at: .init(secondsSinceUnixEpoch: 1_795_000_000), revisions: [kernel, facts, orchard], resolved: resolved)
+            return .init(judging: .init(name: "invented", at: .init(secondsSinceUnixEpoch: 1_795_000_000), revisions: [kernel, facts, orchard], resolved: resolved))
         }
 
         static let plumParts = """
@@ -547,7 +547,7 @@
                     .init(package: package, target: "Plum", from: "Plum.Pit", member: "weight", name: "init(_:)", file: "Sources/Plum/Plum.swift"),
                     .init(package: package, target: "Plum", from: "Plum.Pit", member: "weight", name: "init(count:)", file: "Sources/Plum/Plum.swift"),
                 ]
-                return reading
+                return .init(judging: reading)
             }
             let linked = """
                 Plum: 4 parts share no type: Kernel.Plum, Plum.Skin, Plum.Skin.Tone, extension Kernel and 1 more, used by no \

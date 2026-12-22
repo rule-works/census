@@ -65,7 +65,7 @@ extension Census.Server.CLI.Ingest {
                 The fleet is read from exactly one of three places. --cache reads the fleet at its pushed heads: the \
                 repositories of the --control organization, with every --account, or a roster, is fetched into the cache as \
                 census fetch does, and the cache is read. --root reads a directory of checkouts as they are, for a machine that holds clones \
-                already; nothing in them is written. --tables reads a run written earlier as the sixteen JSON tables. \
+                already; nothing in them is written. --tables reads a run written earlier as the JSON tables. \
                 Whichever it is, the reading is stored only when every repository in it was clean: one with \
                 uncommitted changes fails the command and nothing is stored. Sources are read by syntax alone and \
                 manifests are evaluated with swift package dump-package in --scratch. The run's instant is the \

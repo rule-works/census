@@ -56,12 +56,8 @@
             var failures: [Census.Failure.Record] = []
             var locks: [Census.Lock.Record] = []
             var bodies: [Census.Body.Record] = []
-            var resolved: [Census.Package.ID: [Census.Reference.Resolved]] = [:]
-            for reference in reading.resolved { resolved[reference.package, default: []].append(reference) }
-            let uses = Census.Body.Uses(reading.resolved)
             var parted: [Census.Parts.Record] = []
             var copies: [Census.Copy.Record] = []
-            let users = Census.Part.Users(reading.resolved, of: reading.revisions)
             var tracked: [Census.Query.Tracking.Revision] = []
             var seen: Set<Int> = []
             for facts in reading.revisions {
@@ -127,9 +123,8 @@
                 requirements += facts.requirements.map { .init($0, revision: revision) }
                 imports += facts.imports.map { .init($0, revision: revision) }
                 locks += facts.locks.map { .init($0, revision: revision) }
-                let read = facts.packages.flatMap { resolved[$0.id] ?? [] }
-                bodies += [Census.Body](general: facts, resolved: read, uses: uses).map { .init($0, revision: revision) }
-                parted += [Census.Parts](parted: facts, resolved: read, users: users).map { .init($0, revision: revision) }
+                bodies += facts.bodies.map { .init($0, revision: revision) }
+                parted += facts.parts.map { .init($0, revision: revision) }
                 copies += [Census.Copy](copied: facts).map { .init($0, revision: revision) }
                 failures += facts.failures.map { .init($0, revision: revision, repository: facts.revision.repository.id) }
             }

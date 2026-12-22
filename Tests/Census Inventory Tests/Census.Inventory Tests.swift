@@ -72,6 +72,18 @@
             .resolvedReferences:
                 #"[{"package":"invented/swift-alpha","target":"Alpha","from":"Alpha","member":"","position":"return","type_path":"Alpha.Beta","type_target":"Alpha Beta","type_package":"invented/swift-alpha-beta","ambiguous":false,"count":1}]"#,
             .unresolvedReferences: #"[{"package":"invented/swift-alpha","target":"Alpha","written":"Int","count":1}]"#,
+            .bodies: """
+            [
+            {"package":"invented/swift-alpha","target":"Alpha","owner":"Alpha","member":"beta(_:)","highest":"invented/swift-alpha-beta"},
+            {"package":"invented/swift-alpha","target":"Alpha","owner":"","member":"gamma()","highest":""}
+            ]
+            """,
+            .parts: """
+            [
+            {"package":"invented/swift-alpha","target":"Alpha","declarations":"Alpha\\nAlpha.Holder","users":"Alpha Beta,Delta","traced":true},
+            {"package":"invented/swift-alpha","target":"Alpha","declarations":"extension [K, V]","users":"","traced":false}
+            ]
+            """,
             .failures: #"[{"package":"invented/swift-alpha/Examples/Broken","reason":"invented"}]"#,
             .types: """
             [
@@ -139,6 +151,24 @@
             #expect(reading.revisions[0].members.map(\.parameters) == [["Int"]])
             #expect(reading.revisions[0].references.map(\.written.chain) == [["Alpha", "Beta"]])
             #expect(reading.revisions[0].products.map(\.targets) == [["Alpha"]])
+            #expect(
+                reading.revisions[0].bodies == [
+                    .init(package: "invented/swift-alpha", target: "Alpha", owner: "Alpha", member: "beta(_:)", highest: "invented/swift-alpha-beta"),
+                    .init(package: "invented/swift-alpha", target: "Alpha", owner: [], member: "gamma()"),
+                ]
+            )
+            #expect(
+                reading.revisions[0].parts == [
+                    .init(
+                        package: "invented/swift-alpha",
+                        target: "Alpha",
+                        parts: [
+                            .init(declarations: ["Alpha", "Alpha.Holder"], users: ["Alpha Beta", "Delta"]),
+                            .init(declarations: ["extension [K, V]"], users: [], isTraced: false),
+                        ]
+                    )
+                ]
+            )
         }
 
         @Test(arguments: Census.Inventory.Table.allCases)
@@ -230,7 +260,12 @@
             )
             #expect(
                 try await Census.Rules(database).findings() == [
-                    .init(rule: .unreadManifest, package: "invented/swift-alpha/Examples/Broken", detail: "invented")
+                    .init(rule: .unreadManifest, package: "invented/swift-alpha/Examples/Broken", detail: "invented"),
+                    .init(
+                        rule: .unlinkedParts,
+                        package: "invented/swift-alpha",
+                        detail: "Alpha: 2 parts share no type: Alpha, Alpha.Holder, used by Alpha Beta, Delta; extension [K, V], no type to trace its users"
+                    ),
                 ]
             )
         }

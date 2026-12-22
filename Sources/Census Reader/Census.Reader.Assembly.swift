@@ -171,7 +171,7 @@
                 facts[home].failures.append(.init(package: failure.package, reason: failure.reason))
             }
             return (
-                .init(name: name, at: at, revisions: facts, resolved: resolution.resolved, unresolved: resolution.unresolved),
+                .init(judging: .init(name: name, at: at, revisions: facts, resolved: resolution.resolved, unresolved: resolution.unresolved)),
                 summary
             )
         }

@@ -272,6 +272,34 @@
                     )
                 )
             }
+            for row in tables.rows(.bodies) {
+                let (package, index) = try home(row)
+                let highest = try row.string("highest")
+                revisions[index].bodies.append(
+                    .init(
+                        package: package,
+                        target: .init(try row.string("target")),
+                        owner: try row.declared("owner"),
+                        member: try row.string("member"),
+                        highest: highest.isEmpty ? nil : .init(highest)
+                    )
+                )
+            }
+            for row in tables.rows(.parts) {
+                let (package, index) = try home(row)
+                let target = Package::Package.Target.Name(try row.string("target"))
+                let part = Census.Part(
+                    declarations: try row.string("declarations").split(separator: "\n").map(Swift.String.init),
+                    users: try row.names("users"),
+                    isTraced: try row.bool("traced")
+                )
+                var parts = [part]
+                if let last = revisions[index].parts.last, last.package == package, last.target == target {
+                    parts = last.parts + parts
+                    revisions[index].parts.removeLast()
+                }
+                revisions[index].parts.append(.init(package: package, target: target, parts: parts))
+            }
             for row in tables.rows(.failures) {
                 let package = try row.string("package")
                 guard let index = Self.enclosing(package, in: repositories) else {

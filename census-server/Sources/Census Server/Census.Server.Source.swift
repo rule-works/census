@@ -17,7 +17,7 @@ extension Census.Server {
         case commit(Census.Reader.Cache, GitHub.Repository.Slug, Git.Object.ID)
         /// A directory of checkouts as they are, but for the path prefixes excluded.
         case checkouts(root: File.Path, excluded: [Swift.String])
-        /// A run written earlier as the sixteen JSON tables.
+        /// A run written earlier as the JSON tables.
         case tables(File.Path)
     }
 }
