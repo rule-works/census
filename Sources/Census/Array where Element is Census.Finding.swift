@@ -13,7 +13,11 @@ extension Array where Element == Census.Finding {
             takers[requirement.package, default: [:]][.init(requirement.name), default: []].append(requirement)
         }
         var declared: [Census.Package.ID: [Swift.String]] = [:]
-        for trait in traits.traits where trait.name != "default" { declared[trait.package, default: []].append(trait.name) }
+        var implied: [Census.Package.ID: Swift.Set<Swift.String>] = [:]
+        for trait in traits.traits where trait.name != "default" {
+            declared[trait.package, default: []].append(trait.name)
+            implied[trait.package, default: []].formUnion(trait.enables.filter { $0 != trait.name })
+        }
 
         func isGated(
             _ target: Package::Package.Target.Name,
@@ -46,7 +50,7 @@ extension Array where Element == Census.Finding {
                 if let provider = requirement.provider { indices.formUnion(byIdentity[provider.underlying.lowercased()] ?? []) }
                 for index in indices { takingOf[index, default: []].append(requirement) }
             }
-            for trait in Swift.Set(declared[package] ?? []).sorted() {
+            for trait in Swift.Set(declared[package] ?? []).subtracting(implied[package] ?? []).sorted() {
                 var parts: [Swift.String] = []
                 for (index, located) in dependencies.enumerated() {
                     let taking = takingOf[index] ?? []
