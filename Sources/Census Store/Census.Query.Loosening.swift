@@ -4,6 +4,7 @@
     import Census_SQL
     public import ISO_9075_Call_Level_Interface
     public import SQL
+    import Standard_Library_Extensions
 
     extension Census.Query {
         public struct Loosening: Sendable {
@@ -21,7 +22,7 @@
             for row in sweep.loosenings.map(Census.Loosening.Record.init) {
                 rows["\(row.repository)\u{0}\(row.commit)\u{0}\(row.file)\u{0}\(row.line)\u{0}\(row.kind)"] = row
             }
-            try SQL::SQL.Batch.forEach(Swift.Array(rows.values)) { chunk throws(ISO.`9075`.Error) in
+            try Swift.Array(rows.values).forEach(maximum: SQL::SQL.Batch.maximum) { chunk throws(ISO.`9075`.Error) in
                 try Census.Query.Proceeding().run(connection)
                 try Census.Loosening.Record.upsertion(Swift.Array(chunk)).execute(connection)
             }

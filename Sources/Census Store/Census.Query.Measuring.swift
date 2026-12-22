@@ -4,6 +4,7 @@
     import Census_SQL
     public import ISO_9075_Call_Level_Interface
     public import SQL
+    import Standard_Library_Extensions
     public import Time
 
     extension Census.Query {
@@ -26,7 +27,7 @@
         public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) {
             for (platform, rows) in Swift.Dictionary(grouping: measures.map(Census.Measure.Record.init), by: \.platform).sorted(by: { $0.key < $1.key }) {
                 let repositories = Swift.Set(rows.map(\.repository)).sorted()
-                try SQL::SQL.Batch.forEach(repositories) { chunk throws(ISO.`9075`.Error) in
+                try repositories.forEach(maximum: SQL::SQL.Batch.maximum) { chunk throws(ISO.`9075`.Error) in
                     let named = Swift.Set(chunk)
                     let own = rows.filter { named.contains($0.repository) }
                     let metrics = Swift.Set(own.map(\.metric)).sorted()
@@ -41,7 +42,7 @@
                     guard !fresh.isEmpty else { return }
                     let left = Swift.Array(later)
                     try held.outside(run: run).where { !$0.repository.in(left) }.delete().execute(connection)
-                    try SQL::SQL.Batch.forEach(fresh.keys.sorted().compactMap { fresh[$0] }) { stored throws(ISO.`9075`.Error) in
+                    try fresh.keys.sorted().compactMap { fresh[$0] }.forEach(maximum: SQL::SQL.Batch.maximum) { stored throws(ISO.`9075`.Error) in
                         try Census.Measure.Record.upsertion(Swift.Array(stored)).execute(connection)
                     }
                 }

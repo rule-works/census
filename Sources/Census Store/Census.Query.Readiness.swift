@@ -2,6 +2,7 @@
     public import Census
     public import ISO_9075_Call_Level_Interface
     public import SQL
+    import Standard_Library_Extensions
     public import Tagged
     public import Census_Rules
     import Census_SQL
@@ -32,7 +33,7 @@
             let asked = repositories.compactMap { texts[$0.underlying.lowercased()] }
             var checks: [Swift.String: [Census.Check]] = [:]
             var lint: [Swift.String: [Census.Lint]] = [:]
-            try SQL::SQL.Batch.forEach(asked) { chunk throws(ISO.`9075`.Error) in
+            try asked.forEach(maximum: SQL::SQL.Batch.maximum) { chunk throws(ISO.`9075`.Error) in
                 let named = Swift.Array(chunk)
                 for check in try Census.Check.Record.of(heads: named).fetch.all(connection).compactMap({ row in try? row.value() }) {
                     checks[check.repository.underlying.lowercased(), default: []].append(check)
@@ -42,13 +43,13 @@
                 }
             }
             var earlier: [Swift.String: [Census.Check]] = [:]
-            try SQL::SQL.Batch.forEach(repositories.compactMap { names[$0.underlying.lowercased()] }) { chunk throws(ISO.`9075`.Error) in
+            try repositories.compactMap { names[$0.underlying.lowercased()] }.forEach(maximum: SQL::SQL.Batch.maximum) { chunk throws(ISO.`9075`.Error) in
                 for check in try Census.Check.Record.verdicts(of: Swift.Array(chunk)).fetch.all(connection).compactMap({ row in try? row.value() }) {
                     earlier[check.repository.underlying.lowercased(), default: []].append(check)
                 }
             }
             var zeroed: Swift.Set<Swift.String> = []
-            try SQL::SQL.Batch.forEach(repositories.map { $0.underlying.lowercased() }) { chunk throws(ISO.`9075`.Error) in
+            try repositories.map { $0.underlying.lowercased() }.forEach(maximum: SQL::SQL.Batch.maximum) { chunk throws(ISO.`9075`.Error) in
                 zeroed.formUnion(try Census.Lint.Record.zeroed(in: Swift.Array(chunk)).fetch.all(connection))
             }
             let risen = Swift.Dictionary(grouping: try Census.Query.Risen(in: repositories).run(connection)) { $0.repository.underlying.lowercased() }

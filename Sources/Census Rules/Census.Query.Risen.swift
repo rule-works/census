@@ -3,6 +3,7 @@
     import Census_SQL
     public import ISO_9075_Call_Level_Interface
     public import SQL
+    import Standard_Library_Extensions
     public import Tagged
 
     extension Census.Query {
@@ -21,7 +22,7 @@
             let stored = try Census.Finding.Stored.of(run, rules: Census.Rule.ratchets).fetch.all(connection).compactMap(Census.Finding.init)
             guard !stored.isEmpty else { return [] }
             var zeros: Swift.Set<Census.Rule.Zero> = []
-            try SQL::SQL.Batch.forEach(repositories.map { $0.underlying.lowercased() }) { chunk throws(ISO.`9075`.Error) in
+            try repositories.map { $0.underlying.lowercased() }.forEach(maximum: SQL::SQL.Batch.maximum) { chunk throws(ISO.`9075`.Error) in
                 zeros.formUnion(try Census.Rule.Zero.of(Swift.Array(chunk)).fetch.all(connection))
             }
             let judged = try Census.Query.Judged(stored).run(connection)

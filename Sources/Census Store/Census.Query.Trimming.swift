@@ -4,6 +4,7 @@
     import Census_SQL
     public import ISO_9075_Call_Level_Interface
     public import SQL
+    import Standard_Library_Extensions
     public import Cardinal
     import Tagged
 
@@ -46,7 +47,7 @@
             }
             try Census.Query.Proceeding().run(connection)
             let orphans = try Census.Revision.Record.orphans.fetch.all(connection)
-            try SQL::SQL.Batch.forEach(orphans) { chunk throws(ISO.`9075`.Error) in
+            try orphans.forEach(maximum: SQL::SQL.Batch.maximum) { chunk throws(ISO.`9075`.Error) in
                 let listed = Swift.Array(chunk)
                 try Census.Query.Proceeding().run(connection)
                 try Census.Package.Record.removal(of: listed).execute(connection)

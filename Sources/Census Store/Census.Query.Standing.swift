@@ -5,6 +5,7 @@
     import Git
     public import ISO_9075_Call_Level_Interface
     public import SQL
+    import Standard_Library_Extensions
     import Tagged
 
     extension Census.Query {
@@ -23,7 +24,7 @@
             if reading.apart { return Swift.Set(read.map { $0.repository.id.underlying.lowercased() }) }
             guard !read.isEmpty, let latest = try Census.Run.Record.latest.fetch.one(connection).flatMap({ $0 }) else { return [] }
             var apart: Swift.Set<Swift.String> = []
-            try SQL::SQL.Batch.forEach(read) { chunk throws(ISO.`9075`.Error) in
+            try read.forEach(maximum: SQL::SQL.Batch.maximum) { chunk throws(ISO.`9075`.Error) in
                 let repositories = chunk.map { $0.repository.id.underlying.lowercased() }
                 let heads = chunk.map(\.commit.description)
                 apart.formUnion(

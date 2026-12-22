@@ -5,6 +5,7 @@
     import Git
     public import ISO_9075_Call_Level_Interface
     public import SQL
+    import Standard_Library_Extensions
 
     extension Census.Query {
         public struct Basing: Sendable {
@@ -20,7 +21,7 @@
         public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> Census.Sweep {
             let named = Swift.Set(sweep.repositories.map { $0.underlying.lowercased() }).sorted()
             var baselines: [Swift.String: Swift.String] = [:]
-            try SQL::SQL.Batch.forEach(named) { chunk throws(ISO.`9075`.Error) in
+            try named.forEach(maximum: SQL::SQL.Batch.maximum) { chunk throws(ISO.`9075`.Error) in
                 for (repository, baseline) in try Census.Placement.Record.baselines(of: Swift.Array(chunk)).fetch.all(connection) {
                     baselines[repository] = baseline
                 }
@@ -39,7 +40,7 @@
                 var results: [Swift.String: Census.Comparison.Result] = [:]
                 for result in measured.results.map(Census.Comparison.Result.init) { results["\(result.repository) \(result.head)"] = result }
                 let rows = results.keys.sorted().compactMap { results[$0] }
-                try SQL::SQL.Batch.forEach(rows) { chunk throws(ISO.`9075`.Error) in
+                try rows.forEach(maximum: SQL::SQL.Batch.maximum) { chunk throws(ISO.`9075`.Error) in
                     try Census.Comparison.Result.upsertion(Swift.Array(chunk)).execute(connection)
                 }
             }

@@ -5,6 +5,7 @@
     import Census_SQL
     public import ISO_9075_Call_Level_Interface
     public import SQL
+    import Standard_Library_Extensions
 
     extension Census.Query {
         public struct Ruling: Sendable {
@@ -30,10 +31,10 @@
                     .filter { $0.tool == tool }
                     .map { $0.repository.underlying.lowercased() }
                     .filter { replaced.contains("\($0)\u{0}\(tool.rawValue)") }
-                try SQL::SQL.Batch.forEach(repositories) { chunk throws(ISO.`9075`.Error) in
+                try repositories.forEach(maximum: SQL::SQL.Batch.maximum) { chunk throws(ISO.`9075`.Error) in
                     try Census.Lint.Count.Record.removal(tool: tool.rawValue, repositories: Swift.Array(chunk)).execute(connection)
                 }
-                try SQL::SQL.Batch.forEach(repositories.filter { sited.contains($0) }) { chunk throws(ISO.`9075`.Error) in
+                try repositories.filter { sited.contains($0) }.forEach(maximum: SQL::SQL.Batch.maximum) { chunk throws(ISO.`9075`.Error) in
                     try Census.Lint.Site.Record.removal(tool: tool.rawValue, repositories: Swift.Array(chunk)).execute(connection)
                 }
             }

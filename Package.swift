@@ -45,6 +45,7 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/sql", branch: "main"),
+        .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-9075", branch: "main", traits: ["Interface"]),
         .package(url: "https://github.com/rule-codes/json", branch: "main", traits: ["Macros", "Tagged", "Time", "Text", "Version"]),
         .package(url: "https://github.com/rule-codes/file-system", branch: "main", traits: ["Threads"]),
@@ -143,6 +144,7 @@ let package = Package(
                 .target(name: "Census Schema"),
                 .target(name: "Census Rules"),
                 .product(name: "SQL", package: "sql"),
+                .product(name: "Standard Library Extensions", package: "standard-library-extensions"),
                 .product(name: "SQL Macros", package: "sql"),
                 .product(name: "SQL Migrations", package: "sql"),
                 .product(name: "ISO 9075 Call-Level Interface", package: "iso-9075"),
@@ -159,6 +161,7 @@ let package = Package(
                 .product(name: "Cardinal", package: "cardinal"),
                 .target(name: "Census SQL"),
                 .product(name: "SQL", package: "sql"),
+                .product(name: "Standard Library Extensions", package: "standard-library-extensions"),
                 .product(name: "ISO 9075 Call-Level Interface", package: "iso-9075"),
                 .product(name: "Tagged", package: "tagged"),
             ]

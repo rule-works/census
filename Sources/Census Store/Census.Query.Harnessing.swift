@@ -5,6 +5,7 @@
     import Census_SQL
     public import ISO_9075_Call_Level_Interface
     public import SQL
+    import Standard_Library_Extensions
 
     extension Census.Query {
         public struct Harnessing: Sendable {
@@ -26,7 +27,7 @@
             }
             let kept = order.compactMap { rows[$0] }
             var written: Cardinal = .zero
-            try SQL::SQL.Batch.forEach(kept) { chunk throws(ISO.`9075`.Error) in
+            try kept.forEach(maximum: SQL::SQL.Batch.maximum) { chunk throws(ISO.`9075`.Error) in
                 written += try Census.Harness.Result.Record.upsertion(Swift.Array(chunk)).changed(connection)
             }
             return written

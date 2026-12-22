@@ -3,6 +3,7 @@
     public import Census
     public import ISO_9075_Call_Level_Interface
     public import SQL
+    import Standard_Library_Extensions
     public import Tagged
     public import Census_Rules
     import Census_SQL
@@ -33,7 +34,7 @@
             }
             var checks: [Swift.String: [Census.Check]] = [:]
             var lint: [Swift.String: [Census.Lint]] = [:]
-            try SQL::SQL.Batch.forEach(asked) { chunk throws(ISO.`9075`.Error) in
+            try asked.forEach(maximum: SQL::SQL.Batch.maximum) { chunk throws(ISO.`9075`.Error) in
                 try Census.Query.Proceeding().run(connection)
                 let named = chunk.map(\.name)
                 let headed = chunk.map(\.head)

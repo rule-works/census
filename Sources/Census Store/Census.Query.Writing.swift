@@ -7,6 +7,7 @@
     import GitHub
     public import ISO_9075_Call_Level_Interface
     public import SQL
+    import Standard_Library_Extensions
     public import Tagged
 
     extension Census.Query {
@@ -35,7 +36,7 @@
             var next = (lastRevision ?? 0) + 1
             let names = Swift.Array(Swift.Set(reading.revisions.filter { !$0.revision.dirty }.map { $0.revision.repository.id.underlying }))
             var known: [Key: Int] = [:]
-            try SQL::SQL.Batch.forEach(names) { chunk throws(ISO.`9075`.Error) in
+            try names.forEach(maximum: SQL::SQL.Batch.maximum) { chunk throws(ISO.`9075`.Error) in
                 for (id, repository, head, reader) in try Census.Revision.Record.clean(in: Swift.Array(chunk)).fetch.all(connection) {
                     known[Key(repository: .init(repository), head: head, reader: reader)] = id
                 }

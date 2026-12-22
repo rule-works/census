@@ -6,6 +6,7 @@
     import Census_SQL
     public import ISO_9075_Call_Level_Interface
     public import SQL
+    import Standard_Library_Extensions
 
     extension Census.Query {
         public struct Parting: Sendable {
@@ -45,7 +46,7 @@
                 var held: [Swift.String: Census.Result.Record] = [:]
                 for result in sweep.results.map({ Census.Result.Record($0, sweep: id) }) { held[result.repository] = result }
                 let rows = Swift.Array(held.values)
-                try SQL::SQL.Batch.forEach(rows) { chunk throws(ISO.`9075`.Error) in
+                try rows.forEach(maximum: SQL::SQL.Batch.maximum) { chunk throws(ISO.`9075`.Error) in
                     try Census.Result.Record.upsertion(Swift.Array(chunk)).execute(connection)
                 }
             }

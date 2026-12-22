@@ -3,6 +3,7 @@
     public import Census
     import Census_SQL
     public import SQL
+    import Standard_Library_Extensions
 
     extension Census.Query {
         public struct Inserting<Row: SQL::SQL.Table & Sendable>: Sendable where Row.QueryOutput == Row {
@@ -16,7 +17,7 @@
 
     extension Census.Query.Inserting: SQL::SQL.Transaction {
         public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) {
-            try SQL::SQL.Batch.forEach(rows) { chunk throws(ISO.`9075`.Error) in
+            try rows.forEach(maximum: SQL::SQL.Batch.maximum) { chunk throws(ISO.`9075`.Error) in
                 try Row.insertion(Swift.Array(chunk)).execute(connection)
             }
         }
