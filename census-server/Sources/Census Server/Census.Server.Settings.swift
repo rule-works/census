@@ -13,7 +13,8 @@ extension Census.Server {
         public var scanning: Swift.Bool?
         /// Whether the repository has a description on GitHub.
         public var described: Swift.Bool
-        /// How the repository's `.github/workflows/ci.yml` stands against the standard one; nil when it was not read.
+        /// How the repository's `.github/workflows/ci.yml` stands against the standard one; nil when it was not asked
+        /// or not read.
         public var workflow: Workflow?
 
         /// How a repository's `ci.yml` stands against the standard one.
@@ -105,8 +106,8 @@ extension Census.Server.Settings {
         ])
     }
 
-    /// The `.github/workflows/ci.yml` every package repository holds: it calls the shared workflow of the organization's
-    /// `.github` repository, with no inputs.
+    /// The start of the `.github/workflows/ci.yml` of a package repository whose class is integrated: it calls the
+    /// shared workflow of the organization's `.github` repository.
     public static let standardWorkflow = """
         name: CI
 
@@ -138,19 +139,28 @@ extension Census.Server.Settings {
         """
 
     /// How `text`, the content of a repository's `ci.yml` (nil when it holds none), stands against the standard one.
-    /// Line endings and blank space at the end of a line or of the file do not count.
+    /// It is standard when it is the standard one, whose job `ci` may pass inputs to the shared workflow (`with:`,
+    /// for a database service or a Windows build) and which jobs of the repository's own may follow. Blank lines,
+    /// lines that are only a comment, line endings and blank space at the end of a line do not count.
     public static func workflow(of text: Swift.String?) -> Workflow {
         guard let text else { return .missing }
-        func normalized(_ text: Swift.String) -> [Swift.String] {
-            var lines = text.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline).map { line -> Swift.String in
+        func lines(_ text: Swift.String) -> [Swift.String] {
+            text.split(whereSeparator: \.isNewline).compactMap { line in
                 var line = Swift.String(line)
                 while let last = line.last, last.isWhitespace { line.removeLast() }
-                return line
+                let content = line.drop(while: \.isWhitespace)
+                return content.isEmpty || content.hasPrefix("#") ? nil : line
             }
-            while lines.last?.isEmpty == true { lines.removeLast() }
-            return lines
         }
-        return normalized(text) == normalized(standardWorkflow) ? .standard : .differs
+        let standard = lines(standardWorkflow)
+        let held = lines(text)
+        guard held.starts(with: standard) else { return .differs }
+        var rest = held.dropFirst(standard.count)
+        if rest.first == "    with:" { rest = rest.dropFirst().drop { $0.hasPrefix("      ") } }
+        guard let first = rest.first else { return .standard }
+        // What follows is a further job: its name two spaces in, and no line further out.
+        let isJob = first.hasPrefix("  ") && !first.hasPrefix("   ")
+        return isJob && rest.allSatisfy { $0.hasPrefix("  ") } ? .standard : .differs
     }
 
     /// The line of a repository GitHub did not answer about: the check did not run.

@@ -113,9 +113,51 @@ import Testing
         #expect(Census.Server.Settings.workflow(of: standard) == .standard)
         #expect(Census.Server.Settings.workflow(of: standard + "\n\n") == .standard)
         #expect(Census.Server.Settings.workflow(of: standard.split(separator: "\n", omittingEmptySubsequences: false).joined(separator: "\r\n")) == .standard)
-        #expect(Census.Server.Settings.workflow(of: standard + "\n  live:\n    runs-on: ubuntu-latest\n") == .differs)
+        #expect(Census.Server.Settings.workflow(of: standard + "\n  live:\n    if: false\nenv:\n  A: b\n") == .differs)
+        #expect(Census.Server.Settings.workflow(of: standard + "\n    secrets: inherit\n") == .differs)
         #expect(Census.Server.Settings.workflow(of: standard.split(separator: "workflow_dispatch:").joined(separator: "workflow_call:")) == .differs)
         #expect(Census.Server.Settings.workflow(of: nil) == .missing)
+    }
+
+    @Test func `the job ci may pass inputs to the shared workflow`() {
+        let standard = Census.Server.Settings.standardWorkflow
+        let database = standard + "\n    # A server.\n    with:\n      service-image: postgres:18\n      service-tls: true\n"
+        #expect(Census.Server.Settings.workflow(of: database) == .standard)
+        #expect(Census.Server.Settings.workflow(of: standard + "\n    with:\n      windows: true\n") == .standard)
+    }
+
+    @Test func `jobs of a repository's own may follow the job ci`() {
+        let standard = Census.Server.Settings.standardWorkflow
+        let own = "\n\n  # A second build.\n  windows:\n    runs-on: windows-latest\n    steps:\n      - run: swift test\n"
+        #expect(Census.Server.Settings.workflow(of: standard + own) == .standard)
+        #expect(Census.Server.Settings.workflow(of: standard + "\n    with:\n      windows: true" + own) == .standard)
+        #expect(Census.Server.Settings.workflow(of: own) == .differs)
+    }
+
+    @Test func `the ci.yml is asked of a package repository of an integrated class, or of none stated`() async {
+        func asked(_ stated: Census.Repository.Class?, holding files: [String: String]) async -> Census.Server.Settings.Workflow? {
+            await Census.Server.CLI.Settings.workflow(class: stated) { path in files[path].map { .holds($0) } ?? .absent }
+        }
+        let package = ["Package.swift": "// swift-tools-version: 6.4"]
+        for stated in [Census.Repository.Class.atom, .standard, .composition, .extensions, .control, nil] {
+            #expect(await asked(stated, holding: package) == .missing)
+        }
+        for stated in [Census.Repository.Class.fork, .product, Census.Repository.Class.none] {
+            #expect(await asked(stated, holding: package) == nil)
+        }
+        #expect(await asked(.control, holding: [:]) == nil)
+        #expect(await asked(nil, holding: [:]) == nil)
+        var whole = package
+        whole[".github/workflows/ci.yml"] = Census.Server.Settings.standardWorkflow
+        #expect(await asked(.atom, holding: whole) == .standard)
+        #expect(await Census.Server.CLI.Settings.workflow(class: .atom) { _ in .unanswered } == nil)
+    }
+
+    @Test func `a repository's class is found by its name in any case`() {
+        let placed = Census.Placement(
+            repository: .init(owner: "Rule-Forks", name: "A"), visibility: .public, archived: false, statement: .init(class: .fork)
+        )
+        #expect(Census.Server.CLI.Settings.classes([placed]) == ["rule-forks/a": .fork])
     }
 
     @Test func `a missing or different ci.yml is red, and one that was not read is not`() {
