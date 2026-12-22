@@ -1,5 +1,4 @@
 #if Store
-    import Standard_Library_Extensions
     import Time
     public import Census
     public import ISO_9075_Call_Level_Interface

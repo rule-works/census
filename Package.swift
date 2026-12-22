@@ -44,7 +44,6 @@ let package = Package(
         .trait(name: "Refresh", description: "Census Refresh: a census kept current from GitHub", enabledTraits: ["Inventory", "Store"]),
     ],
     dependencies: [
-        .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
         .package(url: "https://github.com/rule-codes/sql", branch: "main"),
         .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-9075", branch: "main", traits: ["Interface"]),
@@ -139,7 +138,6 @@ let package = Package(
         .target(
             name: "Census Store",
             dependencies: [
-                .product(name: "Standard Library Extensions", package: "standard-library-extensions"),
                 .product(name: "GitHub", package: "github"),
                 .target(name: "Census"),
                 .target(name: "Census SQL"),
@@ -159,7 +157,6 @@ let package = Package(
         .target(
             name: "Census Rules",
             dependencies: [
-                .product(name: "Standard Library Extensions", package: "standard-library-extensions"),
                 .target(name: "Census"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .target(name: "Census SQL"),

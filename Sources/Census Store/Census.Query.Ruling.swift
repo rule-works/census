@@ -1,5 +1,4 @@
 #if Store
-    import Standard_Library_Extensions
     import Tagged
     public import Census
     public import Census_Rules

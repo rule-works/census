@@ -6,7 +6,6 @@
     public import SQL
     import Standard_Library_Extensions
     public import Cardinal
-    import Standard_Library_Extensions
     import Tagged
 
     extension Census.Query {
