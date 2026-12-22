@@ -56,6 +56,17 @@
             }
         }
 
+        @Test func `a row states the vendor and the clash apart, and null clears one`() throws {
+            let change = try Census.Repository.Statement.Change(.object([("repository", "invented/alpha"), ("vendor", "Example"), ("clash", "Example's own SDK")]), of: alpha)
+            #expect(change.named == [.vendor, .clash])
+            let stated = Census.Repository.Statement(.init(class: .composition), changing: change)
+            #expect(stated == .init(class: .composition, vendor: "Example", clash: "Example's own SDK"))
+            let row = JSON(Census.Placement(repository: alpha, visibility: .public, archived: false, statement: stated))
+            #expect(try Census.Repository.Statement(row, of: alpha) == stated)
+            let cleared = try Census.Repository.Statement.Change(.object([("repository", "invented/alpha"), ("clash", .null)]), of: alpha)
+            #expect(Census.Repository.Statement(stated, changing: cleared) == .init(class: .composition, vendor: "Example"))
+        }
+
         @Test func `a row's upstream counts name the proof`() throws {
             let row: JSON = .object([("repository", "invented/alpha"), ("upstream-tests", .number(3)), ("upstream-passing", .number(2))])
             let change = try Census.Repository.Statement.Change(row, of: alpha)

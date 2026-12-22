@@ -56,6 +56,8 @@
             if let description = placement.description { fields.append(("description", .text(description))) }
             if let governs = statement.governs { fields.append(("governs", .flag(governs))) }
             if let readme = statement.readme { fields.append(("readme", .text(readme))) }
+            if let vendor = statement.vendor { fields.append(("vendor", .text(vendor))) }
+            if let clash = statement.clash { fields.append(("clash", .text(clash))) }
             if !statement.platforms.isEmpty { fields.append(("platforms", .list(statement.platforms))) }
             if let target = statement.embeddedTarget { fields.append(("embedded-target", .text(target))) }
             if let upstream = statement.upstream { fields.append(("upstream", .text(upstream))) }
