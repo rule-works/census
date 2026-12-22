@@ -8,7 +8,7 @@
     public import Time
 
     extension Census.Measure {
-        @Table("measures")
+        @Table("timedMeasures")
         public struct Record: SQL::SQL.Table, Equatable, Sendable {
             public let repository: String
             public let head: String

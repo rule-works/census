@@ -225,14 +225,6 @@ column loosenings 006 test text NOT NULL
 column loosenings 007 named boolean NOT NULL
 column loosenings 008 run text NOT NULL
 column loosenings 009 at timestamp with time zone NOT NULL
-column measures 001 repository text NOT NULL
-column measures 002 head text NOT NULL
-column measures 003 platform text NOT NULL
-column measures 004 suite text NOT NULL
-column measures 005 metric text NOT NULL
-column measures 006 value bigint NOT NULL
-column measures 007 run text NOT NULL
-column measures 008 at timestamp with time zone NOT NULL
 column packageDependencies 001 revision integer NOT NULL
 column packageDependencies 002 package text NOT NULL
 column packageDependencies 003 identity text NOT NULL
@@ -423,6 +415,14 @@ column targets 009 exposed boolean NOT NULL
 column targets 010 members integer NOT NULL
 column targets 011 gates text NOT NULL DEFAULT '[]'::text
 column targets 012 reads text NOT NULL DEFAULT '[]'::text
+column timedMeasures 001 repository text NOT NULL
+column timedMeasures 002 head text NOT NULL
+column timedMeasures 003 platform text NOT NULL
+column timedMeasures 004 suite text NOT NULL
+column timedMeasures 005 metric text NOT NULL
+column timedMeasures 006 value bigint NOT NULL
+column timedMeasures 007 run text NOT NULL
+column timedMeasures 008 at timestamp with time zone NOT NULL
 column unused 001 repository text NOT NULL
 column unused 002 head text NOT NULL
 column unused 003 platform text NOT NULL
@@ -507,7 +507,6 @@ index lintTotalsSweep CREATE INDEX "lintTotalsSweep" ON public."lintTotals" USIN
 index locksRevision CREATE INDEX "locksRevision" ON public.locks USING btree (revision)
 index looseningsAt CREATE INDEX "looseningsAt" ON public.loosenings USING btree (at)
 index looseningsKey CREATE UNIQUE INDEX "looseningsKey" ON public.loosenings USING btree (repository, commit, file, line, kind)
-index measuresKey CREATE UNIQUE INDEX "measuresKey" ON public.measures USING btree (repository, head, platform, metric, suite)
 index packageDependenciesKey CREATE UNIQUE INDEX "packageDependenciesKey" ON public."packageDependencies" USING btree (revision, package, identity)
 index packageDependenciesRepository CREATE INDEX "packageDependenciesRepository" ON public."packageDependencies" USING btree (repository)
 index packageTraitsKey CREATE UNIQUE INDEX "packageTraitsKey" ON public."packageTraits" USING btree (revision, package, name)
@@ -541,5 +540,6 @@ index sweepsKind CREATE INDEX "sweepsKind" ON public.sweeps USING btree (kind, a
 index sweepsRun CREATE UNIQUE INDEX "sweepsRun" ON public.sweeps USING btree (run)
 index targetDependenciesPackage CREATE INDEX "targetDependenciesPackage" ON public."targetDependencies" USING btree (revision, package, target)
 index targetsKey CREATE UNIQUE INDEX "targetsKey" ON public.targets USING btree (revision, package, name)
+index timedMeasuresKey CREATE UNIQUE INDEX "timedMeasuresKey" ON public."timedMeasures" USING btree (repository, head, platform, metric, suite)
 index unusedKey CREATE UNIQUE INDEX "unusedKey" ON public.unused USING btree (repository)
 index unusedSymbolsKey CREATE UNIQUE INDEX "unusedSymbolsKey" ON public."unusedSymbols" USING btree (repository, ordinal)

@@ -253,15 +253,6 @@ TABLE "loosenings"
   "named" BOOL NOT NULL
   "run" TEXT NOT NULL
   "at" TIMESTAMP NOT NULL
-TABLE "measures"
-  "repository" TEXT NOT NULL
-  "head" TEXT NOT NULL
-  "platform" TEXT NOT NULL
-  "suite" TEXT NOT NULL
-  "metric" TEXT NOT NULL
-  "value" INT NOT NULL
-  "run" TEXT NOT NULL
-  "at" TIMESTAMP NOT NULL
 TABLE "packageDependencies"
   "revision" INT NOT NULL
   "package" TEXT NOT NULL
@@ -476,6 +467,15 @@ TABLE "targets"
   "members" INT NOT NULL
   "gates" TEXT NOT NULL
   "reads" TEXT NOT NULL
+TABLE "timedMeasures"
+  "repository" TEXT NOT NULL
+  "head" TEXT NOT NULL
+  "platform" TEXT NOT NULL
+  "suite" TEXT NOT NULL
+  "metric" TEXT NOT NULL
+  "value" INT NOT NULL
+  "run" TEXT NOT NULL
+  "at" TIMESTAMP NOT NULL
 TABLE "unused"
   "repository" TEXT NOT NULL
   "head" TEXT NOT NULL

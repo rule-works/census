@@ -13,7 +13,7 @@
                 #sql(#"ALTER TABLE "placementDepartures" ADD COLUMN "baseline" TEXT"#, as: Void.self),
                 #sql(
                     """
-                    CREATE TABLE "measures" (
+                    CREATE TABLE "timedMeasures" (
                         "repository" TEXT NOT NULL,
                         "head" TEXT NOT NULL,
                         "platform" TEXT NOT NULL,
@@ -28,7 +28,7 @@
                 ),
                 #sql(
                     """
-                    CREATE UNIQUE INDEX "measuresKey" ON "measures" ("repository", "head", "platform", "metric", "suite")
+                    CREATE UNIQUE INDEX "timedMeasuresKey" ON "timedMeasures" ("repository", "head", "platform", "metric", "suite")
                     """,
                     as: Void.self
                 ),
