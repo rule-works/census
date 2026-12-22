@@ -19,11 +19,13 @@
             public let products: String
             public let takes: String
             public let taken: String
+            public let computed: String?
 
             public init(_ entry: Census.Catalogue.Entry, run: Census.Run.ID) {
                 self.run = run.underlying
                 self.repository = entry.repository.underlying
                 self.class = entry.class.rawValue
+                self.computed = entry.computed?.rawValue
                 self.depth = Int(clamping: entry.depth)
                 self.description = entry.description
                 self.platforms = JSON.array(entry.platforms.map(JSON.string)).serialize()
@@ -49,6 +51,7 @@
             self.init(
                 repository: .init(record.repository),
                 class: stated,
+                computed: record.computed.flatMap(Census.Repository.Class.init(rawValue:)),
                 depth: Cardinal(UInt(max(0, record.depth))),
                 description: record.description,
                 platforms: list(record.platforms),

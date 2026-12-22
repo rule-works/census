@@ -64,7 +64,9 @@
 
     extension Swift.String {
         init(summary page: Census.HTML.Entry) {
-            self = "A Swift package of class \(page.entry.class), at depth \(Swift.Int(clamping: page.entry.depth))."
+            let computed =
+                page.entry.computed.flatMap { $0 == page.entry.class ? nil : " (computed from what it takes: \($0))" } ?? ""
+            self = "A Swift package of class \(page.entry.class)\(computed), at depth \(Swift.Int(clamping: page.entry.depth))."
         }
 
         init(source page: Census.HTML.Entry) {

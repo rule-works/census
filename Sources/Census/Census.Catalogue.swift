@@ -45,12 +45,14 @@ extension Census.Catalogue {
             }
         }
         let depths = graph.depths
+        let computed = graph.computed
         var seen: Set<Census.Revision.ID> = []
         self.init(
             graph.nodes.filter { seen.insert($0.revision).inserted }.map { node in
                 Entry(
                     repository: Census.Repository.ID(node.package.underlying),
                     class: node.class,
+                    computed: computed[node.revision],
                     depth: Cardinal(UInt(max(0, depths[node.package] ?? 0))),
                     description: descriptions[node.package],
                     platforms: platforms[node.package] ?? [],
@@ -85,6 +87,7 @@ extension Census.Catalogue {
                 Entry(
                     repository: entry.repository,
                     class: entry.class,
+                    computed: entry.computed,
                     depth: entry.depth,
                     description: entry.description,
                     platforms: entry.platforms,

@@ -18,7 +18,12 @@
     }
 
     extension Census.Rule.Takes {
-        public static func statement(in run: Census.Run.ID) -> some SQL::SQL.Query.Partial<Self> {
+        public enum Taking: Sendable {
+            case linked
+            case executed
+        }
+
+        public static func statement(in run: Census.Run.ID, through taking: Taking = .linked) -> some SQL::SQL.Query.Partial<Self> {
             let libraries = Census.Repository.Class.libraries.map { Swift.String?.some($0.description) }
             let product = Census.Requirement.Kind.product.rawValue
             let targeted = Census.Requirement.Record
@@ -43,7 +48,14 @@
                 let same: some SQL::SQL.Query.Expression<Bool> = t.id.eq(n.revision) && t.class.in(libraries)
                 return same && t.id.neq(d.revision)
             }
-            let products = taken.where { e, g, _, _, _, _, _ in e.kind.eq(product) && Census.Target.Record.regular(g) }
+            let products = taken.where { e, g, _, _, _, _, _ in
+                let kept: SQL::SQL.Expression<Bool> =
+                    switch taking {
+                    case .linked: .init(Census.Target.Record.regular(g))
+                    case .executed: .init(Census.Target.Record.run(g))
+                    }
+                return e.kind.eq(product) && kept
+            }
             let grouped = products.group { _, _, d, _, o, _, t in (d.revision, d.package, d.identity, t.id, t.repository, o.isNested) }
             return grouped.select { e, _, d, _, o, _, t in
                 let open: some SQL::SQL.Query.Expression<Int> = SQL::SQL.Case<Bool, Int>().when(e.traits.eq("[]"), then: 1).else(0)

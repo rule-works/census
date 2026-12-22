@@ -7,6 +7,10 @@ extension Census.Rule {
         case absorb = "fold the glue into one of the packages it joins, behind a trait named for the other"
         case evaluate = "make the manifest evaluate"
         case reclass = "state the class it can have: it needs nothing beyond that class"
+        case agree =
+            "change the stated class, or repair the dependency that decides, so the class stated is the class computed"
+        case lighten = "take only atoms and standards: move what is taken into one of them, or move it below the standard"
+        case empty = "remove the dependency: standard-library-extensions takes no package"
         case name = "name the trait where the manifest declares the dependency"
         case unname = "remove the trait from the dependency's declaration"
         case gate = "take the dependency under `condition: .when(traits: [...])` with a trait named for what its target adds, so a user that does not take that target resolves less"
@@ -42,6 +46,9 @@ extension Census.Rule.Action {
         case .gluePackage: self = .absorb
         case .unreadManifest: self = .evaluate
         case .classPlacement: self = .reclass
+        case .classDifference: self = .agree
+        case .standardDependency: self = .lighten
+        case .extensionsDependency: self = .empty
         case .unnamedTrait: self = .name
         case .unneededTrait: self = .unname
         case .untraitedPartialDependency: self = .gate

@@ -9,6 +9,7 @@ extension Census.Catalogue {
     public struct Entry: Hashable, Sendable {
         public let repository: Census.Repository.ID
         public let `class`: Census.Repository.Class
+        public let computed: Census.Repository.Class?
         public let depth: Cardinal
         public let description: String?
         public let platforms: [String]
@@ -20,6 +21,7 @@ extension Census.Catalogue {
         public init(
             repository: Census.Repository.ID,
             class: Census.Repository.Class,
+            computed: Census.Repository.Class? = nil,
             depth: Cardinal = 0,
             description: String? = nil,
             platforms: [String] = [],
@@ -30,6 +32,7 @@ extension Census.Catalogue {
         ) {
             self.repository = repository
             self.class = `class`
+            self.computed = computed
             self.depth = depth
             self.description = description
             self.platforms = platforms

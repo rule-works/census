@@ -388,6 +388,7 @@ TABLE "runCatalogue"
   "products" TEXT NOT NULL
   "takes" TEXT NOT NULL
   "taken" TEXT NOT NULL
+  "computed" TEXT
 TABLE "runDerived"
   "run" INT NOT NULL
 TABLE "runFindings"

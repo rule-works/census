@@ -348,6 +348,7 @@ column runCatalogue 007 embeddedTarget text
 column runCatalogue 008 products text NOT NULL
 column runCatalogue 009 takes text NOT NULL
 column runCatalogue 010 taken text NOT NULL
+column runCatalogue 011 computed text
 column runDerived 001 run integer NOT NULL
 column runFindings 001 run integer NOT NULL
 column runFindings 002 rule text NOT NULL

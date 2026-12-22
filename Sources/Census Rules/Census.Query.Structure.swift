@@ -20,7 +20,8 @@
             .init(
                 nodes: try Census.Graph.nodes(of: run).fetch.all(connection).compactMap(Census.Node.init),
                 edges: try Census.Graph.edges(of: run).fetch.all(connection).map(Census.Edge.init),
-                candidates: []
+                candidates: [],
+                executions: try Census.Graph.executions(of: run).fetch.all(connection).map(Census.Edge.init)
             )
         }
     }

@@ -56,6 +56,11 @@
             target.kind.eq("regular") && !support(target)
         }
 
+        static func run(_ target: Definition) -> some SQL::SQL.Query.Expression<Bool> {
+            let placed: SQL::SQL.Query.Coalesce<Swift.String> = target.path ?? ""
+            return target.kind.eq("executable") && !placed.hasPrefix("Tests/") && !placed.hasPrefix("Benchmarks/")
+        }
+
         static func built(
             _ target: Definition,
             by revision: Census.Revision.Record.Definition,
