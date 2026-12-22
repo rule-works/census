@@ -159,7 +159,6 @@ let package = Package(
                 .product(name: "Cardinal", package: "cardinal"),
                 .target(name: "Census SQL"),
                 .product(name: "SQL", package: "sql"),
-                .product(name: "SQL Macros", package: "sql"),
                 .product(name: "ISO 9075 Call-Level Interface", package: "iso-9075"),
                 .product(name: "Tagged", package: "tagged"),
             ]
