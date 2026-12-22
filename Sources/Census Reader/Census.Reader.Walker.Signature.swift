@@ -23,13 +23,7 @@
     extension Census.Reader.Walker.Signature {
         init(_ node: FunctionDeclSyntax) {
             let list = node.signature.parameterClause.parameters
-            let labels =
-                if case .identifier = node.name.tokenKind {
-                    list.map(\.firstName.text)
-                } else {
-                    list.map { _ in "_" }
-                }
-            self.init(kind: .func, name: Self.strip(node.name.text) + Self.labels(labels))
+            self.init(kind: .func, name: Self.name(node))
             generics = Census.Reader.Walker.Visitor.names(node.genericParameterClause)
             parameters = Self.types(list)
             names = Self.names(list)
@@ -42,7 +36,7 @@
 
         init(_ node: InitializerDeclSyntax) {
             let list = node.signature.parameterClause.parameters
-            self.init(kind: .`init`, name: "init" + Self.labels(list.map(\.firstName.text)))
+            self.init(kind: .`init`, name: Self.name(node))
             generics = Census.Reader.Walker.Visitor.names(node.genericParameterClause)
             parameters = Self.types(list)
             names = Self.names(list)
@@ -54,8 +48,7 @@
 
         init(_ node: SubscriptDeclSyntax) {
             let list = node.parameterClause.parameters
-            let labels = list.map { $0.secondName == nil ? "_" : $0.firstName.text }
-            self.init(kind: .subscript, name: "subscript" + Self.labels(labels))
+            self.init(kind: .subscript, name: Self.name(node))
             generics = Census.Reader.Walker.Visitor.names(node.genericParameterClause)
             parameters = Self.types(list)
             names = Self.names(list)
@@ -68,10 +61,7 @@
         }
 
         init(_ binding: PatternBindingSyntax, in node: VariableDeclSyntax) {
-            let name =
-                binding.pattern.as(IdentifierPatternSyntax.self).map { Self.strip($0.identifier.text) }
-                ?? binding.pattern.trimmedDescription
-            self.init(kind: node.bindingSpecifier.tokenKind == .keyword(.let) ? .let : .var, name: name)
+            self.init(kind: node.bindingSpecifier.tokenKind == .keyword(.let) ? .let : .var, name: Self.name(binding))
             accessors(binding.accessorBlock)
             let body = binding.initializer?.value.as(ClosureExprSyntax.self)?.statements ?? Census.Reader.Walker.Logic.getter(binding.accessorBlock)
             logic = Census.Reader.Walker.Logic.holds(body, property: binding.initializer?.value.is(ClosureExprSyntax.self) != true)
@@ -94,7 +84,7 @@
         }
 
         init(_ element: EnumCaseElementSyntax) {
-            self.init(kind: .case, name: Self.strip(element.name.text))
+            self.init(kind: .case, name: Self.name(element))
             let list = element.parameterClause?.parameters
             parameters = list?.map { Self.written($0.type) } ?? []
             names = list?.map { ($0.secondName ?? $0.firstName).map { Self.strip($0.text) } ?? "_" } ?? []
@@ -103,6 +93,33 @@
     }
 
     extension Census.Reader.Walker.Signature {
+        static func name(_ node: FunctionDeclSyntax) -> Swift.String {
+            let list = node.signature.parameterClause.parameters
+            let written =
+                if case .identifier = node.name.tokenKind {
+                    list.map(\.firstName.text)
+                } else {
+                    list.map { _ in "_" }
+                }
+            return strip(node.name.text) + labels(written)
+        }
+
+        static func name(_ node: InitializerDeclSyntax) -> Swift.String {
+            "init" + labels(node.signature.parameterClause.parameters.map(\.firstName.text))
+        }
+
+        static func name(_ node: SubscriptDeclSyntax) -> Swift.String {
+            "subscript" + labels(node.parameterClause.parameters.map { $0.secondName == nil ? "_" : $0.firstName.text })
+        }
+
+        static func name(_ binding: PatternBindingSyntax) -> Swift.String {
+            binding.pattern.as(IdentifierPatternSyntax.self).map { strip($0.identifier.text) } ?? binding.pattern.trimmedDescription
+        }
+
+        static func name(_ element: EnumCaseElementSyntax) -> Swift.String {
+            strip(element.name.text)
+        }
+
         static func strip(_ text: Swift.String) -> Swift.String {
             Census.Reader.Walker.Visitor.strip(text)
         }

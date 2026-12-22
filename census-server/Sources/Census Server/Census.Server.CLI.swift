@@ -25,6 +25,7 @@ extension Census.Server {
         case latest(Latest)
         case fork(Fork)
         case settings(Settings)
+        case trial(Trial)
 
         public static var configuration: Command::Command.Configuration {
             .init(
@@ -151,6 +152,12 @@ extension Census.Server {
                         map: Self.settings
                     )
                     Command::Command.Subcommand.Case(
+                        "trial",
+                        help: .init(abstract: "Run general body over the libraries of a directory of checkouts, as a trial."),
+                        initial: { .init() },
+                        map: Self.trial
+                    )
+                    Command::Command.Subcommand.Case(
                         "interface",
                         help: .init(abstract: "Write the public interface of a checkout, read from the symbol graph the compiler writes."),
                         initial: { .init() },
@@ -261,6 +268,10 @@ extension Census.Server {
             case .settings(var command):
                 try await command.run()
                 self = .settings(command)
+
+            case .trial(var command):
+                try await command.run()
+                self = .trial(command)
             }
         }
     }
