@@ -2,9 +2,11 @@
     public import Census
     public import Census_Routing
     public import Coder
+    import Dependency
     public import GitHub
     import HTTP
     import HTTP_Router
+    import HTTP_Router_Dependency
     import HTTP_Router_Interface
     public import IETF_RFC_9110
     import Optic
@@ -77,8 +79,9 @@
 
     extension Census.Pages.Asked {
         public init?<Content>(_ request: IETF.RFC.`9110`.Message.Request<Content>) {
+            @Dependency(Self.self) var router
             do throws(HTTP.Router.Error) {
-                self = try HTTP.route(Self.self, HTTP.Router.Request(method: request.method, target: request.target))
+                self = try router.call(for: HTTP.Router.Request(method: request.method, target: request.target))
             } catch {
                 return nil
             }
@@ -86,7 +89,8 @@
 
         public var printed: Swift.String {
             get throws(HTTP.Router.Error) {
-                try HTTP.target(Self.self, for: self).reference ?? Census.Pages.root
+                @Dependency(Self.self) var router
+                return try router.target(for: self).reference ?? Census.Pages.root
             }
         }
     }

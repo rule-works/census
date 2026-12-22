@@ -32,6 +32,21 @@
             try await Self.reading(self, of: rules, in: run, hiding: hidden)
         }
 
+        public func judged(
+            of rules: [Census.Rule] = Census.Rule.allCases,
+            in run: Census.Run.ID? = nil
+        ) async throws(ISO.`9075`.Error) -> Census.Judged {
+            try await Self.judged(try await findings(of: rules, in: run), in: self)
+        }
+
+        public func levels(of repository: Census.Repository.ID) async throws(ISO.`9075`.Error) -> [Census.Finding.Level] {
+            try await Self.levels(self, of: repository)
+        }
+
+        public func opened() async throws(ISO.`9075`.Error) -> Swift.Set<Swift.String> {
+            try await Self.opened(self)
+        }
+
         public func traits(in run: Census.Run.ID? = nil) async throws(ISO.`9075`.Error) -> [Census.Traits.Derived] {
             try await Self.traits(self, in: run)
         }
@@ -54,7 +69,7 @@
 
         public func work(
             in run: Census.Run.ID? = nil
-        ) async throws(ISO.`9075`.Error) -> (findings: [Census.Finding], depths: [Census.Package.ID: Swift.Int]) {
+        ) async throws(ISO.`9075`.Error) -> (judged: Census.Judged, heights: [Census.Package.ID: Swift.Int]) {
             try await Self.work(self, in: run)
         }
 
@@ -128,6 +143,24 @@
             }
         }
 
+        static func judged(_ findings: [Census.Finding], in rules: Self) async throws(ISO.`9075`.Error) -> Census.Judged {
+            try await rules.database.read { connection throws(ISO.`9075`.Error) -> Census.Judged in
+                try Census.Query.Judged(findings).run(connection)
+            }
+        }
+
+        static func levels(_ rules: Self, of repository: Census.Repository.ID) async throws(ISO.`9075`.Error) -> [Census.Finding.Level] {
+            try await rules.database.read { connection throws(ISO.`9075`.Error) -> [Census.Finding.Level] in
+                try Census.Query.Levels(of: repository).run(connection)
+            }
+        }
+
+        static func opened(_ rules: Self) async throws(ISO.`9075`.Error) -> Swift.Set<Swift.String> {
+            try await rules.database.read { connection throws(ISO.`9075`.Error) -> Swift.Set<Swift.String> in
+                try Census.Query.Opened().run(connection)
+            }
+        }
+
         static func traits(_ rules: Self, in run: Census.Run.ID?) async throws(ISO.`9075`.Error) -> [Census.Traits.Derived] {
             try await rules.database.read { connection throws(ISO.`9075`.Error) -> [Census.Traits.Derived] in
                 guard let run = try Census.Query.Shown(or: run).run(connection) else { return [] }
@@ -156,11 +189,19 @@
         static func catalogue(_ rules: Self, in run: Census.Run.ID?) async throws(ISO.`9075`.Error) -> Census.Catalogue {
             try await rules.database.read { connection throws(ISO.`9075`.Error) -> Census.Catalogue in
                 guard let run = try Census.Query.Shown(or: run).run(connection) else { return Census.Catalogue([]) }
+                var catalogue: Census.Catalogue
+                var heights: [Census.Package.ID: Swift.Int]
                 if try Census.Query.Derived(run).run(connection) {
-                    return try Census.Query.Entries(of: run).run(connection)
+                    catalogue = try Census.Query.Entries(of: run).run(connection)
+                    heights = try Census.Query.Depths(of: run).run(connection)
+                } else {
+                    let structure = try Census.Query.Structure(of: run).run(connection)
+                    catalogue = try Census.Query.Catalogue(of: run, graph: structure).run(connection)
+                    heights = try Census.Query.Heights(of: run).run(connection)
                 }
-                let structure = try Census.Query.Structure(of: run).run(connection)
-                return try Census.Query.Catalogue(of: run, graph: structure).run(connection)
+                for entry in catalogue.entries { heights[Census.Package.ID(entry.repository.underlying)] = nil }
+                catalogue.heights = [Census.Height](heights)
+                return catalogue
             }
         }
 
@@ -189,15 +230,15 @@
         static func work(
             _ rules: Self,
             in run: Census.Run.ID?
-        ) async throws(ISO.`9075`.Error) -> (findings: [Census.Finding], depths: [Census.Package.ID: Swift.Int]) {
-            try await rules.database.read { connection throws(ISO.`9075`.Error) -> (findings: [Census.Finding], depths: [Census.Package.ID: Swift.Int]) in
-                guard let run = try Census.Query.Shown(or: run).run(connection) else { return ([], [:]) }
+        ) async throws(ISO.`9075`.Error) -> (judged: Census.Judged, heights: [Census.Package.ID: Swift.Int]) {
+            try await rules.database.read { connection throws(ISO.`9075`.Error) -> (judged: Census.Judged, heights: [Census.Package.ID: Swift.Int]) in
+                guard let run = try Census.Query.Shown(or: run).run(connection) else { return (Census.Judged(findings: []), [:]) }
                 if try Census.Query.Derived(run).run(connection) {
                     let findings = try Census.Query.Stored(of: Census.Rule.allCases, in: run).run(connection)
-                    return (findings, try Census.Query.Depths(of: run).run(connection))
+                    return (try Census.Query.Judged(findings).run(connection), try Census.Query.Depths(of: run).run(connection))
                 }
-                let graph = try Census.Query.Graph(of: run).run(connection)
-                return (try Census.Query.Findings(of: Census.Rule.allCases, in: run, graph: graph).run(connection), graph.depths)
+                let findings = try Census.Query.Findings(of: Census.Rule.allCases, in: run).run(connection)
+                return (try Census.Query.Judged(findings).run(connection), try Census.Query.Heights(of: run).run(connection))
             }
         }
 

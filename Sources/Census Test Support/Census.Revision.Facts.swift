@@ -152,4 +152,31 @@
             return facts
         }
     }
+
+    extension Census.Revision.Facts {
+        init(_ facts: Self, at commit: Git.Object.ID) {
+            self.init(
+                revision: .init(repository: facts.revision.repository, commit: commit),
+                class: facts.class,
+                description: facts.description,
+                packages: facts.packages,
+                dependencies: facts.dependencies,
+                products: facts.products,
+                targets: facts.targets,
+                declarations: facts.declarations,
+                traits: facts.traits,
+                requirements: facts.requirements,
+                imports: facts.imports,
+                extensions: facts.extensions,
+                members: facts.members,
+                locks: facts.locks,
+                uses: facts.uses,
+                calls: facts.calls,
+                references: facts.references,
+                bodies: facts.bodies,
+                parts: facts.parts,
+                failures: facts.failures
+            )
+        }
+    }
 #endif

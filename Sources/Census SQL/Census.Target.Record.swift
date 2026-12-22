@@ -56,6 +56,21 @@
             target.kind.eq("regular") && !support(target)
         }
 
+        static func run(_ target: Definition) -> some SQL::SQL.Query.Expression<Bool> {
+            let placed: SQL::SQL.Query.Coalesce<Swift.String> = target.path ?? ""
+            return target.kind.eq("executable") && !placed.hasPrefix("Tests/") && !placed.hasPrefix("Benchmarks/")
+        }
+
+        static func built(
+            _ target: Definition,
+            by revision: Census.Revision.Record.Definition,
+            libraries: [Swift.String?]
+        ) -> some SQL::SQL.Query.Expression<Bool> {
+            let library: some SQL::SQL.Query.Expression<Bool> = revision.class.isNot(nil) && revision.class.in(libraries)
+            let executable: some SQL::SQL.Query.Expression<Bool> = target.kind.eq("executable") && !library
+            return regular(target) || executable
+        }
+
         static func shipped(_ target: Definition) -> some SQL::SQL.Query.Expression<Bool> {
             regular(target) && target.exposed
         }

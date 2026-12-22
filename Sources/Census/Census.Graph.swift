@@ -7,9 +7,11 @@ extension Census {
         public let edges: [Edge]
         public let candidates: [Candidate]
         public let uses: [Use]
+        public let executions: [Edge]
 
-        public init(nodes: [Node], edges: [Edge], candidates: [Candidate], uses: [Use] = []) {
+        public init(nodes: [Node], edges: [Edge], candidates: [Candidate], uses: [Use] = [], executions: [Edge] = []) {
             self.uses = uses
+            self.executions = executions
             self.nodes = nodes
             self.edges = edges
             self.candidates = candidates
@@ -29,6 +31,10 @@ extension Census.Graph {
 
         case .peerGlue: graph.peerGlue
 
+        case .classDifference: .init(classDifferences: graph)
+
+        case .standardDependency: .init(standardDependencies: graph)
+
         default: []
         }
     }
@@ -44,6 +50,10 @@ extension Census.Graph {
 
 extension Census.Graph {
     public var kinds: [Census.Kind] { .init(kinds: self) }
+}
+
+extension Census.Graph {
+    public var computed: [Census.Revision.ID: Census.Repository.Class] { .init(computed: self) }
 }
 
 extension Census.Graph {
@@ -198,21 +208,31 @@ extension Dictionary where Key == Census.Package.ID, Value == Int {
         for edge in graph.edges where edge.source != edge.target && package[edge.source] != nil && package[edge.target] != nil {
             out[edge.source, default: []].insert(edge.target)
         }
-        var index: [Census.Revision.ID: Int] = [:]
-        var low: [Census.Revision.ID: Int] = [:]
-        var stack: [Census.Revision.ID] = []
-        var onStack: Set<Census.Revision.ID> = []
-        var depth: [Census.Revision.ID: Int] = [:]
+        var depths: [Census.Package.ID: Int] = [:]
+        for (revision, stands) in [Census.Revision.ID: Int](heights: Array(package.keys), over: out) {
+            if let id = package[revision] { depths[id] = Swift.max(depths[id] ?? 0, stands) }
+        }
+        self = depths
+    }
+}
+
+extension Dictionary where Value == Int {
+    public init(heights nodes: [Key], over out: [Key: Set<Key>]) {
+        var index: [Key: Int] = [:]
+        var low: [Key: Int] = [:]
+        var stack: [Key] = []
+        var onStack: Set<Key> = []
+        var height: [Key: Int] = [:]
         var next = 0
-        func visit(_ start: Census.Revision.ID) {
-            var frames: [(node: Census.Revision.ID, successors: [Census.Revision.ID], position: Int)] = []
-            func open(_ node: Census.Revision.ID) {
+        func visit(_ start: Key) {
+            var frames: [(node: Key, successors: [Key], position: Int)] = []
+            func open(_ node: Key) {
                 index[node] = next
                 low[node] = next
                 next += 1
                 stack.append(node)
                 onStack.insert(node)
-                frames.append((node, (out[node] ?? []).sorted { $0.underlying < $1.underlying }, 0))
+                frames.append((node, Array(out[node] ?? []), 0))
             }
             open(start)
             while let frame = frames.last {
@@ -229,26 +249,20 @@ extension Dictionary where Key == Census.Package.ID, Value == Int {
                 frames.removeLast()
                 if let parent = frames.last { low[parent.node] = Swift.min(low[parent.node, default: 0], low[frame.node, default: 0]) }
                 guard low[frame.node] == index[frame.node] else { continue }
-                var component: [Census.Revision.ID] = []
+                var component: [Key] = []
                 while let member = stack.popLast() {
                     onStack.remove(member)
                     component.append(member)
                     if member == frame.node { break }
                 }
                 let members = Set(component)
-                let below = component.flatMap { out[$0] ?? [] }.filter { !members.contains($0) }.compactMap { depth[$0] }
+                let below = component.flatMap { out[$0] ?? [] }.filter { !members.contains($0) }.compactMap { height[$0] }
                 let stands = below.max().map { $0 + 1 } ?? 0
-                for member in component { depth[member] = stands }
+                for member in component { height[member] = stands }
             }
         }
-        for revision in package.keys.sorted(by: { $0.underlying < $1.underlying }) where index[revision] == nil {
-            visit(revision)
-        }
-        var depths: [Census.Package.ID: Int] = [:]
-        for (revision, stands) in depth {
-            if let id = package[revision] { depths[id] = Swift.max(depths[id] ?? 0, stands) }
-        }
-        self = depths
+        for node in nodes where index[node] == nil { visit(node) }
+        self = height
     }
 }
 
@@ -290,5 +304,104 @@ extension Array where Element == Census.Finding {
             }
         }
         self = Array(found)
+    }
+}
+
+extension Census.Graph {
+    static func isStandardLibraryExtensions(_ node: Census.Node) -> Bool {
+        node.package.underlying.split(separator: "/").last?.lowercased() == "standard-library-extensions"
+    }
+}
+
+extension Dictionary where Key == Census.Revision.ID, Value == Census.Repository.Class {
+    init(computed graph: Census.Graph) {
+        var decided: Set<Census.Revision.ID> = []
+        var derived: Set<Census.Revision.ID> = []
+        for node in graph.nodes {
+            if Census.Graph.isStandardLibraryExtensions(node) {
+                decided.insert(node.revision)
+            } else if [.atom, .composition, .preInstitute].contains(node.class) {
+                derived.insert(node.revision)
+            }
+        }
+        var takers: [Census.Revision.ID: [Census.Revision.ID]] = [:]
+        var pending: [Census.Revision.ID] = []
+        var compositions: Set<Census.Revision.ID> = []
+        for edge in graph.edges + graph.executions where edge.source != edge.target && derived.contains(edge.source) {
+            if derived.contains(edge.target) {
+                takers[edge.target, default: []].append(edge.source)
+            } else if !decided.contains(edge.target), compositions.insert(edge.source).inserted {
+                pending.append(edge.source)
+            }
+        }
+        while let composition = pending.popLast() {
+            for taker in takers[composition] ?? [] where compositions.insert(taker).inserted { pending.append(taker) }
+        }
+        self = [:]
+        for revision in decided { self[revision] = .atom }
+        for revision in derived { self[revision] = compositions.contains(revision) ? .composition : .atom }
+    }
+}
+
+extension Array where Element == Census.Finding {
+    init(classDifferences graph: Census.Graph) {
+        let computed = graph.computed
+        let taken = Census.Graph.taken(graph)
+        var findings: Set<Census.Finding> = []
+        for node in graph.nodes where node.class == .atom || node.class == .composition {
+            guard let found = computed[node.revision], found != node.class else { continue }
+            let targets = taken[node.revision] ?? []
+            let edge: String
+            if found == .composition {
+                guard let decides = targets.first(where: { computed[$0.revision] != .atom }) else { continue }
+                edge = "takes \(decides.package.underlying) (\((computed[decides.revision] ?? decides.class).rawValue))"
+            } else {
+                edge =
+                    targets.isEmpty
+                    ? "takes no library"
+                    : "takes only atoms: \(targets.map(\.package.underlying).joined(separator: ", "))"
+            }
+            findings.insert(
+                .init(
+                    rule: .classDifference,
+                    package: node.package,
+                    detail: "\(node.class.rawValue) stated, \(found.rawValue) computed: \(edge)"
+                )
+            )
+        }
+        self = Array(findings)
+    }
+
+    init(standardDependencies graph: Census.Graph) {
+        let computed = graph.computed
+        let taken = Census.Graph.taken(graph)
+        var findings: Set<Census.Finding> = []
+        for node in graph.nodes where node.class == .standard {
+            for target in taken[node.revision] ?? [] where target.class != .standard && computed[target.revision] != .atom {
+                findings.insert(
+                    .init(
+                        rule: .standardDependency,
+                        package: node.package,
+                        detail: "takes \(target.package.underlying) (\((computed[target.revision] ?? target.class).rawValue))"
+                    )
+                )
+            }
+        }
+        self = Array(findings)
+    }
+}
+
+extension Census.Graph {
+    static func taken(_ graph: Self) -> [Census.Revision.ID: [Census.Node]] {
+        var nodes: [Census.Revision.ID: Census.Node] = [:]
+        for node in graph.nodes { nodes[node.revision] = nodes[node.revision] ?? node }
+        var taken: [Census.Revision.ID: [Census.Revision.ID: Census.Node]] = [:]
+        for edge in graph.edges + graph.executions where edge.source != edge.target {
+            guard let target = nodes[edge.target] else { continue }
+            taken[edge.source, default: [:]][edge.target] = target
+        }
+        return taken.mapValues { targets in
+            targets.values.sorted { $0.package.underlying.utf8.lexicographicallyPrecedes($1.package.underlying.utf8) }
+        }
     }
 }

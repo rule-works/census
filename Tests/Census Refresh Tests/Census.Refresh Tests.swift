@@ -239,8 +239,8 @@
             let derived = try await Census.Rules(database).work(in: ingestion.run)
             try await database.write { connection in try Census.Query.Clearing().run(connection) }
             let live = try await Census.Rules(database).work(in: ingestion.run)
-            #expect(derived.findings == live.findings)
-            #expect(derived.depths == live.depths)
+            #expect(derived.judged.findings == live.judged.findings)
+            #expect(derived.heights == live.heights)
         }
 
         @Test func `a cancelled store is rolled back`() async throws {

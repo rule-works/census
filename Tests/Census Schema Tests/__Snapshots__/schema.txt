@@ -374,6 +374,9 @@ TABLE "results"
   "tests" INT
   "testSeconds" INT
   "seconds" INT
+TABLE "ruleZeros"
+  "repository" TEXT NOT NULL
+  "rule" TEXT NOT NULL
 TABLE "runCatalogue"
   "run" INT NOT NULL
   "repository" TEXT NOT NULL
@@ -385,6 +388,7 @@ TABLE "runCatalogue"
   "products" TEXT NOT NULL
   "takes" TEXT NOT NULL
   "taken" TEXT NOT NULL
+  "computed" TEXT
 TABLE "runDerived"
   "run" INT NOT NULL
 TABLE "runFindings"
@@ -392,6 +396,16 @@ TABLE "runFindings"
   "rule" TEXT NOT NULL
   "package" TEXT NOT NULL
   "detail" TEXT NOT NULL
+TABLE "runHeights"
+  "run" INT NOT NULL
+  "package" TEXT NOT NULL
+  "height" INT NOT NULL
+TABLE "runLevels"
+  "run" INT NOT NULL
+  "repository" TEXT NOT NULL
+  "rule" TEXT NOT NULL
+  "findings" INT NOT NULL
+  "exceptions" INT NOT NULL
 TABLE "runMembers"
   "run" INT NOT NULL
   "revision" INT NOT NULL
@@ -504,3 +518,6 @@ TABLE "verdicts"
   "job" INT
   "reason" TEXT NOT NULL
   "at" TIMESTAMP NOT NULL
+  "destination" TEXT
+  "issue" TEXT
+  "who" TEXT

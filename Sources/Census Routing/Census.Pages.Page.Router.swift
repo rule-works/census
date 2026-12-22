@@ -1,8 +1,10 @@
 #if IETF_RFC_9110
     public import Census
     public import Coder
+    import Dependency
     public import HTTP
     public import HTTP_Router
+    import HTTP_Router_Dependency
     import HTTP_Router_Interface
     public import IETF_RFC_9110
     import Parser
@@ -64,8 +66,9 @@
 
     extension Census.Pages.Page {
         public var address: Swift.String {
+            @Dependency(Self.self) var router
             do throws(HTTP.Router.Error) {
-                return try HTTP.target(Self.self, for: self).reference ?? "/repositories"
+                return try router.target(for: self).reference ?? "/repositories"
             } catch {
                 return "/repositories"
             }

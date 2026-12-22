@@ -88,7 +88,7 @@
 
     extension Census.Laws.Case {
         public static var all: [Self] {
-            (fleets + nesting + shapes + edges + peerGlue + duplicates + glue + kinds + manifests + placement + spelling + classes
+            (fleets + nesting + shapes + edges + peerGlue + duplicates + glue + kinds + manifests + placement + spelling + classes + computing
                 + [order] + privacy + layering + lowering + bodies + parts + copies).map(\.normalized)
                 + traits
         }
@@ -170,6 +170,19 @@
             var product = Census.Run.Reading.unsound
             product.revisions[1].class = .product
 
+            func computedOtherwise(_ stated: Census.Repository.Class, _ offender: Census.Package.ID) -> [Census.Finding] {
+                let gamma = Census.Laws.package("gamma").underlying
+                switch stated {
+                case .atom:
+                    return [.init(rule: .classDifference, package: offender, detail: "atom stated, composition computed: takes \(gamma) (composition)")]
+
+                case .standard:
+                    return [.init(rule: .standardDependency, package: offender, detail: "takes \(gamma) (composition)")]
+
+                default:
+                    return []
+                }
+            }
             let libraries = Census.Repository.Class.libraries
             let downstream = Census.Repository.Class.downstream
             let unjudged: [Census.Repository.Class] = [.control, .fork, .house, .statute, Census.Repository.Class.none]
@@ -194,13 +207,13 @@
                     "a repository that states no class is not judged",
                     fleet(class: nil),
                     finds: [],
-                    packages: 9
+                    packages: 10
                 ),
                 .init(
                     "a repository takes the class census's inventory states of it, whatever it was read with",
                     fleet(class: nil),
                     placing: [.init(repository: Census.Laws.slug("omega"), visibility: .public, archived: false, statement: .init(class: .atom))],
-                    finds: judged(Census.Laws.package("omega")),
+                    finds: judged(Census.Laws.package("omega")) + computedOtherwise(.atom, Census.Laws.package("omega")),
                     ordered: false
                 ),
             ]
@@ -208,7 +221,7 @@
                     .init(
                         "a library is judged by the class it states, in any organization: \(stated)",
                         fleet(with: "invented", class: stated),
-                        finds: judged("invented/omega"),
+                        finds: judged("invented/omega") + computedOtherwise(stated, "invented/omega"),
                         ordered: false
                     )
                 }
@@ -217,7 +230,7 @@
                         "a repository of another class is stored and not judged: \(stated)",
                         fleet(class: stated),
                         finds: [],
-                        packages: 9
+                        packages: 10
                     )
                 }
                 + downstream.map { stated in
@@ -226,7 +239,7 @@
                         fleet(class: stated),
                         asking: libraryRules,
                         finds: [],
-                        packages: 9
+                        packages: 10
                     )
                 }
                 + downstream.map { stated in
@@ -241,7 +254,7 @@
                                 detail: "Alpha.Beta (declared in \(Census.Laws.package("alpha-beta")))"
                             )
                         ],
-                        packages: 9
+                        packages: 10
                     )
                 }
         }
@@ -1214,6 +1227,113 @@
                         .init(rule: .classPlacement, package: Census.Laws.package("rho"), detail: "atom"),
                         .init(rule: .classPlacement, package: Census.Laws.package("tau"), detail: "atom"),
                     ]
+                ),
+            ]
+        }
+
+        static var computing: [Self] {
+            func takes(_ class: Census.Repository.Class, _ name: String, _ taken: String...) -> Census.Revision.Facts {
+                invented(`class`, name, takes: taken.map { Census.Laws.slug($0) })
+            }
+            var gated = takes(.composition, "psi", "xi")
+            gated.gate(.init(Census.Laws.identity("xi")))
+            var extensions = takes(.extensions, "standard-library-extensions", "nu")
+            extensions.dependencies.append(
+                .init(
+                    package: Census.Laws.package("standard-library-extensions"),
+                    identity: "outside",
+                    location: "https://github.com/invented/outside.git"
+                )
+            )
+            var command = takes(.composition, "omega", "xi")
+            let package = command.packages[0].id
+            command.targets = [.init(package: package, name: "Omega CLI", kind: .executable, path: .invented("Sources/Omega CLI"))]
+            command.products = [.init(package: package, name: "omega", kind: .executable, targets: ["Omega CLI"])]
+            command.requirements = [.init(package: package, target: "Omega CLI", name: "Xi", provider: .init(Census.Laws.identity("xi")))]
+            var runner = takes(.composition, "beta", "xi")
+            let fixture = runner.packages[0].id
+            runner.targets.append(.init(package: fixture, name: "Runner", kind: .executable, path: .invented("Tests/Fixtures/Runner")))
+            runner.requirements = [.init(package: fixture, target: "Runner", name: "Xi", provider: .init(Census.Laws.identity("xi")))]
+            func difference(_ name: String, _ detail: String) -> Census.Finding {
+                .init(rule: .classDifference, package: Census.Laws.package(name), detail: detail)
+            }
+            let atom = Census.Laws.package("nu").underlying
+            return [
+                .init(
+                    """
+                    a library that takes only atoms is computed an atom and every other a composition, through what it takes \
+                    and behind a trait too; standard-library-extensions counts as an atom
+                    """,
+                    fleet(
+                        [
+                            invented(.atom, "nu"),
+                            invented(.standard, "xi"),
+                            invented(.extensions, "standard-library-extensions"),
+                            takes(.composition, "omicron", "nu"),
+                            takes(.composition, "pi", "xi"),
+                            takes(.atom, "rho", "pi"),
+                            takes(.atom, "sigma", "rho"),
+                            takes(.composition, "tau", "omicron"),
+                            takes(.atom, "upsilon", "standard-library-extensions"),
+                            takes(.composition, "chi", "standard-library-extensions"),
+                            gated,
+                            command,
+                            runner,
+                        ]
+                    ),
+                    asking: [.classDifference],
+                    finds: [
+                        difference("beta", "composition stated, atom computed: takes no library"),
+                        difference(
+                            "chi",
+                            "composition stated, atom computed: takes only atoms: \(Census.Laws.package("standard-library-extensions").underlying)"
+                        ),
+                        difference("omicron", "composition stated, atom computed: takes only atoms: \(atom)"),
+                        difference("rho", "atom stated, composition computed: takes \(Census.Laws.package("pi").underlying) (composition)"),
+                        difference("sigma", "atom stated, composition computed: takes \(Census.Laws.package("rho").underlying) (composition)"),
+                        difference(
+                            "tau",
+                            "composition stated, atom computed: takes only atoms: \(Census.Laws.package("omicron").underlying)"
+                        ),
+                    ]
+                ),
+                .init(
+                    "a standard takes only atoms and standards",
+                    fleet(
+                        [
+                            invented(.atom, "nu"),
+                            invented(.standard, "xi"),
+                            invented(.extensions, "standard-library-extensions"),
+                            takes(.composition, "pi", "xi"),
+                            takes(.standard, "alpha", "pi", "nu", "xi", "standard-library-extensions"),
+                        ]
+                    ),
+                    asking: [.standardDependency],
+                    finds: [
+                        .init(
+                            rule: .standardDependency,
+                            package: Census.Laws.package("alpha"),
+                            detail: "takes \(Census.Laws.package("pi").underlying) (composition)"
+                        )
+                    ]
+                ),
+                .init(
+                    "standard-library-extensions takes no package, of the fleet or outside it",
+                    fleet([invented(.atom, "nu"), extensions]),
+                    asking: [.extensionsDependency],
+                    finds: [
+                        .init(
+                            rule: .extensionsDependency,
+                            package: Census.Laws.package("standard-library-extensions"),
+                            detail: "takes invented/outside"
+                        ),
+                        .init(
+                            rule: .extensionsDependency,
+                            package: Census.Laws.package("standard-library-extensions"),
+                            detail: "takes \(Census.Laws.slug("nu").description.lowercased())"
+                        ),
+                    ],
+                    ordered: false
                 ),
             ]
         }

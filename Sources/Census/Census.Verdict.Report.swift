@@ -3,7 +3,24 @@ extension Census.Verdict {
     public enum Report: String, CaseIterable, Hashable, Sendable {
         case namesake
         case shape
+        case generalBody = "general body"
+        case unlinkedParts = "unlinked parts"
+        case bodyCopy = "body copy"
+        case thinning
     }
+}
+
+extension Census.Verdict.Report {
+    public init?(_ rule: Census.Rule) {
+        switch rule {
+        case .generalBody: self = .generalBody
+        case .unlinkedParts: self = .unlinkedParts
+        case .bodyCopy: self = .bodyCopy
+        default: return nil
+        }
+    }
+
+    public var rule: Census.Rule? { Census.Rule(rawValue: rawValue) }
 }
 
 extension Census.Verdict.Report: CustomStringConvertible {

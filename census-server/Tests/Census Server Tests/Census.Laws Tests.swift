@@ -81,9 +81,31 @@ struct `Census.Laws on PostgreSQL: the exceptions` {
     .postgreSQL(configuration: .test, setUp: []),
     .timeLimit(.minutes(1))
 )
+struct `Census.Laws on PostgreSQL: the packages` {
+    @Test func `a repository without a package misses no check`() async throws {
+        #expect(try await Census.Laws.packages(on: PostgreSQL.Test.Database.database) == [])
+    }
+}
+
+@Suite(
+    .enabled(if: postgreSQL, "POSTGRES_HOST is not set: no PostgreSQL server to ask"),
+    .postgreSQL(configuration: .test, setUp: []),
+    .timeLimit(.minutes(1))
+)
 struct `Census.Laws on PostgreSQL: the comparison` {
     @Test func `a fork's baseline stands beside its current head`() async throws {
         #expect(try await Census.Laws.comparison(on: PostgreSQL.Test.Database.database) == [])
+    }
+}
+
+@Suite(
+    .enabled(if: postgreSQL, "POSTGRES_HOST is not set: no PostgreSQL server to ask"),
+    .postgreSQL(configuration: .test, setUp: []),
+    .timeLimit(.minutes(1))
+)
+struct `Census.Laws on PostgreSQL: the measures` {
+    @Test func `the measures give heights, hold verdicts and turn a repository red only after zero`() async throws {
+        #expect(try await Census.Laws.measures(on: PostgreSQL.Test.Database.database) == [])
     }
 }
 

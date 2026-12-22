@@ -1,4 +1,5 @@
 import Census
+import File_System
 import JSON
 import Testing
 
@@ -70,5 +71,20 @@ import Testing
         #expect(Census.Server.CLI.Post.expanded([records + "linux/2026-12-2?-*"]) == [records + "linux/2026-12-21-2.json", records + "linux/2026-12-21-3.txt"])
         #expect(Census.Server.CLI.Post.expanded([records + "windows/*.json"]).isEmpty)
         #expect(Census.Server.CLI.Post.fits("abc", "a*c") && Census.Server.CLI.Post.fits("ac", "a*c") && !Census.Server.CLI.Post.fits("abd", "a*c"))
+    }
+
+    @Test func `a pattern follows a symbolic link to a folder or to a file, and a part without a wildcard is taken as it is`() async throws {
+        let folder = "/tmp/census-post-link-\(Swift.UInt.random(in: 0...Swift.UInt.max))"
+        try await Census.Server.CLI.Read.write(Swift.Array("{}".utf8), to: folder + "/records/linux/2026-12-21-1.json")
+        try await Census.Server.CLI.Read.write(Swift.Array("{}".utf8), to: folder + "/records/linux/2026-12-21-2.txt")
+        try File.System.Link.Symbolic.create(at: try File.Path(folder + "/by-link"), pointingTo: try File.Path(folder + "/records/linux"))
+        try File.System.Link.Symbolic.create(
+            at: try File.Path(folder + "/records/latest.json"),
+            pointingTo: try File.Path(folder + "/records/linux/2026-12-21-1.json")
+        )
+        let records = folder + "/records/"
+        #expect(Census.Server.CLI.Post.expanded([folder + "/by-link/*.json"]) == [folder + "/by-link/2026-12-21-1.json"])
+        #expect(Census.Server.CLI.Post.expanded([folder + "/by-*/2026-12-21-1.json"]) == [folder + "/by-link/2026-12-21-1.json"])
+        #expect(Census.Server.CLI.Post.expanded([records + "*.json"]) == [records + "latest.json"])
     }
 }

@@ -1,0 +1,118 @@
+#if Store && Rules
+    import Cardinal
+    public import Census
+    import Census_Rules
+    import Census_Store
+    import Git
+    import GitHub
+    public import ISO_9075_Call_Level_Interface
+    import Package
+    import Package_Manager_Model
+    import SQL
+    import SQL_Migrations
+    import Tagged
+    import Time
+
+    extension Census.Laws {
+        public static func measures<Database: ISO.`9075`.Database>(
+            on database: Database
+        ) async throws(ISO.`9075`.Error) -> [Violation] {
+            var violations: [Violation] = []
+            func expect<Value: Equatable>(_ law: Swift.String, _ actual: Value, _ expected: Value) {
+                if actual != expected { violations.append(.init(law: law, expected: "\(expected)", actual: "\(actual)")) }
+            }
+            func at(_ seconds: Swift.Int64) -> Time.Instant { .init(secondsSinceUnixEpoch: seconds) }
+            let store = Census.Store(database)
+            let rules = Census.Rules(database)
+            do throws(SQL.Migrator<Database>.Error) {
+                try await store.install()
+            } catch {
+                return [.init(law: "the schema installs", expected: "no error", actual: "\(error)")]
+            }
+            let (kernel, plum, orchard) = (package("kernel"), package("plum"), package("orchard"))
+            let server = Census.Package.ID(orchard.underlying + "/orchard-server")
+            let parted = Case.plum(.atom).revisions
+            let whole = Case.invented(.atom, "plum", takes: [slug("kernel")], types: ["Plum"])
+            let product = Self.leafed(parted[2], at: server)
+            var general = product
+            general.bodies = [.init(package: orchard, target: "Orchard", owner: "Orchard", member: "plain()")]
+            let copies = [Self.copying("pear"), Self.copying("quince")]
+            func reading(_ number: Swift.UInt, _ facts: [Census.Revision.Facts]) -> Census.Run.Reading {
+                .init(name: "measures \(number)", at: at(1_795_000_000 + Swift.Int64(number)), revisions: facts.map { Census.Revision.Facts($0, at: .invented(number)) })
+            }
+            func red(_ package: Census.Package.ID) async throws(ISO.`9075`.Error) -> [Swift.String] {
+                let missing = try await store.readiness(of: [.init(package.underlying)]).first?.missing ?? ["no answer"]
+                return missing.filter { $0.contains(": red, ") }
+            }
+            func levels(_ package: Census.Package.ID, _ rule: Census.Rule) async throws(ISO.`9075`.Error) -> [[Cardinal]] {
+                try await rules.levels(of: .init(package.underlying)).filter { $0.rule == rule }.map { [$0.findings, $0.exceptions] }
+            }
+
+            _ = try await store.ingest(reading(1, [parted[0], whole, product] + copies))
+            let work = try await rules.work()
+            expect(
+                "a package stands one above the highest it takes, and a product's leaf above the product it takes by path",
+                [kernel, plum, orchard, server].map { work.heights[$0] },
+                [0, 1, 2, 3]
+            )
+            expect(
+                "the catalogue gives the height of each package that is no library's",
+                try await rules.catalogue().heights ?? [],
+                [.init(package: orchard, height: 2), .init(package: server, height: 3)]
+            )
+            expect("a repository without a finding is not red", try await red(plum), [])
+            expect("a repository never at zero is not red for a finding", try await red(package("pear")), [])
+
+            _ = try await store.ingest(reading(2, [parted[0], parted[1], general] + copies))
+            let named = ["unlinked parts: red, \(Case.plumParts)"]
+            let found = Census.Finding(rule: .unlinkedParts, package: plum, detail: Case.plumParts)
+            expect("a finding after zero is red, and named", try await red(plum), named)
+            expect("a general body after zero is found", try await rules.findings(of: [.generalBody]).map(\.package), [orchard])
+            expect("a general body after zero is not red", try await red(orchard), [])
+            expect("each run keeps its count, the newest first", try await levels(plum, .unlinkedParts), [[1, 0], [0, 0]])
+            expect("a general body is counted", try await levels(orchard, .generalBody), [[1, 0], [0, 0]])
+
+            guard let issue = Census.Exception.Issue("stack/plum#3") else { return violations }
+            let excepting = Census.Verdict(finding: found, judgement: .exception, issue: issue, who: "law", reason: "until the split")
+            _ = try await store.judge([excepting], at: at(10))
+            expect("a verdict is read as it was stated", try await rules.verdicts(), [excepting])
+            expect("an exception whose issue is not read holds nothing", try await red(plum), named)
+            _ = try await store.issues([(issue, .open)], at: at(20))
+            expect("an exception whose issue is open makes no repository red", try await red(plum), [])
+            let excepted = try await rules.judged(of: [.unlinkedParts])
+            expect("an excepted finding stands apart from the findings", excepted.findings, [])
+            expect("an excepted finding names its issue", excepted.exceptions.map(\.verdict?.issue), [issue])
+            _ = try await store.ingest(reading(3, [parted[0], parted[1], general] + copies))
+            expect("an excepted finding is counted apart", try await levels(plum, .unlinkedParts), [[0, 1], [1, 0], [0, 0]])
+            _ = try await store.issues([(issue, .closed)], at: at(30))
+            expect("an exception ends when its issue is closed: the finding is red again", try await red(plum), named)
+            expect("a finding whose exception ended counts again", try await rules.judged(of: [.unlinkedParts]).findings.map(\.detail), [Case.plumParts])
+
+            let repair = Census.Verdict(finding: found, judgement: .splits, job: 7, reason: "three concepts")
+            _ = try await store.judge([repair], at: at(40))
+            expect("a verdict of repair replaces the exception, and the repository is not red", try await red(plum), [])
+            expect("a finding with a verdict of repair counts until it is gone", try await rules.judged(of: [.unlinkedParts]).findings.map(\.verdict), [repair])
+            return violations
+        }
+
+        static func leafed(_ product: Census.Revision.Facts, at server: Census.Package.ID) -> Census.Revision.Facts {
+            var facts = product
+            guard let root = facts.packages.first else { return facts }
+            let identity = root.id.underlying.split(separator: "/").last.map(Swift.String.init) ?? ""
+            facts.packages.append(.init(id: server, name: "orchard-server", isNested: true, tools: root.tools))
+            facts.targets.append(.init(package: server, name: "orchard-server", kind: .executable, path: nil))
+            facts.dependencies.append(.init(package: server, identity: .init(identity), kind: .path, location: "/invented/cache/" + root.id.underlying, requirement: ""))
+            facts.requirements.append(.init(package: server, target: "orchard-server", name: "Orchard", provider: .init(identity)))
+            return facts
+        }
+
+        static func copying(_ words: Swift.String) -> Census.Revision.Facts {
+            let name = words.prefix(1).uppercased() + words.dropFirst()
+            var facts = Case.invented(.atom, words, types: [.init([name])])
+            facts.members.append(
+                .init(package: package(words), target: .init(name), owner: .init([name]), name: "copied()", hasLogic: true, digest: "d9", file: "Sources/\(name)/\(name).swift")
+            )
+            return facts
+        }
+    }
+#endif

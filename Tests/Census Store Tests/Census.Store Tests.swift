@@ -94,8 +94,16 @@
             #expect(try await Census.Laws.exceptions(on: try SQLite.Database()) == [])
         }
 
+        @Test func `a repository without a package misses no check, on SQLite`() async throws {
+            #expect(try await Census.Laws.packages(on: try SQLite.Database()) == [])
+        }
+
         @Test func `a lint finding makes a repository red only once it was at zero, on SQLite`() async throws {
             #expect(try await Census.Laws.lint(on: try SQLite.Database()) == [])
+        }
+
+        @Test func `the measures give heights, hold verdicts and turn a repository red only after zero, on SQLite`() async throws {
+            #expect(try await Census.Laws.measures(on: try SQLite.Database()) == [])
         }
 
         @Test func `a sweep's sites replace a repository's sites, are kept without the key, and are read in pages, on SQLite`() async throws {

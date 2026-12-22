@@ -35,6 +35,7 @@ extension Census.Readiness {
         exceptions: [Census.Exception.Held] = [],
         earlier: [Census.Check] = [],
         zeroed: Bool = false,
+        risen: [Census.Finding] = [],
         cycles: [Census.Finding] = []
     ) {
         let key = repository.underlying.lowercased()
@@ -68,6 +69,7 @@ extension Census.Readiness {
                 missing.append("\(kind): \(reason)")
             }
         }
+        missing += risen.map { "\($0.rule): red, \($0.detail)" }
         for finding in cycles where finding.cycle.contains(where: { $0.underlying.lowercased() == key }) {
             missing.append("\(finding.rule.rawValue): \(finding.detail)")
         }

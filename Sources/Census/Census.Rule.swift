@@ -10,6 +10,9 @@ extension Census {
         case gluePackage = "glue package"
         case unreadManifest = "unread manifest"
         case classPlacement = "class placement"
+        case classDifference = "class difference"
+        case standardDependency = "standard dependency"
+        case extensionsDependency = "extensions dependency"
         case unnamedTrait = "unnamed trait"
         case unneededTrait = "unneeded trait"
         case untraitedPartialDependency = "untraited partial dependency"
@@ -44,6 +47,20 @@ extension Census.Rule {
         return findings.sorted {
             let (first, second) = (keys($0), keys($1))
             return first.0 == second.0 ? precedes(first.1, second.1) : precedes(first.0, second.0)
+        }
+    }
+}
+
+extension Census.Rule {
+    public static let measures: [Self] = [.generalBody, .unlinkedParts, .bodyCopy]
+
+    public static let ratchets: [Self] = [.unlinkedParts, .bodyCopy]
+
+    public static func judges(_ rule: Self, _ stated: Census.Repository.Class?) -> Bool {
+        switch rule {
+        case .generalBody: stated.map(Census.Body.classes.contains) ?? false
+        case .unlinkedParts: stated.map(Census.Parts.classes.contains) ?? false
+        default: true
         }
     }
 }

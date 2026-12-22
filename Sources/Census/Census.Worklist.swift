@@ -11,12 +11,26 @@ extension Census {
         public var checks: [Census.Check]?
         public var lint: [Census.Lint]?
         public var placement: Census.Placement?
+        public var exceptions: [Item]?
+        public var heights: [Census.Height]?
+        public var levels: [Census.Finding.Level]?
 
-        public init(items: [Item], checks: [Census.Check]? = nil, lint: [Census.Lint]? = nil, placement: Census.Placement? = nil) {
+        public init(
+            items: [Item],
+            checks: [Census.Check]? = nil,
+            lint: [Census.Lint]? = nil,
+            placement: Census.Placement? = nil,
+            exceptions: [Item]? = nil,
+            heights: [Census.Height]? = nil,
+            levels: [Census.Finding.Level]? = nil
+        ) {
             self.items = items
             self.checks = checks
             self.lint = lint
             self.placement = placement
+            self.exceptions = exceptions
+            self.heights = heights
+            self.levels = levels
         }
     }
 }

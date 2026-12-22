@@ -1,9 +1,13 @@
 #if Refresh && Rules
     import Census
     import Census_Refresh
+    import Coder
+    import Dependency
+    import Dependency_Test_Support
     import GitHub
     import HTTP
     import HTTP_Router
+    import HTTP_Router_Dependency
     import IETF_RFC_9110
     import Testing
 
@@ -45,6 +49,21 @@
             #expect(!Census.Refresh.Hook.serves(try HTTP.Target("/hooks/census/")))
             #expect(!Census.Refresh.Hook.serves(try HTTP.Target("/hooks/census/other")))
             #expect(!Census.Refresh.Hook.serves(try HTTP.Target("/hooks")))
+        }
+
+        @Test(
+            .dependencies {
+                $0[Census.Refresh.Hook.Route.self] = HTTP.Router.Shared {
+                    "preview"
+                    Census.Refresh.Hook.Route.router
+                }
+            }
+        )
+        func `a replaced router changes a hook's address, and it still reads back`() throws {
+            let target = try #require(Census.Refresh.Hook.Route.sweeps.target)
+
+            #expect(target.reference == "/preview/hooks/census/sweeps")
+            #expect(Census.Refresh.Hook.serves(target))
         }
     }
 #endif

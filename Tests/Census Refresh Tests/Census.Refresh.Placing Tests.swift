@@ -106,7 +106,7 @@
             let derived = try await Census.Rules(database).work(in: run)
             let catalogue = try await Census.Rules(database).catalogue(in: run)
             try await database.write { connection in try Census.Query.Clearing().run(connection) }
-            #expect(try await Census.Rules(database).work(in: run).findings == derived.findings)
+            #expect(try await Census.Rules(database).work(in: run).judged.findings == derived.judged.findings)
             #expect(try await Census.Rules(database).catalogue(in: run) == catalogue)
         }
 

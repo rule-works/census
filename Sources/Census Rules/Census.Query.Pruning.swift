@@ -19,6 +19,8 @@
         public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> Swift.Void {
             try Census.Catalogue.Record.removal(before: oldest).execute(connection)
             try Census.Finding.Stored.removal(before: oldest).execute(connection)
+            try Census.Height.Record.removal(before: oldest).execute(connection)
+            try Census.Finding.Level.Record.removal(before: oldest).execute(connection)
             try Census.Run.Derived.removal(before: oldest).execute(connection)
         }
     }

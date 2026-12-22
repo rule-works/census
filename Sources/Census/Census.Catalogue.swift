@@ -5,11 +5,13 @@ import JSON_Tagged
 public import Tagged
 
 extension Census {
-    @Coded
+    @Coded(nulls: .omitted)
     public struct Catalogue: Hashable, Sendable {
         public let entries: [Entry]
+        public var heights: [Census.Height]?
 
-        public init(_ entries: [Entry]) {
+        public init(_ entries: [Entry], heights: [Census.Height]? = nil) {
+            self.heights = heights
             func place(_ entry: Entry) -> Int { Census.Repository.Class.libraries.firstIndex(of: entry.class) ?? .max }
             self.entries = entries.sorted { one, other in
                 let (low, high) = (place(one), place(other))
@@ -43,12 +45,14 @@ extension Census.Catalogue {
             }
         }
         let depths = graph.depths
+        let computed = graph.computed
         var seen: Set<Census.Revision.ID> = []
         self.init(
             graph.nodes.filter { seen.insert($0.revision).inserted }.map { node in
                 Entry(
                     repository: Census.Repository.ID(node.package.underlying),
                     class: node.class,
+                    computed: computed[node.revision],
                     depth: Cardinal(UInt(max(0, depths[node.package] ?? 0))),
                     description: descriptions[node.package],
                     platforms: platforms[node.package] ?? [],
@@ -83,6 +87,7 @@ extension Census.Catalogue {
                 Entry(
                     repository: entry.repository,
                     class: entry.class,
+                    computed: entry.computed,
                     depth: entry.depth,
                     description: entry.description,
                     platforms: entry.platforms,
@@ -91,7 +96,8 @@ extension Census.Catalogue {
                     takes: entry.takes.filter { !hidden($0) },
                     taken: entry.taken.filter { !hidden($0) }
                 )
-            }
+            },
+            heights: catalogue.heights?.filter { !hidden(.init($0.package.underlying.split(separator: "/").prefix(2).joined(separator: "/"))) }
         )
     }
 
@@ -108,7 +114,10 @@ extension Census.Catalogue {
                             || entry.products.contains { $0.lowercased().contains(query) }
                     } ?? true
                 return matchesClass && matchesPlatform && matchesName
-            }
+            },
+            heights: `class` == nil && platform == nil
+                ? catalogue.heights?.filter { height in asked.map { height.package.underlying.lowercased().contains($0) } ?? true }
+                : nil
         )
     }
 

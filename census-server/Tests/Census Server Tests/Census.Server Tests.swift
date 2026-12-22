@@ -56,7 +56,7 @@ import Time
             let file = "\(scratch.path.string)/census.sqlite"
             let session = try await Census.Server.Session(try Census.Server.Database(file, password: nil))
             #expect(try await session.runs() == [])
-            #expect(try await session.ingest(.sound) == .init(run: 1, stored: 7, known: 0))
+            #expect(try await session.ingest(.sound) == .init(run: 1, stored: 8, known: 0))
             #expect(try await session.findings() == [])
             #expect(try await session.ingest(.unsound) == .init(run: 2, stored: 7, known: 0))
             #expect(try await session.findings() == Self.unplaced)
@@ -67,7 +67,7 @@ import Time
 
             let again = try await Census.Server.Session(try Census.Server.Database(file, password: nil))
             #expect(try await again.runs().map(\.name) == ["sound", "unsound"])
-            #expect(try await again.tally().revisions == 14)
+            #expect(try await again.tally().revisions == 15)
             await again.close()
         }
     }
@@ -117,7 +117,7 @@ import Time
             #expect(kinds.map { Census.Server.CLI.Kinds.line($0).serialize() }.first == #"{"package":"stack/alpha-beta","parent":"stack/alpha","standing":"cycle"}"#)
             let summary = Census.Server.CLI.Worklist.summary(of: worklist, findings: findings, kinds: kinds)
             #expect(summary.first == "package cycle: 2 findings, 1 packages, 2 details")
-            #expect(summary.suffix(2) == ["kinds: 2 packages: 1 fold, 1 cycle, 0 class", "7 items in 5 packages"])
+            #expect(summary.suffix(2) == ["kinds: 2 packages: 1 fold, 1 cycle, 0 class", "9 items in 5 packages"])
             #expect(Census.Server.CLI.Worklist.summary(of: .init([]), findings: [], kinds: []) == ["0 items in 0 packages"])
         }
     }

@@ -27,6 +27,10 @@
             let unique = catalogue.entries.filter { seen.insert($0.repository.underlying).inserted }
             try Census.Query.Inserting(unique.map { Census.Catalogue.Record($0, run: run) }).run(connection)
             try Census.Query.Inserting(findings.map { Census.Finding.Stored($0, run: run) }).run(connection)
+            try Census.Height.Record.removal(of: run).execute(connection)
+            let heights = try Census.Query.Heights(of: run).run(connection)
+            try Census.Query.Inserting([Census.Height](heights).map { Census.Height.Record($0, run: run) }).run(connection)
+            try Census.Query.Levelling(of: run, findings: findings).run(connection)
             try Census.Run.Derived.insertion([Census.Run.Derived(run: run)]).execute(connection)
         }
     }

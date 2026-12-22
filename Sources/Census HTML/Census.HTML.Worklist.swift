@@ -13,11 +13,16 @@
 
             public init(_ worklist: Census.Worklist, words: Census.Words = .english) {
                 self.words = words
-                summary = Swift.String(worklist.items.count) + " items in " + Swift.String(Swift.Set(worklist.items.map(\.package)).count) + " packages."
+                summary =
+                    Swift.String(worklist.items.count) + " items in " + Swift.String(Swift.Set(worklist.items.map(\.package)).count) + " packages."
+                    + (worklist.exceptions.map { " " + Swift.String($0.count) + " more are excepted while their issue is open." } ?? "")
                 table = Table(
-                    heads: [words.package, words.ruleOrSignal, words.action, words.detail],
-                    rows: worklist.items.map { item in
-                        Row(cells: [item.package.underlying, item.source.description, item.action, item.detail], link: (0, Self.address(of: item.package)))
+                    heads: [words.package, words.ruleOrSignal, words.action, words.detail, words.verdict],
+                    rows: (worklist.items + (worklist.exceptions ?? [])).map { item in
+                        Row(
+                            cells: [item.package.underlying, item.source.description, item.action, item.detail, Census.HTML.Namesakes.text(of: item.verdict)],
+                            link: (0, Self.address(of: item.package))
+                        )
                     }
                 )
             }

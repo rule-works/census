@@ -33,6 +33,11 @@
             Self.where { $0.run.eq(run.underlying) }
         }
 
+        public static func of(_ run: Census.Run.ID, rules: [Census.Rule]) -> SQL::SQL.Where<Self> {
+            let named = rules.map(\.rawValue)
+            return Self.where { $0.run.eq(run.underlying) && $0.rule.in(named) }
+        }
+
         public static func removal(of run: Census.Run.ID) -> SQL::SQL.DeleteOf<Self> {
             Self.where { $0.run.eq(run.underlying) }.delete()
         }

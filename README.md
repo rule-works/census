@@ -302,6 +302,15 @@ the newest sweeps, the heads of the newest run and the newest run itself, are na
   and hosts instead; `unlinked parts` judges atoms and compositions alone; `body copy` judges every class). A repository of any other class, and one
   the inventory states no class of, is stored and not judged, and a dependency on it is
   no finding (but for `private dependency`, which asks the placement).
+- **Every repository has a height, by the rule of a library's depth.** It is 0 when a package takes no package of the
+  fleet, otherwise one more than the highest it takes. A nested package of a product, an instance or a host has its own.
+  The catalogue and the work list give it as `heights`.
+- **A finding ends in a repair or in a better rule.** `census_verdict` states what will be done with a finding of
+  general body, unlinked parts or body copy, or with a repository of `census_thinning`; the finding counts until it is gone. An exception names an open
+  issue and who gave it: the finding stands apart while the issue is open, and counts again when it is closed.
+- **Unlinked parts and body copy make a repository red only after zero.** A repository the rule once found nothing in
+  is not ready while such a finding has no verdict. General body is counted and never makes a repository red. The work
+  list of a repository gives the counts of the last 20 runs as `levels`.
 - **A package's depth is derived per run, never stored.** It is 0 when the package takes no library of the run, and
   otherwise one more than the deepest library it takes, over every edge, gated or not. Packages on a cycle share one
   depth. No edge is judged for its direction.

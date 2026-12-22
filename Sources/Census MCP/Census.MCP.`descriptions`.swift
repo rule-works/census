@@ -9,12 +9,12 @@
             describe(
                 Census.Pages.Worklist.self,
                 [run, repository],
-                "What there is to do in the fleet: each finding with the action of its rule, by package. For one repository also its latest checks, its lint counts and its row of the inventory."
+                "What there is to do in the fleet: each finding with the action of its rule, by package. A finding shows the verdict stated on it; one that an exception with an open issue holds is apart, under exceptions. heights is the height of each package: 0 when it depends on no package of the fleet, otherwise one more than its highest dependency; a nested package of a product, an instance or a host has its own. For one repository also its latest checks, its lint counts, its row of the inventory, and levels: how many findings and exceptions general body, unlinked parts and body copy had in each of its last 20 runs."
             ),
             describe(
                 Census.Pages.Findings.self,
                 [run, ("rule", "One rule; every rule when not given. One of: \(cases(Census.Rule.self)).")],
-                "What the fleet rules find, rule by rule, and for each rule how many packages it read and how many it could not, with the reason. A rule that read none was not read: no finding of it says nothing."
+                "What the fleet rules find, rule by rule, each with the verdict stated on it. A finding that an exception with an open issue holds is not here but in census_worklist, under exceptions. rules says for each rule how many packages it read and how many it could not, with the reason; a rule that read none was not read, and no finding of it says nothing."
             ),
             describe(
                 Census.Pages.Catalogue.self,
@@ -22,7 +22,7 @@
                     ("stated", "One class; every class when not given. One of: \(Census.Repository.Class.libraries.map(\.description).joined(separator: ", "))."),
                     ("name", "Text a library's name holds; every library when not given."),
                 ],
-                "The fleet's libraries, by class: each with its class, its depth (0 when it depends on no package of the fleet, otherwise one more than its deepest dependency), the products it vends, the libraries it takes and those that take it."
+                "The fleet's libraries, by class: each with its class, its depth (0 when it depends on no package of the fleet, otherwise one more than its deepest dependency), the products it vends, the libraries it takes and those that take it. heights gives the same number for every other repository, and for each nested package of a product, an instance or a host apart."
             ),
             describe(
                 Census.Pages.Entry.self,
@@ -142,7 +142,7 @@
             describe(
                 Census.Pages.Thinning.self,
                 [run, repository],
-                "Top-layer thinning opportunities: top-heavy downstream repositories (leaves, hosts, instances) and low-level framework or low-depth library modules imported repeatedly across downstream repositories."
+                "Top-layer thinning opportunities: top-heavy downstream repositories (leaves, hosts, instances) and low-level framework or low-depth library modules imported repeatedly across downstream repositories. A repository shows the verdict stated on it; one that an exception with an open issue holds is apart, under exceptions."
             ),
             describe(
                 Census.Pages.Shapes.self,

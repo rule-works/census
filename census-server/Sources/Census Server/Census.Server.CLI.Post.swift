@@ -179,7 +179,8 @@ extension Census.Server.CLI.Post {
         for (index, part) in parts.enumerated() {
             let last = index == parts.indices.last
             paths = paths.flatMap { base -> [Swift.String] in
-                Self.entries(in: base.isEmpty ? "." : base)
+                guard part.contains("*") || part.contains("?") else { return [base + part + (last ? "" : "/")] }
+                return Self.entries(in: base.isEmpty ? "." : base)
                     .filter { $0.folder != last && Self.fits($0.name, part) }
                     .map { base + $0.name + (last ? "" : "/") }
             }
@@ -194,11 +195,20 @@ extension Census.Server.CLI.Post {
         } catch {
             return []
         }
-        return entries.compactMap { entry in
+        return entries.compactMap { entry -> (name: Swift.String, folder: Swift.Bool)? in
+            let name = Swift.String(lossy: entry.name)
             switch entry.type {
-            case .file: (Swift.String(lossy: entry.name), false)
-            case .directory: (Swift.String(lossy: entry.name), true)
-            default: nil
+            case .file: return (name, false)
+            case .directory: return (name, true)
+
+            case .symbolicLink:
+                let child = (path.hasSuffix("/") ? path : path + "/") + name
+                guard let target = try? File.Path(child) else { return nil }
+                if File.System.Stat.isDirectory(at: target) { return (name, true) }
+                if File.System.Stat.isFile(at: target) { return (name, false) }
+                return nil
+
+            default: return nil
             }
         }
     }

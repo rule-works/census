@@ -336,6 +336,8 @@ column results 006 detail text NOT NULL
 column results 007 tests integer
 column results 008 testSeconds integer
 column results 009 seconds integer
+column ruleZeros 001 repository text NOT NULL
+column ruleZeros 002 rule text NOT NULL
 column runCatalogue 001 run integer NOT NULL
 column runCatalogue 002 repository text NOT NULL
 column runCatalogue 003 class text NOT NULL
@@ -346,11 +348,20 @@ column runCatalogue 007 embeddedTarget text
 column runCatalogue 008 products text NOT NULL
 column runCatalogue 009 takes text NOT NULL
 column runCatalogue 010 taken text NOT NULL
+column runCatalogue 011 computed text
 column runDerived 001 run integer NOT NULL
 column runFindings 001 run integer NOT NULL
 column runFindings 002 rule text NOT NULL
 column runFindings 003 package text NOT NULL
 column runFindings 004 detail text NOT NULL
+column runHeights 001 run integer NOT NULL
+column runHeights 002 package text NOT NULL
+column runHeights 003 height integer NOT NULL
+column runLevels 001 run integer NOT NULL
+column runLevels 002 repository text NOT NULL
+column runLevels 003 rule text NOT NULL
+column runLevels 004 findings integer NOT NULL
+column runLevels 005 exceptions integer NOT NULL
 column runMembers 001 run integer NOT NULL
 column runMembers 002 revision integer NOT NULL
 column runMembers 003 origin text
@@ -448,6 +459,9 @@ column verdicts 003 verdict text NOT NULL
 column verdicts 004 job integer
 column verdicts 005 reason text NOT NULL
 column verdicts 006 at timestamp with time zone NOT NULL
+column verdicts 007 destination text
+column verdicts 008 issue text
+column verdicts 009 who text
 constraint bodyDigests bodyDigests_revision_fkey FOREIGN KEY (revision) REFERENCES "repositoryRevisions"(id) ON DELETE CASCADE
 constraint checkRequests checkRequests_pkey PRIMARY KEY (repository, head, kind)
 constraint declarations declarations_revision_fkey1 FOREIGN KEY (revision) REFERENCES "repositoryRevisions"(id) ON DELETE CASCADE
@@ -469,6 +483,8 @@ constraint runCatalogue runCatalogue_run_fkey FOREIGN KEY (run) REFERENCES runs(
 constraint runDerived runDerived_pkey PRIMARY KEY (run)
 constraint runDerived runDerived_run_fkey FOREIGN KEY (run) REFERENCES runs(id) ON DELETE CASCADE
 constraint runFindings runFindings_run_fkey FOREIGN KEY (run) REFERENCES runs(id) ON DELETE CASCADE
+constraint runHeights runHeights_run_fkey FOREIGN KEY (run) REFERENCES runs(id) ON DELETE CASCADE
+constraint runLevels runLevels_run_fkey FOREIGN KEY (run) REFERENCES runs(id) ON DELETE CASCADE
 constraint runMembers runMembers_pkey PRIMARY KEY (run, revision)
 constraint runMembers runMembers_revision_fkey FOREIGN KEY (revision) REFERENCES "repositoryRevisions"(id)
 constraint runMembers runMembers_run_fkey FOREIGN KEY (run) REFERENCES runs(id) ON DELETE CASCADE
@@ -527,9 +543,12 @@ index resultDaysDay CREATE INDEX "resultDaysDay" ON public."resultDays" USING bt
 index resultDaysKey CREATE UNIQUE INDEX "resultDaysKey" ON public."resultDays" USING btree (repository, kind, day)
 index resultsKey CREATE UNIQUE INDEX "resultsKey" ON public.results USING btree (repository, sweep)
 index resultsSweep CREATE INDEX "resultsSweep" ON public.results USING btree (sweep)
+index ruleZerosKey CREATE UNIQUE INDEX "ruleZerosKey" ON public."ruleZeros" USING btree (repository, rule)
 index runCatalogue_pkey CREATE UNIQUE INDEX "runCatalogue_pkey" ON public."runCatalogue" USING btree (run, repository)
 index runDerived_pkey CREATE UNIQUE INDEX "runDerived_pkey" ON public."runDerived" USING btree (run)
 index runFindingsRun CREATE INDEX "runFindingsRun" ON public."runFindings" USING btree (run)
+index runHeightsKey CREATE UNIQUE INDEX "runHeightsKey" ON public."runHeights" USING btree (run, package)
+index runLevelsKey CREATE UNIQUE INDEX "runLevelsKey" ON public."runLevels" USING btree (repository, run, rule)
 index runMembersOrigin CREATE INDEX "runMembersOrigin" ON public."runMembers" USING btree (run, origin)
 index runMembersRevision CREATE INDEX "runMembersRevision" ON public."runMembers" USING btree (revision, run)
 index runMembers_pkey CREATE UNIQUE INDEX "runMembers_pkey" ON public."runMembers" USING btree (run, revision)

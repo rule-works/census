@@ -51,6 +51,7 @@
             try SQL::SQL.Batch.forEach(repositories.map { $0.underlying.lowercased() }) { chunk throws(ISO.`9075`.Error) in
                 zeroed.formUnion(try Census.Lint.Record.zeroed(in: Swift.Array(chunk)).fetch.all(connection))
             }
+            let risen = Swift.Dictionary(grouping: try Census.Query.Risen(in: repositories).run(connection)) { $0.repository.underlying.lowercased() }
             let exceptions = try Census.Query.Exceptions().run(connection)
             var cycles: [Census.Finding] = []
             if let run = try Census.Query.Shown(or: nil).run(connection) {
@@ -60,8 +61,13 @@
                     cycles = try Census.Query.Findings(of: [.packageCycle], in: run).run(connection)
                 }
             }
+            var unpackaged: Swift.Set<Swift.String> = []
+            if let run = try Census.Query.Latest().run(connection) {
+                unpackaged = Swift.Set(try Census.Revision.Record.unpackaged(in: run).fetch.all(connection))
+            }
             return repositories.map { repository in
                 let key = repository.underlying.lowercased()
+                if unpackaged.contains(key) { return Census.Readiness(repository: repository, head: heads[key], missing: []) }
                 return Census.Readiness(
                     repository: repository,
                     head: heads[key],
@@ -70,6 +76,7 @@
                     exceptions: exceptions.filter { $0.repository.underlying.lowercased() == key },
                     earlier: earlier[key] ?? [],
                     zeroed: zeroed.contains(key),
+                    risen: risen[key] ?? [],
                     cycles: cycles
                 )
             }

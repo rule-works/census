@@ -4,9 +4,12 @@
     import Census_API
     import Census_Routing
     import Coder
+    import Dependency
+    import Dependency_Test_Support
     import GitHub
     import HTTP
     import HTTP_Router
+    import HTTP_Router_Dependency
     import IETF_RFC_9110
     import Optic
     import Tagged
@@ -78,6 +81,26 @@
                 let asked = Census.Pages.Asked(page)
                 #expect(Self.asked(copy) == Census.Pages.Asked(call: asked.call, form: .json, order: asked.order, platform: asked.platform, organization: asked.organization), "\(copy)")
             }
+        }
+
+        @Test(
+            .dependencies {
+                $0[Census.Pages.Page.self] = HTTP.Router.Shared {
+                    "preview"
+                    Census.Pages.Page.router
+                }
+                $0[Census.Pages.Asked.self] = HTTP.Router.Shared {
+                    "preview"
+                    Census.Pages.Asked.router
+                }
+            }
+        )
+        func `a replaced router changes the links of the pages, and they still read back`() {
+            let page = Census.Pages.Page.repository(Self.repository, 3)
+
+            #expect(page.address == "/preview/repositories/stack/buffer?run=3")
+            #expect(page.copy == "/preview/repositories/stack/buffer.json?run=3")
+            #expect(Self.asked(page.address) == Census.Pages.Asked(page))
         }
 
         @Test func `the router prints the addresses the pages link to`() {

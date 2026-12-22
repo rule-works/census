@@ -58,7 +58,10 @@
         static func text(of verdict: Census.Verdict?) -> Swift.String {
             guard let verdict else { return "" }
             let job = verdict.job.map { ", job " + Swift.String($0.underlying) } ?? ""
-            return verdict.judgement.rawValue + job + ": " + verdict.reason
+            let destination = verdict.destination.map { " to " + $0.underlying } ?? ""
+            let issue = verdict.issue.map { ", " + $0.description } ?? ""
+            let who = verdict.who.map { ", given by " + $0 } ?? ""
+            return verdict.judgement.rawValue + destination + job + issue + who + ": " + verdict.reason
         }
     }
 

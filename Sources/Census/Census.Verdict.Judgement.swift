@@ -3,6 +3,21 @@ extension Census.Verdict {
     public enum Judgement: String, CaseIterable, Hashable, Sendable {
         case duplicate
         case different
+        case moves
+        case splits
+        case connects
+        case removed
+        case rule
+        case exception
+    }
+}
+
+extension Census.Verdict.Judgement {
+    public static func judging(_ report: Census.Verdict.Report) -> [Self] {
+        switch report {
+        case .namesake, .shape: [.duplicate, .different]
+        case .generalBody, .unlinkedParts, .bodyCopy, .thinning: [.moves, .splits, .connects, .removed, .rule, .exception]
+        }
     }
 }
 

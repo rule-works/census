@@ -23,13 +23,16 @@
                 worklist: { input throws(Census.Absence) in
                     let hidden = try await Self.hidden(on: database, showing: visibilities)
                     if let repository = input.repository, Self.hides(hidden, repository) { throw .notFound }
-                    let (findings, depths) = try await Self.worklist(on: database, in: input.run, hiding: hidden)
-                    let shown =
-                        input.repository.map { repository in
-                            findings.filter { Census.Package.lies($0.package, in: repository) }
-                        } ?? findings
+                    let (judged, heights) = try await Self.worklist(on: database, in: input.run, hiding: hidden)
+                    func asked(_ package: Census.Package.ID) -> Swift.Bool {
+                        input.repository.map { Census.Package.lies(package, in: $0) } ?? true
+                    }
+                    let shown = judged.findings.filter { asked($0.package) }
                     let signals = input.run == nil ? try await Self.signals(on: database, of: input.repository, hiding: hidden) : []
-                    var worklist = Census.Worklist(shown, signals: signals, depths: depths)
+                    var worklist = Census.Worklist(shown, signals: signals, depths: heights)
+                    let excepted = judged.exceptions.filter { asked($0.package) }.map(Census.Worklist.Item.init)
+                    if !excepted.isEmpty { worklist.exceptions = excepted }
+                    worklist.heights = [Census.Height](heights.filter { asked($0.key) && !Self.hides(hidden, package: $0.key) })
                     guard let repository = input.repository else { return worklist }
                     let placed = try await Self.placements(on: database, owner: nil, repository: repository, hiding: hidden, showing: visibilities)
                     if shown.isEmpty, signals.isEmpty, try await !Self.holds(repository, on: database, in: input.run), placed.isEmpty {
@@ -42,6 +45,7 @@
                             .filter { held.contains($0.repository.underlying.lowercased()) }
                         worklist.lint = try await store.lint(repository: repository, tool: nil)
                             .filter { held.contains($0.repository.underlying.lowercased()) }
+                        if input.run == nil { worklist.levels = try await Census.Rules(database).levels(of: repository) }
                     } catch {
                         throw .unreadable
                     }
@@ -270,6 +274,7 @@
                     return Census.Catalogue.Entry(
                         repository: entry.repository,
                         class: entry.class,
+                        computed: entry.computed,
                         depth: entry.depth,
                         description: entry.description,
                         platforms: entry.platforms,
@@ -293,9 +298,9 @@
                     } catch {
                         throw .unreadable
                     }
-                    let (findings, depths) = try await Self.worklist(on: database, in: nil, hiding: hidden)
+                    let (judged, heights) = try await Self.worklist(on: database, in: nil, hiding: hidden)
                     let signals = try await Self.signals(on: database, of: nil, hiding: hidden)
-                    let work = Cardinal(Swift.UInt(Census.Worklist(findings, signals: signals, depths: depths).items.count))
+                    let work = Cardinal(Swift.UInt(Census.Worklist(judged.findings, signals: signals, depths: heights).items.count))
                     return Census.Status(packages: Cardinal(Swift.UInt(catalogue.entries.count)), checks: checks, exceptions: exceptions, work: work)
                 },
                 placement: { input throws(Census.Absence) in
@@ -318,12 +323,17 @@
                     if let repository = input.repository, Self.hides(hidden, repository) { throw .notFound }
                     if let run = input.run, try await !Self.runs(on: database).contains(where: { $0.id == run }) { throw .notFound }
                     let result: Census.Thinning
+                    let verdicts: [Census.Verdict]
+                    let open: Swift.Set<Swift.String>
                     do throws(ISO.`9075`.Error) {
                         result = try await Census.Rules(database).thinning(in: input.run)
+                        verdicts = try await Census.Rules(database).verdicts()
+                        open = try await Census.Rules(database).opened()
                     } catch {
                         throw .unreadable
                     }
                     return result.filtered(hiding: { Self.hides(hidden, $0) }, repository: input.repository)
+                        .judged(by: verdicts, open: open) { verdict in verdict.shown { Self.hides(hidden, $0) } }
                 },
                 shapes: { input throws(Census.Absence) in
                     let hidden = try await Self.hidden(on: database, showing: visibilities)
@@ -585,28 +595,39 @@
             hiding hidden: Swift.Set<Census.Repository.ID>
         ) async throws(Census.Absence) -> [Census.Finding] {
             if let run, try await !runs(on: database).contains(where: { $0.id == run }) { throw .notFound }
-            let found: [Census.Finding]
+            let found: Census.Judged
             do throws(ISO.`9075`.Error) {
-                found = try await Census.Rules(database).findings(of: rules, in: run)
+                found = try await Census.Rules(database).judged(of: rules, in: run)
             } catch {
                 throw .unreadable
             }
-            return found.filter { finding in !Self.hides(hidden, package: finding.package) }
+            return Self.shown(found, hiding: hidden).findings
         }
 
         static func worklist<Database: ISO.`9075`.Database>(
             on database: Database,
             in run: Census.Run.ID?,
             hiding hidden: Swift.Set<Census.Repository.ID>
-        ) async throws(Census.Absence) -> (findings: [Census.Finding], depths: [Census.Package.ID: Swift.Int]) {
+        ) async throws(Census.Absence) -> (judged: Census.Judged, heights: [Census.Package.ID: Swift.Int]) {
             if let run, try await !runs(on: database).contains(where: { $0.id == run }) { throw .notFound }
-            let found: (findings: [Census.Finding], depths: [Census.Package.ID: Swift.Int])
+            let found: (judged: Census.Judged, heights: [Census.Package.ID: Swift.Int])
             do throws(ISO.`9075`.Error) {
                 found = try await Census.Rules(database).work(in: run)
             } catch {
                 throw .unreadable
             }
-            return (found.findings.filter { finding in !Self.hides(hidden, package: finding.package) }, found.depths)
+            return (Self.shown(found.judged, hiding: hidden), found.heights)
+        }
+
+        static func shown(_ judged: Census.Judged, hiding hidden: Swift.Set<Census.Repository.ID>) -> Census.Judged {
+            func shown(_ findings: [Census.Finding]) -> [Census.Finding] {
+                findings.filter { !Self.hides(hidden, package: $0.package) }.map { finding in
+                    var finding = finding
+                    finding.verdict = finding.verdict?.shown { Self.hides(hidden, $0) }
+                    return finding
+                }
+            }
+            return Census.Judged(findings: shown(judged.findings), exceptions: shown(judged.exceptions))
         }
 
         static func signals<Database: ISO.`9075`.Database>(
