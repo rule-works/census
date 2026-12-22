@@ -22,27 +22,11 @@
     }
 
     extension Census.Check.Record {
-        public static func latest(repository: Census.Repository.ID?, kind: Census.Check.Kind?, state: Census.Check.State?) -> SQL.Expression<Self> {
-            let lowered = repository?.underlying.lowercased()
-            let named = kind?.rawValue
-            let stated = state?.rawValue
-
-            var grouped = Self.where { _ in true }
-            if let lowered { grouped = grouped.where { $0.repository.eq(lowered) } }
-            if let named { grouped = grouped.where { $0.kind.eq(named) } }
-            return SQL.Expression(
-                SQL::SQL.With {
-                    grouped
-                        .group { ($0.repository, $0.kind) }
-                        .select { Census.Check.Latest.Columns(repository: $0.repository, kind: $0.kind, at: $0.at.max()) }
-                } query: {
-                    let joined = Self.join(Census.Check.Latest.all) { row, latest in
-                        row.repository.eq(latest.repository) && row.kind.eq(latest.kind) && latest.at.is(row.at)
-                    }
-                    guard let stated else { return joined.select { row, _ in row } }
-                    return joined.where { row, _ in row.state.eq(stated) }.select { row, _ in row }
-                }
-            )
+        public static func latest(_ asked: Census.Pages.Checks.Input) -> SQL::SQL.SelectOf<Self> {
+            let compared = #matching(asked, Census.Check.Record.self, \.repository, \.kind, \.state, except: \.state)
+            let shown = #matching(asked, Census.Check.Record.self, \.repository, \.kind, \.state, except: \.repository, \.kind)
+            let newest = compared.newest(per: { ($0.repository, $0.kind) }, by: { ($0.at, $0.head) })
+            return newest + shown
         }
     }
 

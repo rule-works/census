@@ -100,7 +100,7 @@ extension `Isolation Tests` {
         _ moment: Moment
     ) async throws(ISO.`9075`.Error) -> Twice {
         try await database.read { connection throws(ISO.`9075`.Error) -> Twice in
-            let before = try Census.Query.Checks(repository: nil, kind: nil, state: nil).run(connection)
+            let before = try Census.Query.Checks(.init(repository: nil, kind: nil, state: nil)).run(connection)
             moment.taken.store(true, ordering: .releasing)
             var waits = 0
             while !moment.written.load(ordering: .acquiring), waits < 600 {
@@ -108,7 +108,7 @@ extension `Isolation Tests` {
                 waits += 1
             }
             let written = moment.written.load(ordering: .acquiring)
-            let after = try Census.Query.Checks(repository: nil, kind: nil, state: nil).run(connection)
+            let after = try Census.Query.Checks(.init(repository: nil, kind: nil, state: nil)).run(connection)
             return Twice(before: before, after: after, written: written)
         }
     }
@@ -124,7 +124,7 @@ extension `Isolation Tests` {
                 summaries: Census.Store<Database>.Kept.summaries
             ).run(connection)
             return Seen(
-                checks: try Census.Query.Checks(repository: nil, kind: nil, state: nil).run(connection),
+                checks: try Census.Query.Checks(.init(repository: nil, kind: nil, state: nil)).run(connection),
                 lint: try Census.Query.Lints(repository: nil, tool: nil).run(connection)
             )
         }

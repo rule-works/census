@@ -1,5 +1,5 @@
 #if Store
-    public import Tagged
+    import Tagged
     public import Census
     public import Census_Rules
     import Census_SQL
@@ -9,30 +9,25 @@
 
     extension Census.Query {
         public struct Checks: Sendable {
-            public let repository: Census.Repository.ID?
-            public let kind: Census.Check.Kind?
-            public let state: Census.Check.State?
+            public let asked: Census.Pages.Checks.Input
 
-            public init(repository: Census.Repository.ID?, kind: Census.Check.Kind?, state: Census.Check.State?) {
-                self.repository = repository
-                self.kind = kind
-                self.state = state
+            public init(_ asked: Census.Pages.Checks.Input) {
+                self.asked = asked
             }
         }
     }
 
     extension Census.Query.Checks: SQL::SQL.Transaction {
         public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> [Census.Check] {
-            let rows = try Census.Check.Record.latest(repository: repository, kind: kind, state: state).fetch.all(connection)
+            let (kind, state) = (asked.kind, asked.state)
+            let rows = try Census.Check.Record.latest(asked).fetch.all(connection)
             var latest: [Swift.String: Census.Check] = [:]
             for check in rows.compactMap({ row in try? row.value() }) {
-                let key = "\(check.repository.underlying)\u{0}\(check.kind.rawValue)"
-                if let held = latest[key], held.head.description >= check.head.description { continue }
-                latest[key] = check
+                latest["\(check.repository.underlying)\u{0}\(check.kind.rawValue)"] = check
             }
             if kind == nil || kind == .lint {
                 var standing: [Swift.String: [Census.Lint]] = [:]
-                for count in try Census.Lint.Record.standing(repository: repository).fetch.all(connection).compactMap(Census.Lint.init) {
+                for count in try Census.Lint.Record.standing(repository: asked.repository).fetch.all(connection).compactMap(Census.Lint.init) {
                     standing[count.repository.underlying, default: []].append(count)
                 }
                 for (name, counts) in standing {

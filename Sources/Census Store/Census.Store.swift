@@ -206,7 +206,7 @@
             state: Census.Check.State?
         ) async throws(ISO.`9075`.Error) -> [Census.Check] {
             try await store.database.read { connection throws(ISO.`9075`.Error) -> [Census.Check] in
-                try Census.Query.Checks(repository: repository, kind: kind, state: state).run(connection)
+                try Census.Query.Checks(.init(repository: repository, kind: kind, state: state)).run(connection)
             }
         }
 

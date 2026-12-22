@@ -120,6 +120,17 @@
             #expect(try await Census.Laws.growth(on: database) == [])
         }
 
+        @Test func `a state asks the newest check, also where two heads were checked at one time`() async throws {
+            let store = Census.Store(try SQLite.Database())
+            try await store.install()
+            _ = try await store.record(
+                .invented(.linux, at: 100, checks: [("stack/alpha", .invented(1), .red), ("stack/alpha", .invented(2), .green)])
+            )
+            #expect(try await store.checks(repository: "stack/alpha").map(\.state) == [.green])
+            #expect(try await store.checks(repository: "stack/alpha", state: .green).map(\.head) == [.invented(2)])
+            #expect(try await store.checks(repository: "stack/alpha", state: .red) == [])
+        }
+
         @Test func `a red check with several failing tests reads back each issue line in full`() async throws {
             let store = Census.Store(try SQLite.Database())
             try await store.install()
