@@ -234,7 +234,14 @@
                         .sorted { $0.underlying.lowercased().utf8.lexicographicallyPrecedes($1.underlying.lowercased().utf8) }
                     if input.repository != nil, asked.isEmpty { throw .notFound }
                     do throws(ISO.`9075`.Error) {
-                        return try await Census.Store(database).readiness(of: asked)
+                        return try await Census.Store(database).readiness(of: asked).map { readiness in
+                            Census.Readiness(
+                                repository: readiness.repository,
+                                head: readiness.head,
+                                missing: readiness.missing.map { Self.names(hidden, in: $0) ? "\($0.prefix { $0 != ":" }): a private repository is named in it" : $0 },
+                                exceptions: readiness.exceptions
+                            )
+                        }
                     } catch {
                         throw .unreadable
                     }
@@ -575,6 +582,14 @@
             return hidden.contains(Census.Repository.ID("\(parts[0])/\(parts[1])"))
         }
 
+        static func names(_ hidden: Swift.Set<Census.Repository.ID>, in text: Swift.String) -> Swift.Bool {
+            guard !hidden.isEmpty else { return false }
+            return text.lowercased().split { !($0.isLetter || $0.isNumber || "-_./".contains($0)) }.contains { word in
+                let parts = word.split(separator: "/").map { $0.last == "." ? $0.dropLast() : $0 }
+                return zip(parts, parts.dropFirst()).contains { hidden.contains(Census.Repository.ID("\($0)/\($1)")) }
+            }
+        }
+
         static func catalogue<Database: ISO.`9075`.Database>(
             on database: Database,
             hiding hidden: Swift.Set<Census.Repository.ID>
@@ -621,7 +636,7 @@
 
         static func shown(_ judged: Census.Judged, hiding hidden: Swift.Set<Census.Repository.ID>) -> Census.Judged {
             func shown(_ findings: [Census.Finding]) -> [Census.Finding] {
-                findings.filter { !Self.hides(hidden, package: $0.package) }.map { finding in
+                findings.filter { !Self.hides(hidden, package: $0.package) && !Self.names(hidden, in: $0.detail) }.map { finding in
                     var finding = finding
                     finding.verdict = finding.verdict?.shown { Self.hides(hidden, $0) }
                     return finding

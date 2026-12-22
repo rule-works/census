@@ -211,6 +211,16 @@
                 #expect(try await pages.checks(repository: nil, kind: nil, state: nil).map(\.repository) == [Self.open])
             }
 
+            @Test func `what is found of a public repository names no private one`() async throws {
+                let closed: Census.Repository.ID = "stack/alpha-beta"
+                let (_, pages) = try await `Census.Site Tests`.site(hiding: [closed])
+                let ready = try await pages.ready(repository: "stack/alpha")
+                #expect(ready.flatMap(\.missing).contains("package cycle: a private repository is named in it"), "\(ready)")
+                let findings = try await pages.findings(run: nil, rule: nil).json.serialize()
+                #expect(findings.contains("stack/alpha-delta"))
+                #expect(!findings.contains(closed.underlying) && !ready.json.serialize().contains(closed.underlying))
+            }
+
             @Test func `the signed-in checks tool answers a private repository's red check`() async throws {
                 let database = try await Self.database()
                 let signed = Census.Pages(database, showing: [.public, .private, .internal])
