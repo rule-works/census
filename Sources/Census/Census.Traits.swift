@@ -107,17 +107,21 @@ extension Array where Element == Census.Traits.Derived {
             dependenciesOf[located.dependency.package, default: []].append(located)
         }
 
-        func asked(of from: Census.Package.ID, below package: Census.Package.ID) -> Set<String> {
-            var asked: Set<String> = []
+        var askedBelow: [Census.Package.ID: [Census.Package.ID: Set<String>]] = [:]
+        func asked(below package: Census.Package.ID) -> [Census.Package.ID: Set<String>] {
+            if let held = askedBelow[package] { return held }
+            var asked: [Census.Package.ID: Set<String>] = [:]
             var seen: Set<Census.Package.ID> = [package]
             var pending = (dependenciesOf[package] ?? []).compactMap(\.from)
             while let next = pending.popLast() {
                 guard seen.insert(next).inserted else { continue }
                 for located in dependenciesOf[next] ?? [] {
-                    if located.from == from { asked.formUnion(located.dependency.traits) }
-                    if let further = located.from { pending.append(further) }
+                    guard let from = located.from else { continue }
+                    if !located.dependency.traits.isEmpty { asked[from, default: []].formUnion(located.dependency.traits) }
+                    pending.append(from)
                 }
             }
+            askedBelow[package] = asked
             return asked
         }
 
@@ -177,7 +181,7 @@ extension Array where Element == Census.Traits.Derived {
             var unneeded: [String] = []
             if !taken.isEmpty {
                 let declared = traitsOf[from] ?? [:]
-                let below = enabled([String](asked(of: from, below: consumer)), in: from)
+                let below = enabled([String](asked(below: consumer)[from] ?? []), in: from)
                 for name in dependency.traits where name != "default" {
                     guard let trait = declared[name], trait.enables.isEmpty, !reached.contains(name),
                         !(forwarding[from] ?? []).contains(name), !below.contains(name)
