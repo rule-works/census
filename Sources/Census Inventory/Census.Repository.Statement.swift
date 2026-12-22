@@ -95,6 +95,8 @@
                 class: stated,
                 governs: governs,
                 readme: text("readme"),
+                vendor: text("vendor"),
+                clash: text("clash"),
                 platforms: platforms,
                 embeddedTarget: text("embedded-target"),
                 upstream: text("upstream"),

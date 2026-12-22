@@ -20,6 +20,8 @@
             public let `class`: String?
             public let governs: Bool?
             public let readme: String?
+            public let vendor: String?
+            public let clash: String?
             public let platforms: String?
             public let embeddedTarget: String?
             public let upstream: String?
@@ -49,6 +51,8 @@
                 `class` = statement.class?.rawValue
                 governs = statement.governs
                 readme = statement.readme
+                vendor = statement.vendor
+                clash = statement.clash
                 platforms = statement.platforms.isEmpty ? nil : statement.platforms.joined(separator: ",")
                 embeddedTarget = statement.embeddedTarget
                 upstream = statement.upstream
@@ -137,6 +141,8 @@
                     class: stated,
                     governs: record.governs,
                     readme: record.readme,
+                    vendor: record.vendor,
+                    clash: record.clash,
                     platforms: record.platforms.map { $0.split(separator: ",").map(String.init) } ?? [],
                     embeddedTarget: record.embeddedTarget,
                     upstream: record.upstream,

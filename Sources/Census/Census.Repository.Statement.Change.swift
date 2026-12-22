@@ -19,6 +19,8 @@ extension Census.Repository.Statement {
             case .class: stated.class = values.class
             case .governs: stated.governs = values.governs
             case .readme: stated.readme = values.readme
+            case .vendor: stated.vendor = values.vendor
+            case .clash: stated.clash = values.clash
             case .platforms: stated.platforms = values.platforms
             case .embeddedTarget: stated.embeddedTarget = values.embeddedTarget
             case .upstream: stated.upstream = values.upstream
@@ -45,6 +47,8 @@ extension Census.Repository.Statement.Change {
             (.class, values.class != nil),
             (.governs, values.governs != nil),
             (.readme, values.readme != nil),
+            (.vendor, values.vendor != nil),
+            (.clash, values.clash != nil),
             (.platforms, !values.platforms.isEmpty),
             (.embeddedTarget, values.embeddedTarget != nil),
             (.upstream, values.upstream != nil),

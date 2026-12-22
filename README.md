@@ -156,6 +156,10 @@ owner is where it is held now), the family of its README, the platforms it build
 upstream and the version it matches, how its CI runs, and whether it governs how the fleet works (`governs`), which its
 class cannot say: lint is an atom and census a product, and both do. No repository holds a file that states these.
 
+Of an interface to a vendor's API it holds the vendor (`vendor`, such as Stripe), and of a package whose module other
+software also declares, that software (`clash`, such as Stripe's own iOS SDK). `rule codes readme` writes a sentence for
+each that is stated.
+
 Of a fork it also holds what its latest test run and its README say: how many tests of its upstream ran and how many
 passed (`upstream-tests`, `upstream-passing`, `Census.Repository.Statement.Proof`), and the accepted differences
 (`differences`), one text each. `census fork --repository <owner>/<name> --tests <count> --passing <count> --readme
@@ -423,6 +427,7 @@ database the caller opened.
 
 ## What is stored
 
+Schema version 46 adds `vendor` and `clash` to `placements` and `placementDepartures`, null where they are not stated.
 Schema version 45 adds `governs` to `placements` and `placementDepartures`, null where it is not stated.
 Schema version 27 adds `organization`, `tests`, `passing` and `differences` (the text of a JSON array)
 to `placements`.
