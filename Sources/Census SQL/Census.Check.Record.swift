@@ -137,3 +137,11 @@
         }
     }
 #endif
+
+#if SQL
+    extension Census.Check.Record {
+        public static func elsewhere(of repositories: [String], than heads: [String]) -> some SQL::SQL.Statement<String> {
+            Self.where { $0.repository.in(repositories) && !$0.head.in(heads) }.group { $0.repository }.select { $0.repository }
+        }
+    }
+#endif

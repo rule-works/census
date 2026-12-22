@@ -16,6 +16,7 @@ extension Census.Server {
         case report(Report)
         case shapes(Shapes)
         case runs(Runs)
+        case comparison(Comparison)
         case tally(Tally)
         case record(Record)
         case post(Post)
@@ -99,6 +100,12 @@ extension Census.Server {
                         help: .init(abstract: "Print the runs stored, oldest first."),
                         initial: { .init() },
                         map: Self.runs
+                    )
+                    Command::Command.Subcommand.Case(
+                        "comparison",
+                        help: .init(abstract: "Print a thin fork at its baseline, before gutting, beside the same fork at its current head."),
+                        initial: { .init() },
+                        map: Self.comparison
                     )
                     Command::Command.Subcommand.Case(
                         "record",
@@ -211,6 +218,10 @@ extension Census.Server {
             case .runs(var command):
                 try await command.run()
                 self = .runs(command)
+
+            case .comparison(var command):
+                try await command.run()
+                self = .comparison(command)
 
             case .tally(var command):
                 try await command.run()

@@ -21,6 +21,7 @@
 
     extension Census.Query.Parting: SQL::SQL.Transaction {
         public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> Census.Sweep.Recorded {
+            let sweep = try Census.Query.Basing(self.sweep).run(connection)
             var checks: [Swift.String: Census.Check.Record] = [:]
             var order: [Swift.String] = []
             for check in sweep.checks.map(Census.Check.Record.init) {

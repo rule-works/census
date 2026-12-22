@@ -14,6 +14,17 @@ column allocationUncounted 004 declaration text NOT NULL
 column allocationUncounted 005 reason text NOT NULL
 column allocationUncounted 006 run text NOT NULL
 column allocationUncounted 007 at timestamp with time zone NOT NULL
+column baselineResults 001 repository text NOT NULL
+column baselineResults 002 head text NOT NULL
+column baselineResults 003 kind text NOT NULL
+column baselineResults 004 state text NOT NULL
+column baselineResults 005 reason text NOT NULL
+column baselineResults 006 detail text NOT NULL
+column baselineResults 007 tests integer
+column baselineResults 008 testSeconds integer
+column baselineResults 009 seconds integer
+column baselineResults 010 run text NOT NULL
+column baselineResults 011 at timestamp with time zone NOT NULL
 column bodyDigests 001 revision integer NOT NULL
 column bodyDigests 002 package text NOT NULL
 column bodyDigests 003 target text NOT NULL
@@ -214,6 +225,14 @@ column loosenings 006 test text NOT NULL
 column loosenings 007 named boolean NOT NULL
 column loosenings 008 run text NOT NULL
 column loosenings 009 at timestamp with time zone NOT NULL
+column measures 001 repository text NOT NULL
+column measures 002 head text NOT NULL
+column measures 003 platform text NOT NULL
+column measures 004 suite text NOT NULL
+column measures 005 metric text NOT NULL
+column measures 006 value bigint NOT NULL
+column measures 007 run text NOT NULL
+column measures 008 at timestamp with time zone NOT NULL
 column packageDependencies 001 revision integer NOT NULL
 column packageDependencies 002 package text NOT NULL
 column packageDependencies 003 identity text NOT NULL
@@ -262,6 +281,7 @@ column placementDepartures 022 former text
 column placementDepartures 023 at timestamp with time zone NOT NULL
 column placementDepartures 024 gone timestamp with time zone NOT NULL
 column placementDepartures 025 id integer
+column placementDepartures 026 baseline text
 column placements 001 owner text NOT NULL
 column placements 002 name text NOT NULL
 column placements 003 visibility text NOT NULL
@@ -286,6 +306,7 @@ column placements 023 exceptions text
 column placements 024 layer text
 column placements 025 former text
 column placements 026 id integer
+column placements 027 baseline text
 column products 001 revision integer NOT NULL
 column products 002 package text NOT NULL
 column products 003 name text NOT NULL
@@ -455,6 +476,7 @@ constraint targetDependencies targetDependencies_revision_fkey FOREIGN KEY (revi
 constraint targets targets_revision_fkey1 FOREIGN KEY (revision) REFERENCES "repositoryRevisions"(id) ON DELETE CASCADE
 index allocationCountsRepository CREATE INDEX "allocationCountsRepository" ON public."allocationCounts" USING btree (repository)
 index allocationUncountedRepository CREATE INDEX "allocationUncountedRepository" ON public."allocationUncounted" USING btree (repository)
+index baselineResultsKey CREATE UNIQUE INDEX "baselineResultsKey" ON public."baselineResults" USING btree (repository, head, kind)
 index bodyDigestsDigest CREATE INDEX "bodyDigestsDigest" ON public."bodyDigests" USING btree (digest)
 index bodyDigestsRevision CREATE INDEX "bodyDigestsRevision" ON public."bodyDigests" USING btree (revision)
 index checkRequests_pkey CREATE UNIQUE INDEX "checkRequests_pkey" ON public."checkRequests" USING btree (repository, head, kind)
@@ -485,6 +507,7 @@ index lintTotalsSweep CREATE INDEX "lintTotalsSweep" ON public."lintTotals" USIN
 index locksRevision CREATE INDEX "locksRevision" ON public.locks USING btree (revision)
 index looseningsAt CREATE INDEX "looseningsAt" ON public.loosenings USING btree (at)
 index looseningsKey CREATE UNIQUE INDEX "looseningsKey" ON public.loosenings USING btree (repository, commit, file, line, kind)
+index measuresKey CREATE UNIQUE INDEX "measuresKey" ON public.measures USING btree (repository, head, platform, metric, suite)
 index packageDependenciesKey CREATE UNIQUE INDEX "packageDependenciesKey" ON public."packageDependencies" USING btree (revision, package, identity)
 index packageDependenciesRepository CREATE INDEX "packageDependenciesRepository" ON public."packageDependencies" USING btree (repository)
 index packageTraitsKey CREATE UNIQUE INDEX "packageTraitsKey" ON public."packageTraits" USING btree (revision, package, name)

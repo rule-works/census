@@ -1,0 +1,58 @@
+#if Store
+    public import Census
+    public import Census_Rules
+    import Census_SQL
+    import Git
+    public import ISO_9075_Call_Level_Interface
+    public import SQL
+
+    extension Census.Query {
+        public struct Basing: Sendable {
+            public let sweep: Census.Sweep
+
+            public init(_ sweep: Census.Sweep) {
+                self.sweep = sweep
+            }
+        }
+    }
+
+    extension Census.Query.Basing: SQL::SQL.Transaction {
+        public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> Census.Sweep {
+            let named = Swift.Set(sweep.repositories.map { $0.underlying.lowercased() }).sorted()
+            var baselines: [Swift.String: Swift.String] = [:]
+            try SQL::SQL.Batch.forEach(named) { chunk throws(ISO.`9075`.Error) in
+                for (repository, baseline) in try Census.Placement.Record.baselines(of: Swift.Array(chunk)).fetch.all(connection) {
+                    baselines[repository] = baseline
+                }
+            }
+            func based(_ repository: Census.Repository.ID, _ head: Git.Object.ID) -> Swift.Bool {
+                baselines[repository.underlying.lowercased()] == head.description
+            }
+            let measured = sweep.filtered(by: based)
+            var moved: Swift.Set<Swift.String> = []
+            if !measured.repositories.isEmpty {
+                try Census.Query.Proceeding().run(connection)
+                let standing = Swift.Set(measured.repositories.map { $0.underlying.lowercased() }).sorted()
+                moved = Swift.Set(
+                    try Census.Check.Record.elsewhere(of: standing, than: standing.compactMap { baselines[$0] }).fetch.all(connection)
+                )
+                var results: [Swift.String: Census.Comparison.Result] = [:]
+                for result in measured.results.map(Census.Comparison.Result.init) { results["\(result.repository) \(result.head)"] = result }
+                let rows = results.keys.sorted().compactMap { results[$0] }
+                try SQL::SQL.Batch.forEach(rows) { chunk throws(ISO.`9075`.Error) in
+                    try Census.Comparison.Result.upsertion(Swift.Array(chunk)).execute(connection)
+                }
+            }
+            let numbers =
+                measured.lint.flatMap([Census.Measure].init) + measured.counts.flatMap([Census.Measure].init)
+                + measured.hops.flatMap([Census.Measure].init)
+            let timed = sweep.measures.filter { !based($0.repository, $0.head) }
+            try Census.Query.Measuring(numbers + measured.measures, based: true, run: sweep.run, at: sweep.at).run(connection)
+            try Census.Query.Measuring(timed, based: false, run: sweep.run, at: sweep.at).run(connection)
+            guard !moved.isEmpty else { return sweep }
+            return sweep.filtered { repository, head in
+                !(based(repository, head) && moved.contains(repository.underlying.lowercased()))
+            }
+        }
+    }
+#endif

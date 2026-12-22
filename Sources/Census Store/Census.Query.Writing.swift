@@ -41,7 +41,9 @@
                 }
             }
 
+            let apart = try Census.Query.Standing(reading).run(connection)
             var joined: [Census.Run.Member] = []
+            var already = 0
             var revisions: [Census.Revision.Record] = []
             var packages: [Census.Package.Record] = []
             var dependencies: [Census.Dependency.Record] = []
@@ -66,6 +68,8 @@
                 let key = Key(facts.revision)
                 if !facts.revision.dirty, let id = known[key] {
                     if seen.insert(id).inserted {
+                        already += 1
+                        if apart.contains(facts.revision.repository.id.underlying.lowercased()) { continue }
                         joined.append(.init(run: run.id, revision: .init(id), repository: facts.revision.repository))
                     }
                     continue
@@ -75,7 +79,8 @@
                 if !facts.revision.dirty { known[key] = id }
                 seen.insert(id)
                 let revision = Census.Revision.ID(id)
-                joined.append(.init(run: run.id, revision: revision, repository: facts.revision.repository))
+                let stands = !apart.contains(facts.revision.repository.id.underlying.lowercased())
+                if stands { joined.append(.init(run: run.id, revision: revision, repository: facts.revision.repository)) }
                 let stored = Census.Revision.Record(facts, id: revision)
                 revisions.append(stored)
                 packages += facts.packages.map { .init($0, of: facts.revision.repository.id, revision: revision) }
@@ -108,7 +113,7 @@
                         )
                     }
                 declarations += declared
-                if !facts.revision.dirty {
+                if !facts.revision.dirty, stands {
                     tracked.append(
                         .init(
                             repository: facts.revision.repository.id,
@@ -133,7 +138,7 @@
             if existing == nil {
                 try Census.Run.Record.insertion([Census.Run.Record(run)]).execute(connection)
             } else {
-                try Census.Query.Leaving(run.id, repositories: reading.revisions.map { $0.revision.repository.id.underlying }).run(connection)
+                try Census.Query.Leaving(run.id, repositories: reading.revisions.map { $0.revision.repository.id.underlying }.filter { !apart.contains($0.lowercased()) }).run(connection)
             }
             try Census.Query.Storing(revisions).run(connection)
             if let first = revisions.first?.id { try Census.Query.Stamping(from: Census.Revision.ID(first)).run(connection) }
@@ -152,7 +157,7 @@
             try Census.Query.Storing(parted).run(connection)
             try Census.Query.Storing(copies).run(connection)
             try Census.Query.Tracking(tracked, at: run.at).run(connection)
-            return .init(run: run.id, stored: Cardinal(UInt(revisions.count)), known: Cardinal(UInt(joined.count - revisions.count)))
+            return .init(run: run.id, stored: Cardinal(UInt(revisions.count)), known: Cardinal(UInt(already)))
         }
     }
 #endif

@@ -13,6 +13,7 @@ extension Census {
         public let atoms: Swift.String
         public let atomsHold: Swift.String
         public let before: Swift.String
+        public let beforeAndAfterGutting: Swift.String
         public let buildSeconds: Swift.String
         public let burden: Swift.String
         public let byAtom: Swift.String
@@ -23,6 +24,7 @@ extension Census {
         public let calls: Swift.String
         public let canChangeExecutor: Swift.String
         public let census: Swift.String
+        public let change: Swift.String
         public let check: Swift.String
         public let checks: Swift.String
         public let classLabel: Swift.String
@@ -112,6 +114,7 @@ extension Census {
         public let locks: Swift.String
         public let longestTestSeconds: Swift.String
         public let loosenedTests: Swift.String
+        public let measure: Swift.String
         public let medianTestSeconds: Swift.String
         public let members: Swift.String
         public let menu: Swift.String
@@ -130,8 +133,10 @@ extension Census {
         public let notChecked: Swift.String
         public let notCounted: Swift.String
         public let notCountedByReason: Swift.String
+        public let nothingMeasuredYet: Swift.String
         public let notSignedIn: Swift.String
         public let notes: Swift.String
+        public let of: Swift.String
         public let offPlatform: Swift.String
         public let onTheirWay: Swift.String
         public let onTheirWayHold: Swift.String
@@ -142,6 +147,7 @@ extension Census {
         public let part: Swift.String
         public let partial: Swift.String
         public let placement: Swift.String
+        public let platform: Swift.String
         public let platformColon: Swift.String
         public let products: Swift.String
         public let property: Swift.String
@@ -190,6 +196,8 @@ extension Census {
         public let target: Swift.String
         public let targets: Swift.String
         public let test: Swift.String
+        public let testsAfter: Swift.String
+        public let testsBefore: Swift.String
         public let testSeconds: Swift.String
         public let tested: Swift.String
         public let tests: Swift.String
@@ -221,6 +229,7 @@ extension Census {
         public let allocationCountsOfTitle: @Sendable (Swift.String) -> Swift.String
         public let burdenOfTitle: @Sendable (Swift.String) -> Swift.String
         public let checksOfTitle: @Sendable (Swift.String) -> Swift.String
+        public let comparisonOfTitle: @Sendable (Swift.String) -> Swift.String
         public let conformancesOfTitle: @Sendable (Swift.String) -> Swift.String
         public let coverageOfTitle: @Sendable (Swift.String) -> Swift.String
         public let daysOfTitle: @Sendable (Swift.String) -> Swift.String
@@ -259,6 +268,7 @@ extension Census {
             atoms: Swift.String,
             atomsHold: Swift.String,
             before: Swift.String,
+            beforeAndAfterGutting: Swift.String,
             buildSeconds: Swift.String,
             burden: Swift.String,
             byAtom: Swift.String,
@@ -269,6 +279,7 @@ extension Census {
             calls: Swift.String,
             canChangeExecutor: Swift.String,
             census: Swift.String,
+            change: Swift.String,
             check: Swift.String,
             checks: Swift.String,
             classLabel: Swift.String,
@@ -358,6 +369,7 @@ extension Census {
             locks: Swift.String,
             longestTestSeconds: Swift.String,
             loosenedTests: Swift.String,
+            measure: Swift.String,
             medianTestSeconds: Swift.String,
             members: Swift.String,
             menu: Swift.String,
@@ -376,8 +388,10 @@ extension Census {
             notChecked: Swift.String,
             notCounted: Swift.String,
             notCountedByReason: Swift.String,
+            nothingMeasuredYet: Swift.String,
             notSignedIn: Swift.String,
             notes: Swift.String,
+            of: Swift.String,
             offPlatform: Swift.String,
             onTheirWay: Swift.String,
             onTheirWayHold: Swift.String,
@@ -388,6 +402,7 @@ extension Census {
             part: Swift.String,
             partial: Swift.String,
             placement: Swift.String,
+            platform: Swift.String,
             platformColon: Swift.String,
             products: Swift.String,
             property: Swift.String,
@@ -436,6 +451,8 @@ extension Census {
             target: Swift.String,
             targets: Swift.String,
             test: Swift.String,
+            testsAfter: Swift.String,
+            testsBefore: Swift.String,
             testSeconds: Swift.String,
             tested: Swift.String,
             tests: Swift.String,
@@ -467,6 +484,7 @@ extension Census {
             allocationCountsOfTitle: @escaping @Sendable (Swift.String) -> Swift.String,
             burdenOfTitle: @escaping @Sendable (Swift.String) -> Swift.String,
             checksOfTitle: @escaping @Sendable (Swift.String) -> Swift.String,
+            comparisonOfTitle: @escaping @Sendable (Swift.String) -> Swift.String,
             conformancesOfTitle: @escaping @Sendable (Swift.String) -> Swift.String,
             coverageOfTitle: @escaping @Sendable (Swift.String) -> Swift.String,
             daysOfTitle: @escaping @Sendable (Swift.String) -> Swift.String,
@@ -493,6 +511,15 @@ extension Census {
             workListOfTitle: @escaping @Sendable (Swift.String) -> Swift.String,
             statusItems: @escaping @Sendable (Swift.String) -> Swift.String
         ) {
+            self.comparisonOfTitle = comparisonOfTitle
+            self.testsBefore = testsBefore
+            self.testsAfter = testsAfter
+            self.platform = platform
+            self.of = of
+            self.nothingMeasuredYet = nothingMeasuredYet
+            self.measure = measure
+            self.change = change
+            self.beforeAndAfterGutting = beforeAndAfterGutting
             self.action = action
             self.after = after
             self.all = all

@@ -67,7 +67,35 @@
         }
 
         public static var orphans: some SQL::SQL.Statement<Int> {
-            Self.where { revision in !Census.Run.Member.where { $0.revision.eq(revision.id) }.exists() }.select { $0.id }
+            Self.where { revision in
+                let held: some SQL::SQL.Query.Expression<Bool> = Census.Run.Member.where { $0.revision.eq(revision.id) }.exists()
+                return !held && !Census.Placement.Record.all.based(revision.repository.lower(), at: revision.head).exists()
+            }
+            .select { $0.id }
+        }
+
+        public static func newest(of repositories: [String], at head: String) -> some SQL::SQL.Statement<Int?> {
+            Self.where { !$0.dirty && $0.repository.lower().in(repositories) && $0.head.eq(head) }.select { $0.id.max() }
+        }
+
+        public static func current(of repository: String, in run: Census.Run.ID) -> some SQL::SQL.Statement<(Int, String)> {
+            Self.where { $0.repository.lower().eq(repository) && $0.id.in(Census.Run.Member.revisions(in: run)) }
+                .order { $0.id.desc() }
+                .limit(1)
+                .select { ($0.id, $0.head) }
+        }
+
+        public static func apart(of repositories: [String], read heads: [String], in run: Census.Run.ID) -> some SQL::SQL.Statement<String> {
+            let baselines = heads.map { Swift.String?.some($0) }
+            return Self.where { revision in
+                revision.repository.lower().in(repositories) && revision.id.in(Census.Run.Member.revisions(in: run))
+                    && Census.Placement.Record.where { placement in
+                        let slug: some SQL::SQL.Query.Expression<String> = placement.owner + "/" + placement.name.lower()
+                        return slug.eq(revision.repository.lower()) && placement.baseline.in(baselines) && placement.baseline.neq(revision.head)
+                    }
+                    .exists()
+            }
+            .select { $0.repository.lower() }
         }
 
         public static func removal(of ids: [Int]) -> SQL::SQL.DeleteOf<Self> {

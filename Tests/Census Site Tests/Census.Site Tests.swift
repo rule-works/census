@@ -757,6 +757,33 @@
                 #expect(all.contains("href=\"/packages?organization=stack-interfaces\""))
             }
 
+            @Test func `a fork that states a baseline is compared with it on its page, and one that states none is not`() async throws {
+                let database = try SQLite.Database()
+                let store = Census.Store(database)
+                try await store.install()
+                let listing = Census.Placement.Listing(owners: ["stack-forks"], placements: [Self.fork], at: .init(secondsSinceUnixEpoch: 1), complete: true)
+                _ = try await store.place(listing)
+                let site = Census.Site(pages: Census.Pages(database))
+                let address = Census.Pages.address(worklist: "stack-forks/owner-tool")
+                let plain = `Census.Site Tests`.text(await `Census.Site Tests`.get(address, from: site))
+                #expect(!plain.contains("Before and after gutting"))
+                let compared = Census.Pages.Page.comparison("stack-forks/owner-tool")
+                #expect(await `Census.Site Tests`.get(compared.address, from: site)?.status == .notFound)
+
+                _ = try await store.state([(Self.fork.repository, .init(stating: .init(baseline: .invented(1))))], at: .init(secondsSinceUnixEpoch: 2))
+                _ = try await store.record(.invented(at: 10, checks: [], lint: [("stack-forks/owner-tool", .invented(2), .swiftLinter, 0)]))
+                _ = try await store.record(.invented(at: 11, checks: [("stack-forks/owner-tool", .invented(2), .green)]))
+                _ = try await store.record(.invented(at: 12, checks: [], lint: [("stack-forks/owner-tool", .invented(1), .swiftLinter, 41)]))
+                let page = `Census.Site Tests`.text(await `Census.Site Tests`.get(address, from: site))
+                #expect(page.contains("Before and after gutting"))
+                #expect(page.contains("-41"))
+                #expect(await `Census.Site Tests`.get(compared.address, from: site)?.status == .ok)
+                let copy = try JSON.parse(`Census.Site Tests`.text(await `Census.Site Tests`.get(compared.copy, from: site)))
+                #expect(copy["measures"].array?.count == 1)
+                #expect(Swift.Int(copy["measures"][0]["before"]) == 41)
+                #expect(Swift.Int(copy["measures"][0]["after"]) == 0)
+            }
+
             @Test func `the finder's first screen is the search, the filters and the packages, and the rest is on the status page`() async throws {
                 let (site, pages) = try await Self.site()
                 let page = `Census.Site Tests`.text(await `Census.Site Tests`.get("/packages", from: site))

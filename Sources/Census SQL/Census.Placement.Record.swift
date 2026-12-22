@@ -1,6 +1,7 @@
 #if SQL
     import Cardinal
     public import Census
+    import Git
     import GitHub
     import JSON
     public import SQL
@@ -22,6 +23,7 @@
             public let embeddedTarget: String?
             public let upstream: String?
             public let matches: String?
+            public let baseline: String?
             public let ci: String?
             public let role: String?
             public let latest: String?
@@ -49,6 +51,7 @@
                 embeddedTarget = statement.embeddedTarget
                 upstream = statement.upstream
                 matches = statement.matches
+                baseline = statement.baseline?.rawValue
                 ci = statement.ci
                 role = statement.role
                 latest = statement.latest
@@ -78,6 +81,11 @@
             if let word = record.layer {
                 guard let named = Census.Repository.Layer(rawValue: word) else { return nil }
                 layer = named
+            }
+            var baseline: Git.Object.ID?
+            if let word = record.baseline {
+                guard let named = Git.Object.ID(rawValue: word) else { return nil }
+                baseline = named
             }
             var proof: Census.Repository.Statement.Proof?
             if let tests = record.tests.flatMap(UInt.init(exactly:)), let passing = record.passing.flatMap(UInt.init(exactly:)) {
@@ -130,6 +138,7 @@
                     embeddedTarget: record.embeddedTarget,
                     upstream: record.upstream,
                     matches: record.matches,
+                    baseline: baseline,
                     ci: record.ci,
                     role: record.role,
                     latest: record.latest,
@@ -200,6 +209,31 @@
                 ),
                 at: at
             )
+        }
+    }
+
+    extension SQL.Where where From == Census.Placement.Record {
+        func based(
+            _ repository: some SQL::SQL.Query.Expression<String>,
+            at head: some SQL::SQL.Query.Expression<String>
+        ) -> Self {
+            self.where { placement in
+                let slug: some SQL::SQL.Query.Expression<String> = placement.owner + "/" + placement.name.lower()
+                return slug.eq(repository) && placement.baseline.is(head)
+            }
+        }
+    }
+
+    extension Census.Placement.Record {
+        public static func baselines(of repositories: [String]) -> some SQL::SQL.Statement<(String, String?)> {
+            Self.where { placement in
+                let slug: some SQL::SQL.Query.Expression<String> = placement.owner + "/" + placement.name.lower()
+                return placement.baseline.isNot(nil) && slug.in(repositories)
+            }
+            .select { placement in
+                let slug: some SQL::SQL.Query.Expression<String> = placement.owner + "/" + placement.name.lower()
+                return (slug, placement.baseline)
+            }
         }
     }
 

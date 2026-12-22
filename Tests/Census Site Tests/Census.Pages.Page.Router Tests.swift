@@ -50,6 +50,7 @@
                 .status,
                 .interface(repository),
                 .coverage(repository),
+                .comparison(repository),
                 .conformances(repository),
                 .unused(repository),
             ]

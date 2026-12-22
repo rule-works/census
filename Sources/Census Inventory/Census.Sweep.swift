@@ -34,6 +34,7 @@
             var hidden: [Census.Hidden.Count] = []
             var entries: [Census.Hidden.Entry] = []
             var loosenings: [Census.Loosening] = []
+            var measures: [Census.Measure] = []
             do throws(Census.Sweep.Failure<Never>) {
                 try Self.parts(reading: span, header: header, organization: organization, renamed: renamed) { (part: Part) throws(Never) in
                     switch part {
@@ -62,6 +63,8 @@
                         entries += found
 
                     case .loosenings(_, let found): loosenings += found
+
+                    case .measures(_, let found): measures += found
                     }
                 }
             } catch {
@@ -90,7 +93,8 @@
                 hops: hops,
                 hidden: hidden,
                 entries: entries,
-                loosenings: loosenings
+                loosenings: loosenings,
+                measures: measures
             )
         }
 
@@ -360,6 +364,25 @@
                 )
             }
 
+            func measured(_ result: JSON) {
+                guard
+                    let repository = repository(result),
+                    let head = Git.Object.ID(rawValue: Swift.String(result["sha"]))
+                else { return }
+                var measures: [Census.Measure] = []
+                for each in result["measures"].array ?? [] {
+                    guard
+                        let metric = Census.Measure.Metric(rawValue: Swift.String(each["metric"])),
+                        Census.Measure.Metric.timed.contains(metric),
+                        let value = Self.cardinal(each["value"])
+                    else { continue }
+                    let suite = Swift.String(each["suite"])
+                    guard !suite.isEmpty else { continue }
+                    measures.append(.init(repository: repository, head: head, platform: kind, suite: suite, metric: metric, value: value, run: run, at: at))
+                }
+                if !measures.isEmpty { emit(.measures(repository, measures)) }
+            }
+
             do throws(JSON.Error) {
                 var events = JSON.Span.Stream(span)
                 try events.expect(.objectStart)
@@ -369,6 +392,8 @@
                         while failure == nil, let element = try Self.element(&events, &state) { result(element) }
                     } else if key == "expectations" {
                         while failure == nil, let element = try Self.element(&events, &state) { loosened(element) }
+                    } else if key == "measures" {
+                        while failure == nil, let element = try Self.element(&events, &state) { measured(element) }
                     } else if key == "lint", events.peek() == UInt8(ascii: "{") {
                         try events.expect(.objectStart)
                         while failure == nil, let member = try Self.key(&events) {

@@ -16,6 +16,18 @@ TABLE "allocationUncounted"
   "reason" TEXT NOT NULL
   "run" TEXT NOT NULL
   "at" TIMESTAMP NOT NULL
+TABLE "baselineResults"
+  "repository" TEXT NOT NULL
+  "head" TEXT NOT NULL
+  "kind" TEXT NOT NULL
+  "state" TEXT NOT NULL
+  "reason" TEXT NOT NULL
+  "detail" TEXT NOT NULL
+  "tests" INT
+  "testSeconds" INT
+  "seconds" INT
+  "run" TEXT NOT NULL
+  "at" TIMESTAMP NOT NULL
 TABLE "bodyDigests"
   "revision" INT NOT NULL
   "package" TEXT NOT NULL
@@ -241,6 +253,15 @@ TABLE "loosenings"
   "named" BOOL NOT NULL
   "run" TEXT NOT NULL
   "at" TIMESTAMP NOT NULL
+TABLE "measures"
+  "repository" TEXT NOT NULL
+  "head" TEXT NOT NULL
+  "platform" TEXT NOT NULL
+  "suite" TEXT NOT NULL
+  "metric" TEXT NOT NULL
+  "value" INT NOT NULL
+  "run" TEXT NOT NULL
+  "at" TIMESTAMP NOT NULL
 TABLE "packageDependencies"
   "revision" INT NOT NULL
   "package" TEXT NOT NULL
@@ -294,6 +315,7 @@ TABLE "placementDepartures"
   "at" TIMESTAMP NOT NULL
   "gone" TIMESTAMP NOT NULL
   "id" INT
+  "baseline" TEXT
 TABLE "placements"
   "owner" TEXT NOT NULL
   "name" TEXT NOT NULL
@@ -319,6 +341,7 @@ TABLE "placements"
   "layer" TEXT
   "former" TEXT
   "id" INT
+  "baseline" TEXT
 TABLE "products"
   "revision" INT NOT NULL
   "package" TEXT NOT NULL

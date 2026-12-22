@@ -1,3 +1,5 @@
+public import Git
+import Git_JSON
 public import JSON
 import JSON_Macros
 import Version
@@ -11,6 +13,7 @@ extension Census.Repository {
         public var embeddedTarget: String?
         public var upstream: String?
         public var matches: String?
+        public var baseline: Git.Object.ID?
         public var ci: String?
         public var role: String?
         public var latest: String?
@@ -29,6 +32,7 @@ extension Census.Repository {
             embeddedTarget: String? = nil,
             upstream: String? = nil,
             matches: String? = nil,
+            baseline: Git.Object.ID? = nil,
             ci: String? = nil,
             role: String? = nil,
             latest: String? = nil,
@@ -46,6 +50,7 @@ extension Census.Repository {
             self.embeddedTarget = embeddedTarget
             self.upstream = upstream
             self.matches = matches
+            self.baseline = baseline
             self.ci = ci
             self.role = role
             self.latest = latest

@@ -11,9 +11,18 @@
             let checks: Checks
             let lint: Lint
             let placement: Placement?
+            let comparison: Comparison?
 
-            public init(_ worklist: Census.Worklist, checks: [Census.Check], lint: [Census.Lint], placement: Census.Placement? = nil, words: Census.Words = .english) {
+            public init(
+                _ worklist: Census.Worklist,
+                checks: [Census.Check],
+                lint: [Census.Lint],
+                placement: Census.Placement? = nil,
+                comparison: Census.Comparison? = nil,
+                words: Census.Words = .english
+            ) {
                 self.words = words
+                self.comparison = comparison.map { Comparison($0, words: words) }
                 self.placement = placement.map { Placement([$0]) }
                 self.worklist = Worklist(worklist)
                 self.checks = Checks(checks)
@@ -27,6 +36,12 @@
             if let placement {
                 HTML.h2 { words.placement }
                 placement
+            }
+            if let comparison {
+                HTML.h2 { words.beforeAndAfterGutting }
+                comparison
+            }
+            if placement != nil || comparison != nil {
                 HTML.h2 { words.workList }
             }
             worklist

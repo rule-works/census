@@ -40,6 +40,7 @@
             case declarations(Swift.String, Cardinal?)
             case coverage(Census.Repository.ID)
             case conformances(Census.Repository.ID)
+            case comparison(Census.Repository.ID)
             case unused(Census.Repository.ID)
         }
     }

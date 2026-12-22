@@ -428,6 +428,18 @@
                     guard let held else { throw .notFound }
                     return held
                 },
+                comparison: { input throws(Census.Absence) in
+                    let hidden = try await Self.hidden(on: database, showing: visibilities)
+                    if Self.hides(hidden, input.repository) { throw .notFound }
+                    let held: Census.Comparison?
+                    do throws(ISO.`9075`.Error) {
+                        held = try await Census.Store(database).comparison(repository: input.repository)
+                    } catch {
+                        throw .unreadable
+                    }
+                    guard let held else { throw .notFound }
+                    return held
+                },
                 unused: { input throws(Census.Absence) in
                     let hidden = try await Self.hidden(on: database, showing: visibilities)
                     if Self.hides(hidden, input.repository) { throw .notFound }

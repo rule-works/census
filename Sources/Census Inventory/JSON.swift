@@ -59,6 +59,7 @@
             if let target = statement.embeddedTarget { fields.append(("embedded-target", .text(target))) }
             if let upstream = statement.upstream { fields.append(("upstream", .text(upstream))) }
             if let matches = statement.matches { fields.append(("matches", .text(matches))) }
+            if let baseline = statement.baseline { fields.append(("baseline", .text(baseline.rawValue))) }
             if let ci = statement.ci { fields.append(("ci", .text(ci))) }
             if let role = statement.role { fields.append(("role", .text(role))) }
             if let latest = statement.latest { fields.append(("latest", .text(latest))) }
@@ -173,6 +174,7 @@
                 ("coverage", .array(work.coverage.sorted { Swift.String($0["name"]) < Swift.String($1["name"]) })),
                 ("conformances", .array(work.conformances.sorted { Swift.String($0["name"]) < Swift.String($1["name"]) })),
                 ("settings", .array(work.settings.sorted { Swift.String($0["name"]) < Swift.String($1["name"]) })),
+                ("measures", .array(work.measures.sorted { Swift.String($0["name"]) < Swift.String($1["name"]) })),
                 (
                     "expectations",
                     .array(

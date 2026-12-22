@@ -19,6 +19,7 @@
             var hidden: [Census.Hidden.Count] = []
             var entries: [Census.Hidden.Entry] = []
             var loosenings: [Census.Loosening] = []
+            var measures: [Census.Measure] = []
 
             init(_ header: Census.Sweep.Header) {
                 self.header = header
@@ -52,6 +53,8 @@
                     entries += found
 
                 case .loosenings(_, let found): loosenings += found
+
+                case .measures(_, let found): measures += found
                 }
             }
 
@@ -76,7 +79,8 @@
                     hops: hops,
                     hidden: hidden,
                     entries: entries,
-                    loosenings: loosenings
+                    loosenings: loosenings,
+                    measures: measures
                 )
             }
         }
@@ -86,7 +90,7 @@
         var follows: Swift.Bool {
             switch self {
             case .allocations, .hops, .hidden: true
-            case .result, .lint, .check, .loosenings: false
+            case .result, .lint, .check, .loosenings, .measures: false
             }
         }
     }

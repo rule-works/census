@@ -1,0 +1,35 @@
+#if Store
+    public import Census
+    public import Census_Rules
+    import Census_SQL
+    import Git
+    public import ISO_9075_Call_Level_Interface
+    public import SQL
+    import Tagged
+
+    extension Census.Query {
+        public struct Standing: Sendable {
+            public let reading: Census.Run.Reading
+
+            public init(_ reading: Census.Run.Reading) {
+                self.reading = reading
+            }
+        }
+    }
+
+    extension Census.Query.Standing: SQL::SQL.Transaction {
+        public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> Swift.Set<Swift.String> {
+            let read = reading.revisions.map(\.revision).filter { !$0.dirty }
+            guard !read.isEmpty, let latest = try Census.Run.Record.latest.fetch.one(connection).flatMap({ $0 }) else { return [] }
+            var apart: Swift.Set<Swift.String> = []
+            try SQL::SQL.Batch.forEach(read) { chunk throws(ISO.`9075`.Error) in
+                let repositories = chunk.map { $0.repository.id.underlying.lowercased() }
+                let heads = chunk.map(\.commit.description)
+                apart.formUnion(
+                    try Census.Revision.Record.apart(of: repositories, read: heads, in: Census.Run.ID(latest)).fetch.all(connection)
+                )
+            }
+            return apart
+        }
+    }
+#endif

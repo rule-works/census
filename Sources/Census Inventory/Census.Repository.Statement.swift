@@ -1,6 +1,7 @@
 #if Inventory
     import Cardinal
     public import Census
+    import Git
     public import GitHub
     public import JSON
     import Time
@@ -23,6 +24,13 @@
                     throw .placement("\(repository) states platforms that are no list of words")
                 }
                 platforms = listed.map { Swift.String($0) }
+            }
+            var baseline: Git.Object.ID?
+            if !row["baseline"].isNull, !(row["baseline"].isString && Swift.String(row["baseline"]).isEmpty) {
+                guard let commit = text("baseline").flatMap({ Git.Object.ID(rawValue: $0) }) else {
+                    throw .placement("\(repository) states a baseline that is no whole commit id")
+                }
+                baseline = commit
             }
             var proof: Census.Repository.Statement.Proof?
             if !row["upstream-tests"].isNull || !row["upstream-passing"].isNull {
@@ -83,6 +91,7 @@
                 embeddedTarget: text("embedded-target"),
                 upstream: text("upstream"),
                 matches: text("matches"),
+                baseline: baseline,
                 ci: text("ci"),
                 role: text("role"),
                 latest: text("latest"),

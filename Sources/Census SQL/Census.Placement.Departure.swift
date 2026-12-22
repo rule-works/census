@@ -18,6 +18,7 @@
             public let embeddedTarget: String?
             public let upstream: String?
             public let matches: String?
+            public let baseline: String?
             public let ci: String?
             public let role: String?
             public let latest: String?
@@ -45,6 +46,7 @@
                 embeddedTarget = row.embeddedTarget
                 upstream = row.upstream
                 matches = row.matches
+                baseline = row.baseline
                 ci = row.ci
                 role = row.role
                 latest = row.latest
@@ -76,6 +78,7 @@
             embeddedTarget = departure.embeddedTarget
             upstream = departure.upstream
             matches = departure.matches
+            baseline = departure.baseline
             ci = departure.ci
             role = departure.role
             latest = departure.latest

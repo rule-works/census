@@ -134,6 +134,12 @@
             try departures.run(connection, replacing: departed)
             guard !held.states(as: before) else { return .success(count) }
             try held.run(connection, replacing: before)
+            for (key, row) in before.rows.sorted(by: { $0.key < $1.key }) {
+                guard let baseline = row.baseline, let now = held.rows[key], now.baseline != baseline else { continue }
+                try Census.Query.Proceeding().run(connection)
+                try Census.Measure.Record.removal(of: key, at: baseline).execute(connection)
+                try Census.Comparison.Result.removal(of: key, at: baseline).execute(connection)
+            }
             for repository in unclassed {
                 try Census.Query.Proceeding().run(connection)
                 try Census.Revision.Record.unclassing(repository.description).execute(connection)

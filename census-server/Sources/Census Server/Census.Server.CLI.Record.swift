@@ -67,7 +67,9 @@ extension Census.Server.CLI.Record {
                 toolchain-*.json, lint-*.jsonl from the lint, and allocations-*.jsonl, validate-*.jsonl, hops-*.jsonl, \
                 hidden-*.jsonl, readme-*.jsonl, interface-*.jsonl, coverage-*.jsonl, conformances-*.jsonl and settings-*.jsonl from the \
                 checks, one line per repository, and expectations-*.jsonl, one line of `rule codes sweep expectations` \
-                per loosened test expectation, with the repository as name. --sweeps is a checkout of the branch sweeps, made when it is missing. The \
+                per loosened test expectation, with the repository as name, and measures-*.jsonl, one line per repository with \
+                its owner, name, sha and measures: each a suite, a metric (wall or cpu in nanoseconds, allocations, or \
+                score in millionths of the full score) and a whole value. --sweeps is a checkout of the branch sweeps, made when it is missing. The \
                 record is written to records/<platform>/<time>-<run>.json there, under <platform>-probe for --probe, without \
                 the sites of the lint findings; the body to post, the same record with the sites, is written to \
                 post/records/<platform>/<time>-<run>.json under --work. The file \
@@ -156,7 +158,8 @@ extension Census.Server.CLI.Record {
                 coverage: try await each("coverage-", ".jsonl"),
                 conformances: try await each("conformances-", ".jsonl"),
                 settings: try await each("settings-", ".jsonl"),
-                expectations: try await each("expectations-", ".jsonl")
+                expectations: try await each("expectations-", ".jsonl"),
+                measures: try await each("measures-", ".jsonl")
             )
             let lost = sweep.lost
             guard lost.isEmpty else {

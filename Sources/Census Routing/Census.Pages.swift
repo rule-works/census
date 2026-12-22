@@ -45,6 +45,10 @@
             Page.conformances(repository).address
         }
 
+        public static func address(comparison repository: Census.Repository.ID) -> Swift.String {
+            Page.comparison(repository).address
+        }
+
         public static func address(unused repository: Census.Repository.ID) -> Swift.String {
             Page.unused(repository).address
         }

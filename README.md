@@ -150,6 +150,23 @@ differences are the items of the list under the README's heading "What differs â
 latest` it stores the fork in the database, or with `--out` writes a listing for `census post --kind placement`. A
 placement's JSON row names each of these only where it is held.
 
+A thin fork also states its baseline (`baseline`): the whole commit id of the untouched upstream commit it was measured
+at before gutting. What a sweep measures at that commit (builds and tests, lint, allocations, hops, and the timed
+measures below) is kept as the baseline and changes nothing census holds of the current head; a fork never checked at
+another commit still stands at its baseline, and has it on both sides. A reading of that commit is kept beside the runs
+and joins none, and pruning leaves it. State the baseline first: a sweep recorded before is not looked through again. A
+baseline stated anew, or cleared, drops what was measured at the one before. `census comparison --repository
+<owner>/<name>`, the tool `census_comparison`, `/packages/<owner>/<name>/comparison` and the fork's own page set the
+two sides beside each other (`Census.Comparison`).
+
+A benchmark or an evaluation reaches census in a sweep's record, under `measures` (`Census.Measure`). `census record`
+takes them from `measures-*.jsonl`, one line per repository:
+
+    {"owner":"stack","name":"alpha","sha":"<commit>","measures":[{"suite":"parse","metric":"wall","value":1250000}]}
+
+A value is a whole number in its metric's unit: `wall` and `cpu` in nanoseconds, `allocations` as a count, and `score` in
+millionths of the full score. The platform is the sweep's.
+
 `census place` lists where every repository of some owners is held: those `--owners` names, else those the inventory
 holds, as `--inventory` (rule.codes' public placement) serves them. It asks GitHub's GraphQL API for each repository's
 visibility and whether it is archived; it clones and reads no repository, and states nothing of any. An account's

@@ -72,6 +72,7 @@
                     head it was last read: every public declaration with its signature and its conformances, from the \
                     symbol graph. census_declarations answers, for one or more words, which public declarations of the \
                     fleet hold them in their name or signature, the lowest package first: ask it before you write a function. \
+                    census_comparison sets a thin fork at its baseline, before gutting, beside its current head; \
                     census_coverage gives which functions of one repository's libraries its tests ran, \
                     and census_conformances which of Sendable, Equatable and Hashable its public value types have, \
                     could have, or state without need; each stands beside the check of its kind. census_unused lists \
@@ -127,6 +128,16 @@
                         ("embedded-target", .object([("type", "string"), ("description", "The target the Embedded sweep builds.")])),
                         ("upstream", .object([("type", "string"), ("description", "A fork's upstream, as its URL.")])),
                         ("matches", .object([("type", "string"), ("description", "The upstream version a fork matches.")])),
+                        (
+                            "baseline",
+                            .object([
+                                ("type", "string"),
+                                (
+                                    "description",
+                                    "The whole commit id of a thin fork before gutting: the untouched upstream commit. What a sweep or a reading measures at it is kept as the baseline, which census_comparison sets beside the fork's current head."
+                                ),
+                            ])
+                        ),
                         ("ci", .object([("type", "string"), ("description", "per-issue for reproducers its own workflow runs one by one.")])),
                         ("role", .object([("type", "string"), ("description", "The role it holds in the fleet, in a few words, such as: contracts. census_roles answers by it.")])),
                         ("latest", .object([("type", "string"), ("description", "The newest version tag of a fork's upstream, such as 1.4.3; census latest states it.")])),
@@ -216,7 +227,7 @@
             return ModelContextProtocol.Server.Tool(
                 name: "census_state",
                 description:
-                    "States what census's inventory holds of repositories: each one's class, README family, platforms, Embedded target, a fork's upstream, the version it matches, its upstream's newest version, the counts of its upstream's tests and its accepted differences, a fork's tags on its upstream's history, the organization it belongs in, the layer of a platform package, how its CI runs, and its exceptions, each from one kind of check with the open issue that ends it. Each field a row names takes its value; each field it does not name keeps what was stated of it. A field named as null, an empty text or an empty list clears it. A repository the inventory does not hold yet needs its visibility and whether it is archived; a renamed one needs the name it had instead (formerly), and keeps its one row.",
+                    "States what census's inventory holds of repositories: each one's class, README family, platforms, Embedded target, a fork's upstream, the version it matches, the commit it was measured at before gutting (baseline), its upstream's newest version, the counts of its upstream's tests and its accepted differences, a fork's tags on its upstream's history, the organization it belongs in, the layer of a platform package, how its CI runs, and its exceptions, each from one kind of check with the open issue that ends it. Each field a row names takes its value; each field it does not name keeps what was stated of it. A field named as null, an empty text or an empty list clears it. A repository the inventory does not hold yet needs its visibility and whether it is archived; a renamed one needs the name it had instead (formerly), and keeps its one row.",
                 input: .object([
                     ("type", "object"),
                     ("required", .array(["repositories"])),

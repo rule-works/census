@@ -6,6 +6,7 @@ extension Census.Repository.Statement {
         case embeddedTarget = "embedded-target"
         case upstream
         case matches
+        case baseline
         case ci
         case role
         case latest

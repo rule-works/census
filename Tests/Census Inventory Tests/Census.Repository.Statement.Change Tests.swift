@@ -1,6 +1,7 @@
 #if Inventory
     import Census
     import Census_Inventory
+    import Git
     import GitHub
     import JSON
     import Testing
@@ -20,6 +21,22 @@
                 let change = try Census.Repository.Statement.Change(.object([("repository", "invented/alpha"), ("class", value)]), of: alpha)
                 #expect(change.named == [.class])
                 #expect(Census.Repository.Statement(.init(class: .atom, platforms: ["linux"]), changing: change) == .init(platforms: ["linux"]))
+            }
+        }
+
+        @Test func `a row states a baseline as a whole commit id, and null clears it`() throws {
+            let text = "00000000000000000000000000000000000000ab"
+            let commit = try #require(Git.Object.ID(rawValue: text))
+            let change = try Census.Repository.Statement.Change(.object([("repository", "invented/alpha"), ("baseline", .string(text))]), of: alpha)
+            #expect(change.named == [.baseline])
+            let stated = Census.Repository.Statement(.init(class: .fork), changing: change)
+            #expect(stated == .init(class: .fork, baseline: commit))
+            let placement = Census.Placement(repository: alpha, visibility: .public, archived: false, statement: stated)
+            #expect(String(JSON(placement)["baseline"]) == text)
+            let cleared = try Census.Repository.Statement.Change(.object([("repository", "invented/alpha"), ("baseline", .null)]), of: alpha)
+            #expect(Census.Repository.Statement(stated, changing: cleared) == .init(class: .fork))
+            #expect(throws: Census.Inventory.Error.self) {
+                try Census.Repository.Statement.Change(.object([("repository", "invented/alpha"), ("baseline", "1.0.0")]), of: alpha)
             }
         }
 

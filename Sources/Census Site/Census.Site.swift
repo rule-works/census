@@ -73,12 +73,13 @@
                     let checks = worklist.checks ?? []
                     let lint = worklist.lint ?? []
                     let placement = worklist.placement
+                    let comparison = placement?.statement.baseline == nil ? nil : try await pages.comparison(repository: repository)
                     return Self.page(
                         in: setting,
                         words: words,
                         title: words.workListOfTitle(repository.underlying),
                         copy: asked.copy,
-                        content: Census.HTML.Repository(worklist, checks: checks, lint: lint, placement: placement, words: words)
+                        content: Census.HTML.Repository(worklist, checks: checks, lint: lint, placement: placement, comparison: comparison, words: words)
                     )
                 },
                 findings: { application in
@@ -450,6 +451,17 @@
                         title: words.conformancesOfTitle(held.repository.underlying),
                         copy: Census.Pages.Page.conformances(held.repository).copy,
                         content: Census.HTML.Conformances(held, words: words)
+                    )
+                },
+                comparison: { application in
+                    let held = try await application.run(on: pages)
+                    if json { return Self.copy(held.json) }
+                    return Self.page(
+                        in: setting,
+                        words: words,
+                        title: words.comparisonOfTitle(held.repository.underlying),
+                        copy: Census.Pages.Page.comparison(held.repository).copy,
+                        content: Census.HTML.Comparison(held, words: words)
                     )
                 },
                 unused: { application in

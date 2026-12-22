@@ -280,6 +280,15 @@
         }
     }
 
+    extension Census.Pages.Comparison: HTTP.Routed {
+        public static var route: HTTP.Route<Input> {
+            .get
+            "packages"
+            Census.Repository.Segments()
+            "comparison.json"
+        }
+    }
+
     extension Census.Pages.Unused: HTTP.Routed {
         public static var route: HTTP.Route<Input> {
             .get

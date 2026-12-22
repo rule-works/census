@@ -20,6 +20,14 @@ import Testing
         }
     }
 
+    @Test func `a fork's baseline stands beside its current head`() async throws {
+        try await File.Directory.temporary { scratch in
+            let database = try SQLite.Database(path: File.Path("\(scratch.path.string)/census.sqlite"))
+            #expect(try await Census.Laws.comparison(on: database) == [])
+            database.close()
+        }
+    }
+
     @Test func `the rules keep each law, and leave no row`() async throws {
         try await File.Directory.temporary { scratch in
             let database = try SQLite.Database(path: File.Path("\(scratch.path.string)/census.sqlite"))
@@ -65,6 +73,17 @@ struct `Census.Laws on PostgreSQL: the store` {
 struct `Census.Laws on PostgreSQL: the exceptions` {
     @Test func `an excepted check passes only with an exception whose issue is open`() async throws {
         #expect(try await Census.Laws.exceptions(on: PostgreSQL.Test.Database.database) == [])
+    }
+}
+
+@Suite(
+    .enabled(if: postgreSQL, "POSTGRES_HOST is not set: no PostgreSQL server to ask"),
+    .postgreSQL(configuration: .test, setUp: []),
+    .timeLimit(.minutes(1))
+)
+struct `Census.Laws on PostgreSQL: the comparison` {
+    @Test func `a fork's baseline stands beside its current head`() async throws {
+        #expect(try await Census.Laws.comparison(on: PostgreSQL.Test.Database.database) == [])
     }
 }
 

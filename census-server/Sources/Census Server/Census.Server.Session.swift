@@ -111,6 +111,10 @@ extension Census.Server.Session {
         try await Self.runs(on: database)
     }
 
+    public func comparison(of repository: Census.Repository.ID) async throws(Census.Server.Error) -> Census.Comparison? {
+        try await Self.comparison(of: repository, on: database)
+    }
+
     public func tally() async throws(Census.Server.Error) -> Census.Tally {
         try await Self.tally(on: database)
     }
@@ -211,6 +215,17 @@ extension Census.Server.Session {
             let (findings, kinds, depths) = try await Census.Rules(database).worklist(in: run)
             let signals = run == nil ? try await Census.Store(database).signals() : []
             return (findings, kinds, Census.Worklist(findings, signals: signals, depths: depths))
+        } catch {
+            throw .database("\(error)")
+        }
+    }
+
+    static func comparison<Database: ISO.`9075`.Database>(
+        of repository: Census.Repository.ID,
+        on database: Database
+    ) async throws(Census.Server.Error) -> Census.Comparison? {
+        do throws(ISO.`9075`.Error) {
+            return try await Census.Store(database).comparison(repository: repository)
         } catch {
             throw .database("\(error)")
         }

@@ -79,6 +79,31 @@
             #expect(sweep.checks.map(\.repository) == ["stack/alpha", "rule-interfaces/amazon-s3", "rule-works/delivery"])
         }
 
+        @Test func `a record holds its timed measures, on the sweep's platform`() throws {
+            let record = #"""
+                {
+                  "platform": "linux",
+                  "run": "https://invented.example/runs/8",
+                  "finished": "2026-01-02T04:05:06Z",
+                  "results": [],
+                  "measures": [
+                    {"owner": "stack", "name": "alpha", "sha": "000000000000000000000000000000000000000a", "measures": [
+                      {"suite": "parse", "metric": "wall", "value": 5000000000},
+                      {"suite": "answers", "metric": "score", "value": 870000},
+                      {"suite": "parse", "metric": "files", "value": 3},
+                      {"suite": "parse", "metric": "cpu", "value": 1.5},
+                      {"suite": "", "metric": "cpu", "value": 1}
+                    ]}
+                  ]
+                }
+                """#
+            let sweep = try Self.parsed(record)
+            #expect(sweep.measures.map(\.suite) == ["parse", "answers"])
+            #expect(sweep.measures.map(\.metric) == [.wall, .score])
+            #expect(sweep.measures.map(\.value) == [5_000_000_000, 870_000])
+            #expect(sweep.measures.allSatisfy { $0.platform == .linux && $0.repository == "stack/alpha" })
+        }
+
         @Test func `a result with no owner is refused, and one under an earlier name is stored under the current one`() throws {
             let record = #"""
                 {

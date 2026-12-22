@@ -121,6 +121,11 @@
                 "Whether Sendable, Equatable and Hashable hold for each public struct and enum of one repository, as another module sees them, at the head last read: each answer declared, inferred, missing, absent or unknown, with its finding (possible and missing, declared and inferred) and the state (green, red or excepted) that stands beside the check of kind conformances. From rule codes conformances --json."
             ),
             describe(
+                Census.Pages.Comparison.self,
+                [needed],
+                "What gutting changed in one thin fork: its measures at its baseline, the untouched upstream commit its placement states, beside those at its current head. builds gives, per platform, the result of the build and its tests on each side; measures one row per number: Swift files, targets, public types and outside dependencies, lint findings per tool, allocations per public call, functions that can change executor or start a task, and the wall time, CPU time (both in nanoseconds), allocations and score (in millionths) of each benchmark or evaluation. before or after is null where that side was not measured; head is the commit after was measured at. Not found where no baseline is stated."
+            ),
+            describe(
                 Census.Pages.Unused.self,
                 [needed],
                 "The public names of one repository's library targets and which other repositories of the fleet use each, at the head last read: per symbol its module, kind and word, and the dependents whose sources or tests spell it. A name no dependent spells is unused. A report: it gates nothing. From rule codes unused --json."
@@ -172,7 +177,7 @@
                     ("owner", "One organization or account; every owner when not given."),
                     ("repository", "owner/name of one repository; every repository when not given."),
                 ],
-                "census's inventory of each repository, by owner and then by name, the one place a repository's data is kept: its repository (owner/name), visibility, whether it is archived, its description, its depth in the latest run when it is a library the run places, and under statement what is stated of it: class, readme (its README's family), platforms, embeddedTarget, a fork's upstream and the version it matches (matches), its upstream's newest version (latest), how many tests of its upstream its latest test run ran and passed (proof), the accepted differences its README lists, a fork's tags on its upstream's history (tagged), the organization it belongs in, the layer of a platform package, how its CI runs (ci), its role, its exceptions and its former names."
+                "census's inventory of each repository, by owner and then by name, the one place a repository's data is kept: its repository (owner/name), visibility, whether it is archived, its description, its depth in the latest run when it is a library the run places, and under statement what is stated of it: class, readme (its README's family), platforms, embeddedTarget, a fork's upstream and the version it matches (matches), the commit it was measured at before gutting (baseline), its upstream's newest version (latest), how many tests of its upstream its latest test run ran and passed (proof), the accepted differences its README lists, a fork's tags on its upstream's history (tagged), the organization it belongs in, the layer of a platform package, how its CI runs (ci), its role, its exceptions and its former names."
             ),
         ]
 

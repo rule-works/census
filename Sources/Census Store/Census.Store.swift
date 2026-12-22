@@ -358,6 +358,10 @@
             try await Self.read(self, Census.Query.Allocations(repository: repository))
         }
 
+        public func comparison(repository: Census.Repository.ID) async throws(ISO.`9075`.Error) -> Census.Comparison? {
+            try await Self.read(self, Census.Query.Comparison(of: repository))
+        }
+
         public func exceptions() async throws(ISO.`9075`.Error) -> [Census.Exception.Held] {
             try await Self.read(self, Census.Query.Exceptions())
         }

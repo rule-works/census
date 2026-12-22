@@ -7,6 +7,7 @@ extension Census.Sweep {
         case hops(Census.Repository.ID, [Census.Hop.Count])
         case hidden(Census.Repository.ID, [Census.Hidden.Count], [Census.Hidden.Entry])
         case loosenings(Census.Repository.ID, [Census.Loosening])
+        case measures(Census.Repository.ID, [Census.Measure])
     }
 }
 
@@ -20,6 +21,7 @@ extension Census.Sweep.Part {
         case .hops(let repository, _): repository
         case .hidden(let repository, _, _): repository
         case .loosenings(let repository, _): repository
+        case .measures(let repository, _): repository
         }
     }
 }

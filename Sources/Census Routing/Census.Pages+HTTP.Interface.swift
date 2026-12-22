@@ -38,5 +38,6 @@
     extension Census.Pages.Declarations: HTTP.Operation {}
     extension Census.Pages.Coverage: HTTP.Operation {}
     extension Census.Pages.Conformances: HTTP.Operation {}
+    extension Census.Pages.Comparison: HTTP.Operation {}
     extension Census.Pages.Unused: HTTP.Operation {}
 #endif

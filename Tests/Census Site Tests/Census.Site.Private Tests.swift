@@ -140,6 +140,7 @@
                     .entry(repository),
                     .interface(repository),
                     .coverage(repository),
+                    .comparison(repository),
                     .conformances(repository),
                     .unused(repository),
                     .status,

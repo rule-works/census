@@ -22,6 +22,7 @@ extension Census.Repository.Statement {
             case .embeddedTarget: stated.embeddedTarget = values.embeddedTarget
             case .upstream: stated.upstream = values.upstream
             case .matches: stated.matches = values.matches
+            case .baseline: stated.baseline = values.baseline
             case .ci: stated.ci = values.ci
             case .role: stated.role = values.role
             case .latest: stated.latest = values.latest
@@ -46,6 +47,7 @@ extension Census.Repository.Statement.Change {
             (.embeddedTarget, values.embeddedTarget != nil),
             (.upstream, values.upstream != nil),
             (.matches, values.matches != nil),
+            (.baseline, values.baseline != nil),
             (.ci, values.ci != nil),
             (.role, values.role != nil),
             (.latest, values.latest != nil),

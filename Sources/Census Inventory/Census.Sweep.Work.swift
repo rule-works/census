@@ -32,6 +32,7 @@
             public var conformances: [JSON]
             public var settings: [JSON]
             public var expectations: [JSON]
+            public var measures: [JSON]
 
             public init(
                 platform: Swift.String,
@@ -59,7 +60,8 @@
                 coverage: [JSON] = [],
                 conformances: [JSON] = [],
                 settings: [JSON] = [],
-                expectations: [JSON] = []
+                expectations: [JSON] = [],
+                measures: [JSON] = []
             ) {
                 self.platform = platform
                 self.probe = probe
@@ -87,6 +89,7 @@
                 self.conformances = conformances
                 self.settings = settings
                 self.expectations = expectations
+                self.measures = measures
             }
         }
     }

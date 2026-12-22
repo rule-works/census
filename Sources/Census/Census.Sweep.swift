@@ -1,3 +1,4 @@
+public import Git
 import Tagged
 public import Time
 
@@ -24,6 +25,7 @@ extension Census {
         public let hidden: [Census.Hidden.Count]
         public let entries: [Census.Hidden.Entry]
         public let loosenings: [Census.Loosening]
+        public let measures: [Census.Measure]
 
         public init(
             kind: Census.Check.Kind,
@@ -46,7 +48,8 @@ extension Census {
             hops: [Census.Hop.Count] = [],
             hidden: [Census.Hidden.Count] = [],
             entries: [Census.Hidden.Entry] = [],
-            loosenings: [Census.Loosening] = []
+            loosenings: [Census.Loosening] = [],
+            measures: [Census.Measure] = []
         ) {
             self.kind = kind
             self.run = run
@@ -69,6 +72,7 @@ extension Census {
             self.hidden = hidden
             self.entries = entries
             self.loosenings = loosenings
+            self.measures = measures
         }
     }
 }
@@ -120,7 +124,47 @@ extension Census.Sweep {
         for repository in Self.repositories(loosenings.map(\.repository)) {
             parts.append(.loosenings(repository, looseningsOf[key(repository)] ?? []))
         }
+        let measuresOf = Dictionary(grouping: measures) { key($0.repository) }
+        for repository in Self.repositories(measures.map(\.repository)) {
+            parts.append(.measures(repository, measuresOf[key(repository)] ?? []))
+        }
         return parts
+    }
+
+    public var repositories: [Census.Repository.ID] {
+        var named = results.map(\.repository) + lint.map(\.repository) + rules.map(\.repository) + sites.map(\.repository)
+        named += gates.map(\.repository) + counts.map(\.repository) + uncounted.map(\.repository) + hops.map(\.repository)
+        named += hidden.map(\.repository) + entries.map(\.repository) + measures.map(\.repository)
+        return Self.repositories(named)
+    }
+
+    public func filtered(by keeps: (Census.Repository.ID, Git.Object.ID) -> Bool) -> Self {
+        let linted = lint.filter { keeps($0.repository, $0.head) }
+        let left = Set(lint.filter { !keeps($0.repository, $0.head) }.map { $0.repository.underlying.lowercased() })
+        return .init(
+            kind: kind,
+            run: run,
+            started: started,
+            at: at,
+            partial: partial,
+            rule: rule,
+            swift: swift,
+            image: image,
+            jobs: jobs,
+            results: results.filter { keeps($0.repository, $0.head) },
+            lint: linted,
+            rules: rules.filter { keeps($0.repository, $0.head) },
+            sites: sites.filter { keeps($0.repository, $0.head) },
+            sited: sited.filter { !left.contains($0.underlying.lowercased()) },
+            gates: gates.filter { keeps($0.repository, $0.head) },
+            counts: counts.filter { keeps($0.repository, $0.head) },
+            uncounted: uncounted.filter { keeps($0.repository, $0.head) },
+            hops: hops.filter { keeps($0.repository, $0.head) },
+            hidden: hidden.filter { keeps($0.repository, $0.head) },
+            entries: entries.filter { keeps($0.repository, $0.head) },
+            loosenings: loosenings,
+            measures: measures.filter { keeps($0.repository, $0.head) }
+        )
     }
 
     static func repositories(_ named: [Census.Repository.ID]) -> [Census.Repository.ID] {

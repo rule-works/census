@@ -30,6 +30,10 @@
             #expect(try await Census.Laws.retaining(on: try SQLite.Database()) == [])
         }
 
+        @Test func `a fork's baseline stands beside its current head`() async throws {
+            #expect(try await Census.Laws.comparison(on: try SQLite.Database()) == [])
+        }
+
         @Test func `a sweep's signals follow from its kind's results, on SQLite`() async throws {
             #expect(try await Census.Laws.signalling(on: try SQLite.Database()) == [])
         }
