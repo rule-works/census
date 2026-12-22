@@ -291,6 +291,15 @@
         }
     }
 
+    extension Census.Pages.Tests: HTTP.Routed {
+        public static var route: HTTP.Route<Input> {
+            .get
+            "packages"
+            Census.Repository.Segments()
+            "tests.json"
+        }
+    }
+
     extension Census.Pages.Comparison: HTTP.Routed {
         public static var route: HTTP.Route<Input> {
             .get

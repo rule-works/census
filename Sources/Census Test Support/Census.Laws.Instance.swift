@@ -49,6 +49,7 @@
                 _ = try await store.record(Self.conformances(of: repository))
                 _ = try await store.record(Self.unused(of: repository))
             }
+            for testing in Self.testings { _ = try await store.record(testing) }
             for plan in Self.plans { try await Census.Sweep.Plan.record(plan, in: database) }
             if let issue = Self.issue { _ = try await store.issues([(issue, .open)], at: at(4_000)) }
             _ = try await store.judge(Self.verdicts, at: at(4_100))
@@ -495,6 +496,30 @@
                     .init(module: "Pair", name: "Pair.swapped()", kind: "method", word: "swapped"),
                 ]
             )
+        }
+
+        static var testings: [Census.Testing] {
+            func testing(_ repository: Census.Repository.ID, _ seconds: Int64, unmet: Cardinal, _ bodies: [Census.Testing.Body]) -> Census.Testing {
+                .init(
+                    repository: repository,
+                    head: seconds == day ? Self.head : .invented(0xf6),
+                    platform: "linux",
+                    run: Self.run(.linux, seconds),
+                    at: at(seconds),
+                    counts: [.init(rule: .met, findings: unmet), .init(rule: .paired, findings: 1), .init(rule: .snapshot, findings: 0)],
+                    bodies: bodies
+                )
+            }
+            func body(_ name: String, _ line: Cardinal, _ digest: String) -> Census.Testing.Body {
+                .init(name: name, file: "Tests/Invented Tests/Invented Tests.swift", line: line, digest: digest)
+            }
+            return [
+                testing(pair, day, unmet: 2, [body("a pair swaps", 9, "a1"), body("a pair maps", 21, "a2")]),
+                testing(couple, day, unmet: 3, []),
+                testing(couple, day * 2, unmet: 1, [body("a couple swaps", 12, "a1"), body("a couple quarrels", 30, "c1")]),
+                testing(hidden, day, unmet: 4, [body("a hidden entry", 5, "b1")]),
+                testing(orchard, day, unmet: 0, [body("an orchard swaps", 7, "a1"), body("an orchard entry", 19, "b1")]),
+            ]
         }
 
         static var plans: [Census.Sweep.Plan] {

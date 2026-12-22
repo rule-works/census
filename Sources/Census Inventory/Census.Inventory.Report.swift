@@ -17,7 +17,7 @@
             let lines: [JSON]
             let package: JSON
 
-            init(parsing bytes: [Swift.UInt8]) throws(Census.Inventory.Error) {
+            init(parsing bytes: [Swift.UInt8], closedBy key: Swift.String = "package") throws(Census.Inventory.Error) {
                 let record: JSON
                 do throws(JSON.Error) {
                     record = try JSON.parse(Swift.String(decoding: bytes, as: Swift.UTF8.self))
@@ -36,12 +36,12 @@
                     throw .report("started is no RFC 3339 time: \(error)")
                 }
                 let all = record["lines"].array ?? []
-                guard let package = all.last(where: { !$0["package"].isNull }) else { throw .report("no line for the package") }
+                guard let package = all.last(where: { !$0[key].isNull }) else { throw .report("no line for the package") }
                 self.repository = .init(repository)
                 self.head = head
                 self.platform = Swift.String(record["platform"])
                 self.run = run
-                self.lines = all.filter { $0["package"].isNull }
+                self.lines = all.filter { $0[key].isNull }
                 self.package = package
             }
         }
@@ -133,6 +133,34 @@
                 state: state,
                 types: Cardinal(UInt(max(0, Census.Inventory.Report.number(report.package["types"])))),
                 answers: answers
+            )
+        }
+    }
+
+    extension Census.Testing {
+        public init(parsing bytes: [Swift.UInt8]) throws(Census.Inventory.Error) {
+            let report = try Census.Inventory.Report(parsing: bytes, closedBy: "obligations")
+            var found: [Rule: Cardinal] = [:]
+            for line in report.lines where !line["rule"].isNull {
+                guard let rule = Rule(rawValue: Swift.String(line["rule"])) else { throw .report("no rule \(Swift.String(line["rule"]))") }
+                found[rule, default: 0] += 1
+            }
+            self.init(
+                repository: report.repository,
+                head: report.head,
+                platform: report.platform,
+                run: report.run,
+                at: report.at,
+                counts: Rule.allCases.map { .init(rule: $0, findings: found[$0] ?? 0) },
+                bodies: report.lines.compactMap { line in
+                    guard !line["body"].isNull, let file = Census.Inventory.Report.path(line["file"]) else { return nil }
+                    return .init(
+                        name: Swift.String(line["name"]),
+                        file: file,
+                        line: Cardinal(UInt(max(0, Census.Inventory.Report.number(line["line"])))),
+                        digest: Swift.String(line["body"])
+                    )
+                }
             )
         }
     }

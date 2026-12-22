@@ -423,6 +423,13 @@
             {"package": "alpha", "dependents": ["stack/beta"], "symbols": 2, "unused symbols": 1, "names": 2, "unused names": 1}
             """
 
+        static let tests = """
+            {"declaration":"Alpha.run()","kind":"example","state":"unmet","rule":"J1","file":"Sources/Alpha/Alpha.swift","line":3,"place":"Tests/Alpha Tests/Alpha Tests.swift","test":null},
+            {"declaration":"Alpha.stop()","kind":"example","state":"met","rule":null,"file":"Sources/Alpha/Alpha.swift","line":9,"place":"Tests/Alpha Tests/Alpha Tests.swift","test":"stops"},
+            {"state":"body","name":"stops","file":"Tests/Alpha Tests/Alpha Tests.swift","line":4,"body":"2eace0b1"},
+            {"declarations":2,"met":1,"elsewhere":0,"unmet":1,"obligations":2,"tests":2,"strays":0}
+            """
+
         static let generatedCoverage = """
             {"target": "Alpha", "function": "Alpha.run()", "file": "Sources/Alpha/Alpha.swift", "line": 3, "count": 2, "state": "executed"},
             {"target": "Alpha", "function": "Alpha.stop()", "file": "Sources/Alpha/Alpha.swift", "line": 9, "count": 0, "state": "never executed"},
@@ -471,6 +478,23 @@
             #expect(conformances.unknown == 1)
             #expect(conformances.answers.last?.conformance.isEmpty == true)
             #expect(try await refresh.conformed(Self.report("stack/private", Self.conformances)) == 3)
+        }
+
+        @Test func `a comparison of tests is kept as a count of each rule and the bodies`() async throws {
+            let database = try SQLite.Database()
+            try await Census.Store(database).install()
+            let refresh = Self.refresh(over: database)
+            #expect(try await refresh.tested(Self.report("stack/alpha", Self.tests)) == 1)
+            let held = try #require(try await Census.Store(database).tests(repository: "stack/alpha"))
+            #expect(held.heads.map(\.counts) == [[.init(rule: .met, findings: 1), .init(rule: .paired, findings: 0), .init(rule: .snapshot, findings: 0)]])
+            #expect(held.copies.isEmpty)
+        }
+
+        @Test func `a comparison of tests without its last line is refused`() async throws {
+            let database = try SQLite.Database()
+            try await Census.Store(database).install()
+            let cut = Self.tests.split(separator: "\n").dropLast().joined(separator: "\n").dropLast()
+            await #expect(throws: Census.Refresh.Failure.self) { try await Self.refresh(over: database).tested(Self.report("stack/alpha", String(cut))) }
         }
 
         @Test func `an unused record is kept as the repository's unused names`() async throws {

@@ -53,7 +53,7 @@
             case .sweeps(let asked): self = .sweeps(asked.input.kind, asked.input.sweep, asked.input.limit)
             case .plans: return nil
             case .sites: return nil
-            case .mentions: return nil
+            case .mentions, .tests: return nil
             case .harness(let asked): self = .harness(asked.input.repository, asked.input.tool)
             case .loosenings(let asked): self = .loosenings(asked.input.repository)
             case .traits(let asked): self = .traits(asked.input.repository, asked.input.run)

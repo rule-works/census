@@ -135,6 +135,11 @@
                 "Whether Sendable, Equatable and Hashable hold for each public struct and enum of one repository, as another module sees them, at the head last read: each answer declared, inferred, missing, absent or unknown, with its finding (possible and missing, declared and inferred) and the state (green, red or excepted) that stands beside the check of kind conformances. From rule codes conformances --json."
             ),
             describe(
+                Census.Pages.Tests.self,
+                [needed],
+                "What the comparison of one repository's tests with the tests it must have counts (rule-codes/Issues#270), at the newest 20 heads, newest first: J1, each obligation that no test in its own file meets; J2, each test that refers to nothing its source file declares; J3, each value that lacks a snapshot. copies are the rule J4 at the newest head: each test whose body of 40 or more characters is also the body of a test in a package below, directly or not, with every place it stands there. unread are the packages below whose tests were not read, so a copy of theirs is not seen. It counts and gates nothing. From rule codes test --required --json."
+            ),
+            describe(
                 Census.Pages.Comparison.self,
                 [needed],
                 "What gutting changed in one thin fork: its measures at its baseline, the untouched upstream commit its placement states, beside those at its current head. builds gives, per platform, the result of the build and its tests on each side; measures one row per number: Swift files, targets, public types and outside dependencies, lint findings per tool, allocations per public call, functions that can change executor or start a task, and the wall time, CPU time (both in nanoseconds), allocations and score (in millionths) of each benchmark or evaluation. before or after is null where that side was not measured; head is the commit after was measured at. Not found where no baseline is stated."
