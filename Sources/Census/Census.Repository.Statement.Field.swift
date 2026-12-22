@@ -18,6 +18,7 @@ extension Census.Repository.Statement {
         case proof
         case differences
         case tagged
+        case names
         case exceptions
     }
 }

@@ -716,6 +716,30 @@
                 #expect(String(try #require(try await served())["vendor"]) == "Example")
             }
 
+            @Test func `the words that name a private repository are held for a signed-in caller, and no public copy holds them`() async throws {
+                let database = try SQLite.Database()
+                let store = Census.Store(database)
+                try await store.install()
+                let closed = Census.Placement(repository: .init("invented/closed")!, visibility: .private, archived: false, statement: .init(class: .product))
+                let open = Census.Placement(repository: .init("invented/open")!, visibility: .public, archived: false, statement: .init(class: .product))
+                let listing = Census.Placement.Listing(owners: ["invented"], placements: [closed, open], at: .init(secondsSinceUnixEpoch: 1_000), complete: true)
+                _ = try await store.place(listing)
+                func state(_ repository: Swift.String) async throws -> Swift.Result<Cardinal, Census.Repository.Statement.Refusal> {
+                    let row = JSON.object([("repository", .string(repository)), ("names", .array(["Closed Door"]))])
+                    let slug = GitHub.Repository.Slug(repository)!
+                    return try await store.state([(slug, try .init(row, of: slug))], at: .init(secondsSinceUnixEpoch: 2_000))
+                }
+                #expect(try await state("invented/open") == .failure(.init(open: ["invented/open"])))
+                #expect(try await state("invented/closed") == .success(1))
+                _ = try await store.place(listing)
+                let held = try await store.placements()
+                #expect(held.map(\.statement.names) == [["Closed Door"], []])
+                #expect(try await store.closed().map(\.statement.names) == [["Closed Door"]])
+                #expect(held.map { JSON($0).serialize().contains("Closed Door") } == [true, false])
+                let site = Census.Site(pages: Census.Pages(database, showing: [.public]))
+                #expect(!`Census.Site Tests`.text(await `Census.Site Tests`.get("/repositories/placement.json", from: site)).contains("Closed Door"))
+            }
+
             @Test func `a listing replaces what was held of the owners it names, and keeps the rest`() async throws {
                 let database = try SQLite.Database()
                 let store = Census.Store(database)

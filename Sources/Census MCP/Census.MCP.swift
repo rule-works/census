@@ -264,6 +264,16 @@
                             ])
                         ),
                         (
+                            "names",
+                            .object([
+                                ("type", "array"), ("items", word),
+                                (
+                                    "description",
+                                    "The words, besides owner/name, that name a private repository in a text, the whole list: an issue in a public repository may not hold one. Leave out a name that is an ordinary word. Shown to signed-in callers alone, and never for a public repository. Empty when there is none."
+                                ),
+                            ])
+                        ),
+                        (
                             "visibility",
                             .object([
                                 ("type", "string"), ("enum", .array(["public", "private", "internal"])),
@@ -290,7 +300,7 @@
             return ModelContextProtocol.Server.Tool(
                 name: "census_state",
                 description:
-                    "States what census's inventory holds of repositories: each one's class, README family, platforms, Embedded target, a fork's upstream, the version it matches, the commit it was measured at before gutting (baseline), its upstream's newest version, the counts of its upstream's tests and its accepted differences, a fork's tags on its upstream's history, the organization it belongs in, the layer of a platform package, how its CI runs, and its exceptions, each from one kind of check with the open issue that ends it. Each field a row names takes its value; each field it does not name keeps what was stated of it. A field named as null, an empty text or an empty list clears it. A repository the inventory does not hold yet needs its visibility and whether it is archived; a renamed one needs the name it had instead (formerly), and keeps its one row.",
+                    "States what census's inventory holds of repositories: each one's class, README family, platforms, Embedded target, a fork's upstream, the version it matches, the commit it was measured at before gutting (baseline), its upstream's newest version, the counts of its upstream's tests and its accepted differences, a fork's tags on its upstream's history, the organization it belongs in, the layer of a platform package, how its CI runs, the words that name a private one (names), and its exceptions, each from one kind of check with the open issue that ends it. Each field a row names takes its value; each field it does not name keeps what was stated of it. A field named as null, an empty text or an empty list clears it. A repository the inventory does not hold yet needs its visibility and whether it is archived; a renamed one needs the name it had instead (formerly), and keeps its one row.",
                 input: .object([
                     ("type", "object"),
                     ("required", .array(["repositories"])),

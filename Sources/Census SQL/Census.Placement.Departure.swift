@@ -32,6 +32,7 @@
             public let differences: String?
             public let tagged: String?
             public let exceptions: String?
+            public let names: String?
             public let former: String?
             public let id: Int?
             public let at: Time.Instant
@@ -63,6 +64,7 @@
                 differences = row.differences
                 tagged = row.tagged
                 exceptions = row.exceptions
+                names = row.names
                 former = row.former
                 id = row.id
                 at = row.at
@@ -98,6 +100,7 @@
             differences = departure.differences
             tagged = departure.tagged
             exceptions = departure.exceptions
+            names = departure.names
             former = departure.former
             id = departure.id
             at = departure.at

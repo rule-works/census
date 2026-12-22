@@ -443,6 +443,7 @@ database the caller opened.
 ## What is stored
 
 Schema version 46 adds `vendor` and `clash` to `placements` and `placementDepartures`, null where they are not stated.
+Schema version 51 adds `names` to both: the words that name a private repository in a text. No public page holds them.
 Schema version 45 adds `governs` to `placements` and `placementDepartures`, null where it is not stated.
 Schema version 27 adds `organization`, `tests`, `passing` and `differences` (the text of a JSON array)
 to `placements`.

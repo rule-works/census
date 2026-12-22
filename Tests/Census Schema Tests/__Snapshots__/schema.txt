@@ -317,6 +317,7 @@ TABLE "placementDepartures"
   "governs" BOOL
   "vendor" TEXT
   "clash" TEXT
+  "names" TEXT
 TABLE "placements"
   "owner" TEXT NOT NULL
   "name" TEXT NOT NULL
@@ -346,6 +347,7 @@ TABLE "placements"
   "governs" BOOL
   "vendor" TEXT
   "clash" TEXT
+  "names" TEXT
 TABLE "products"
   "revision" INT NOT NULL
   "package" TEXT NOT NULL

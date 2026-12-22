@@ -354,6 +354,16 @@
             try await Self.placements(self, owner: owner, repository: repository)
         }
 
+        public func closed() async throws(ISO.`9075`.Error) -> [Census.Placement] {
+            let visible = GitHub.Repository.Visibility.public.rawValue
+            return try await database.read { connection throws(ISO.`9075`.Error) -> [Census.Placement] in
+                try Census.Placement.Record.where { $0.visibility.neq(visible) }
+                    .order { ($0.owner, $0.name) }
+                    .fetch.all(connection)
+                    .compactMap(Census.Placement.init)
+            }
+        }
+
         public func placed() async throws(ISO.`9075`.Error) -> Int64? {
             try await Self.read(self, Census.Query.Placed())
         }

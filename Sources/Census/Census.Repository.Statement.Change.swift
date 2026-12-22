@@ -34,6 +34,7 @@ extension Census.Repository.Statement {
             case .proof: stated.proof = values.proof
             case .differences: stated.differences = values.differences
             case .tagged: stated.tagged = values.tagged
+            case .names: stated.names = values.names
             case .exceptions: stated.exceptions = values.exceptions
             }
         }
@@ -62,6 +63,7 @@ extension Census.Repository.Statement.Change {
             (.proof, values.proof != nil),
             (.differences, values.differences != nil),
             (.tagged, values.tagged != nil),
+            (.names, !values.names.isEmpty),
             (.exceptions, !values.exceptions.isEmpty),
         ]
         self.init(values, naming: Set(stated.filter(\.1).map(\.0)))

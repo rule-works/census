@@ -37,6 +37,7 @@
             public let differences: String?
             public let tagged: String?
             public let exceptions: String?
+            public let names: String?
             public let former: String?
             public let id: Int?
             public let at: Time.Instant
@@ -68,6 +69,7 @@
                 differences = statement.differences.map { JSON.array($0.map(JSON.string)).serialize() }
                 tagged = statement.tagged.map { JSON.array($0.map(JSON.string)).serialize() }
                 exceptions = statement.exceptions.isEmpty ? nil : JSON.array(statement.exceptions.map(JSON.init(stored:))).serialize()
+                names = statement.names.isEmpty ? nil : JSON.array(statement.names.map(JSON.string)).serialize()
                 former = statement.former.isEmpty ? nil : JSON.array(statement.former.map(JSON.string)).serialize()
                 id = placement.id
                 self.at = at
@@ -121,6 +123,14 @@
                     return nil
                 }
             }
+            var names: [String] = []
+            if let text = record.names {
+                do throws(JSON.Error) {
+                    names = try JSON.parse(text).array?.map { String($0) } ?? []
+                } catch {
+                    return nil
+                }
+            }
             var exceptions: [Census.Exception] = []
             if let text = record.exceptions {
                 do throws(JSON.Error) {
@@ -156,6 +166,7 @@
                     proof: proof,
                     differences: differences,
                     tagged: tagged,
+                    names: names,
                     exceptions: exceptions,
                     former: former
                 ),

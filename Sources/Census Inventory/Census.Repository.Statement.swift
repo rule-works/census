@@ -71,6 +71,13 @@
                 }
                 tagged = listed.map { Swift.String($0) }
             }
+            var names: [Swift.String] = []
+            if !row["names"].isNull {
+                guard let listed = row["names"].array, listed.allSatisfy(\.isString) else {
+                    throw .placement("\(repository) states names that are no list of words")
+                }
+                names = listed.map { Swift.String($0) }.filter { !$0.isEmpty }
+            }
             var exceptions: [Census.Exception] = []
             if !row["exceptions"].isNull {
                 guard let listed = row["exceptions"].array else {
@@ -110,6 +117,7 @@
                 proof: proof,
                 differences: differences,
                 tagged: tagged,
+                names: names,
                 exceptions: exceptions
             )
         }
