@@ -72,6 +72,15 @@
                 .select { ($0.repository.lower(), $0.class.max()) }
         }
 
+        public static func unpackaged(in run: Census.Run.ID) -> some SQL::SQL.Statement<String> {
+            Self.where { revision in
+                let packaged: some SQL::SQL.Query.Expression<Bool> = Census.Package.Record.where { $0.revision.eq(revision.id) }.exists()
+                let failed: some SQL::SQL.Query.Expression<Bool> = Census.Failure.Record.where { $0.revision.eq(revision.id) }.exists()
+                return revision.id.in(Census.Run.Member.revisions(in: run)) && !packaged && !failed
+            }
+            .select { $0.repository.lower() }
+        }
+
         public static var orphans: some SQL::SQL.Statement<Int> {
             Self.where { revision in
                 let held: some SQL::SQL.Query.Expression<Bool> = Census.Run.Member.where { $0.revision.eq(revision.id) }.exists()

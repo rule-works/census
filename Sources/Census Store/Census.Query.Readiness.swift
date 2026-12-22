@@ -61,8 +61,13 @@
                     cycles = try Census.Query.Findings(of: [.packageCycle], in: run).run(connection)
                 }
             }
+            var unpackaged: Swift.Set<Swift.String> = []
+            if let run = try Census.Query.Latest().run(connection) {
+                unpackaged = Swift.Set(try Census.Revision.Record.unpackaged(in: run).fetch.all(connection))
+            }
             return repositories.map { repository in
                 let key = repository.underlying.lowercased()
+                if unpackaged.contains(key) { return Census.Readiness(repository: repository, head: heads[key], missing: []) }
                 return Census.Readiness(
                     repository: repository,
                     head: heads[key],
