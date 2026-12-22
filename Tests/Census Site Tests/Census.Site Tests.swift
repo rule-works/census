@@ -727,7 +727,7 @@
                 func state(_ repository: Swift.String) async throws -> Swift.Result<Cardinal, Census.Repository.Statement.Refusal> {
                     let row = JSON.object([("repository", .string(repository)), ("names", .array(["Closed Door"]))])
                     let slug = GitHub.Repository.Slug(repository)!
-                    return try await store.state([(slug, try .init(row, of: slug))], at: .init(secondsSinceUnixEpoch: 2_000))
+                    return try await store.state([(slug, try Census.Repository.Statement.Change(row, of: slug))], at: .init(secondsSinceUnixEpoch: 2_000))
                 }
                 #expect(try await state("invented/open") == .failure(.init(open: ["invented/open"])))
                 #expect(try await state("invented/closed") == .success(1))
