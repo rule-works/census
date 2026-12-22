@@ -60,6 +60,7 @@
             var parted: [Census.Parts.Record] = []
             var copies: [Census.Copy.Record] = []
             var passages: [Census.Passage.Record] = []
+            var mentions: [Census.Mention.Record] = []
             var tracked: [Census.Query.Tracking.Revision] = []
             var seen: Set<Int> = []
             for facts in reading.revisions {
@@ -129,6 +130,7 @@
                 parted += facts.parts.map { .init($0, revision: revision) }
                 copies += [Census.Copy](copied: facts).map { .init($0, revision: revision) }
                 passages += facts.passages.map { .init($0, revision: revision) }
+                mentions += facts.mentions.map { .init($0, revision: revision) }
                 failures += facts.failures.map { .init($0, revision: revision, repository: facts.revision.repository.id) }
             }
 
@@ -155,6 +157,7 @@
             try Census.Query.Storing(parted).run(connection)
             try Census.Query.Storing(copies).run(connection)
             try Census.Query.Storing(passages).run(connection)
+            try Census.Query.Storing(mentions).run(connection)
             try Census.Query.Tracking(tracked, at: run.at).run(connection)
             return .init(run: run.id, stored: Cardinal(UInt(revisions.count)), known: Cardinal(UInt(already)))
         }

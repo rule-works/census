@@ -25,6 +25,7 @@ extension Census.Revision {
         public var bodies: [Census.Body]
         public var parts: [Census.Parts]
         public var passages: [Census.Passage]
+        public var mentions: [Census.Mention]
         public var failures: [Census.Failure]
 
         public init(
@@ -48,6 +49,7 @@ extension Census.Revision {
             bodies: [Census.Body] = [],
             parts: [Census.Parts] = [],
             passages: [Census.Passage] = [],
+            mentions: [Census.Mention] = [],
             failures: [Census.Failure] = []
         ) {
             self.revision = revision
@@ -70,13 +72,14 @@ extension Census.Revision {
             self.bodies = bodies
             self.parts = parts
             self.passages = passages
+            self.mentions = mentions
             self.failures = failures
         }
     }
 }
 
 extension Census.Revision.Facts {
-    public static let version: Version = 19
+    public static let version: Version = 20
 
     public typealias Version = Tagged<Census.Revision.Facts, Int>
 }

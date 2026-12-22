@@ -24,6 +24,7 @@
             case bodies = "general_bodies"
             case parts
             case passages
+            case mentions
             case failures
         }
     }

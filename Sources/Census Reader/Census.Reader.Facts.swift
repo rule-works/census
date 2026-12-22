@@ -14,6 +14,7 @@
             var uses: [Census.Member.Use] = []
             var calls: [Census.Member.Call] = []
             var passages: [Census.Passage] = []
+            var mentions: [Census.Mention] = []
             var gate: Package.Trait.Gate = .none
             var conditions: Swift.Set<Swift.String> = []
         }

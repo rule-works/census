@@ -49,6 +49,12 @@ extension Census {
                 limit: Cardinal?,
                 after: Cardinal?
             ) async throws(Census.Absence) -> Census.Lint.Sites
+            func mentions(
+                module: Swift.String,
+                name: Swift.String,
+                limit: Cardinal?,
+                after: Cardinal?
+            ) async throws(Census.Absence) -> Census.Mention.Report
             func traits(run: Census.Run.ID?, repository: Census.Repository.ID) async throws(Census.Absence) -> [Census.Traits.Derived]
             func burden(run: Census.Run.ID?, repository: Census.Repository.ID?) async throws(Census.Absence) -> [Census.Burden]
             func counts(repository: Census.Repository.ID?) async throws(Census.Absence) -> Census.Allocations

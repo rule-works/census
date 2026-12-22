@@ -61,6 +61,16 @@
             )
         }
 
+        public static func needed(_ name: Swift.String) -> some HTTP.Router.`Protocol`<Swift.String> {
+            HTTP.Query.Field<Swift.String>.Optional(name).map(
+                to: { text throws(HTTP.Router.Error) in
+                    guard let text, !text.isEmpty else { throw .mismatch }
+                    return text
+                },
+                from: { text throws(HTTP.Router.Error) in text }
+            )
+        }
+
         public static var words: some HTTP.Router.`Protocol`<Swift.String> {
             HTTP.Query.Field<Swift.String>.Optional("words").map(
                 to: { text throws(HTTP.Router.Error) in

@@ -140,6 +140,8 @@ extension Census {
         public let offPlatform: Swift.String
         public let onTheirWay: Swift.String
         public let onTheirWayHold: Swift.String
+        public let unclassed: Swift.String
+        public let unclassedHold: Swift.String
         public let over: Swift.String
         public let owner: Swift.String
         public let package: Swift.String

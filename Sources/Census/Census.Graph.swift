@@ -204,8 +204,12 @@ extension Dictionary where Key == Census.Package.ID, Value == Int {
     init(depths graph: Census.Graph) {
         var package: [Census.Revision.ID: Census.Package.ID] = [:]
         for node in graph.nodes { package[node.revision] = package[node.revision] ?? node.package }
+        self.init(depths: package, over: graph.edges)
+    }
+
+    init(depths package: [Census.Revision.ID: Census.Package.ID], over edges: [Census.Edge]) {
         var out: [Census.Revision.ID: Set<Census.Revision.ID>] = [:]
-        for edge in graph.edges where edge.source != edge.target && package[edge.source] != nil && package[edge.target] != nil {
+        for edge in edges where edge.source != edge.target && package[edge.source] != nil && package[edge.target] != nil {
             out[edge.source, default: []].insert(edge.target)
         }
         var depths: [Census.Package.ID: Int] = [:]

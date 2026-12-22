@@ -145,6 +145,23 @@
                         )
                     )
                 },
+                mentions: { input throws(Census.Absence) in
+                    let hidden = try await Self.hidden(on: database, showing: visibilities)
+                    let report: Census.Mention.Report
+                    do throws(ISO.`9075`.Error) {
+                        report = try await Census.Store(database).mentions(
+                            module: input.module,
+                            name: input.name,
+                            hiding: Swift.Array(hidden),
+                            limit: input.limit ?? Census.Mention.Report.bound,
+                            after: input.after ?? 0
+                        )
+                    } catch {
+                        throw .unreadable
+                    }
+                    if report.declaring.isEmpty { throw .notFound }
+                    return report
+                },
                 traits: { input throws(Census.Absence) in
                     _ = try await Self.hidden(on: database, showing: visibilities, asking: input.repository)
                     if let run = input.run, try await !Self.runs(on: database).contains(where: { $0.id == run }) { throw .notFound }

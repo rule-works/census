@@ -429,6 +429,7 @@ let package = Package(
                 .product(name: "Package", package: "package"),
                 .product(name: "Version", package: "version"),
                 .product(name: "Path", package: "path"),
+                .product(name: "Text", package: "text"),
                 .product(name: "Time", package: "time"),
             ]
         ),
@@ -493,6 +494,7 @@ let package = Package(
                 .product(name: "SQLite", package: "sqlite"),
                 .product(name: "SQLite SQL", package: "sqlite"),
                 .product(name: "Tagged", package: "tagged"),
+                .product(name: "Text", package: "text"),
                 .product(name: "Time", package: "time"),
             ]
         ),

@@ -15,6 +15,7 @@
             case .harness(let call): .init(repository: call.input.repository)
             case .loosenings(let call): .init(repository: call.input.repository)
             case .sites(let call): .init(repository: call.input.repository)
+            case .mentions: .init()
             case .traits(let call): .init(run: call.input.run, repository: call.input.repository)
             case .burden(let call): .init(run: call.input.run, repository: call.input.repository)
             case .counts(let call): .init(repository: call.input.repository)

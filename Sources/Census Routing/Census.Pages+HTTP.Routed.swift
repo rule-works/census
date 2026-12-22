@@ -92,6 +92,17 @@
         }
     }
 
+    extension Census.Pages.Mentions: HTTP.Routed {
+        public static var route: HTTP.Route<Input> {
+            .get
+            "repositories/mentions.json"
+            Census.Pages.Parameter.needed("module")
+            Census.Pages.Parameter.needed("name")
+            Census.Pages.Parameter.limit
+            Census.Pages.Parameter.after
+        }
+    }
+
     extension Census.Pages.Sites: HTTP.Routed {
         public static var route: HTTP.Route<Input> {
             .get
