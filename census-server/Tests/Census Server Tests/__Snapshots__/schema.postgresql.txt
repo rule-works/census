@@ -231,6 +231,12 @@ column loosenings 006 test text NOT NULL
 column loosenings 007 named boolean NOT NULL
 column loosenings 008 run text NOT NULL
 column loosenings 009 at timestamp with time zone NOT NULL
+column mentions 001 revision integer NOT NULL
+column mentions 002 package text NOT NULL
+column mentions 003 target text NOT NULL
+column mentions 004 file text NOT NULL
+column mentions 005 name text NOT NULL
+column mentions 006 lines text NOT NULL
 column packageDependencies 001 revision integer NOT NULL
 column packageDependencies 002 package text NOT NULL
 column packageDependencies 003 identity text NOT NULL
@@ -440,6 +446,18 @@ column targets 009 exposed boolean NOT NULL
 column targets 010 members integer NOT NULL
 column targets 011 gates text NOT NULL DEFAULT '[]'::text
 column targets 012 reads text NOT NULL DEFAULT '[]'::text
+column testBodies 001 repository text NOT NULL
+column testBodies 002 file text NOT NULL
+column testBodies 003 line integer NOT NULL
+column testBodies 004 name text NOT NULL
+column testBodies 005 digest text NOT NULL
+column testCounts 001 repository text NOT NULL
+column testCounts 002 head text NOT NULL
+column testCounts 003 rule text NOT NULL
+column testCounts 004 findings integer NOT NULL
+column testCounts 005 platform text NOT NULL
+column testCounts 006 run text NOT NULL
+column testCounts 007 at timestamp with time zone NOT NULL
 column timedMeasures 001 repository text NOT NULL
 column timedMeasures 002 head text NOT NULL
 column timedMeasures 003 platform text NOT NULL
@@ -505,6 +523,7 @@ constraint sweepPlanRepositories sweepPlanRepositories_pkey PRIMARY KEY (run, "p
 constraint sweepPlans sweepPlans_pkey PRIMARY KEY (run)
 constraint targetDependencies targetDependencies_revision_fkey FOREIGN KEY (revision) REFERENCES "repositoryRevisions"(id) ON DELETE CASCADE
 constraint targets targets_revision_fkey1 FOREIGN KEY (revision) REFERENCES "repositoryRevisions"(id) ON DELETE CASCADE
+constraint testCounts testCounts_pkey PRIMARY KEY (repository, head, rule)
 index allocationCountsRepository CREATE INDEX "allocationCountsRepository" ON public."allocationCounts" USING btree (repository)
 index allocationUncountedRepository CREATE INDEX "allocationUncountedRepository" ON public."allocationUncounted" USING btree (repository)
 index baselineResultsKey CREATE UNIQUE INDEX "baselineResultsKey" ON public."baselineResults" USING btree (repository, head, kind)
@@ -540,6 +559,8 @@ index lintTotalsSweep CREATE INDEX "lintTotalsSweep" ON public."lintTotals" USIN
 index locksRevision CREATE INDEX "locksRevision" ON public.locks USING btree (revision)
 index looseningsAt CREATE INDEX "looseningsAt" ON public.loosenings USING btree (at)
 index looseningsKey CREATE UNIQUE INDEX "looseningsKey" ON public.loosenings USING btree (repository, commit, file, line, kind)
+index mentionsName CREATE INDEX "mentionsName" ON public.mentions USING btree (name, revision)
+index mentionsRevision CREATE INDEX "mentionsRevision" ON public.mentions USING btree (revision)
 index packageDependenciesKey CREATE UNIQUE INDEX "packageDependenciesKey" ON public."packageDependencies" USING btree (revision, package, identity)
 index packageDependenciesRepository CREATE INDEX "packageDependenciesRepository" ON public."packageDependencies" USING btree (repository)
 index packageTraitsKey CREATE UNIQUE INDEX "packageTraitsKey" ON public."packageTraits" USING btree (revision, package, name)
@@ -576,6 +597,10 @@ index sweepsKind CREATE INDEX "sweepsKind" ON public.sweeps USING btree (kind, a
 index sweepsRun CREATE UNIQUE INDEX "sweepsRun" ON public.sweeps USING btree (run)
 index targetDependenciesPackage CREATE INDEX "targetDependenciesPackage" ON public."targetDependencies" USING btree (revision, package, target)
 index targetsKey CREATE UNIQUE INDEX "targetsKey" ON public.targets USING btree (revision, package, name)
+index testBodiesDigest CREATE INDEX "testBodiesDigest" ON public."testBodies" USING btree (digest, repository)
+index testBodiesRepository CREATE INDEX "testBodiesRepository" ON public."testBodies" USING btree (repository)
+index testCountsAt CREATE INDEX "testCountsAt" ON public."testCounts" USING btree (repository, at)
+index testCounts_pkey CREATE UNIQUE INDEX "testCounts_pkey" ON public."testCounts" USING btree (repository, head, rule)
 index timedMeasuresKey CREATE UNIQUE INDEX "timedMeasuresKey" ON public."timedMeasures" USING btree (repository, head, platform, metric, suite)
 index unusedKey CREATE UNIQUE INDEX "unusedKey" ON public.unused USING btree (repository)
 index unusedSymbolsKey CREATE UNIQUE INDEX "unusedSymbolsKey" ON public."unusedSymbols" USING btree (repository, ordinal)

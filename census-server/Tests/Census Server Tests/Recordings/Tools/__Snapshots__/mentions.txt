@@ -1,0 +1,51 @@
+{"module":"Pair","name":"Pair"}
+answered
+{
+  "module": "Pair",
+  "name": "Pair",
+  "declaring": [
+    "stack/pair"
+  ],
+  "uses": [],
+  "left": 0,
+  "unread": []
+}
+{
+  "as-of": {
+    "run": {
+      "id": 6,
+      "name": "fleet",
+      "at": 1795003600
+    },
+    "facts": []
+  }
+}
+
+{"module":"Pair","name":"Pair","limit":1,"after":1}
+answered
+{
+  "module": "Pair",
+  "name": "Pair",
+  "declaring": [
+    "stack/pair"
+  ],
+  "uses": [],
+  "left": 0,
+  "unread": []
+}
+{
+  "as-of": {
+    "run": {
+      "id": 6,
+      "name": "fleet",
+      "at": 1795003600
+    },
+    "facts": []
+  }
+}
+
+{"module":"Nowhere","name":"Pair"}
+refused
+{
+  "error": "not held by the census"
+}

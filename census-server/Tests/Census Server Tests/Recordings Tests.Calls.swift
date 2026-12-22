@@ -43,6 +43,7 @@ extension `Recordings Tests` {
         ("declarations", [#"{"words":"pair"}"#, #"{"words":"swapped","limit":1}"#, #"{"words":"nothing of the kind"}"#]),
         ("coverage", [one, none]),
         ("conformances", [one, none]),
+        ("mentions", [#"{"module":"Pair","name":"Pair"}"#, #"{"module":"Pair","name":"Pair","limit":1,"after":1}"#, #"{"module":"Nowhere","name":"Pair"}"#]),
         ("tests", [one, other, #"{"repository":"acme/orchard"}"#, none]),
         ("comparison", [#"{"repository":"stack/lantern"}"#, one]),
         ("unused", [one, none]),

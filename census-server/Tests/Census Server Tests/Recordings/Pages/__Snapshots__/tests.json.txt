@@ -1,0 +1,56 @@
+/packages/acme/orchard/tests.json
+200
+Content-Type: application/json
+Cache-Control: public, max-age=60, stale-while-revalidate=300
+Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
+
+{
+  "repository": "acme/orchard",
+  "heads": [
+    {
+      "head": "00000000000000000000000000000000000000f5",
+      "platform": "linux",
+      "run": "https://invented.example/runs/linux/86400",
+      "at": 1795086400,
+      "counts": [
+        {
+          "rule": "J1",
+          "findings": 0
+        },
+        {
+          "rule": "J2",
+          "findings": 1
+        },
+        {
+          "rule": "J3",
+          "findings": 0
+        }
+      ]
+    }
+  ],
+  "copies": [
+    {
+      "test": {
+        "repository": "acme/orchard",
+        "name": "an orchard swaps",
+        "file": "Tests/Invented Tests/Invented Tests.swift",
+        "line": 7
+      },
+      "below": [
+        {
+          "repository": "stack/couple",
+          "name": "a couple swaps",
+          "file": "Tests/Invented Tests/Invented Tests.swift",
+          "line": 12
+        },
+        {
+          "repository": "stack/pair",
+          "name": "a pair swaps",
+          "file": "Tests/Invented Tests/Invented Tests.swift",
+          "line": 9
+        }
+      ]
+    }
+  ],
+  "unread": []
+}
