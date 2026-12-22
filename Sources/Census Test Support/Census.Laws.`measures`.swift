@@ -92,6 +92,25 @@
             _ = try await store.judge([repair], at: at(40))
             expect("a verdict of repair replaces the exception, and the repository is not red", try await red(plum), [])
             expect("a finding with a verdict of repair counts until it is gone", try await rules.judged(of: [.unlinkedParts]).findings.map(\.verdict), [repair])
+
+            let fig = package("fig")
+            let entire = Case.invented(.atom, "fig", takes: [slug("kernel")], types: ["Fig"])
+            var apart = entire
+            apart.parts = [
+                .init(
+                    package: fig,
+                    target: "Fig",
+                    parts: [.init(declarations: ["Fig"], users: [], isTraced: true), .init(declarations: ["Fig.Leaf"], users: [], isTraced: true)]
+                )
+            ]
+            _ = try await store.ingest(reading(4, [entire]), carrying: nil)
+            try await database.write { connection throws(ISO.`9075`.Error) in
+                try Census.Query.Outdating(.init(fig.underlying)).run(connection)
+            }
+            _ = try await store.ingest(reading(5, [copies[0]]), carrying: nil)
+            _ = try await store.ingest(reading(6, [apart]), carrying: nil)
+            expect("a finding is found in a repository an older reader read last", try await rules.findings(of: [.unlinkedParts]).map(\.package).contains(fig), true)
+            expect("a repository only an older reader found nothing in was never at zero", try await red(fig), [])
             return violations
         }
 
