@@ -44,6 +44,35 @@
             Dictionary(reading.revisions.map { ($0.revision.repository.id, $0.revision.commit.rawValue) }, uniquingKeysWith: { first, _ in first })
         }
 
+        static func place(_ repositories: [Census.Repository.ID], _ visibility: GitHub.Repository.Visibility = .public, on database: SQLite.Database) async throws {
+            let slugs = repositories.compactMap { GitHub.Repository.Slug($0.underlying) }
+            let statements: [(GitHub.Repository.Slug, Census.Repository.Statement)] = slugs.map { ($0, .init()) }
+            let placed: [Census.Placement] = slugs.map { .init(repository: $0, visibility: visibility, archived: false) }
+            _ = try await Census.Store(database).state(statements, placing: placed, at: .init(secondsSinceUnixEpoch: 1_795_000_000))
+        }
+
+        @Test func `a private repository stays in the run and is not named to who asks what is held`() async throws {
+            let database = try SQLite.Database()
+            try await Census.Store(database).install()
+            let refresh = Census.Refresh(
+                database: database,
+                source: .init(control: "rule-codes", http: .answered { _ in .init(status: .init(204), headers: [], content: []) }, token: "invented"),
+                clock: ContinuousClock(),
+                now: { .init(secondsSinceUnixEpoch: 1_800_000_000) },
+                say: { _ in }
+            )
+            try await Self.place(["rule-works/delivery"], on: database)
+            try await Self.place(["rule-works/closed"], .private, on: database)
+            await refresh.stand(for: ["rule-works/delivery"])
+            for (name, reading) in [("delivery", "first"), ("closed", "second"), ("unplaced", "third"), ("delivery", "fourth")] {
+                let facts = Census.Revision.Facts.invented(organization: "rule-works", name: .init(name), products: ["P"], targets: ["P"], types: ["P"])
+                let document = Census.Run.Reading(name: reading, at: .init(secondsSinceUnixEpoch: 1_795_000_000), revisions: [facts])
+                _ = try await refresh.received(Census.Inventory.Document.bytes(of: .init(document)))
+            }
+            #expect(Set(try await Census.Store(database).repositories()) == ["rule-works/closed", "rule-works/delivery"])
+            #expect(Set(try await refresh.held().heads.keys) == ["rule-works/delivery"])
+        }
+
         @Test func `a run a refresh stores leaves only the runs it keeps`() async throws {
             let database = try SQLite.Database()
             try await Census.Store(database).install()
@@ -60,6 +89,7 @@
             let reading = Self.fleet
             let pushed = Self.pushed(reading)
             #expect(pushed.count > 2)
+            try await Self.place(Swift.Array(pushed.keys), on: database)
             #expect(Census.Refresh.Held.moved(among: pushed, beyond: try await refresh.held()).count == pushed.count)
             for part in Census.Run.Reading.parts(of: reading, holding: 2) {
                 _ = try await refresh.received(Census.Inventory.Document.bytes(of: .init(part)))

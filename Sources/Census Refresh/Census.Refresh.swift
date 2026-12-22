@@ -101,7 +101,11 @@
 
         public func held() async throws(Census.Refresh.Failure) -> Held {
             do throws(ISO.`9075`.Error) {
-                return Held(reader: Census.Revision.Facts.version, owners: source.owners, heads: try await Self.heads(on: database))
+                let shown = Swift.Set(
+                    try await Self.placements(on: database).filter { $0.visibility == .public }.map { $0.repository.description.lowercased() }
+                )
+                let heads = try await Self.heads(on: database).filter { shown.contains($0.key.underlying.lowercased()) }
+                return Held(reader: Census.Revision.Facts.version, owners: source.owners, heads: heads)
             } catch {
                 throw .database("\(error)")
             }
@@ -136,7 +140,8 @@
             }
             if reading.apart { try await self.based(reading) }
             let joining: Census.Run.Joining = document.reading == nil ? .never : .latest
-            let (fleet, kept, revisions, database) = (fleet.isEmpty ? nil : fleet, kept, revisions, database)
+            let staying = fleet.isEmpty ? nil : fleet.union(try await unlisted())
+            let (fleet, kept, revisions, database) = (staying, kept, revisions, database)
             guard !limit.passed() else {
                 throw .database("the document was not stored within \(deadline): its store was cancelled and is rolled back")
             }
@@ -169,6 +174,16 @@
             stores += 1
             derive()
             return ingestion
+        }
+
+        func unlisted() async throws(Census.Refresh.Failure) -> [Census.Repository.ID] {
+            do throws(ISO.`9075`.Error) {
+                return try await Self.placements(on: database)
+                    .filter { $0.visibility != .public && !$0.archived }
+                    .map { Census.Repository.ID($0.repository.description) }
+            } catch {
+                throw .database("\(error)")
+            }
         }
 
         func based(_ reading: Census.Run.Reading) async throws(Census.Refresh.Failure) {
@@ -450,10 +465,13 @@
             return source.owners.contains { $0.underlying.lowercased() == owner }
         }
 
+        func stand(for repositories: [Census.Repository.ID]) {
+            fleet = Swift.Set(repositories)
+        }
+
         func list() async {
             do throws(Census.Refresh.Failure) {
-                let listed = try await Self.listing(source)
-                fleet = Swift.Set(listed.map { Census.Repository.ID($0.description) })
+                stand(for: try await Self.listing(source).map { Census.Repository.ID($0.description) })
                 say("census: \(fleet.count) repositories")
             } catch {
                 say("census: the fleet could not be listed: \(error)")
