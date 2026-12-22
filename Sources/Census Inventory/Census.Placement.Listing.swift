@@ -61,6 +61,7 @@
                 placements: placements,
                 at: Time.Instant(secondsSinceUnixEpoch: seconds),
                 complete: Bool(document["complete"]) == true,
+                public: Bool(document["public"]) == true,
                 gone: gone
             )
         }

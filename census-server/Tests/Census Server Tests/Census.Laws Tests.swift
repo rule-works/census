@@ -74,6 +74,10 @@ struct `Census.Laws on PostgreSQL: the exceptions` {
     @Test func `an excepted check passes only with an exception whose issue is open`() async throws {
         #expect(try await Census.Laws.exceptions(on: PostgreSQL.Test.Database.database) == [])
     }
+
+    @Test func `PostgreSQL holds a repository that leaves the public listing as private`() async throws {
+        #expect(try await Census.Laws.publicity(on: PostgreSQL.Test.Database.database) == [])
+    }
 }
 
 @Suite(

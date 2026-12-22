@@ -5,6 +5,7 @@
     public import SQL
     public import Census_Rules
     import Census_SQL
+    import GitHub
 
     extension Census.Query {
         public struct Placing: Sendable {
@@ -65,6 +66,13 @@
                     departures.rows[from.key] = nil
                 } else {
                     held.rows[key] = row
+                }
+            }
+            if listing.public {
+                let owners = Swift.Set(listed.values.map(\.owner))
+                for (key, row) in held.rows
+                where listed[key] == nil && owners.contains(row.owner) && Census.Placement(row)?.visibility == .public {
+                    held.rows[key] = row.hidden(at: listing.at)
                 }
             }
             let count = Cardinal(Swift.UInt(listed.count))
