@@ -1,4 +1,5 @@
 #if Store
+    import Cardinal
     public import Census
     public import ISO_9075_Call_Level_Interface
     public import SQL

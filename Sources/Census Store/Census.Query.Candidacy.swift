@@ -1,4 +1,5 @@
 #if Store
+    import Cardinal
     import Time
     public import Census
     public import ISO_9075_Call_Level_Interface

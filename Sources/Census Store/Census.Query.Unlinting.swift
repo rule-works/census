@@ -1,4 +1,5 @@
 #if Store
+    import Cardinal
     public import Census
     public import Census_Rules
     import Census_SQL

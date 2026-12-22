@@ -1,4 +1,5 @@
 #if Store
+    import Cardinal
     import Tagged
     public import Census
     public import Census_Rules

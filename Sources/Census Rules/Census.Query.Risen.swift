@@ -1,4 +1,5 @@
 #if Rules
+    import Cardinal
     public import Census
     import Census_SQL
     public import ISO_9075_Call_Level_Interface
