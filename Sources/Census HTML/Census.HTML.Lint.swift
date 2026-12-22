@@ -8,12 +8,10 @@
 
     extension Census.HTML {
         public struct Lint: Sendable {
-            let words: Census.Words
             let summary: Swift.String
             let table: Table
 
             public init(_ lint: [Census.Lint], words: Census.Words = .english) {
-                self.words = words
                 summary =
                     Swift.String(lint.reduce(0) { $0 + Swift.Int(clamping: $1.findings) }) + " findings and "
                     + Swift.String(lint.reduce(0) { $0 + Swift.Int(clamping: $1.notes) }) + " notes in "

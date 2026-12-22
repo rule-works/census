@@ -9,12 +9,10 @@
 
     extension Census.HTML {
         public struct Loosenings: Sendable {
-            let words: Census.Words
             let summary: Swift.String
             let table: Table
 
             public init(_ loosenings: [Census.Loosening], words: Census.Words = .english) {
-                self.words = words
                 summary =
                     Swift.String(loosenings.count) + " test expectations removed or loosened, newest first, of which "
                     + Swift.String(loosenings.count { !$0.named }) + " in a commit whose message does not name the test or its file. "

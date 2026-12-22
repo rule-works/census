@@ -7,12 +7,10 @@
 
     extension Census.HTML {
         public struct Findings: Sendable {
-            let words: Census.Words
             let rules: [Link]
             let table: Table
 
             public init(_ answer: Census.Findings, words: Census.Words = .english) {
-                self.words = words
                 let findings = answer.findings
                 rules = Census.Rule.allCases.map { rule in
                     let count = Swift.String(findings.count { $0.rule == rule })

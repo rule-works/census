@@ -9,12 +9,10 @@
 
     extension Census.HTML {
         public struct Placement: Sendable {
-            let words: Census.Words
             let summary: Swift.String
             let table: Table
 
             public init(_ placements: [Census.Placement], words: Census.Words = .english) {
-                self.words = words
                 summary = "\(placements.count) \(placements.count == 1 ? "repository" : "repositories")."
                 table = Table(
                     heads: [words.repositoryLabel, words.owner, words.visibility, words.archived, words.classLabel, words.depth],

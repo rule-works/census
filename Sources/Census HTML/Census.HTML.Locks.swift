@@ -7,12 +7,10 @@
 
     extension Census.HTML {
         public struct Locks: Sendable {
-            let words: Census.Words
             let summary: Swift.String
             let locks: Table
 
             public init(_ report: Census.Lock.Report, words: Census.Words = .english) {
-                self.words = words
                 let tests = report.locks.count(where: \.isInTests)
                 summary =
                     Swift.String(report.locks.count - tests) + " stored locks are in sources and " + Swift.String(tests) + " in tests. "

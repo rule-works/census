@@ -10,12 +10,10 @@
 
     extension Census.HTML {
         public struct Days: Sendable {
-            let words: Census.Words
             let summary: Swift.String
             let table: Table
 
             public init(_ days: [Census.Result.Day], words: Census.Words = .english) {
-                self.words = words
                 summary = Swift.String(days.count) + " days, the newest first."
                 func number(_ value: Cardinal?) -> Swift.String { value.map { Swift.String(Swift.Int(clamping: $0)) } ?? "" }
                 table = Table(

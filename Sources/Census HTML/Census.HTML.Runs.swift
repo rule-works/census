@@ -8,12 +8,10 @@
 
     extension Census.HTML {
         public struct Runs: Sendable {
-            let words: Census.Words
             let summary: Swift.String
             let table: Table
 
             public init(_ runs: [Census.Run], words: Census.Words = .english) {
-                self.words = words
                 summary = Swift.String(runs.count) + " runs, the newest first."
                 table = Table(
                     heads: [words.run, words.name, words.readAt],

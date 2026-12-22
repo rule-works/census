@@ -10,12 +10,10 @@
     extension Census.HTML {
         // UNFROZEN: A page's parts; they change with the page.
         public struct Conformances: Sendable {
-            let words: Census.Words
             let summary: Swift.String
             let table: Table
 
             public init(_ conformances: Census.Conformances, words: Census.Words = .english) {
-                self.words = words
                 summary =
                     conformances.state.rawValue + ": " + Swift.String(Swift.Int(clamping: conformances.types)) + " types; "
                     + Swift.String(Swift.Int(clamping: conformances.count("possible and missing"))) + " possible and missing, "

@@ -8,12 +8,10 @@
 
     extension Census.HTML {
         public struct Harness: Sendable {
-            let words: Census.Words
             let summary: Swift.String
             let table: Table
 
             public init(_ harness: [Census.Harness.Result], words: Census.Words = .english) {
-                self.words = words
                 let kept = harness.filter { $0.verdict == "kept" }
                 summary =
                     Swift.String(harness.count) + " results: " + Swift.String(kept.count) + " kept, "

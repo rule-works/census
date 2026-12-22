@@ -11,12 +11,10 @@
     extension Census.HTML {
         // UNFROZEN: A page's parts; they change with the page.
         public struct Coverage: Sendable {
-            let words: Census.Words
             let summary: Swift.String
             let table: Table
 
             public init(_ coverage: Census.Coverage, words: Census.Words = .english) {
-                self.words = words
                 summary =
                     coverage.state.rawValue + ": " + Swift.String(coverage.executed) + " of "
                     + Swift.String(coverage.executed + coverage.never) + " functions executed, "

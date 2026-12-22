@@ -7,12 +7,10 @@
 
     extension Census.HTML {
         public struct Worklist: Sendable {
-            let words: Census.Words
             let summary: Swift.String
             let table: Table
 
             public init(_ worklist: Census.Worklist, words: Census.Words = .english) {
-                self.words = words
                 summary =
                     Swift.String(worklist.items.count) + " items in " + Swift.String(Swift.Set(worklist.items.map(\.package)).count) + " packages."
                     + (worklist.exceptions.map { " " + Swift.String($0.count) + " more are excepted while their issue is open." } ?? "")

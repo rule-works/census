@@ -9,12 +9,10 @@
     extension Census.HTML {
         // UNFROZEN: A page's parts; they change with the page.
         public struct Unused: Sendable {
-            let words: Census.Words
             let summary: Swift.String
             let table: Table
 
             public init(_ unused: Census.Unused, words: Census.Words = .english) {
-                self.words = words
                 summary =
                     Swift.String(unused.names.unused.count) + " of " + Swift.String(unused.names.all.count) + " public names ("
                     + Swift.String(unused.unused.count) + " of " + Swift.String(unused.symbols.count)

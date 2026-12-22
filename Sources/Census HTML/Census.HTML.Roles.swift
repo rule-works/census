@@ -7,12 +7,10 @@
 
     extension Census.HTML {
         public struct Roles: Sendable {
-            let words: Census.Words
             let summary: Swift.String
             let roles: Table
 
             public init(_ roles: [Census.Role], words: Census.Words = .english) {
-                self.words = words
                 let shared = roles.count { !$0.others.isEmpty }
                 summary =
                     Swift.String(roles.count) + " libraries each hold the role they are named for. "

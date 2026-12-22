@@ -7,12 +7,10 @@
 
     extension Census.HTML {
         public struct Shapes: Sendable {
-            let words: Census.Words
             let summary: Swift.String
             let groups: Table
 
             public init(_ report: Census.Shape.Report, words: Census.Words = .english) {
-                self.words = words
                 let types = report.shapes.reduce(0) { $0 + $1.types.count }
                 summary =
                     Swift.String(report.shapes.count) + " shapes are shared by " + Swift.String(types)

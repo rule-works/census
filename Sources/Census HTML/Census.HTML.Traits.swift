@@ -6,12 +6,10 @@
 
     extension Census.HTML {
         public struct Traits: Sendable {
-            let words: Census.Words
             let summary: Swift.String
             let table: Table
 
             public init(_ traits: [Census.Traits.Derived], words: Census.Words = .english) {
-                self.words = words
                 let missing = traits.reduce(0) { $0 + $1.required.count { !$0.isNamed } }
                 let unneeded = traits.reduce(0) { $0 + $1.unneeded.count }
                 summary =

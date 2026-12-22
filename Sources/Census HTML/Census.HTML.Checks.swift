@@ -9,12 +9,10 @@
 
     extension Census.HTML {
         public struct Checks: Sendable {
-            let words: Census.Words
             let summary: Swift.String
             let table: Table
 
             public init(_ checks: [Census.Check], words: Census.Words = .english) {
-                self.words = words
                 summary =
                     Census.Check.State.allCases.map { state in Swift.String(checks.count { $0.state == state }) + " " + state.description }
                     .joined(separator: ", ") + "."

@@ -9,12 +9,10 @@
     extension Census.HTML {
         // UNFROZEN: A page's parts; they change with the page.
         public struct Settled: Sendable {
-            let words: Census.Words
             let summary: Swift.String
             let types: Table
 
             public init(_ settled: [Census.Settled], words: Census.Words = .english) {
-                self.words = words
                 let repositories = Swift.Set(settled.map(\.repository)).count
                 summary =
                     Swift.String(settled.count) + " public types in " + Swift.String(repositories) + " libraries are not frozen, and kept "
