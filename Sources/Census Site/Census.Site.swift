@@ -57,6 +57,15 @@
             let setting = setting ?? Census.HTML.setting(words)
             let json = asked.form == .json
             let age = await pages.age(asked.call.dated)
+            func shown(
+                _ copied: @autoclosure () -> JSON,
+                title: @autoclosure () -> Swift.String,
+                address: Swift.String? = nil,
+                content: @autoclosure () -> some HTML.View & Sendable
+            ) -> Answer {
+                if json { return Self.copy(copied()) }
+                return Self.page(in: setting, age: age, words: words, title: title(), copy: address ?? asked.copy, content: content())
+            }
             let eliminate = Census.Pages.Call.Eliminator<Answer>(
                 worklist: { application in
                     let worklist = try await application.run(on: pages)
@@ -87,70 +96,45 @@
                 },
                 findings: { application in
                     let findings = try await application.run(on: pages)
-                    if json { return Self.copy(findings.json) }
-                    return Self.page(
-                        in: setting,
-                        age: age,
-                        words: words,
+                    return shown(
+                        findings.json,
                         title: application.input.rule.map { words.findingsOfTitle("\($0)") } ?? words.findings,
-                        copy: asked.copy,
                         content: Census.HTML.Findings(findings, words: words)
                     )
                 },
                 runs: { application in
                     let runs = try await application.run(on: pages)
-                    if json { return Self.copy(runs.json) }
-                    return Self.page(in: setting, age: age, words: words, title: words.runs, copy: asked.copy, content: Census.HTML.Runs(runs, words: words))
+                    return shown(runs.json, title: words.runs, content: Census.HTML.Runs(runs, words: words))
                 },
                 checks: { application in
                     let checks = try await application.run(on: pages)
-                    let input = application.input
-                    if json { return Self.copy(checks.json) }
-                    return Self.page(
-                        in: setting,
-                        age: age,
-                        words: words,
-                        title: input.repository.map { words.checksOfTitle($0.underlying) } ?? words.checks,
-                        copy: asked.copy,
+                    return shown(
+                        checks.json,
+                        title: application.input.repository.map { words.checksOfTitle($0.underlying) } ?? words.checks,
                         content: Census.HTML.Checks(checks, words: words)
                     )
                 },
                 lint: { application in
                     let lint = try await application.run(on: pages)
-                    let input = application.input
-                    if json { return Self.copy(lint.json) }
-                    return Self.page(
-                        in: setting,
-                        age: age,
-                        words: words,
-                        title: input.repository.map { words.lintOfTitle($0.underlying) } ?? words.lint,
-                        copy: asked.copy,
+                    return shown(
+                        lint.json,
+                        title: application.input.repository.map { words.lintOfTitle($0.underlying) } ?? words.lint,
                         content: Census.HTML.Lint(lint, words: words)
                     )
                 },
                 rules: { application in
                     let rules = try await application.run(on: pages)
-                    let input = application.input
-                    if json { return Self.copy(rules.json) }
-                    return Self.page(
-                        in: setting,
-                        age: age,
-                        words: words,
-                        title: input.rule.map { words.lintRuleTitle($0) } ?? input.repository.map { words.lintRulesOfTitle($0.underlying) } ?? words.lintRules,
-                        copy: asked.copy,
+                    return shown(
+                        rules.json,
+                        title: application.input.rule.map { words.lintRuleTitle($0) } ?? application.input.repository.map { words.lintRulesOfTitle($0.underlying) } ?? words.lintRules,
                         content: Census.HTML.Rules(rules, words: words)
                     )
                 },
                 sweeps: { application in
                     let sweeps = try await application.run(on: pages)
-                    let input = application.input
-                    if json { return Self.copy(sweeps.json) }
-                    return Self.page(
-                        in: setting,
-                        age: age,
-                        words: words,
-                        title: input.sweep.map { words.sweepTitle("\($0.underlying)") } ?? words.sweeps,
-                        copy: asked.copy,
+                    return shown(
+                        sweeps.json,
+                        title: application.input.sweep.map { words.sweepTitle("\($0.underlying)") } ?? words.sweeps,
                         content: Census.HTML.Sweeps(sweeps, words: words)
                     )
                 },
@@ -159,27 +143,17 @@
                 },
                 harness: { application in
                     let harness = try await application.run(on: pages)
-                    let input = application.input
-                    if json { return Self.copy(harness.json) }
-                    return Self.page(
-                        in: setting,
-                        age: age,
-                        words: words,
-                        title: input.repository.map { words.harnessOfTitle($0.underlying) } ?? words.harness,
-                        copy: asked.copy,
+                    return shown(
+                        harness.json,
+                        title: application.input.repository.map { words.harnessOfTitle($0.underlying) } ?? words.harness,
                         content: Census.HTML.Harness(harness, words: words)
                     )
                 },
                 loosenings: { application in
                     let loosenings = try await application.run(on: pages)
-                    let input = application.input
-                    if json { return Self.copy(loosenings.json) }
-                    return Self.page(
-                        in: setting,
-                        age: age,
-                        words: words,
-                        title: input.repository.map { words.loosenedTestsOfTitle($0.underlying) } ?? words.loosenedTests,
-                        copy: asked.copy,
+                    return shown(
+                        loosenings.json,
+                        title: application.input.repository.map { words.loosenedTestsOfTitle($0.underlying) } ?? words.loosenedTests,
                         content: Census.HTML.Loosenings(loosenings, words: words)
                     )
                 },
@@ -188,81 +162,47 @@
                 },
                 traits: { application in
                     let traits = try await application.run(on: pages)
-                    let input = application.input
-                    if json { return Self.copy(traits.json) }
-                    return Self.page(
-                        in: setting,
-                        age: age,
-                        words: words,
-                        title: words.traitsOfTitle(input.repository.underlying),
-                        copy: asked.copy,
+                    return shown(
+                        traits.json,
+                        title: words.traitsOfTitle(application.input.repository.underlying),
                         content: Census.HTML.Traits(traits, words: words)
                     )
                 },
                 burden: { application in
                     let burdens = try await application.run(on: pages)
-                    let input = application.input
-                    if json { return Self.copy(burdens.json) }
-                    return Self.page(
-                        in: setting,
-                        age: age,
-                        words: words,
-                        title: input.repository.map { words.burdenOfTitle($0.underlying) } ?? words.burden,
-                        copy: asked.copy,
+                    return shown(
+                        burdens.json,
+                        title: application.input.repository.map { words.burdenOfTitle($0.underlying) } ?? words.burden,
                         content: Census.HTML.Burden(burdens, words: words)
                     )
                 },
                 counts: { application in
                     let allocations = try await application.run(on: pages)
-                    let input = application.input
-                    if json { return Self.copy(allocations.json) }
-                    return Self.page(
-                        in: setting,
-                        age: age,
-                        words: words,
-                        title: input.repository.map { words.allocationCountsOfTitle($0.underlying) } ?? words.allocationCounts,
-                        copy: asked.copy,
+                    return shown(
+                        allocations.json,
+                        title: application.input.repository.map { words.allocationCountsOfTitle($0.underlying) } ?? words.allocationCounts,
                         content: Census.HTML.Counts(allocations, words: words)
                     )
                 },
                 ready: { application in
                     let ready = try await application.run(on: pages)
-                    let input = application.input
-                    if json { return Self.copy(ready.json) }
-                    return Self.page(
-                        in: setting,
-                        age: age,
-                        words: words,
-                        title: input.repository.map { words.readinessOfTitle($0.underlying) } ?? words.readiness,
-                        copy: asked.copy,
+                    return shown(
+                        ready.json,
+                        title: application.input.repository.map { words.readinessOfTitle($0.underlying) } ?? words.readiness,
                         content: Census.HTML.Ready(ready, words: words)
                     )
                 },
                 results: { application in
                     let results = try await application.run(on: pages)
-                    let input = application.input
-                    if json { return Self.copy(results.json) }
-                    return Self.page(
-                        in: setting,
-                        age: age,
-                        words: words,
-                        title: words.resultsOfTitle(input.repository.underlying),
-                        copy: asked.copy,
+                    return shown(
+                        results.json,
+                        title: words.resultsOfTitle(application.input.repository.underlying),
                         content: Census.HTML.Results(results, words: words)
                     )
                 },
                 days: { application in
                     let days = try await application.run(on: pages)
-                    let input = application.input
-                    if json { return Self.copy(days.json) }
-                    return Self.page(
-                        in: setting,
-                        age: age,
-                        words: words,
-                        title: words.daysOfTitle(input.repository.underlying),
-                        copy: asked.copy,
-                        content: Census.HTML.Days(days, words: words)
-                    )
+                    return shown(days.json, title: words.daysOfTitle(application.input.repository.underlying), content: Census.HTML.Days(days, words: words))
                 },
                 catalogue: { application in
                     let catalogue = try await application.run(on: pages)
@@ -347,164 +287,110 @@
                 },
                 placement: { application in
                     let placement = try await application.run(on: pages)
-                    let input = application.input
-                    if json { return Self.copy(JSON(placement: placement)) }
-                    return Self.page(
-                        in: setting,
-                        age: age,
-                        words: words,
-                        title: input.owner.map { words.placementOfTitle($0.underlying) } ?? words.placement,
-                        copy: asked.copy,
+                    return shown(
+                        JSON(placement: placement),
+                        title: application.input.owner.map { words.placementOfTitle($0.underlying) } ?? words.placement,
                         content: Census.HTML.Placement(placement, words: words)
                     )
                 },
                 thinning: { application in
                     let thinning = try await application.run(on: pages)
-                    let input = application.input
-                    if json { return Self.copy(thinning.json) }
-                    return Self.page(
-                        in: setting,
-                        age: age,
-                        words: words,
-                        title: input.repository.map { words.thinningOfTitle($0.underlying) } ?? words.thinning,
-                        copy: asked.copy,
+                    return shown(
+                        thinning.json,
+                        title: application.input.repository.map { words.thinningOfTitle($0.underlying) } ?? words.thinning,
                         content: Census.HTML.Thinning(thinning, words: words)
                     )
                 },
                 shapes: { application in
                     let shapes = try await application.run(on: pages)
-                    let input = application.input
-                    if json { return Self.copy(shapes.json) }
-                    return Self.page(
-                        in: setting,
-                        age: age,
-                        words: words,
-                        title: input.repository.map { words.shapesOfTitle($0.underlying) } ?? words.shapes,
-                        copy: asked.copy,
+                    return shown(
+                        shapes.json,
+                        title: application.input.repository.map { words.shapesOfTitle($0.underlying) } ?? words.shapes,
                         content: Census.HTML.Shapes(shapes, words: words)
                     )
                 },
                 locks: { application in
                     let locks = try await application.run(on: pages)
-                    let input = application.input
-                    if json { return Self.copy(locks.json) }
-                    return Self.page(
-                        in: setting,
-                        age: age,
-                        words: words,
-                        title: input.repository.map { words.locksOfTitle($0.underlying) } ?? words.locks,
-                        copy: asked.copy,
+                    return shown(
+                        locks.json,
+                        title: application.input.repository.map { words.locksOfTitle($0.underlying) } ?? words.locks,
                         content: Census.HTML.Locks(locks, words: words)
                     )
                 },
                 namesakes: { application in
                     let namesakes = try await application.run(on: pages)
-                    let input = application.input
-                    if json { return Self.copy(namesakes.json) }
-                    return Self.page(
-                        in: setting,
-                        age: age,
-                        words: words,
-                        title: input.atom.map { words.namesakesOfTitle($0.underlying) } ?? words.namesakes,
-                        copy: asked.copy,
+                    return shown(
+                        namesakes.json,
+                        title: application.input.atom.map { words.namesakesOfTitle($0.underlying) } ?? words.namesakes,
                         content: Census.HTML.Namesakes(namesakes, words: words)
                     )
                 },
                 settled: { application in
                     let settled = try await application.run(on: pages)
-                    let input = application.input
-                    if json { return Self.copy(settled.json) }
-                    return Self.page(
-                        in: setting,
-                        age: age,
-                        words: words,
-                        title: input.repository.map { words.settledTypesOfTitle($0.underlying) } ?? words.settledTypes,
-                        copy: asked.copy,
+                    return shown(
+                        settled.json,
+                        title: application.input.repository.map { words.settledTypesOfTitle($0.underlying) } ?? words.settledTypes,
                         content: Census.HTML.Settled(settled, words: words)
                     )
                 },
                 roles: { application in
                     let roles = try await application.run(on: pages)
-                    let input = application.input
-                    if json { return Self.copy(JSON(roles: roles)) }
-                    return Self.page(
-                        in: setting,
-                        age: age,
-                        words: words,
-                        title: input.role.map { words.rolesForTitle($0) } ?? words.roles,
-                        copy: asked.copy,
+                    return shown(
+                        JSON(roles: roles),
+                        title: application.input.role.map { words.rolesForTitle($0) } ?? words.roles,
                         content: Census.HTML.Roles(roles, words: words)
                     )
                 },
                 symbols: { application in
                     let interface = try await application.run(on: pages)
-                    if json { return Self.copy(interface.json) }
-                    return Self.page(
-                        in: setting,
-                        age: age,
-                        words: words,
+                    return shown(
+                        interface.json,
                         title: words.interfaceOfTitle(interface.repository.underlying),
-                        copy: Census.Pages.Page.interface(interface.repository).copy,
+                        address: Census.Pages.Page.interface(interface.repository).copy,
                         content: Census.HTML.Interface(interface, words: words)
                     )
                 },
                 declarations: { application in
                     let matches = try await application.run(on: pages)
-                    if json { return Self.copy(matches.json) }
-                    return Self.page(
-                        in: setting,
-                        age: age,
-                        words: words,
+                    return shown(
+                        matches.json,
                         title: words.declarationsHoldingTitle(matches.words.joined(separator: " ")),
-                        copy: asked.copy,
                         content: Census.HTML.Declarations(matches, words: words)
                     )
                 },
                 coverage: { application in
                     let held = try await application.run(on: pages)
-                    if json { return Self.copy(held.json) }
-                    return Self.page(
-                        in: setting,
-                        age: age,
-                        words: words,
+                    return shown(
+                        held.json,
                         title: words.coverageOfTitle(held.repository.underlying),
-                        copy: Census.Pages.Page.coverage(held.repository).copy,
+                        address: Census.Pages.Page.coverage(held.repository).copy,
                         content: Census.HTML.Coverage(held, words: words)
                     )
                 },
                 conformances: { application in
                     let held = try await application.run(on: pages)
-                    if json { return Self.copy(held.json) }
-                    return Self.page(
-                        in: setting,
-                        age: age,
-                        words: words,
+                    return shown(
+                        held.json,
                         title: words.conformancesOfTitle(held.repository.underlying),
-                        copy: Census.Pages.Page.conformances(held.repository).copy,
+                        address: Census.Pages.Page.conformances(held.repository).copy,
                         content: Census.HTML.Conformances(held, words: words)
                     )
                 },
                 comparison: { application in
                     let held = try await application.run(on: pages)
-                    if json { return Self.copy(held.json) }
-                    return Self.page(
-                        in: setting,
-                        age: age,
-                        words: words,
+                    return shown(
+                        held.json,
                         title: words.comparisonOfTitle(held.repository.underlying),
-                        copy: Census.Pages.Page.comparison(held.repository).copy,
+                        address: Census.Pages.Page.comparison(held.repository).copy,
                         content: Census.HTML.Comparison(held, words: words)
                     )
                 },
                 unused: { application in
                     let held = try await application.run(on: pages)
-                    if json { return Self.copy(held.json) }
-                    return Self.page(
-                        in: setting,
-                        age: age,
-                        words: words,
+                    return shown(
+                        held.json,
                         title: words.unusedPublicNamesOfTitle(held.repository.underlying),
-                        copy: Census.Pages.Page.unused(held.repository).copy,
+                        address: Census.Pages.Page.unused(held.repository).copy,
                         content: Census.HTML.Unused(held, words: words)
                     )
                 }
