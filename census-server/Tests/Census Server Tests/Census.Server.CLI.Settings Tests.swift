@@ -68,6 +68,8 @@ import Testing
         #expect(chosen([]) == ["rule-codes/github", "rule-interfaces/github"])
         #expect(chosen(["github"]) == ["rule-codes/github", "rule-interfaces/github"])
         #expect(chosen(["rule-interfaces/github"]) == ["rule-interfaces/github"])
+        #expect(chosen(["rule-codes/github rule-interfaces/github"]) == ["rule-codes/github", "rule-interfaces/github"])
+        #expect(chosen([""]) == ["rule-codes/github", "rule-interfaces/github"])
     }
 
     @Test func `each organization's settings have a token of their own`() {
