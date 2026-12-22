@@ -52,6 +52,9 @@ census does not hold (what it answers: `{"reader": 3, "owners": […], "heads": 
 `--documents` repositories each (10), for that census to store. Each document names its reading (`"reading"`), so
 the census stores the documents of one reading as one run.
 
+`census moved --heads heads.json --held held.json` names the repositories `census read` would read, and reads none.
+With `--output <file>` it adds `count=` and `names=` to that file, as GitHub's step outputs take them.
+
 With `--at <owner>/<name>@<commit>` in place of `--heads`, it reads that one repository at that whole commit id: a thin
 fork's baseline. Its document says it is apart (`"apart": true`), so the census keeps it beside the head's record and
 never takes it for the head. The census refuses it unless the commit is the baseline stated of the repository, so state

@@ -155,16 +155,8 @@ extension Census.Server.CLI.Read {
                 try await Self.write(reading, holding: documents, into: written)
                 return
             }
-            guard let pushed = Census.Refresh.Held.pushed(parsing: try await Self.bytes(of: heads, option: "--heads")) else {
-                throw .configuration("--heads \(heads) is not the heads rule codes sweep heads writes")
-            }
-            var holding = Census.Refresh.Held(reader: Census.Revision.Facts.version, heads: [:])
-            if !held.isEmpty {
-                guard let stated = Census.Refresh.Held(parsing: try await Self.bytes(of: held, option: "--held")) else {
-                    throw .configuration("--held \(held) is not what a census answers")
-                }
-                holding = stated
-            }
+            let pushed = try await Self.pushed(heads)
+            let holding = try await Self.holding(held)
             guard holding.reader == Census.Revision.Facts.version else {
                 throw .configuration(
                     "the census stores reader version \(holding.reader.underlying) and this reader is version \(Census.Revision.Facts.version.underlying): release the census's server first"
@@ -230,13 +222,25 @@ extension Census.Server.CLI.Read {
         print(JSON.object([("repositories", .number(reading.revisions.count)), ("documents", .number(parts.count))]).serialize())
     }
 
-    static func bytes(of text: Swift.String, option: Swift.String) async throws(Census.Server.Error) -> [Swift.UInt8] {
-        let path: File.Path
-        do throws(File.Path.Error) {
-            path = try File.Path(text)
-        } catch {
-            throw .configuration("\(option) \(text) is not a path: \(error)")
+    static func pushed(
+        _ heads: Swift.String
+    ) async throws(Census.Server.Error) -> (heads: [Census.Repository.ID: Swift.String], descriptions: [Census.Repository.ID: Swift.String]) {
+        guard let pushed = Census.Refresh.Held.pushed(parsing: try await Self.bytes(of: heads, option: "--heads")) else {
+            throw .configuration("--heads \(heads) is not the heads rule codes sweep heads writes")
         }
+        return pushed
+    }
+
+    static func holding(_ held: Swift.String) async throws(Census.Server.Error) -> Census.Refresh.Held {
+        guard !held.isEmpty else { return .init(reader: Census.Revision.Facts.version, heads: [:]) }
+        guard let stated = Census.Refresh.Held(parsing: try await Self.bytes(of: held, option: "--held")) else {
+            throw .configuration("--held \(held) is not what a census answers")
+        }
+        return stated
+    }
+
+    static func bytes(of text: Swift.String, option: Swift.String) async throws(Census.Server.Error) -> [Swift.UInt8] {
+        let path = try Census.Server.CLI.path(text, option: option)
         do throws(Either<Thread.Pool.Error, File.System.Read.Full.Error>) {
             return try await Thread.Pool.shared.run { () throws(File.System.Read.Full.Error) in
                 try File(path).read.bytes().map(\.bitPattern)
