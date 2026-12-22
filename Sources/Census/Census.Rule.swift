@@ -48,6 +48,20 @@ extension Census.Rule {
     }
 }
 
+extension Census.Rule {
+    public static let measures: [Self] = [.generalBody, .unlinkedParts, .bodyCopy]
+
+    public static let ratchets: [Self] = [.unlinkedParts, .bodyCopy]
+
+    public static func judges(_ rule: Self, _ stated: Census.Repository.Class?) -> Bool {
+        switch rule {
+        case .generalBody: stated.map(Census.Body.classes.contains) ?? false
+        case .unlinkedParts: stated.map(Census.Parts.classes.contains) ?? false
+        default: true
+        }
+    }
+}
+
 extension Census.Rule: CustomStringConvertible {
     public var description: String { rawValue }
 }

@@ -98,6 +98,10 @@
             #expect(try await Census.Laws.lint(on: try SQLite.Database()) == [])
         }
 
+        @Test func `the measures give heights, hold verdicts and turn a repository red only after zero, on SQLite`() async throws {
+            #expect(try await Census.Laws.measures(on: try SQLite.Database()) == [])
+        }
+
         @Test func `a sweep's sites replace a repository's sites, are kept without the key, and are read in pages, on SQLite`() async throws {
             #expect(try await Census.Laws.sites(on: try SQLite.Database()) == [])
         }

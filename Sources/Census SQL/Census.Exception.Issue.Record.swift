@@ -21,6 +21,10 @@
     }
 
     extension Census.Exception.Issue.Record {
+        public static var opened: some SQL::SQL.Statement<String> {
+            Self.where { $0.state.eq(GitHub.Issue.State.open.rawValue) }.select { $0.issue.lower() }
+        }
+
         public static func upsertion(_ rows: [Self]) -> SQL::SQL.Insert<Self, ()> {
             Self.insert(
                 values: { rows },

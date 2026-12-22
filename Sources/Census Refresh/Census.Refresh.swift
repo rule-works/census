@@ -462,15 +462,15 @@
         }
 
         func issues() async {
-            let held: [Census.Exception.Held]
+            let held: [Census.Exception.Issue]
             do throws(ISO.`9075`.Error) {
-                held = try await Self.exceptions(on: database)
+                held = try await Self.excepting(on: database)
             } catch {
                 say("census: the exceptions could not be read: \(error)")
                 return
             }
             var asked: [Census.Exception.Issue] = []
-            for issue in held.map(\.exception.issue) where !asked.contains(issue) { asked.append(issue) }
+            for issue in held where !asked.contains(issue) { asked.append(issue) }
             guard !asked.isEmpty else { return }
             let read = await Self.issues(asked, of: source, say: say)
             do throws(ISO.`9075`.Error) {
@@ -503,8 +503,9 @@
             return read
         }
 
-        static func exceptions<Database: ISO.`9075`.Database>(on database: Database) async throws(ISO.`9075`.Error) -> [Census.Exception.Held] {
-            try await Census.Store(database).exceptions()
+        static func excepting<Database: ISO.`9075`.Database>(on database: Database) async throws(ISO.`9075`.Error) -> [Census.Exception.Issue] {
+            let checks = try await Census.Store(database).exceptions().map(\.exception.issue)
+            return checks + (try await Census.Rules(database).verdicts()).filter { $0.judgement == .exception }.compactMap(\.issue)
         }
 
         static func issues<Database: ISO.`9075`.Database>(

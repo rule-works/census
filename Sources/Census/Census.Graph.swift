@@ -174,21 +174,31 @@ extension Dictionary where Key == Census.Package.ID, Value == Int {
         for edge in graph.edges where edge.source != edge.target && package[edge.source] != nil && package[edge.target] != nil {
             out[edge.source, default: []].insert(edge.target)
         }
-        var index: [Census.Revision.ID: Int] = [:]
-        var low: [Census.Revision.ID: Int] = [:]
-        var stack: [Census.Revision.ID] = []
-        var onStack: Set<Census.Revision.ID> = []
-        var depth: [Census.Revision.ID: Int] = [:]
+        var depths: [Census.Package.ID: Int] = [:]
+        for (revision, stands) in [Census.Revision.ID: Int](heights: Array(package.keys), over: out) {
+            if let id = package[revision] { depths[id] = Swift.max(depths[id] ?? 0, stands) }
+        }
+        self = depths
+    }
+}
+
+extension Dictionary where Value == Int {
+    public init(heights nodes: [Key], over out: [Key: Set<Key>]) {
+        var index: [Key: Int] = [:]
+        var low: [Key: Int] = [:]
+        var stack: [Key] = []
+        var onStack: Set<Key> = []
+        var height: [Key: Int] = [:]
         var next = 0
-        func visit(_ start: Census.Revision.ID) {
-            var frames: [(node: Census.Revision.ID, successors: [Census.Revision.ID], position: Int)] = []
-            func open(_ node: Census.Revision.ID) {
+        func visit(_ start: Key) {
+            var frames: [(node: Key, successors: [Key], position: Int)] = []
+            func open(_ node: Key) {
                 index[node] = next
                 low[node] = next
                 next += 1
                 stack.append(node)
                 onStack.insert(node)
-                frames.append((node, (out[node] ?? []).sorted { $0.underlying < $1.underlying }, 0))
+                frames.append((node, Array(out[node] ?? []), 0))
             }
             open(start)
             while let frame = frames.last {
@@ -205,26 +215,20 @@ extension Dictionary where Key == Census.Package.ID, Value == Int {
                 frames.removeLast()
                 if let parent = frames.last { low[parent.node] = Swift.min(low[parent.node, default: 0], low[frame.node, default: 0]) }
                 guard low[frame.node] == index[frame.node] else { continue }
-                var component: [Census.Revision.ID] = []
+                var component: [Key] = []
                 while let member = stack.popLast() {
                     onStack.remove(member)
                     component.append(member)
                     if member == frame.node { break }
                 }
                 let members = Set(component)
-                let below = component.flatMap { out[$0] ?? [] }.filter { !members.contains($0) }.compactMap { depth[$0] }
+                let below = component.flatMap { out[$0] ?? [] }.filter { !members.contains($0) }.compactMap { height[$0] }
                 let stands = below.max().map { $0 + 1 } ?? 0
-                for member in component { depth[member] = stands }
+                for member in component { height[member] = stands }
             }
         }
-        for revision in package.keys.sorted(by: { $0.underlying < $1.underlying }) where index[revision] == nil {
-            visit(revision)
-        }
-        var depths: [Census.Package.ID: Int] = [:]
-        for (revision, stands) in depth {
-            if let id = package[revision] { depths[id] = Swift.max(depths[id] ?? 0, stands) }
-        }
-        self = depths
+        for node in nodes where index[node] == nil { visit(node) }
+        self = height
     }
 }
 

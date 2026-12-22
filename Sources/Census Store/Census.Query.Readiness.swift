@@ -51,6 +51,7 @@
             try SQL::SQL.Batch.forEach(repositories.map { $0.underlying.lowercased() }) { chunk throws(ISO.`9075`.Error) in
                 zeroed.formUnion(try Census.Lint.Record.zeroed(in: Swift.Array(chunk)).fetch.all(connection))
             }
+            let risen = Swift.Dictionary(grouping: try Census.Query.Risen(in: repositories).run(connection)) { $0.repository.underlying.lowercased() }
             let exceptions = try Census.Query.Exceptions().run(connection)
             return repositories.map { repository in
                 let key = repository.underlying.lowercased()
@@ -61,7 +62,8 @@
                     lint: lint[key] ?? [],
                     exceptions: exceptions.filter { $0.repository.underlying.lowercased() == key },
                     earlier: earlier[key] ?? [],
-                    zeroed: zeroed.contains(key)
+                    zeroed: zeroed.contains(key),
+                    risen: risen[key] ?? []
                 )
             }
         }

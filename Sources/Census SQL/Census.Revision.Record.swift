@@ -66,6 +66,12 @@
             Self.where { $0.id.in(Census.Run.Member.revisions(in: run)) }.select { $0.repository }
         }
 
+        public static func classes(in run: Census.Run.ID) -> some SQL::SQL.Statement<(String, String?)> {
+            Self.where { $0.id.in(Census.Run.Member.revisions(in: run)) }
+                .group { $0.repository.lower() }
+                .select { ($0.repository.lower(), $0.class.max()) }
+        }
+
         public static var orphans: some SQL::SQL.Statement<Int> {
             Self.where { revision in
                 let held: some SQL::SQL.Query.Expression<Bool> = Census.Run.Member.where { $0.revision.eq(revision.id) }.exists()

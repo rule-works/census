@@ -4,23 +4,25 @@ import JSON_Tagged
 public import Tagged
 
 extension Census.Worklist {
-    @Coded
+    @Coded(nulls: .omitted)
     public struct Item: Hashable, Sendable {
         public let source: Source
         public let package: Census.Package.ID
         public let detail: String
+        public let verdict: Census.Verdict?
 
-        public init(source: Source, package: Census.Package.ID, detail: String) {
+        public init(source: Source, package: Census.Package.ID, detail: String, verdict: Census.Verdict? = nil) {
             self.source = source
             self.package = package
             self.detail = detail
+            self.verdict = verdict
         }
     }
 }
 
 extension Census.Worklist.Item {
     public init(_ finding: Census.Finding) {
-        self.init(source: .rule(finding.rule), package: finding.package, detail: finding.detail)
+        self.init(source: .rule(finding.rule), package: finding.package, detail: finding.detail, verdict: finding.verdict)
     }
 
     public init(_ found: Census.Signal.Found) {

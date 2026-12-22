@@ -21,7 +21,9 @@
                 instructions: """
                     census holds facts about a fleet of Swift packages and asks the fleet rules of them. \
                     census_worklist is what there is to do, package by package, and for one repository also its latest \
-                    checks and lint counts; census_findings what each rule finds; census_runs the runs stored. Every \
+                    checks and lint counts, the height of each of its packages, and how many findings of general body, unlinked \
+                    parts and body copy it had in the last runs; a finding shows the verdict stated on it, and one an \
+                    exception with an open issue holds stands apart under exceptions; census_findings what each rule finds; census_runs the runs stored. Every \
                     answer of these is the latest run unless a run number is given. Every answer of a reading tool also says how \
                     old it is, in a second text block and, where the answer is an object, as its member as-of: the run \
                     it comes from with its time, and, for one repository, the commit and time of its interface, its \
@@ -54,7 +56,7 @@
                     local, global storage, the clock, randomness, the environment, files, the network, other \
                     processes), and for one repository each function where such a dependency comes in, with its lines. \
                     census_ready says whether each repository is ready for its tag at the head the \
-                    census read last, and names what is missing: lint findings, red once the repository was at zero, a check that does not pass, validate not green; it lists the \
+                    census read last, and names what is missing: lint findings, red once the repository was at zero, a check that does not pass, validate not green, and each finding of unlinked parts or body copy that has no verdict in a repository that rule once found at zero; it lists the \
                     repository's exceptions with their issues. A check passes when it is green, empty or offplatform, \
                     or excepted while an exception whose issue is open excepts it; an excepted check with no such \
                     exception is missing as an exception without an open issue. census_results is every result kept \
@@ -347,21 +349,41 @@
                             "report",
                             .object([
                                 ("type", "string"), ("enum", .array(Census.Verdict.Report.allCases.map { .string($0.description) })),
-                                ("description", "namesake: one type of census_namesakes; shape: one group of census_shapes."),
+                                (
+                                    "description",
+                                    "namesake: one type of census_namesakes; shape: one group of census_shapes; general body, unlinked parts and body copy: one finding of census_findings; thinning: one repository of census_thinning."
+                                ),
                             ])
                         ),
-                        ("repository", .object([("type", "string"), ("description", "For a namesake: owner/name of the repository that declares the type.")])),
+                        (
+                            "repository",
+                            .object([("type", "string"), ("description", "For a namesake: owner/name of the repository that declares the type. For thinning: owner/name of the repository.")])
+                        ),
                         ("path", .object([("type", "string"), ("description", "For a namesake: the type's path, such as Eigen.Pair.")])),
                         ("kind", .object([("type", "string"), ("description", "For a shape: its kind, struct or enum.")])),
                         ("shape", .object([("type", "string"), ("description", "For a shape: its text, as census_shapes gives it.")])),
+                        ("package", .object([("type", "string"), ("description", "For a finding: its package, as census_findings gives it.")])),
+                        ("detail", .object([("type", "string"), ("description", "For a finding: its detail, as census_findings gives it.")])),
+                        ("destination", .object([("type", "string"), ("description", "For moves: the package the code moves to, as owner/name.")])),
+                        (
+                            "issue",
+                            .object([
+                                ("type", "string"),
+                                ("description", "For an exception: the open issue that ends it, as owner/name#number. For rule: the issue that improves the rule."),
+                            ])
+                        ),
+                        ("who", .object([("type", "string"), ("description", "For an exception: who gave it.")])),
                         (
                             "verdict",
                             .object([
                                 ("type", "string"), ("enum", .array(Census.Verdict.Judgement.allCases.map { .string($0.description) })),
-                                ("description", "duplicate: it repeats a type the fleet holds, and a job removes it; different: it differs in meaning and stays."),
+                                (
+                                    "description",
+                                    "For a namesake or a shape, duplicate: it repeats a type the fleet holds, and a job removes it; different: it differs in meaning and stays. For a finding or thinning, moves, splits, connects (the part stays and gets its link to the rest) or removed: what will be done; the finding counts until it is gone. rule: the rule is wrong, and a job or an issue improves it. exception: it is counted apart while its issue is open."
+                                ),
                             ])
                         ),
-                        ("job", .object([("type", "integer"), ("description", "For a duplicate: the number of the job in the coordination that removes it.")])),
+                        ("job", .object([("type", "integer"), ("description", "The number of the job in the coordination that does it; a duplicate needs one.")])),
                         ("reason", .object([("type", "string"), ("description", "Why, in one sentence.")])),
                     ])
                 ),
@@ -369,7 +391,7 @@
             return ModelContextProtocol.Server.Tool(
                 name: "census_verdict",
                 description:
-                    "States the verdict on types that census_namesakes or census_shapes lists, in the place of an earlier verdict on the same type or shape: a duplicate with the job that removes it, or different in meaning with the reason.",
+                    "States the verdict on types that census_namesakes or census_shapes lists, on findings of the rules general body, unlinked parts and body copy, and on repositories census_thinning lists, in the place of an earlier verdict on the same thing: for a type, a duplicate with the job that removes it, or different in meaning; for a finding, the repair, a wrong rule with what improves it, or an exception with the open issue that ends it. Each with its reason.",
                 input: .object([
                     ("type", "object"),
                     ("required", .array(["verdicts"])),
@@ -380,10 +402,15 @@
                     var verdicts: [Census.Verdict] = []
                     for (index, row) in (arguments["verdicts"].array ?? []).enumerated() {
                         guard let judgement = Census.Verdict.Judgement(rawValue: Swift.String(row["verdict"])) else {
-                            return failure("verdict \(index) is neither duplicate nor different")
+                            return failure("verdict \(index) is none of " + Census.Verdict.Judgement.allCases.map(\.rawValue).joined(separator: ", "))
                         }
                         let job = Swift.Int(row["job"])
                         let reason = Swift.String(row["reason"])
+                        let named = text(row["issue"])
+                        let issue = named.flatMap(Census.Exception.Issue.init)
+                        if named != nil, issue == nil { return failure("the issue of verdict \(index) is no owner/name#number") }
+                        let destination = text(row["destination"]).map { Census.Package.ID($0) }
+                        let who = text(row["who"])
                         let verdict: Census.Verdict
                         switch Census.Verdict.Report(rawValue: Swift.String(row["report"])) {
                         case .namesake?:
@@ -397,6 +424,33 @@
                                 return failure("verdict \(index) names no kind and shape")
                             }
                             verdict = .init(shape: kind, text: shape, judgement: judgement, job: job.map { Census.Verdict.Job($0) }, reason: reason)
+
+                        case .thinning?:
+                            guard let repository = text(row["repository"]) else { return failure("verdict \(index) names no repository") }
+                            verdict = .init(
+                                report: .thinning,
+                                key: Census.Verdict.key(thinning: .init(repository)),
+                                judgement: judgement,
+                                job: job.map { Census.Verdict.Job($0) },
+                                destination: destination,
+                                issue: issue,
+                                who: who,
+                                reason: reason
+                            )
+
+                        case let report?:
+                            guard let rule = report.rule, let package = text(row["package"]), let detail = text(row["detail"]) else {
+                                return failure("verdict \(index) names no package and detail")
+                            }
+                            verdict = .init(
+                                finding: .init(rule: rule, package: .init(package), detail: detail),
+                                judgement: judgement,
+                                job: job.map { Census.Verdict.Job($0) },
+                                destination: destination,
+                                issue: issue,
+                                who: who,
+                                reason: reason
+                            )
 
                         case nil:
                             return failure("verdict \(index) names no report")

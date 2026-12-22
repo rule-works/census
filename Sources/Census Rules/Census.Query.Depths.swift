@@ -23,6 +23,7 @@
             for (repository, depth) in rows {
                 depths[Census.Package.ID(repository)] = depth
             }
+            for row in try Census.Height.Record.of(run).fetch.all(connection) { depths[Census.Package.ID(row.package)] = row.height }
             return depths
         }
     }

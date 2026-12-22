@@ -1,0 +1,35 @@
+#if Rules
+    public import Census
+    import Census_SQL
+    public import ISO_9075_Call_Level_Interface
+    public import SQL
+    public import Tagged
+
+    extension Census.Query {
+        public struct Risen: Sendable {
+            public let repositories: [Census.Repository.ID]
+
+            public init(in repositories: [Census.Repository.ID]) {
+                self.repositories = repositories
+            }
+        }
+    }
+
+    extension Census.Query.Risen: SQL::SQL.Transaction {
+        public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> [Census.Finding] {
+            guard let run = try Census.Query.Latest().run(connection) else { return [] }
+            let stored = try Census.Finding.Stored.of(run, rules: Census.Rule.ratchets).fetch.all(connection).compactMap(Census.Finding.init)
+            guard !stored.isEmpty else { return [] }
+            var zeros: Swift.Set<Census.Rule.Zero> = []
+            try SQL::SQL.Batch.forEach(repositories.map { $0.underlying.lowercased() }) { chunk throws(ISO.`9075`.Error) in
+                zeros.formUnion(try Census.Rule.Zero.of(Swift.Array(chunk)).fetch.all(connection))
+            }
+            let judged = try Census.Query.Judged(stored).run(connection)
+            return Census.Rule.ordered(
+                judged.findings.filter { finding in
+                    !finding.isJudged && zeros.contains(.init(repository: finding.repository.underlying.lowercased(), rule: finding.rule))
+                }
+            )
+        }
+    }
+#endif

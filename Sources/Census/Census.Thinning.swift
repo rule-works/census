@@ -5,12 +5,14 @@ import JSON_Tagged
 public import Tagged
 
 extension Census {
-    @Coded
+    @Coded(nulls: .omitted)
     public struct Thinning: Hashable, Sendable {
-        public let repositories: [Repository]
+        public var repositories: [Repository]
         public let imports: [Import.Repeated]
+        public var exceptions: [Repository]?
 
-        public init(repositories: [Repository], imports: [Import.Repeated]) {
+        public init(repositories: [Repository], imports: [Import.Repeated], exceptions: [Repository]? = nil) {
+            self.exceptions = exceptions
             self.repositories = repositories
             self.imports = imports
         }
@@ -179,6 +181,19 @@ extension Census.Thinning {
             )
         }
         return Self(repositories: keptRepos, imports: keptImports)
+    }
+
+    public func judged(by verdicts: [Census.Verdict], open: Set<String>, showing: (Census.Verdict) -> Census.Verdict = { $0 }) -> Self {
+        var held: [String: Census.Verdict] = [:]
+        for verdict in verdicts where verdict.report == .thinning { held[verdict.key] = verdict }
+        var kept: [Repository] = []
+        var excepted: [Repository] = []
+        for var entry in repositories {
+            let verdict = held[Census.Verdict.key(thinning: entry.repository)]
+            entry.verdict = verdict.map(showing)
+            if verdict?.isExcepting(open) ?? false { excepted.append(entry) } else { kept.append(entry) }
+        }
+        return Self(repositories: kept, imports: imports, exceptions: excepted.isEmpty ? nil : excepted)
     }
 }
 

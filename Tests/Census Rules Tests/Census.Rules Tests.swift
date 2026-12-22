@@ -55,8 +55,8 @@
             let liveCatalogue = try await rules.catalogue(in: ingestion.run)
             let liveWork = try await rules.work(in: ingestion.run)
             #expect(derivedCatalogue == liveCatalogue)
-            #expect(derivedWork.findings == liveWork.findings)
-            #expect(derivedWork.depths == liveWork.depths)
+            #expect(derivedWork.judged.findings == liveWork.judged.findings)
+            #expect(derivedWork.heights == liveWork.heights)
         }
 
         @Test func `types of different repositories with one shape are grouped`() async throws {

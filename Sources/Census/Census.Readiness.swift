@@ -34,7 +34,8 @@ extension Census.Readiness {
         lint: [Census.Lint],
         exceptions: [Census.Exception.Held] = [],
         earlier: [Census.Check] = [],
-        zeroed: Bool = false
+        zeroed: Bool = false,
+        risen: [Census.Finding] = []
     ) {
         let key = repository.underlying.lowercased()
         let exceptions = exceptions.filter { $0.repository.underlying.lowercased() == key }
@@ -67,6 +68,7 @@ extension Census.Readiness {
                 missing.append("\(kind): \(reason)")
             }
         }
+        missing += risen.map { "\($0.rule): red, \($0.detail)" }
         self.init(repository: repository, head: head, missing: missing, exceptions: exceptions)
     }
 }
