@@ -53,7 +53,7 @@
             var gamma = Census.Laws.library(
                 .composition,
                 "gamma",
-                dependencies: [Census.Laws.slug("alpha"), Census.Laws.slug("alpha-beta")],
+                dependencies: [Census.Laws.slug("alpha"), Census.Laws.slug("alpha-beta"), Census.Laws.slug("omicron")],
                 products: ["Gamma", "Gamma Words"],
                 targets: ["Gamma", "Gamma Words"],
                 types: ["Gamma"]
@@ -94,7 +94,7 @@
             let mu = Census.Laws.library(
                 .composition,
                 "mu",
-                dependencies: [.init(owner: "invented", name: "outside")],
+                dependencies: [.init(owner: "invented", name: "outside"), Census.Laws.slug("omicron")],
                 products: ["Mu"],
                 targets: ["Mu"],
                 types: ["Mu"]
@@ -107,10 +107,17 @@
                 targets: ["Eta Theta"],
                 types: ["Eta.Theta"]
             )
+            let omicron = Census.Laws.library(
+                .standard,
+                "omicron",
+                products: ["Omicron"],
+                targets: ["Omicron"],
+                types: ["Omicron"]
+            )
             return .init(
                 name: "sound",
                 at: .init(secondsSinceUnixEpoch: 1_795_000_000),
-                revisions: [alpha, beta, gamma, delta, eta, mu, theta]
+                revisions: [alpha, beta, gamma, delta, eta, mu, theta, omicron]
             )
         }
 

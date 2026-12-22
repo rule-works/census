@@ -267,6 +267,7 @@
                     return Census.Catalogue.Entry(
                         repository: entry.repository,
                         class: entry.class,
+                        computed: entry.computed,
                         depth: entry.depth,
                         description: entry.description,
                         platforms: entry.platforms,

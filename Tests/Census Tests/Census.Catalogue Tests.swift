@@ -66,6 +66,14 @@ import Time
         #expect(Self.catalogue.entries(of: .composition, orderedBy: .products).map(\.name) == ["server", "glue"])
     }
 
+    @Test func `an entry gives the class computed from what it takes, and none for a standard`() {
+        #expect(Self.catalogue.entry(of: "invented/buffer")?.computed == .atom)
+        #expect(Self.catalogue.entry(of: "invented/server")?.computed == .composition)
+        #expect(Self.catalogue.entry(of: "invented/glue")?.computed == .composition)
+        #expect(Self.catalogue.entry(of: "invented/rfc-1")?.computed == nil)
+        #expect(Self.catalogue.without { $0 == "invented/buffer" }.entry(of: "invented/server")?.computed == .composition)
+    }
+
     @Test func `a hidden repository is no entry and in no entry's lists`() {
         let shown = Self.catalogue.without { $0 == "invented/buffer" }
         #expect(shown.entries.map(\.name) == ["array", "rfc-1", "glue", "server"])

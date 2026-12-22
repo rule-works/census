@@ -11,11 +11,15 @@
             in run: Census.Run.ID
         ) -> Census.Finding.Statement? {
             switch rule {
-            case .packageCycle, .kindPackage, .lowerNamespace, .bodyCopy, .unnamedTrait, .unneededTrait, .untraitedPartialDependency, .unconditionedTraitDependency, .peerGlue: nil
+            case .packageCycle, .kindPackage, .lowerNamespace, .bodyCopy, .unnamedTrait, .unneededTrait, .untraitedPartialDependency, .unconditionedTraitDependency, .peerGlue, .classDifference,
+                .standardDependency:
+                nil
+
             case .duplicatePath: duplicatePath(in: run)
             case .gluePackage: gluePackage(in: run)
             case .unreadManifest: unreadManifest(in: run)
             case .classPlacement: classPlacement(in: run)
+            case .extensionsDependency: extensionsDependency(in: run)
             case .privateDependency: privateDependency(in: run)
             case .upstreamFork: upstreamFork(in: run)
             case .productBoundary: productBoundary(in: run)
@@ -276,6 +280,28 @@
                     rows
                 }
             )
+        }
+
+        static func extensionsDependency(in run: Census.Run.ID) -> Census.Finding.Statement {
+            let rule = Census.Rule.extensionsDependency.rawValue
+            let name = "/standard-library-extensions"
+            let members = Census.Dependency.Record
+                .join(Census.Run.Member.all) { d, m in m.revision.eq(d.revision) && m.run.eq(run.underlying) }
+            let revised = members.join(Census.Revision.Record.all) { d, _, r in r.id.eq(d.revision) }
+            let named = revised.where { _, _, r in
+                let lowered: some SQL::SQL.Query.Expression<Swift.String> = r.repository.lower()
+                return lowered.hasSuffix(name)
+            }
+            let packaged = named.join(Census.Package.Record.all) { d, _, _, o in
+                let same: some SQL::SQL.Query.Expression<Bool> = o.revision.eq(d.revision) && o.package.eq(d.package)
+                return same && !o.isFixture && !o.isNested
+            }
+            let rows = packaged.distinct().select { d, _, _, _ in
+                let named: SQL::SQL.Query.Coalesce<Swift.String> = d.repository ?? d.location
+                let detail: some SQL::SQL.Query.Expression<Swift.String> = "takes " + named
+                return Census.Finding.Record.Columns(rule: rule, package: d.package, detail: detail)
+            }
+            return SQL.Expression(rows)
         }
 
         static func privateDependency(in run: Census.Run.ID) -> Census.Finding.Statement {

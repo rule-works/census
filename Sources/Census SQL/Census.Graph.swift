@@ -32,6 +32,23 @@
             )
         }
 
+        public static func executions(of run: Census.Run.ID) -> Census.Edge.Statement {
+            let edges = Census.Rule.Takes
+                .where { e in !e.nested }
+                .group { e in (e.source, e.target) }
+                .select { e in
+                    let ungated: some SQL::SQL.Query.Expression<Int> = e.ungated.max() ?? 0
+                    return Census.Edge.Record.Columns(source: e.source, target: e.target, ungated: ungated)
+                }
+            return SQL.Expression(
+                SQL::SQL.With {
+                    Census.Rule.Takes.statement(in: run, through: .executed)
+                } query: {
+                    edges
+                }
+            )
+        }
+
         public static func uses(of run: Census.Run.ID) -> Census.Use.Statement {
             let libraries = Census.Repository.Class.libraries.map { Swift.String?.some($0.description) }
             let product = Census.Requirement.Kind.product.rawValue
