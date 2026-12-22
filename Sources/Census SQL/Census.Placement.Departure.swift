@@ -15,6 +15,8 @@
             public let `class`: String?
             public let governs: Bool?
             public let readme: String?
+            public let vendor: String?
+            public let clash: String?
             public let platforms: String?
             public let embeddedTarget: String?
             public let upstream: String?
@@ -44,6 +46,8 @@
                 `class` = row.class
                 governs = row.governs
                 readme = row.readme
+                vendor = row.vendor
+                clash = row.clash
                 platforms = row.platforms
                 embeddedTarget = row.embeddedTarget
                 upstream = row.upstream
@@ -77,6 +81,8 @@
             `class` = departure.class
             governs = departure.governs
             readme = departure.readme
+            vendor = departure.vendor
+            clash = departure.clash
             platforms = departure.platforms
             embeddedTarget = departure.embeddedTarget
             upstream = departure.upstream

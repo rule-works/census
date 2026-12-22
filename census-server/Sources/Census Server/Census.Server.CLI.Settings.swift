@@ -86,7 +86,7 @@ extension Census.Server.CLI.Settings {
                 \.only,
                 name: .long(.literal("only")),
                 placeholder: "repository",
-                help: .init(abstract: "Read this repository only, and others named so; repeatable.")
+                help: .init(abstract: "Read these repositories only, separated by spaces; repeatable. Empty names none.")
             )
             Command::Command.Option.Many(
                 \.also,
@@ -180,6 +180,7 @@ extension Census.Server.CLI.Settings {
     /// The repositories a run reads, sorted: those `only` names, as `name` or `owner/name`, or else one slice of all.
     static func chosen(_ heads: [Head], only: [Swift.String], slice: Swift.Int, of slices: Swift.Int) -> [Head] {
         let held = Swift.Dictionary(heads.map { ($0.repository, $0) }, uniquingKeysWith: { first, _ in first })
+        let only = only.flatMap { $0.split(separator: " ").map(Swift.String.init) }
         let names =
             only.isEmpty
             ? Census.Server.Settings.slice(Swift.Array(held.keys), number: slice, of: slices)

@@ -167,6 +167,23 @@
                             ])
                         ),
                         ("readme", .object([("type", "string"), ("description", "The README's family, a letter such as E.")])),
+                        (
+                            "vendor",
+                            .object([
+                                ("type", "string"),
+                                ("description", "The vendor whose API it is an unofficial interface for, such as Stripe; its README then says that it is unofficial and not affiliated."),
+                            ])
+                        ),
+                        (
+                            "clash",
+                            .object([
+                                ("type", "string"),
+                                (
+                                    "description",
+                                    "Other software that declares the module of its first library product, such as Stripe's own iOS SDK; its README then says that the two cannot be linked into one app."
+                                ),
+                            ])
+                        ),
                         ("platforms", .object([("type", "array"), ("items", word), ("description", "Such as apple, linux, windows, embedded; none is every platform.")])),
                         ("embedded-target", .object([("type", "string"), ("description", "The target the Embedded sweep builds.")])),
                         ("upstream", .object([("type", "string"), ("description", "A fork's upstream, as its URL.")])),

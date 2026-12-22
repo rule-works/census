@@ -52,6 +52,9 @@ census does not hold (what it answers: `{"reader": 3, "owners": […], "heads": 
 `--documents` repositories each (10), for that census to store. Each document names its reading (`"reading"`), so
 the census stores the documents of one reading as one run.
 
+`census moved --heads heads.json --held held.json` names the repositories `census read` would read, and reads none.
+With `--output <file>` it adds `count=` and `names=` to that file, as GitHub's step outputs take them.
+
 With `--at <owner>/<name>@<commit>` in place of `--heads`, it reads that one repository at that whole commit id: a thin
 fork's baseline. Its document says it is apart (`"apart": true`), so the census keeps it beside the head's record and
 never takes it for the head. The census refuses it unless the commit is the baseline stated of the repository, so state
@@ -152,6 +155,10 @@ class, the organization it belongs in (`organization`: rule-codes, rule-forks, r
 owner is where it is held now), the family of its README, the platforms it builds for, its Embedded target, a fork's
 upstream and the version it matches, how its CI runs, and whether it governs how the fleet works (`governs`), which its
 class cannot say: lint is an atom and census a product, and both do. No repository holds a file that states these.
+
+Of an interface to a vendor's API it holds the vendor (`vendor`, such as Stripe), and of a package whose module other
+software also declares, that software (`clash`, such as Stripe's own iOS SDK). `rule codes readme` writes a sentence for
+each that is stated.
 
 Of a fork it also holds what its latest test run and its README say: how many tests of its upstream ran and how many
 passed (`upstream-tests`, `upstream-passing`, `Census.Repository.Statement.Proof`), and the accepted differences
@@ -420,6 +427,7 @@ database the caller opened.
 
 ## What is stored
 
+Schema version 46 adds `vendor` and `clash` to `placements` and `placementDepartures`, null where they are not stated.
 Schema version 45 adds `governs` to `placements` and `placementDepartures`, null where it is not stated.
 Schema version 27 adds `organization`, `tests`, `passing` and `differences` (the text of a JSON array)
 to `placements`.

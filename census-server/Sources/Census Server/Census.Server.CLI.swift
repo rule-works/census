@@ -6,6 +6,7 @@ extension Census.Server {
         case fetch(Fetch)
         case ingest(Ingest)
         case read(Read)
+        case moved(Moved)
         case findings(Findings)
         case worklist(Worklist)
         case kinds(Kinds)
@@ -52,6 +53,12 @@ extension Census.Server {
                         help: .init(abstract: "Read the repositories a census does not hold at their pushed heads, and write them as documents."),
                         initial: { .init() },
                         map: Self.read
+                    )
+                    Command::Command.Subcommand.Case(
+                        "moved",
+                        help: .init(abstract: "Name the repositories whose pushed head a census does not hold."),
+                        initial: { .init() },
+                        map: Self.moved
                     )
                     Command::Command.Subcommand.Case(
                         "findings",
@@ -178,6 +185,10 @@ extension Census.Server {
             case .read(var command):
                 try await command.run()
                 self = .read(command)
+
+            case .moved(var command):
+                try await command.run()
+                self = .moved(command)
 
             case .findings(var command):
                 try await command.run()

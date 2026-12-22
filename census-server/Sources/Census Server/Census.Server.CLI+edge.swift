@@ -43,13 +43,16 @@ extension Census.Server.CLI {
         return statements
     }
 
-    static func directory(_ text: Swift.String, option: Swift.String, creating: Swift.Bool = false) throws(Census.Server.Error) -> File.Path {
-        let path: File.Path
+    static func path(_ text: Swift.String, option: Swift.String) throws(Census.Server.Error) -> File.Path {
         do throws(File.Path.Error) {
-            path = try File.Path(text)
+            return try File.Path(text)
         } catch {
             throw .configuration("\(option) \(text) is not a path: \(error)")
         }
+    }
+
+    static func directory(_ text: Swift.String, option: Swift.String, creating: Swift.Bool = false) throws(Census.Server.Error) -> File.Path {
+        let path = try path(text, option: option)
         if creating {
             do throws(File.System.Create.Directory.Error) {
                 try File.Directory(path).create.recursive()

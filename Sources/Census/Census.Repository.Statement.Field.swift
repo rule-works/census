@@ -3,6 +3,8 @@ extension Census.Repository.Statement {
         case `class`
         case governs
         case readme
+        case vendor
+        case clash
         case platforms
         case embeddedTarget = "embedded-target"
         case upstream

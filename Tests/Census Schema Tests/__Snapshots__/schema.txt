@@ -308,6 +308,8 @@ TABLE "placementDepartures"
   "id" INT
   "baseline" TEXT
   "governs" BOOL
+  "vendor" TEXT
+  "clash" TEXT
 TABLE "placements"
   "owner" TEXT NOT NULL
   "name" TEXT NOT NULL
@@ -335,6 +337,8 @@ TABLE "placements"
   "id" INT
   "baseline" TEXT
   "governs" BOOL
+  "vendor" TEXT
+  "clash" TEXT
 TABLE "products"
   "revision" INT NOT NULL
   "package" TEXT NOT NULL

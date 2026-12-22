@@ -10,6 +10,8 @@ extension Census.Repository {
         public var `class`: Census.Repository.Class?
         public var governs: Bool?
         public var readme: String?
+        public var vendor: String?
+        public var clash: String?
         public var platforms: [String]
         public var embeddedTarget: String?
         public var upstream: String?
@@ -30,6 +32,8 @@ extension Census.Repository {
             class: Census.Repository.Class? = nil,
             governs: Bool? = nil,
             readme: String? = nil,
+            vendor: String? = nil,
+            clash: String? = nil,
             platforms: [String] = [],
             embeddedTarget: String? = nil,
             upstream: String? = nil,
@@ -49,6 +53,8 @@ extension Census.Repository {
             self.class = `class`
             self.governs = governs
             self.readme = readme
+            self.vendor = vendor
+            self.clash = clash
             self.platforms = platforms
             self.embeddedTarget = embeddedTarget
             self.upstream = upstream
