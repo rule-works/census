@@ -31,6 +31,19 @@ extension Census.Declaration.Path {
     }
 }
 
+extension Census.Declaration.Path {
+    public init(aliased type: some StringProtocol) {
+        var depth = 0
+        var bare = ""
+        for character in type {
+            if character == "<" { depth += 1 }
+            if depth == 0, character != "`" { bare.append(character) }
+            if character == ">" { depth -= 1 }
+        }
+        self.init(dotted: bare)
+    }
+}
+
 extension Census.Declaration.Path: ExpressibleByArrayLiteral {
     public init(arrayLiteral elements: String...) {
         self.init(elements)

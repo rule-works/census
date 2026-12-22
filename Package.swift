@@ -159,7 +159,6 @@ let package = Package(
                 .product(name: "Cardinal", package: "cardinal"),
                 .target(name: "Census SQL"),
                 .product(name: "SQL", package: "sql"),
-                .product(name: "SQL Macros", package: "sql"),
                 .product(name: "ISO 9075 Call-Level Interface", package: "iso-9075"),
                 .product(name: "Tagged", package: "tagged"),
             ]
@@ -194,7 +193,6 @@ let package = Package(
                 .product(name: "Package", package: "package", condition: .when(traits: ["Reader"])),
                 .product(name: "Package Manager Model", package: "package-manager", condition: .when(traits: ["Reader"])),
                 .product(name: "Text", package: "text", condition: .when(traits: ["Reader"])),
-                .product(name: "Version", package: "version", condition: .when(traits: ["Reader"])),
                 .product(name: "Path", package: "path", condition: .when(traits: ["Reader"])),
                 .product(name: "Tagged", package: "tagged", condition: .when(traits: ["Reader"])),
                 .product(name: "Git", package: "git", condition: .when(traits: ["Reader"])),
@@ -248,7 +246,6 @@ let package = Package(
                 .target(name: "Census"),
                 .target(name: "Census Routing"),
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
-                .product(name: "Operation", package: "operation"),
                 .product(name: "HTTP", package: "http"),
                 .product(name: "Dependency", package: "dependency"),
                 .product(name: "HTTP Router Dependency", package: "http-router"),
@@ -256,7 +253,6 @@ let package = Package(
                 .product(name: "HTTP Router Interface", package: "http-router"),
                 .product(name: "Coder", package: "coder"),
                 .product(name: "Optic", package: "optic"),
-                .product(name: "Tagged", package: "tagged"),
             ]
         ),
         .target(
@@ -288,7 +284,6 @@ let package = Package(
             name: "Census Site",
             dependencies: [
                 .target(name: "Census Words"),
-                .product(name: "GitHub", package: "github", condition: .when(traits: ["Site"])),
                 .product(name: "Operation", package: "operation", condition: .when(traits: ["Site"])),
                 .target(name: "Census"),
                 .target(name: "Census API"),
@@ -357,7 +352,6 @@ let package = Package(
                 .target(name: "Census Store"),
                 .target(name: "Census Rules"),
                 .product(name: "SQL", package: "sql"),
-                .product(name: "Tagged Test Support", package: "tagged"),
             ]
         ),
         .testTarget(
@@ -427,12 +421,9 @@ let package = Package(
                 .product(name: "SQLite", package: "sqlite"),
                 .product(name: "SQLite SQL", package: "sqlite"),
                 .product(name: "Cardinal", package: "cardinal"),
-                .product(name: "Git", package: "git"),
                 .product(name: "GitHub", package: "github"),
                 .product(name: "Tagged", package: "tagged"),
                 .product(name: "Package", package: "package"),
-                .product(name: "Package Manager Model", package: "package-manager"),
-                .product(name: "Text", package: "text"),
                 .product(name: "Version", package: "version"),
                 .product(name: "Path", package: "path"),
                 .product(name: "Time", package: "time"),
