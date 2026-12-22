@@ -54,6 +54,7 @@
                 ("class", statement.class.map { .init(word: $0) } ?? .absent),
             ]
             if let description = placement.description { fields.append(("description", .text(description))) }
+            if let governs = statement.governs { fields.append(("governs", .flag(governs))) }
             if let readme = statement.readme { fields.append(("readme", .text(readme))) }
             if !statement.platforms.isEmpty { fields.append(("platforms", .list(statement.platforms))) }
             if let target = statement.embeddedTarget { fields.append(("embedded-target", .text(target))) }

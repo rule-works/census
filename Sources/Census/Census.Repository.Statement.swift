@@ -8,6 +8,7 @@ extension Census.Repository {
     @Coded
     public struct Statement: Hashable, Sendable {
         public var `class`: Census.Repository.Class?
+        public var governs: Bool?
         public var readme: String?
         public var platforms: [String]
         public var embeddedTarget: String?
@@ -27,6 +28,7 @@ extension Census.Repository {
 
         public init(
             class: Census.Repository.Class? = nil,
+            governs: Bool? = nil,
             readme: String? = nil,
             platforms: [String] = [],
             embeddedTarget: String? = nil,
@@ -45,6 +47,7 @@ extension Census.Repository {
             former: [String] = []
         ) {
             self.class = `class`
+            self.governs = governs
             self.readme = readme
             self.platforms = platforms
             self.embeddedTarget = embeddedTarget

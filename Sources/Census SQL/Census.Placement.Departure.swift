@@ -13,6 +13,7 @@
             public let archived: Bool
             public let description: String?
             public let `class`: String?
+            public let governs: Bool?
             public let readme: String?
             public let platforms: String?
             public let embeddedTarget: String?
@@ -41,6 +42,7 @@
                 archived = row.archived
                 description = row.description
                 `class` = row.class
+                governs = row.governs
                 readme = row.readme
                 platforms = row.platforms
                 embeddedTarget = row.embeddedTarget
@@ -73,6 +75,7 @@
             archived = departure.archived
             description = departure.description
             `class` = departure.class
+            governs = departure.governs
             readme = departure.readme
             platforms = departure.platforms
             embeddedTarget = departure.embeddedTarget

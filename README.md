@@ -150,7 +150,8 @@ census's inventory, the table `placements`, is the one place a repository's data
 account holds it, whether it is public or archived, and what is stated of it (`Census.Repository.Statement`): its
 class, the organization it belongs in (`organization`: rule-codes, rule-forks, rule-interfaces or rule-products; its
 owner is where it is held now), the family of its README, the platforms it builds for, its Embedded target, a fork's
-upstream and the version it matches, and how its CI runs. No repository holds a file that states these.
+upstream and the version it matches, how its CI runs, and whether it governs how the fleet works (`governs`), which its
+class cannot say: lint is an atom and census a product, and both do. No repository holds a file that states these.
 
 Of a fork it also holds what its latest test run and its README say: how many tests of its upstream ran and how many
 passed (`upstream-tests`, `upstream-passing`, `Census.Repository.Statement.Proof`), and the accepted differences
@@ -417,6 +418,7 @@ database the caller opened.
 
 ## What is stored
 
+Schema version 45 adds `governs` to `placements` and `placementDepartures`, null where it is not stated.
 Schema version 27 adds `organization`, `tests`, `passing` and `differences` (the text of a JSON array)
 to `placements`.
 Schema version 23 adds `isFrozen`, `staysUnfrozen` and `layout` to `declarations`, and the table `layouts`: one row

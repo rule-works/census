@@ -274,6 +274,7 @@ column placementDepartures 023 at timestamp with time zone NOT NULL
 column placementDepartures 024 gone timestamp with time zone NOT NULL
 column placementDepartures 025 id integer
 column placementDepartures 026 baseline text
+column placementDepartures 027 governs boolean
 column placements 001 owner text NOT NULL
 column placements 002 name text NOT NULL
 column placements 003 visibility text NOT NULL
@@ -299,6 +300,7 @@ column placements 024 layer text
 column placements 025 former text
 column placements 026 id integer
 column placements 027 baseline text
+column placements 028 governs boolean
 column products 001 revision integer NOT NULL
 column products 002 package text NOT NULL
 column products 003 name text NOT NULL
