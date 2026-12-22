@@ -353,6 +353,7 @@ answered
       "proof": null,
       "differences": null,
       "tagged": null,
+      "names": [],
       "exceptions": [],
       "former": [
         "stack/duo"
@@ -950,6 +951,7 @@ answered
       "proof": null,
       "differences": null,
       "tagged": null,
+      "names": [],
       "exceptions": [
         {
           "kind": "windows",
@@ -1301,6 +1303,7 @@ answered
       "proof": null,
       "differences": null,
       "tagged": null,
+      "names": [],
       "exceptions": [],
       "former": []
     },

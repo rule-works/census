@@ -25,6 +25,7 @@ answered
       "proof": null,
       "differences": null,
       "tagged": null,
+      "names": [],
       "exceptions": [],
       "former": []
     },
@@ -55,6 +56,7 @@ answered
       "proof": null,
       "differences": null,
       "tagged": null,
+      "names": [],
       "exceptions": [],
       "former": []
     },
@@ -88,6 +90,7 @@ answered
       "proof": null,
       "differences": null,
       "tagged": null,
+      "names": [],
       "exceptions": [
         {
           "kind": "windows",
@@ -128,6 +131,7 @@ answered
       "proof": null,
       "differences": null,
       "tagged": null,
+      "names": [],
       "exceptions": [],
       "former": []
     },
@@ -158,6 +162,7 @@ answered
       "proof": null,
       "differences": null,
       "tagged": null,
+      "names": [],
       "exceptions": [],
       "former": []
     },
@@ -188,6 +193,7 @@ answered
       "proof": null,
       "differences": null,
       "tagged": null,
+      "names": [],
       "exceptions": [],
       "former": []
     },
@@ -225,6 +231,7 @@ answered
       "tagged": [
         "1.4.2 0000000000000000000000000000000000000001"
       ],
+      "names": [],
       "exceptions": [],
       "former": []
     },
@@ -259,6 +266,7 @@ answered
       "proof": null,
       "differences": null,
       "tagged": null,
+      "names": [],
       "exceptions": [],
       "former": [
         "stack/duo"
@@ -309,6 +317,7 @@ answered
       "proof": null,
       "differences": null,
       "tagged": null,
+      "names": [],
       "exceptions": [
         {
           "kind": "windows",
@@ -349,6 +358,7 @@ answered
       "proof": null,
       "differences": null,
       "tagged": null,
+      "names": [],
       "exceptions": [],
       "former": []
     },
@@ -379,6 +389,7 @@ answered
       "proof": null,
       "differences": null,
       "tagged": null,
+      "names": [],
       "exceptions": [],
       "former": []
     },
@@ -409,6 +420,7 @@ answered
       "proof": null,
       "differences": null,
       "tagged": null,
+      "names": [],
       "exceptions": [],
       "former": []
     },
@@ -446,6 +458,7 @@ answered
       "tagged": [
         "1.4.2 0000000000000000000000000000000000000001"
       ],
+      "names": [],
       "exceptions": [],
       "former": []
     },
@@ -480,6 +493,7 @@ answered
       "proof": null,
       "differences": null,
       "tagged": null,
+      "names": [],
       "exceptions": [],
       "former": [
         "stack/duo"
@@ -531,6 +545,7 @@ answered
       "proof": null,
       "differences": null,
       "tagged": null,
+      "names": [],
       "exceptions": [],
       "former": [
         "stack/duo"
@@ -711,6 +726,7 @@ answered
       "proof": null,
       "differences": null,
       "tagged": null,
+      "names": [],
       "exceptions": [],
       "former": [
         "stack/duo"
