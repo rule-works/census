@@ -60,9 +60,9 @@
             .requirements: #"[{"package":"invented/swift-alpha","target":"Alpha","kind":"product","name":"Alpha Beta","dependency_package":"swift-alpha-beta","platforms":"","traits":""}]"#,
             .imports: #"[{"package":"invented/swift-alpha","target":"Alpha","module":"Alpha_Beta","access":"public","exported":false,"attributes":"","condition":"","files":1}]"#,
             .extensions:
-                #"[{"package":"invented/swift-alpha","target":"Alpha","extended":"Alpha","module_selector":"","conformances":"Sendable","where_clause":"","public_members":1,"nested_types":0,"condition":"","file":"Sources/Alpha/Alpha.swift","line":9}]"#,
+                #"[{"package":"invented/swift-alpha","target":"Alpha","extended":"Alpha","module_selector":"","conformances":"Sendable","where_clause":"","public_members":1,"nested_types":0,"condition":"","file":"Sources/Alpha/Alpha.swift","line":9,"last_line":9}]"#,
             .members:
-                #"[{"package":"invented/swift-alpha","target":"Alpha","owner":"Alpha","in_extension":true,"kind":"func","name":"beta(_:)","access":"public","static":true,"mutating":false,"async":false,"throws":"Error","generic_parameters":"","parameters":1,"parameter_types":"Int","parameter_names":"count","parameter_defaults":"1","result":"Alpha","stored":false,"logic":false,"digest":"","condition":"","file":"Sources/Alpha/Alpha.swift","line":10}]"#,
+                #"[{"package":"invented/swift-alpha","target":"Alpha","owner":"Alpha","in_extension":true,"kind":"func","name":"beta(_:)","access":"public","static":true,"mutating":false,"async":false,"throws":"Error","generic_parameters":"","parameters":1,"parameter_types":"Int","parameter_names":"count","parameter_defaults":"1","result":"Alpha","stored":false,"logic":false,"digest":"","condition":"","file":"Sources/Alpha/Alpha.swift","line":10,"last_line":10}]"#,
             .locks:
                 #"[{"package":"invented/swift-alpha","target":"Alpha Tests","owner":"Alpha.Holder","name":"state","type":"Mutex","reason":"read from a synchronous callback","file":"Tests/Alpha Tests/Holder.swift","line":4}]"#,
             .memberUses: #"[{"package":"invented/swift-alpha","target":"Alpha","name":"beta(_:)","count":2}]"#,
@@ -93,8 +93,8 @@
             .failures: #"[{"package":"invented/swift-alpha/Examples/Broken","reason":"invented"}]"#,
             .types: """
             [
-            {"id":1,"package":"invented/swift-alpha","target":"Alpha","path":"Alpha","name":"Alpha","kind":"enum","access":"public","generic_parameters":"","associated_types":"","cases":2,"stored_properties":0,"inherits":"Sendable","aliased":"","in_extension":false,"frozen":false,"stays_unfrozen":false,"where_clause":"","module_selector":"","condition":"","file":"Sources/Alpha/Alpha.swift","line":3},
-            {"id":2,"package":"invented/swift-alpha-beta","target":"Alpha Beta","path":"Alpha.Beta","name":"Beta","kind":"struct","access":"public","generic_parameters":"","associated_types":"","cases":-1,"stored_properties":1,"inherits":"","aliased":"","in_extension":true,"frozen":true,"stays_unfrozen":false,"where_clause":"Tag: Sendable","module_selector":"","condition":"","file":"Sources/Alpha Beta/Alpha.Beta.swift","line":4}
+            {"id":1,"package":"invented/swift-alpha","target":"Alpha","path":"Alpha","name":"Alpha","kind":"enum","access":"public","generic_parameters":"","associated_types":"","cases":2,"stored_properties":0,"inherits":"Sendable","aliased":"","in_extension":false,"frozen":false,"stays_unfrozen":false,"where_clause":"","module_selector":"","condition":"","file":"Sources/Alpha/Alpha.swift","line":3,"last_line":3},
+            {"id":2,"package":"invented/swift-alpha-beta","target":"Alpha Beta","path":"Alpha.Beta","name":"Beta","kind":"struct","access":"public","generic_parameters":"","associated_types":"","cases":-1,"stored_properties":1,"inherits":"","aliased":"","in_extension":true,"frozen":true,"stays_unfrozen":false,"where_clause":"Tag: Sendable","module_selector":"","condition":"","file":"Sources/Alpha Beta/Alpha.Beta.swift","line":4,"last_line":4}
             ]
             """,
         ]
@@ -213,7 +213,7 @@
         @Test func `a list of types is split outside brackets`() throws {
             var text = Self.text
             text[.members] =
-                #"[{"package":"invented/swift-alpha","target":"Alpha","owner":"Alpha","in_extension":true,"kind":"func","name":"beta(_:_:_:)","access":"public","static":true,"mutating":false,"async":false,"throws":"","generic_parameters":"K,V","parameters":3,"parameter_types":"[K: V], (K, V) -> Result<K, V>, Int","parameter_names":"map,transform,count","parameter_defaults":"[:]\n\n0","result":"","stored":false,"logic":false,"digest":"","condition":"","file":"Sources/Alpha/Alpha.swift","line":10}]"#
+                #"[{"package":"invented/swift-alpha","target":"Alpha","owner":"Alpha","in_extension":true,"kind":"func","name":"beta(_:_:_:)","access":"public","static":true,"mutating":false,"async":false,"throws":"","generic_parameters":"K,V","parameters":3,"parameter_types":"[K: V], (K, V) -> Result<K, V>, Int","parameter_names":"map,transform,count","parameter_defaults":"[:]\n\n0","result":"","stored":false,"logic":false,"digest":"","condition":"","file":"Sources/Alpha/Alpha.swift","line":10,"last_line":10}]"#
             let reading = try Census.Run.Reading(Census.Inventory.Tables(text: text), name: "invented", at: .init(secondsSinceUnixEpoch: 0))
             #expect(reading.revisions[0].members.map(\.parameters) == [["[K: V]", "(K, V) -> Result<K, V>", "Int"]])
             #expect(reading.revisions[0].members.map(\.generics) == [["K", "V"]])
@@ -224,7 +224,7 @@
         @Test func `a member whose types do not count to its parameters is refused`() throws {
             var text = Self.text
             text[.members] =
-                #"[{"package":"invented/swift-alpha","target":"Alpha","owner":"Alpha","in_extension":true,"kind":"func","name":"beta(_:)","access":"public","static":true,"mutating":false,"async":false,"throws":"","generic_parameters":"","parameters":2,"parameter_types":"Int","parameter_names":"count","parameter_defaults":"","result":"","stored":false,"logic":false,"digest":"","condition":"","file":"Sources/Alpha/Alpha.swift","line":10}]"#
+                #"[{"package":"invented/swift-alpha","target":"Alpha","owner":"Alpha","in_extension":true,"kind":"func","name":"beta(_:)","access":"public","static":true,"mutating":false,"async":false,"throws":"","generic_parameters":"","parameters":2,"parameter_types":"Int","parameter_names":"count","parameter_defaults":"","result":"","stored":false,"logic":false,"digest":"","condition":"","file":"Sources/Alpha/Alpha.swift","line":10,"last_line":10}]"#
             #expect(throws: Census.Inventory.Error.column(.members, row: 0, "parameter_types")) {
                 try Census.Run.Reading(Census.Inventory.Tables(text: text), name: "invented", at: .init(secondsSinceUnixEpoch: 0))
             }
@@ -233,7 +233,7 @@
         @Test func `a type's name keeps a dot its path cannot show`() throws {
             var text = Self.text
             text[.types] =
-                #"[{"id":1,"package":"invented/swift-alpha","target":"Alpha","path":"Alpha.Beta.Gamma","name":"Beta.Gamma","kind":"struct","access":"public","generic_parameters":"","associated_types":"","cases":-1,"stored_properties":0,"inherits":"","aliased":"","in_extension":false,"frozen":false,"stays_unfrozen":false,"where_clause":"","module_selector":"","condition":"","file":"Sources/Alpha/Alpha.swift","line":3}]"#
+                #"[{"id":1,"package":"invented/swift-alpha","target":"Alpha","path":"Alpha.Beta.Gamma","name":"Beta.Gamma","kind":"struct","access":"public","generic_parameters":"","associated_types":"","cases":-1,"stored_properties":0,"inherits":"","aliased":"","in_extension":false,"frozen":false,"stays_unfrozen":false,"where_clause":"","module_selector":"","condition":"","file":"Sources/Alpha/Alpha.swift","line":3,"last_line":3}]"#
             let reading = try Census.Run.Reading(Census.Inventory.Tables(text: text), name: "invented", at: .init(secondsSinceUnixEpoch: 0))
             #expect(reading.revisions[0].declarations.map(\.path) == [.init(["Alpha", "Beta.Gamma"])])
         }
@@ -268,7 +268,14 @@
                         traits: 1,
                         requirements: 1,
                         imports: 1,
-                        failures: 1
+                        failures: 1,
+                        written: 2,
+                        members: 1,
+                        extensions: 1,
+                        uses: 1,
+                        calls: 1,
+                        references: 1,
+                        resolved: 1
                     )
             )
             #expect(

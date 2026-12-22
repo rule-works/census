@@ -281,6 +281,7 @@
                     ("condition", .text(type.condition)),
                     ("file", .text(type.file.string)),
                     ("line", .number(Int(clamping: type.line.underlying))),
+                    ("last_line", .number(Int(clamping: type.lastLine.underlying))),
                 ])
             }
             rows[.extensions] = byTarget(revisions.flatMap(\.extensions)) { ($0.package, $0.target) }.map { declared in
@@ -296,6 +297,7 @@
                     ("condition", .text(declared.condition)),
                     ("file", .text(declared.file.string)),
                     ("line", .number(Int(clamping: declared.line.underlying))),
+                    ("last_line", .number(Int(clamping: declared.lastLine.underlying))),
                 ])
             }
             rows[.members] = byFile(revisions.flatMap(\.members)) { ($0.package, $0.target, $0.file) }.map { member in
@@ -323,6 +325,7 @@
                     ("condition", .text(member.condition)),
                     ("file", .text(member.file.string)),
                     ("line", .number(Int(clamping: member.line.underlying))),
+                    ("last_line", .number(Int(clamping: member.lastLine.underlying))),
                 ])
             }
             rows[.locks] = byFile(revisions.flatMap(\.locks)) { ($0.package, $0.target, $0.file) }.map { lock in

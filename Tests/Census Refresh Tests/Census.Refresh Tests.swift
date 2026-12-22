@@ -177,14 +177,22 @@
             #expect(types?.after == 2)
         }
 
+        func listed<Element>(_ elements: [Element]) -> [Swift.String] { elements.map { "\($0)" }.sorted() }
+
         @Test(arguments: Census.Laws.Case.all.filter { $0.rules == [.generalBody] || $0.rules == [.unlinkedParts] })
-        func `what is judged from members and references that are not stored is found in the documents too`(_ law: Census.Laws.Case) async throws {
+        func `the documents give every fact that was read, and what is judged from it is found in them too`(_ law: Census.Laws.Case) async throws {
             var revisions: [Census.Revision.Facts] = []
             for part in Census.Run.Reading.parts(of: law.reading, holding: 1) {
-                #expect(part.resolved.isEmpty)
-                #expect(part.revisions.allSatisfy { $0.references.isEmpty && $0.calls.isEmpty && $0.members.allSatisfy { $0.access == .public } })
                 let document = try Census.Inventory.Document(parsing: Census.Inventory.Document.bytes(of: .init(part)))
-                revisions += try Census.Run.Reading(document.tables, name: part.name, at: part.at).revisions
+                let given = try Census.Run.Reading(document.tables, name: part.name, at: part.at)
+                #expect(listed(given.revisions.flatMap(\.declarations)) == listed(part.revisions.flatMap(\.declarations)))
+                #expect(listed(given.revisions.flatMap(\.members)) == listed(part.revisions.flatMap(\.members)))
+                #expect(listed(given.revisions.flatMap(\.extensions)) == listed(part.revisions.flatMap(\.extensions)))
+                #expect(listed(given.revisions.flatMap(\.uses)) == listed([Census.Member.Use](counted: part.revisions.flatMap(\.uses))))
+                #expect(listed(given.revisions.flatMap(\.calls)) == listed([Census.Member.Call](counted: part.revisions.flatMap(\.calls))))
+                #expect(listed(given.revisions.flatMap(\.references)) == listed([Census.Reference](counted: part.revisions.flatMap(\.references))))
+                #expect(listed(given.resolved) == listed([Census.Reference.Resolved](counted: part.resolved)))
+                revisions += given.revisions
             }
             for index in revisions.indices { revisions[index].class = law.reading.revisions[index].class }
             let received = Census.Laws.Case(
@@ -198,6 +206,15 @@
             let database = try SQLite.Database()
             try await Census.Store(database).install()
             #expect(try await Census.Laws.violations(of: received, on: database) == [])
+        }
+
+        @Test func `a part holds no more facts than it may, unless one repository alone holds more`() {
+            let reading = Census.Run.Reading.sound
+            let one = Census.Run.Reading.parts(of: reading, holding: 100, facts: 1)
+            let all = Census.Run.Reading.parts(of: reading, holding: 100, facts: 1_000_000)
+            #expect(all.count == 1)
+            #expect(one.count > 1)
+            #expect(one.flatMap(\.revisions) == reading.revisions)
         }
 
         @Test func `documents that name no reading are a run each, each carrying the others`() async throws {

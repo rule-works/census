@@ -35,6 +35,10 @@
                 .init(Swift.UInt(node.startLocation(converter: converter).line))
             }
 
+            func lastLine(_ node: some SyntaxProtocol) -> Text.Line.Number {
+                .init(Swift.UInt(node.endLocation(converter: converter, afterTrailingTrivia: false).line))
+            }
+
             override func visit(_ node: StructDeclSyntax) -> SyntaxVisitorContinueKind {
                 declare(
                     node,
@@ -128,7 +132,8 @@
                         module: moduleSelector,
                         condition: Self.condition(Syntax(node)),
                         file: location.file,
-                        line: line(node)
+                        line: line(node),
+                        lastLine: lastLine(node)
                     )
                 )
                 pushGenerics(node.genericParameterClause)
@@ -152,7 +157,8 @@
                             module: moduleSelector,
                             condition: Self.condition(Syntax(node)),
                             file: location.file,
-                            line: line(node)
+                            line: line(node),
+                            lastLine: lastLine(node)
                         )
                     )
                 }
@@ -181,7 +187,8 @@
                         nested: Cardinal(Swift.UInt(members.filter(Self.isTypeDeclaration).count)),
                         condition: Self.condition(Syntax(node)),
                         file: location.file,
-                        line: line(node)
+                        line: line(node),
+                        lastLine: lastLine(node)
                     )
                 )
                 scopes.append(
@@ -203,7 +210,7 @@
 
             override func visit(_ node: FunctionDeclSyntax) -> SyntaxVisitorContinueKind {
                 let signature = Census.Reader.Walker.Signature(node)
-                member(signature, at: node.name, modifiers: node.modifiers)
+                member(signature, at: node.name, in: node, through: node, modifiers: node.modifiers)
                 passages(of: signature, in: node.body?.statements, at: node)
                 pushGenerics(node.genericParameterClause)
                 return .visitChildren
@@ -212,7 +219,7 @@
 
             override func visit(_ node: InitializerDeclSyntax) -> SyntaxVisitorContinueKind {
                 let signature = Census.Reader.Walker.Signature(node)
-                member(signature, at: node.initKeyword, modifiers: node.modifiers)
+                member(signature, at: node.initKeyword, in: node, through: node, modifiers: node.modifiers)
                 passages(of: signature, in: node.body?.statements, at: node)
                 pushGenerics(node.genericParameterClause)
                 return .visitChildren
@@ -221,7 +228,7 @@
 
             override func visit(_ node: SubscriptDeclSyntax) -> SyntaxVisitorContinueKind {
                 let signature = Census.Reader.Walker.Signature(node)
-                member(signature, at: node.subscriptKeyword, modifiers: node.modifiers)
+                member(signature, at: node.subscriptKeyword, in: node, through: node, modifiers: node.modifiers)
                 passages(of: signature, in: Census.Reader.Walker.Logic.getter(node.accessorBlock), at: node)
                 pushGenerics(node.genericParameterClause)
                 return .visitChildren
@@ -231,7 +238,7 @@
             override func visit(_ node: VariableDeclSyntax) -> SyntaxVisitorContinueKind {
                 for binding in node.bindings {
                     let signature = Census.Reader.Walker.Signature(binding, in: node)
-                    member(signature, at: binding, modifiers: node.modifiers)
+                    member(signature, at: binding, in: node, through: binding, modifiers: node.modifiers)
                     passages(of: signature, in: Census.Reader.Walker.Signature.body(binding), at: binding)
                     if signature.stored, !Self.local(Syntax(binding)), let lock = Census.Reader.Walker.Lock(binding, in: node) {
                         facts.locks.append(
@@ -253,7 +260,7 @@
 
             override func visit(_ node: EnumCaseDeclSyntax) -> SyntaxVisitorContinueKind {
                 for element in node.elements {
-                    member(.init(element), at: element, modifiers: node.modifiers)
+                    member(.init(element), at: element, in: node, through: element, modifiers: node.modifiers)
                 }
                 return .visitChildren
             }
@@ -432,7 +439,8 @@
                         module: moduleSelector,
                         condition: Self.condition(Syntax(node)),
                         file: location.file,
-                        line: line(node)
+                        line: line(node),
+                        lastLine: lastLine(node)
                     )
                 )
                 scopes.append(
@@ -450,6 +458,8 @@
             func member(
                 _ signature: Census.Reader.Walker.Signature,
                 at node: some SyntaxProtocol,
+                in declaration: some SyntaxProtocol,
+                through last: some SyntaxProtocol,
                 modifiers: DeclModifierListSyntax
             ) {
                 if Self.local(Syntax(node)) { return }
@@ -482,7 +492,8 @@
                         digest: .init(signature.digest),
                         condition: Self.condition(Syntax(node)),
                         file: location.file,
-                        line: line(node)
+                        line: line(declaration),
+                        lastLine: lastLine(last)
                     )
                 )
             }

@@ -256,7 +256,7 @@ The database copies the carried members and counts what each run holds; only a f
 repositories, public and private, it only starts the reader: a workflow of the organization's `.github` repository. The reader is
 `census read`: it compares the fleet's pushed heads with what the server holds, reads what differs, and writes
 documents (`Census.Inventory.Document`, the JSON tables in one object with the reader's version) of a few
-repositories each. So a missed push, a reader that failed and a server that holds nothing yet are mended by the next
+repositories each, fewer where their sources hold many facts, so that each is stored in time. So a missed push, a reader that failed and a server that holds nothing yet are mended by the next
 start, and once every document is stored nothing differs. A document of another reader's version, of a repository
 outside the organization, or read with uncommitted changes is refused whole.
 After each run it keeps the latest runs, at most 100 (`keeping:`) and no more than together hold 2,000 revisions
@@ -442,6 +442,13 @@ database the caller opened.
 
 ## What is stored
 
+Schema version 52 adds, per revision, everything the reader sees of the revision's code, so that a question about
+code no other package can reach is answered from the store: `writtenDeclarations` (every declaration, at every access
+level), `members`, `extensions`, `memberUses`, `memberCalls`, `typeReferences` and `resolvedReferences`. Each
+declaration, member and extension holds its first and last line. A use, call or reference that occurs more than once
+is one row with its count. A resolved reference is as the reading that stored the revision resolved it. Pruning removes
+these rows with their revision, and `Census.Store.reading(of:in:)` reads a revision back. `declarations` stays the
+public ones alone, which the rules join on.
 Schema version 46 adds `vendor` and `clash` to `placements` and `placementDepartures`, null where they are not stated.
 Schema version 51 adds `names` to both: the words that name a private repository in a text. No public page holds them.
 Schema version 45 adds `governs` to `placements` and `placementDepartures`, null where it is not stated.
@@ -460,8 +467,7 @@ indexed on repository, kind (or tool) and `at` for the latest of each. They name
 them, and they are never pruned. Version 2: `repositoryRevisions`, `runs`, `runMembers`, and per revision `packages`, `packageDependencies`,
 `packageTraits`, `products`, `targets`, `targetDependencies`, `imports`, `declarations` (the tables' `types`, the
 public ones alone), `failures`. A target holds how many public members it declares (its column `members`),
-which the glue rule asks; the members themselves, member uses, extensions and written references are not stored
-(version 1 stored them, and no rule, page or command read them). A
+which the glue rule asks. A
 revision's row holds the class the inventory states of its repository (`class`) and the `reader` version that read it. Where a checkout was hosted, its
 `origin` and `organization`, is no fact of its commit: a run's member row holds it, lowercased as GitHub compares
 names, and the rules place a library through it. A list (parameters, defaults, generics, traits and the like) is the
@@ -472,11 +478,11 @@ whether its repository's name claims its path; `exposed` on a target, whether a 
 `isFixture` on a package and on a failure. A target, a product, a trait and a dependency are unique by revision,
 package and name (identity).
 
-`Census.Revision.Facts.version` is the reader version, 19 since a revision carries the passages of its bodies. A clean revision is one repository at one head read by one
+`Census.Revision.Facts.version` is the reader version, 20 since a declaration and a member carry their last line. A clean revision is one repository at one head read by one
 version, so bump it in the commit that changes a fact, how one is read, or a column derived at ingest: the next run
 reads every repository again, and earlier runs keep the revisions they read.
-Resolved and unresolved references are a run's, not a revision's, and are not stored; a reading carries them so the
-tables can be written out whole.
+Unresolved references are a run's and are not stored (the written references they come from are); a reading carries
+them so the tables can be written out whole.
 
 The schema and the rules keep to what SQLite and PostgreSQL both do. One thing in the schema is in both engines and
 not in ISO 9075: the unique index on a clean revision's repository, head and reader is partial (`WHERE NOT "dirty"`).
@@ -494,7 +500,8 @@ was not stored in PostgreSQL.
 census before these columns lacks `where_clause` on types,
 `parameter_names` and `parameter_defaults` on members and `member` on references: add them.
 A dotted path is split at every dot but a type's last name; a member whose types do not count to its `parameters` is
-refused.
+refused. One written before the last lines also lacks `last_line` on types,
+extensions and members.
 
 ## What the census takes from rule.codes, and what it stands in for
 

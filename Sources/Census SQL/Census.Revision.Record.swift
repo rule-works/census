@@ -1,6 +1,6 @@
 #if SQL
     public import Census
-    import Git
+    public import Git
     import GitHub
     import Package
     public import SQL
@@ -136,6 +136,14 @@
                 }
                 .select { $0.class }
             }
+        }
+    }
+
+    extension Census.Revision.Record {
+        public var commit: Git.Object.ID? { .init(rawValue: head) }
+
+        public static func member(of run: Census.Run.ID, named name: String) -> SQL::SQL.Where<Self> {
+            Self.where { $0.repository.lower().eq(name) && $0.id.in(Census.Run.Member.revisions(in: run)) }
         }
     }
 #endif

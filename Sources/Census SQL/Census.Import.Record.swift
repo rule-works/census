@@ -37,4 +37,23 @@
             Self.where { $0.revision.in(revisions) }.delete()
         }
     }
+
+    extension Census.Import.Record {
+        public var fact: Census.Import? {
+            .init(
+                package: .init(package),
+                target: .init(target),
+                module: module,
+                access: access.flatMap { .init(rawValue: $0) },
+                isExported: isExported,
+                attributes: Census.Stored.strings(attributes),
+                condition: condition,
+                files: Census.Stored.count(files)
+            )
+        }
+
+        public static func of(_ revision: Int) -> SQL::SQL.Where<Self> {
+            Self.where { $0.revision.eq(revision) }
+        }
+    }
 #endif

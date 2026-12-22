@@ -115,7 +115,8 @@
                         module: try row.string("module_selector"),
                         condition: try row.string("condition"),
                         file: try row.path("file"),
-                        line: try row.line("line")
+                        line: try row.line("line"),
+                        lastLine: try row.line("last_line")
                     )
                 )
             }
@@ -172,7 +173,8 @@
                         nested: try row.cardinal("nested_types"),
                         condition: try row.string("condition"),
                         file: try row.path("file"),
-                        line: try row.line("line")
+                        line: try row.line("line"),
+                        lastLine: try row.line("last_line")
                     )
                 )
             }
@@ -213,7 +215,8 @@
                         digest: .init(try row.string("digest")),
                         condition: try row.string("condition"),
                         file: try row.path("file"),
-                        line: try row.line("line")
+                        line: try row.line("line"),
+                        lastLine: try row.line("last_line")
                     )
                 )
             }

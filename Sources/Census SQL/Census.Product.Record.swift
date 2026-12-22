@@ -43,4 +43,24 @@
             Self.where { $0.revision.in(revisions) }.delete()
         }
     }
+
+    extension Census.Product.Record {
+        public var fact: Census.Product? {
+            let shaped: Package::Package.Manifest.Product.Kind
+            switch kind {
+            case "library":
+                guard let type = library.flatMap({ Package::Package.Manifest.Product.Linkage(rawValue: $0) }) else { return nil }
+                shaped = .library(type)
+
+            case "executable": shaped = .executable
+            case "plugin": shaped = .plugin
+            default: return nil
+            }
+            return .init(package: .init(package), name: .init(name), kind: shaped, targets: Census.Stored.strings(targets).map { .init($0) })
+        }
+
+        public static func of(_ revision: Int) -> SQL::SQL.Where<Self> {
+            Self.where { $0.revision.eq(revision) }
+        }
+    }
 #endif

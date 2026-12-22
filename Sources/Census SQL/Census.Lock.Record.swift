@@ -39,4 +39,24 @@
             Self.where { $0.revision.in(revisions) }.delete()
         }
     }
+
+    extension Census.Lock.Record {
+        public var fact: Census.Lock? {
+            guard let file = Census.Stored.path(file), let line = Census.Stored.line(line) else { return nil }
+            return .init(
+                package: .init(package),
+                target: .init(target),
+                owner: .init(dotted: owner),
+                name: name,
+                type: type,
+                reason: reason,
+                file: file,
+                line: line
+            )
+        }
+
+        public static func of(_ revision: Int) -> SQL::SQL.Where<Self> {
+            Self.where { $0.revision.eq(revision) }
+        }
+    }
 #endif

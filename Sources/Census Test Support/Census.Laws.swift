@@ -126,6 +126,7 @@
             violations += try await hops(of: store)
             violations += try await hidden(of: store)
             violations += try await loosenings(of: store)
+            violations += try await recall(of: store)
             return violations
         }
 
