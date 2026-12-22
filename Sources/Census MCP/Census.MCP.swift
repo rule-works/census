@@ -58,7 +58,7 @@
                     daily summaries over 90 days. census_catalogue is the fleet's libraries, by class, each with its \
                     class, its depth, its products, what it takes and what takes it; census_entry is one of them; \
                     census_status is what the latest checks found, kind by kind, and every exception with its issue. census_placement is census's \
-                    inventory of each public repository: where it is held, its class, the family of its README, its \
+                    inventory of each public repository: where it is held, its class, its stated README family, its \
                     platforms, Embedded target, a fork's upstream and the version it matches, how its CI runs, and its depth. \
                     census_thinning surfaces top-layer thinning opportunities: top-heavy downstream repositories (leaves, \
                     hosts, instances) and low-level modules imported repeatedly across downstream repositories. \
