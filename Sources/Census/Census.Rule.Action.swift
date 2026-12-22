@@ -32,6 +32,14 @@ extension Census.Rule {
             "repair the target: split the part off, or connect it where the link is what was missing, or improve the rule where the finding is false"
         case share =
             "keep one body: move it into a package that each repository takes, or improve the rule where the finding is false"
+        case once =
+            "write it once: name what the statements do and call it from each place, or improve the rule where the finding is false"
+        case lend =
+            "keep the statements in one place: move them into a package that each repository takes, or improve the rule where the finding is false"
+        case take =
+            "call what the lower package has, made public where it is not, or improve the rule where the finding is false"
+        case point =
+            "take the algorithm the number belongs to from the one package that holds it, or improve the rule where the finding is false"
         case separate =
             "move the glue into a target of the package that owns the other type, behind a trait, or down into a third package: a package that takes a peer must not be tested by a dependency of that peer"
     }
@@ -66,6 +74,10 @@ extension Census.Rule.Action {
         case .unlinkedParts: self = .connect
         case .bodyCopy: self = .share
         case .peerGlue: self = .separate
+        case .repeatedPassage: self = .once
+        case .sharedPassage: self = .lend
+        case .lowerPassage: self = .take
+        case .sharedNumber: self = .point
         }
     }
 }

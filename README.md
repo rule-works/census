@@ -290,7 +290,8 @@ the newest sweeps, the heads of the newest run and the newest run itself, are na
   drops the rest, the store keeps it per revision, and each rule's statement reads it per run. The users of a part are
   the targets of that reading that name its types. `body copy`
   compares across repositories, so the store keeps one digest per body with logic of at least 40 tokens, per
-  revision, and the rule compares the digests of a run.
+  revision, and the rule compares the digests of a run. The four rules of passages do the same with a digest of each
+  run of statements of at least 30 words in a body, and each long number a declaration writes (the table `passages`).
 - **Only what a rule reads is stored.** A reading holds every fact of its sources, and the JSON tables keep them
   whole; the store keeps what the rules ask of. A rule that needs a fact the store does not keep comes with a
   migration that adds it and a bump of the reader version, so the next run reads every repository again.
@@ -300,17 +301,17 @@ the newest sweeps, the heads of the newest run and the newest run itself, are na
   states of its repository when it is stored, and again whenever the inventory changes, so an earlier run is asked
   with today's class. The reader reads no class.
 - **The rules judge libraries.** A repository of a library class is judged (`general body` judges products, instances
-  and hosts instead; `unlinked parts` judges atoms and compositions alone; `body copy` judges every class). A repository of any other class, and one
+  and hosts instead; `unlinked parts` judges atoms and compositions alone; `body copy` and the four rules of passages judge every class). A repository of any other class, and one
   the inventory states no class of, is stored and not judged, and a dependency on it is
   no finding (but for `private dependency`, which asks the placement).
 - **Every repository has a height, by the rule of a library's depth.** It is 0 when a package takes no package of the
   fleet, otherwise one more than the highest it takes. A nested package of a product, an instance or a host has its own.
   The catalogue and the work list give it as `heights`.
 - **A finding ends in a repair or in a better rule.** `census_verdict` states what will be done with a finding of
-  general body, unlinked parts or body copy, or with a repository of `census_thinning`; the finding counts until it is gone. An exception names an open
+  general body, unlinked parts, body copy or a rule of passages, or with a repository of `census_thinning`; the finding counts until it is gone. An exception names an open
   issue and who gave it: the finding stands apart while the issue is open, and counts again when it is closed.
 - **Unlinked parts and body copy make a repository red only after zero.** A repository the rule once found nothing in
-  is not ready while such a finding has no verdict. Only a revision that the current reader version read counts as zero. General body is counted and never makes a repository red. The work
+  is not ready while such a finding has no verdict. Only a revision that the current reader version read counts as zero. General body and the four rules of passages are counted and never make a repository red. The work
   list of a repository gives the counts of the last 20 runs as `levels`.
 - **A package's depth is derived per run, never stored.** It is 0 when the package takes no library of the run, and
   otherwise one more than the deepest library it takes, over every edge, gated or not. Packages on a cycle share one
@@ -348,6 +349,10 @@ the newest sweeps, the heads of the newest run and the newest run itself, are na
 | `general body` | a body that holds logic (a function, initializer, subscript, computed property or closure-valued member, not empty, not sugar in the meaning of the lint rule `method sugar`, not only assignments of names and literals) in a product, instance or host, its nested packages included, outside test targets, whose resolved references name no type a package of its repository declares. A type named only as what the body throws does not count. A body counts as its repository's own when it is an instance member of a type its repository declares (it runs on `self`), when the extension that holds it makes such a type conform or binds a generic parameter to one, or when its name begins with the repository's name. It is judged when the reading that holds the revision is assembled | the target and the declaration, then the highest package it names: the one that reaches the most of the others through the types each names |
 | `unlinked parts` | a library target of an atom or a composition whose declarations fall into more than one part. A node is a type the target declares (a namespace, with no member and no link, left out), a type of the package that it extends, an extension of a type from outside the package, or a free function; two nodes are linked where one names the other's type in a signature, a stored property or a body, and where both name the same type of the package. A typealias declared in a type or an extension is a member of it. Nesting is no link, and a type from outside the package (the standard library's included) links nothing. A finding never says split: it ends when the part is split off, when the missing link is made, or when the rule is improved | the target, the number of parts, and for each part its declarations and the targets of the reading that name its types |
 | `body copy` | a body with logic of at least 40 tokens whose digest a body in another repository of the run has: its tokens, comments and whitespace left out, with each name replaced by the place it first appears at (a name after a dot, a member, is kept) and each literal by its kind. A test target is not read | the target and the declaration, then every other place: package, target and declaration |
+| `repeated passage` | a body that holds a run of statements which another body of its repository holds. A run is the fewest whole statements, one after another in one block, that make 30 words. A word is a token; a name with the names after its dots is one word, replaced by the place it first appears at in the run. A literal, an argument's label, a member of `self` and a type named by one word are kept. A run of short statements that are all alike, or all but one (`var a = 0` three times), is none. A test target is not read | the target and the declaration, then the other places (package, target and declaration): the first four and how many more |
+| `shared passage` | the same between two repositories of which neither takes the other, also not through a third | the same |
+| `lower passage` | the same between a package and one it takes, also through others: the upper body alone is found, since it could call what the lower package has | the target and the declaration, then each place in a package it takes |
+| `shared number` | a declaration that writes a number in base 16 that a declaration of another repository writes too, when it has at least 8 digits after its zeros and at least 5 different ones: such a number belongs to one algorithm (a hash, a checksum, a generator) | the target, the declaration and the number, then every other place |
 | `glue package` | a library whose root package declares a public member and no public type, typealias or macro but enums without cases | the concept its name claims |
 | `unread manifest` | a manifest of a library that did not evaluate, outside a test fixture | why |
 | `class placement` | a composition that needs nothing beyond the atoms: its root package ships a target, takes no library but atoms, gated or not, takes no package outside the fleet, and imports no platform framework where its own model is declared | the class it can have, `atom` |
@@ -466,7 +471,7 @@ whether its repository's name claims its path; `exposed` on a target, whether a 
 `isFixture` on a package and on a failure. A target, a product, a trait and a dependency are unique by revision,
 package and name (identity).
 
-`Census.Revision.Facts.version` is the reader version, 17 since a revision carries what `general body` and `unlinked parts` find. A clean revision is one repository at one head read by one
+`Census.Revision.Facts.version` is the reader version, 19 since a revision carries the passages of its bodies. A clean revision is one repository at one head read by one
 version, so bump it in the commit that changes a fact, how one is read, or a column derived at ingest: the next run
 reads every repository again, and earlier runs keep the revisions they read.
 Resolved and unresolved references are a run's, not a revision's, and are not stored; a reading carries them so the

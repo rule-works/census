@@ -128,6 +128,7 @@
                 facts[home(target)].declarations += read.declarations
                 facts[home(target)].members += read.members
                 facts[home(target)].locks += read.locks
+                facts[home(target)].passages += read.passages
                 summary.types += read.declarations.count
                 summary.members += read.members.count
             }

@@ -408,6 +408,25 @@
                     ])
                 }
             }
+            var spans: [(passage: Census.Passage, digests: [Swift.String])] = []
+            for passage in byTarget(revisions.flatMap(\.passages), { ($0.package, $0.target) }) {
+                if let last = spans.last?.passage, last.package == passage.package, last.target == passage.target,
+                    last.declaration == passage.declaration, last.kind == passage.kind
+                {
+                    spans[spans.count - 1].digests.append(passage.digest.underlying)
+                } else {
+                    spans.append((passage, [passage.digest.underlying]))
+                }
+            }
+            rows[.passages] = spans.map { passage, digests in
+                JSON([
+                    ("package", .text(passage.package.underlying)),
+                    ("target", .text(passage.target.underlying)),
+                    ("declaration", .text(passage.declaration)),
+                    ("kind", .text(passage.kind.rawValue)),
+                    ("digests", joined(digests)),
+                ])
+            }
             rows[.unresolvedReferences] = counted(
                 reading.unresolved.map { unresolved in
                     (

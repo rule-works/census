@@ -236,6 +236,34 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
       "exceptions": 0
     },
     {
+      "run": 6,
+      "at": 1795003600,
+      "rule": "repeated passage",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 6,
+      "at": 1795003600,
+      "rule": "shared passage",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 6,
+      "at": 1795003600,
+      "rule": "lower passage",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 6,
+      "at": 1795003600,
+      "rule": "shared number",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
       "run": 5,
       "at": 1795000300,
       "rule": "general body",
@@ -253,6 +281,34 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
       "run": 5,
       "at": 1795000300,
       "rule": "body copy",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 5,
+      "at": 1795000300,
+      "rule": "repeated passage",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 5,
+      "at": 1795000300,
+      "rule": "shared passage",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 5,
+      "at": 1795000300,
+      "rule": "lower passage",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 5,
+      "at": 1795000300,
+      "rule": "shared number",
       "findings": 0,
       "exceptions": 0
     },
@@ -278,6 +334,34 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
       "exceptions": 0
     },
     {
+      "run": 4,
+      "at": 1795000240,
+      "rule": "repeated passage",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 4,
+      "at": 1795000240,
+      "rule": "shared passage",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 4,
+      "at": 1795000240,
+      "rule": "lower passage",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 4,
+      "at": 1795000240,
+      "rule": "shared number",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
       "run": 3,
       "at": 1795000180,
       "rule": "general body",
@@ -295,6 +379,34 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
       "run": 3,
       "at": 1795000180,
       "rule": "body copy",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 3,
+      "at": 1795000180,
+      "rule": "repeated passage",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 3,
+      "at": 1795000180,
+      "rule": "shared passage",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 3,
+      "at": 1795000180,
+      "rule": "lower passage",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 3,
+      "at": 1795000180,
+      "rule": "shared number",
       "findings": 0,
       "exceptions": 0
     },
@@ -320,6 +432,34 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
       "exceptions": 0
     },
     {
+      "run": 2,
+      "at": 1795000120,
+      "rule": "repeated passage",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 2,
+      "at": 1795000120,
+      "rule": "shared passage",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 2,
+      "at": 1795000120,
+      "rule": "lower passage",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 2,
+      "at": 1795000120,
+      "rule": "shared number",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
       "run": 1,
       "at": 1795000060,
       "rule": "general body",
@@ -337,6 +477,34 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
       "run": 1,
       "at": 1795000060,
       "rule": "body copy",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 1,
+      "at": 1795000060,
+      "rule": "repeated passage",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 1,
+      "at": 1795000060,
+      "rule": "shared passage",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 1,
+      "at": 1795000060,
+      "rule": "lower passage",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 1,
+      "at": 1795000060,
+      "rule": "shared number",
       "findings": 0,
       "exceptions": 0
     }

@@ -9,7 +9,7 @@
             describe(
                 Census.Pages.Worklist.self,
                 [run, repository],
-                "What there is to do in the fleet: each finding with the action of its rule, by package. A finding shows the verdict stated on it; one that an exception with an open issue holds is apart, under exceptions. heights is the height of each package: 0 when it depends on no package of the fleet, otherwise one more than its highest dependency; a nested package of a product, an instance or a host has its own. For one repository also its latest checks, its lint counts, its row of the inventory, and levels: how many findings and exceptions general body, unlinked parts and body copy had in each of its last 20 runs."
+                "What there is to do in the fleet: each finding with the action of its rule, by package. A finding shows the verdict stated on it; one that an exception with an open issue holds is apart, under exceptions. heights is the height of each package: 0 when it depends on no package of the fleet, otherwise one more than its highest dependency; a nested package of a product, an instance or a host has its own. For one repository also its latest checks, its lint counts, its row of the inventory, and levels: how many findings and exceptions general body, unlinked parts, body copy, repeated passage, shared passage, lower passage and shared number had in each of its last 20 runs."
             ),
             describe(
                 Census.Pages.Findings.self,

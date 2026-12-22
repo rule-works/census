@@ -6,6 +6,10 @@ extension Census.Verdict {
         case generalBody = "general body"
         case unlinkedParts = "unlinked parts"
         case bodyCopy = "body copy"
+        case repeatedPassage = "repeated passage"
+        case sharedPassage = "shared passage"
+        case lowerPassage = "lower passage"
+        case sharedNumber = "shared number"
         case thinning
     }
 }
@@ -16,6 +20,10 @@ extension Census.Verdict.Report {
         case .generalBody: self = .generalBody
         case .unlinkedParts: self = .unlinkedParts
         case .bodyCopy: self = .bodyCopy
+        case .repeatedPassage: self = .repeatedPassage
+        case .sharedPassage: self = .sharedPassage
+        case .lowerPassage: self = .lowerPassage
+        case .sharedNumber: self = .sharedNumber
         default: return nil
         }
     }

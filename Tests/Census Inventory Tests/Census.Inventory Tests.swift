@@ -84,6 +84,12 @@
             {"package":"invented/swift-alpha","target":"Alpha","declarations":"extension [K, V]","users":"","traced":false}
             ]
             """,
+            .passages: """
+            [
+            {"package":"invented/swift-alpha","target":"Alpha","declaration":"Alpha.beta(_:)","kind":"statements","digests":"d1,d2"},
+            {"package":"invented/swift-alpha","target":"Alpha","declaration":"Alpha.beta(_:)","kind":"number","digests":"cbf29ce4"}
+            ]
+            """,
             .failures: #"[{"package":"invented/swift-alpha/Examples/Broken","reason":"invented"}]"#,
             .types: """
             [
@@ -155,6 +161,13 @@
                 reading.revisions[0].bodies == [
                     .init(package: "invented/swift-alpha", target: "Alpha", owner: "Alpha", member: "beta(_:)", highest: "invented/swift-alpha-beta"),
                     .init(package: "invented/swift-alpha", target: "Alpha", owner: [], member: "gamma()"),
+                ]
+            )
+            #expect(
+                reading.revisions[0].passages == [
+                    .init(package: "invented/swift-alpha", target: "Alpha", declaration: "Alpha.beta(_:)", kind: .statements, digest: "d1"),
+                    .init(package: "invented/swift-alpha", target: "Alpha", declaration: "Alpha.beta(_:)", kind: .statements, digest: "d2"),
+                    .init(package: "invented/swift-alpha", target: "Alpha", declaration: "Alpha.beta(_:)", kind: .number, digest: "cbf29ce4"),
                 ]
             )
             #expect(

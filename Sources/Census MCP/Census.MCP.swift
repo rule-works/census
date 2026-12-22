@@ -21,8 +21,8 @@
                 instructions: """
                     census holds facts about a fleet of Swift packages and asks the fleet rules of them. \
                     census_worklist is what there is to do, package by package, and for one repository also its latest \
-                    checks and lint counts, the height of each of its packages, and how many findings of general body, unlinked \
-                    parts and body copy it had in the last runs; a finding shows the verdict stated on it, and one an \
+                    checks and lint counts, the height of each of its packages, and how many findings of each counted rule (general body, unlinked \
+                    parts, body copy, repeated, shared and lower passage, shared number) it had in the last runs; a finding shows the verdict stated on it, and one an \
                     exception with an open issue holds stands apart under exceptions; census_findings what each rule finds; census_runs the runs stored. Every \
                     answer of these is the latest run unless a run number is given. Every answer of a reading tool also says how \
                     old it is, in a second text block and, where the answer is an object, as its member as-of: the run \
@@ -353,7 +353,7 @@
                                 ("type", "string"), ("enum", .array(Census.Verdict.Report.allCases.map { .string($0.description) })),
                                 (
                                     "description",
-                                    "namesake: one type of census_namesakes; shape: one group of census_shapes; general body, unlinked parts and body copy: one finding of census_findings; thinning: one repository of census_thinning."
+                                    "namesake: one type of census_namesakes; shape: one group of census_shapes; general body, unlinked parts, body copy, repeated passage, shared passage, lower passage and shared number: one finding of census_findings; thinning: one repository of census_thinning."
                                 ),
                             ])
                         ),
@@ -393,7 +393,7 @@
             return ModelContextProtocol.Server.Tool(
                 name: "census_verdict",
                 description:
-                    "States the verdict on types that census_namesakes or census_shapes lists, on findings of the rules general body, unlinked parts and body copy, and on repositories census_thinning lists, in the place of an earlier verdict on the same thing: for a type, a duplicate with the job that removes it, or different in meaning; for a finding, the repair, a wrong rule with what improves it, or an exception with the open issue that ends it. Each with its reason.",
+                    "States the verdict on types that census_namesakes or census_shapes lists, on findings of the rules general body, unlinked parts, body copy, repeated passage, shared passage, lower passage and shared number, and on repositories census_thinning lists, in the place of an earlier verdict on the same thing: for a type, a duplicate with the job that removes it, or different in meaning; for a finding, the repair, a wrong rule with what improves it, or an exception with the open issue that ends it. Each with its reason.",
                 input: .object([
                     ("type", "object"),
                     ("required", .array(["verdicts"])),

@@ -7,6 +7,13 @@ import Testing
         arguments: [
             (Census.Rule.unlinkedParts, "Plum: 3 parts share no type: A; B; C", "Plum: 2 parts share no type: A; B"),
             (.bodyCopy, "Plum: Plum.f() has the same body as stack/pear Pear: Pear.h()", "Plum: Plum.f() has the same body as stack/fig Fig: Fig.g()"),
+            (.repeatedPassage, "Plum: Plum.f() repeats statements of stack/plum Plum: Plum.g()", "Plum: Plum.f() repeats statements of stack/plum Plum: Plum.h()"),
+            (.sharedPassage, "Plum: Plum.f() shares statements with stack/pear Pear: Pear.h()", "Plum: Plum.f() shares statements with stack/fig Fig: Fig.g()"),
+            (
+                .lowerPassage, "Plum: Plum.f() has statements a package it takes has: stack/pear Pear: Pear.h()",
+                "Plum: Plum.f() has statements a package it takes has: stack/fig Fig: Fig.g()"
+            ),
+            (.sharedNumber, "Plum: Plum.f() writes the number 0xcbf29ce4, as does stack/pear Pear: Pear.h()", "Plum: Plum.f() writes the number 0xcbf29ce4, as does stack/fig Fig: Fig.g()"),
             (.generalBody, "Plum: Plum.f() names no type of a package", "Plum: Plum.f() names at most stack/kernel"),
         ]
     )

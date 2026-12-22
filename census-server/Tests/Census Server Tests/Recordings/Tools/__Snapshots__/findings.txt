@@ -311,6 +311,46 @@ answered
           "packages": 1
         }
       ]
+    },
+    {
+      "rule": "repeated passage",
+      "read": 7,
+      "unread": [
+        {
+          "reason": "its manifest does not evaluate",
+          "packages": 1
+        }
+      ]
+    },
+    {
+      "rule": "shared passage",
+      "read": 7,
+      "unread": [
+        {
+          "reason": "its manifest does not evaluate",
+          "packages": 1
+        }
+      ]
+    },
+    {
+      "rule": "lower passage",
+      "read": 7,
+      "unread": [
+        {
+          "reason": "its manifest does not evaluate",
+          "packages": 1
+        }
+      ]
+    },
+    {
+      "rule": "shared number",
+      "read": 7,
+      "unread": [
+        {
+          "reason": "its manifest does not evaluate",
+          "packages": 1
+        }
+      ]
     }
   ]
 }
@@ -504,6 +544,26 @@ answered
     },
     {
       "rule": "peer glue",
+      "read": 1,
+      "unread": []
+    },
+    {
+      "rule": "repeated passage",
+      "read": 1,
+      "unread": []
+    },
+    {
+      "rule": "shared passage",
+      "read": 1,
+      "unread": []
+    },
+    {
+      "rule": "lower passage",
+      "read": 1,
+      "unread": []
+    },
+    {
+      "rule": "shared number",
       "read": 1,
       "unread": []
     }

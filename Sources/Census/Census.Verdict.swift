@@ -103,6 +103,10 @@ extension Census.Verdict {
             switch finding.rule {
             case .generalBody: [" names at most ", " names no type of a package"]
             case .bodyCopy: [" has the same body as "]
+            case .repeatedPassage: [" repeats statements of "]
+            case .sharedPassage: [" shares statements with "]
+            case .lowerPassage: [" has statements a package it takes has: "]
+            case .sharedNumber: [", as does "]
             case .unlinkedParts: [": "]
             default: []
             }

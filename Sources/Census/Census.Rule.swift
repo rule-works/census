@@ -30,6 +30,10 @@ extension Census {
         case unlinkedParts = "unlinked parts"
         case bodyCopy = "body copy"
         case peerGlue = "peer glue"
+        case repeatedPassage = "repeated passage"
+        case sharedPassage = "shared passage"
+        case lowerPassage = "lower passage"
+        case sharedNumber = "shared number"
     }
 }
 
@@ -52,7 +56,9 @@ extension Census.Rule {
 }
 
 extension Census.Rule {
-    public static let measures: [Self] = [.generalBody, .unlinkedParts, .bodyCopy]
+    public static let measures: [Self] = [.generalBody, .unlinkedParts, .bodyCopy] + passages
+
+    public static let passages: [Self] = [.repeatedPassage, .sharedPassage, .lowerPassage, .sharedNumber]
 
     public static let ratchets: [Self] = [.unlinkedParts, .bodyCopy]
 

@@ -23,6 +23,7 @@
             case unresolvedReferences = "unresolved_references"
             case bodies = "general_bodies"
             case parts
+            case passages
             case failures
         }
     }

@@ -146,6 +146,18 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
 <li>
 <a href="/repositories/findings?rule=peer-glue">peer glue (0)</a>
 </li>
+<li>
+<a href="/repositories/findings?rule=repeated-passage">repeated passage (0)</a>
+</li>
+<li>
+<a href="/repositories/findings?rule=shared-passage">shared passage (0)</a>
+</li>
+<li>
+<a href="/repositories/findings?rule=lower-passage">lower passage (0)</a>
+</li>
+<li>
+<a href="/repositories/findings?rule=shared-number">shared number (0)</a>
+</li>
 </ul>
 <table class="site-table">
 <thead>

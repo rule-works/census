@@ -63,7 +63,7 @@
         init(_ binding: PatternBindingSyntax, in node: VariableDeclSyntax) {
             self.init(kind: node.bindingSpecifier.tokenKind == .keyword(.let) ? .let : .var, name: Self.name(binding))
             accessors(binding.accessorBlock)
-            let body = binding.initializer?.value.as(ClosureExprSyntax.self)?.statements ?? Census.Reader.Walker.Logic.getter(binding.accessorBlock)
+            let body = Self.body(binding)
             logic = Census.Reader.Walker.Logic.holds(body, property: binding.initializer?.value.is(ClosureExprSyntax.self) != true)
             digest = logic ? Census.Reader.Walker.Digest.of(body) : ""
             if let written = binding.typeAnnotation {
@@ -93,6 +93,10 @@
     }
 
     extension Census.Reader.Walker.Signature {
+        static func body(_ binding: PatternBindingSyntax) -> CodeBlockItemListSyntax? {
+            binding.initializer?.value.as(ClosureExprSyntax.self)?.statements ?? Census.Reader.Walker.Logic.getter(binding.accessorBlock)
+        }
+
         static func name(_ node: FunctionDeclSyntax) -> Swift.String {
             let list = node.signature.parameterClause.parameters
             let written =

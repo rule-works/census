@@ -107,13 +107,15 @@ extension Census.Rule.Reading {
         case .packageCycle, .kindPackage, .peerGlue, .lowerNamespace, .duplicatePath, .unreadManifest, .classDifference, .standardDependency,
             .extensionsDependency:
             Census.Repository.Class.libraries
+
         case .gluePackage: Census.Repository.Class.libraries.filter { $0 != .extensions }
         case .classPlacement: [.composition]
         case .duplicateDownstream: Census.Repository.Class.downstream
         case .generalBody: Census.Body.classes
         case .unlinkedParts: Census.Parts.classes
 
-        case .upstreamFork, .productBoundary, .privateDependency, .platformLayer, .frozenLayoutChange, .bodyCopy, .unnamedTrait, .unneededTrait,
+        case .upstreamFork, .productBoundary, .privateDependency, .platformLayer, .frozenLayoutChange, .bodyCopy, .repeatedPassage, .sharedPassage, .lowerPassage,
+            .sharedNumber, .unnamedTrait, .unneededTrait,
             .untraitedPartialDependency, .unconditionedTraitDependency, .staleFork, .upstreamTag:
             nil
         }
@@ -121,7 +123,9 @@ extension Census.Rule.Reading {
 
     static func needsCurrentReader(_ rule: Census.Rule) -> Bool {
         switch rule {
-        case .kindPackage, .lowerNamespace, .duplicatePath, .duplicateDownstream, .frozenLayoutChange, .generalBody, .bodyCopy, .unlinkedParts: true
+        case .kindPackage, .lowerNamespace, .duplicatePath, .duplicateDownstream, .frozenLayoutChange, .generalBody, .bodyCopy, .unlinkedParts, .repeatedPassage,
+            .sharedPassage, .lowerPassage, .sharedNumber:
+            true
 
         case .packageCycle, .gluePackage, .unreadManifest, .classPlacement, .classDifference, .standardDependency, .extensionsDependency, .unnamedTrait, .unneededTrait, .untraitedPartialDependency,
             .unconditionedTraitDependency, .privateDependency, .upstreamFork, .productBoundary, .staleFork, .upstreamTag, .platformLayer, .peerGlue:

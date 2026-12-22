@@ -202,21 +202,27 @@
             override func visitPost(_ node: ExtensionDeclSyntax) { pop() }
 
             override func visit(_ node: FunctionDeclSyntax) -> SyntaxVisitorContinueKind {
-                member(.init(node), at: node.name, modifiers: node.modifiers)
+                let signature = Census.Reader.Walker.Signature(node)
+                member(signature, at: node.name, modifiers: node.modifiers)
+                passages(of: signature, in: node.body?.statements, at: node)
                 pushGenerics(node.genericParameterClause)
                 return .visitChildren
             }
             override func visitPost(_ node: FunctionDeclSyntax) { pop() }
 
             override func visit(_ node: InitializerDeclSyntax) -> SyntaxVisitorContinueKind {
-                member(.init(node), at: node.initKeyword, modifiers: node.modifiers)
+                let signature = Census.Reader.Walker.Signature(node)
+                member(signature, at: node.initKeyword, modifiers: node.modifiers)
+                passages(of: signature, in: node.body?.statements, at: node)
                 pushGenerics(node.genericParameterClause)
                 return .visitChildren
             }
             override func visitPost(_ node: InitializerDeclSyntax) { pop() }
 
             override func visit(_ node: SubscriptDeclSyntax) -> SyntaxVisitorContinueKind {
-                member(.init(node), at: node.subscriptKeyword, modifiers: node.modifiers)
+                let signature = Census.Reader.Walker.Signature(node)
+                member(signature, at: node.subscriptKeyword, modifiers: node.modifiers)
+                passages(of: signature, in: Census.Reader.Walker.Logic.getter(node.accessorBlock), at: node)
                 pushGenerics(node.genericParameterClause)
                 return .visitChildren
             }
@@ -226,6 +232,7 @@
                 for binding in node.bindings {
                     let signature = Census.Reader.Walker.Signature(binding, in: node)
                     member(signature, at: binding, modifiers: node.modifiers)
+                    passages(of: signature, in: Census.Reader.Walker.Signature.body(binding), at: binding)
                     if signature.stored, !Self.local(Syntax(binding)), let lock = Census.Reader.Walker.Lock(binding, in: node) {
                         facts.locks.append(
                             .init(
@@ -478,6 +485,18 @@
                         line: line(node)
                     )
                 )
+            }
+
+            func passages(of signature: Census.Reader.Walker.Signature, in body: CodeBlockItemListSyntax?, at node: some SyntaxProtocol) {
+                if Self.local(Syntax(node)) { return }
+                let declaration = (from + [signature.name]).joined(separator: ".")
+                func add(_ kind: Census.Passage.Kind, _ digests: [Swift.String]) {
+                    facts.passages += digests.map {
+                        .init(package: location.package, target: location.target, declaration: declaration, kind: kind, digest: .init($0))
+                    }
+                }
+                if signature.logic { add(.statements, Census.Reader.Walker.Passages.statements(body)) }
+                add(.number, Census.Reader.Walker.Passages.numbers(node))
             }
 
             func call(_ name: Swift.String, at node: Syntax) {

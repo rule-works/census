@@ -34,6 +34,13 @@ TABLE "bodyDigests"
   "target" TEXT NOT NULL
   "declaration" TEXT NOT NULL
   "digest" TEXT NOT NULL
+TABLE "bodyPassages"
+  "revision" INT NOT NULL
+  "package" TEXT NOT NULL
+  "target" TEXT NOT NULL
+  "declaration" TEXT NOT NULL
+  "kind" TEXT NOT NULL
+  "digest" TEXT NOT NULL
 TABLE "checkRequests"
   "repository" TEXT NOT NULL
   "head" TEXT NOT NULL

@@ -36,8 +36,7 @@
                     record(
                         Census.Reader.Walker.Signature.name(binding),
                         at: binding,
-                        body: binding.initializer?.value.as(ClosureExprSyntax.self)?.statements
-                            ?? Census.Reader.Walker.Logic.getter(binding.accessorBlock)
+                        body: Census.Reader.Walker.Signature.body(binding)
                     )
                 }
                 return .visitChildren

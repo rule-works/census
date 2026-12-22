@@ -299,6 +299,46 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
           "packages": 1
         }
       ]
+    },
+    {
+      "rule": "repeated passage",
+      "read": 6,
+      "unread": [
+        {
+          "reason": "its manifest does not evaluate",
+          "packages": 1
+        }
+      ]
+    },
+    {
+      "rule": "shared passage",
+      "read": 6,
+      "unread": [
+        {
+          "reason": "its manifest does not evaluate",
+          "packages": 1
+        }
+      ]
+    },
+    {
+      "rule": "lower passage",
+      "read": 6,
+      "unread": [
+        {
+          "reason": "its manifest does not evaluate",
+          "packages": 1
+        }
+      ]
+    },
+    {
+      "rule": "shared number",
+      "read": 6,
+      "unread": [
+        {
+          "reason": "its manifest does not evaluate",
+          "packages": 1
+        }
+      ]
     }
   ]
 }

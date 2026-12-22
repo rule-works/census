@@ -89,7 +89,7 @@
     extension Census.Laws.Case {
         public static var all: [Self] {
             (fleets + nesting + shapes + edges + peerGlue + duplicates + glue + kinds + manifests + placement + spelling + classes + computing
-                + [order] + privacy + layering + lowering + bodies + parts + copies).map(\.normalized)
+                + [order] + privacy + layering + lowering + bodies + parts + copies + passages).map(\.normalized)
                 + traits
         }
 
@@ -638,6 +638,86 @@
                     ],
                     ordered: false
                 )
+            ]
+        }
+
+        static var passages: [Self] {
+            func held(
+                _ words: String,
+                takes: [GitHub.Repository.Slug] = [],
+                _ bodies: [(String, Census.Passage.Kind, Census.Passage.Digest)]
+            ) -> Census.Revision.Facts {
+                let name = words.prefix(1).uppercased() + words.dropFirst()
+                var facts = invented(.atom, words, takes: takes, types: [.init([name])])
+                facts.passages = bodies.map { member, kind, digest in
+                    .init(package: Census.Laws.package(words), target: .init(name), declaration: "\(name).\(member)", kind: kind, digest: digest)
+                }
+                return facts
+            }
+            let kernel = held("kernel", [("a()", .statements, "d4"), ("b()", .statements, "d5")])
+            let pear = held("pear", takes: [Census.Laws.slug("kernel")], [("h()", .statements, "d1"), ("n()", .number, "cbf29ce4")])
+            let plum = held(
+                "plum",
+                takes: [Census.Laws.slug("pear")],
+                [
+                    ("f()", .statements, "d2"), ("g()", .statements, "d2"), ("g()", .statements, "d3"), ("i()", .statements, "d3"),
+                    ("j()", .statements, "d4"), ("k()", .statements, "d6"), ("m()", .number, "cbf29ce4"), ("m()", .number, "9e3779b9"),
+                ]
+            )
+            let fig = held("fig", [("l()", .statements, "d1"), ("l()", .statements, "d6"), ("o()", .statements, "9e3779b9")])
+            let (kernels, pears) = (Census.Laws.package("kernel"), Census.Laws.package("pear"))
+            let (plums, figs) = (Census.Laws.package("plum"), Census.Laws.package("fig"))
+            let fleet = fleet([kernel, pear, plum, fig])
+            return [
+                .init(
+                    "a body that holds a run of statements of another body of its repository is found, naming every such body once",
+                    fleet,
+                    asking: [.repeatedPassage],
+                    finds: [
+                        .init(rule: .repeatedPassage, package: plums, detail: "Plum: Plum.f() repeats statements of \(plums.underlying) Plum: Plum.g()"),
+                        .init(
+                            rule: .repeatedPassage,
+                            package: plums,
+                            detail: "Plum: Plum.g() repeats statements of \(plums.underlying) Plum: Plum.f(), \(plums.underlying) Plum: Plum.i()"
+                        ),
+                        .init(rule: .repeatedPassage, package: plums, detail: "Plum: Plum.i() repeats statements of \(plums.underlying) Plum: Plum.g()"),
+                    ]
+                ),
+                .init(
+                    "a body that holds statements of a body in a repository neither takes is found at both; a number that reads like a digest is none",
+                    fleet,
+                    asking: [.sharedPassage],
+                    finds: [
+                        .init(
+                            rule: .sharedPassage,
+                            package: figs,
+                            detail: "Fig: Fig.l() shares statements with \(pears.underlying) Pear: Pear.h(), \(plums.underlying) Plum: Plum.k()"
+                        ),
+                        .init(rule: .sharedPassage, package: pears, detail: "Pear: Pear.h() shares statements with \(figs.underlying) Fig: Fig.l()"),
+                        .init(rule: .sharedPassage, package: plums, detail: "Plum: Plum.k() shares statements with \(figs.underlying) Fig: Fig.l()"),
+                    ]
+                ),
+                .init(
+                    "a body that holds statements of a package it takes, also through another, is found alone: the lower one is not",
+                    fleet,
+                    asking: [.lowerPassage],
+                    finds: [
+                        .init(
+                            rule: .lowerPassage,
+                            package: plums,
+                            detail: "Plum: Plum.j() has statements a package it takes has: \(kernels.underlying) Kernel: Kernel.a()"
+                        )
+                    ]
+                ),
+                .init(
+                    "a number that two repositories write is found at both, whichever takes the other",
+                    fleet,
+                    asking: [.sharedNumber],
+                    finds: [
+                        .init(rule: .sharedNumber, package: pears, detail: "Pear: Pear.n() writes the number 0xcbf29ce4, as does \(plums.underlying) Plum: Plum.m()"),
+                        .init(rule: .sharedNumber, package: plums, detail: "Plum: Plum.m() writes the number 0xcbf29ce4, as does \(pears.underlying) Pear: Pear.n()"),
+                    ]
+                ),
             ]
         }
 

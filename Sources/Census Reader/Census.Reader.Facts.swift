@@ -13,6 +13,7 @@
             var locks: [Census.Lock] = []
             var uses: [Census.Member.Use] = []
             var calls: [Census.Member.Call] = []
+            var passages: [Census.Passage] = []
             var gate: Package.Trait.Gate = .none
             var conditions: Swift.Set<Swift.String> = []
         }

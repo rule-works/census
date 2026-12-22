@@ -73,6 +73,8 @@
                 try Census.Query.Proceeding().run(connection)
                 try Census.Copy.Record.removal(of: listed).execute(connection)
                 try Census.Query.Proceeding().run(connection)
+                try Census.Passage.Record.removal(of: listed).execute(connection)
+                try Census.Query.Proceeding().run(connection)
                 try Census.Failure.Record.removal(of: listed).execute(connection)
                 try Census.Query.Proceeding().run(connection)
                 try Census.Revision.Record.removal(of: listed).execute(connection)

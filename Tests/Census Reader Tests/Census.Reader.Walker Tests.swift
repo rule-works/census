@@ -155,6 +155,67 @@
         }
 
         @Test
+        func `a run of statements has a digest that renamed names, a longer name and another first or last line keep, and another word changes`() {
+            let facts = Self.facts(
+                """
+                enum Sample {
+                    static func first(_ request: Request) -> Int {
+                        var attempt = request.body
+                        attempt.count = 4
+                        for value in attempt.values where value > 2 { attempt.count += value }
+                        guard attempt.count < 90, attempt.isWhole else { return 0 }
+                        return attempt.count
+                    }
+                    static func second(_ request: Request) -> Int {
+                        print("begin")
+                        var fallback = other
+                        fallback.count = 4
+                        for item in fallback.values where item > 2 { fallback.count += item }
+                        guard fallback.count < 90, fallback.isWhole else { return 0 }
+                        return fallback.count * 2
+                    }
+                    static func third(_ request: Request) -> Int {
+                        var attempt = request.body
+                        attempt.count = 5
+                        for value in attempt.values where value < 2 { attempt.count += value }
+                        guard attempt.count < 91, attempt.isWhole else { return 0 }
+                        return attempt.count
+                    }
+                    static func list() -> Int {
+                        var a: [Int] = []
+                        var b: [Int] = []
+                        var c: [Int] = []
+                        var d: [Int] = []
+                        return 1
+                    }
+                }
+                """
+            )
+            func digests(_ name: Swift.String) -> Swift.Set<Swift.String> {
+                Swift.Set(facts.passages.filter { $0.declaration.hasPrefix("Sample.\(name)") && $0.kind == .statements }.map(\.digest.underlying))
+            }
+            #expect(!digests("first").isEmpty)
+            #expect(!digests("first").isDisjoint(with: digests("second")))
+            #expect(digests("first").isDisjoint(with: digests("third")))
+            #expect(digests("list").isEmpty)
+        }
+
+        @Test
+        func `a long number with many digits that a body or a stored value writes in base 16 is read, and a round one is not`() {
+            let facts = Self.facts(
+                """
+                enum Sample {
+                    static let start: UInt64 = 0xCBF2_9CE4_8422_2325
+                    static let mask: UInt32 = 0xFFFF_0000
+                    static let small = 0x1f3d
+                    static func step(_ value: UInt64) -> UInt64 { (value ^ 0x0009_E377_9B97_F4A7) &* 1_000_000_000 }
+                }
+                """
+            )
+            #expect(facts.passages.filter { $0.kind == .number }.map { "\($0.declaration) \($0.digest)" } == ["Sample.start cbf29ce484222325", "Sample.step(_:) 9e3779b97f4a7"])
+        }
+
+        @Test
         func `a stored property of a lock type is a lock, with the reason written at it`() {
             let facts = Self.facts(
                 """

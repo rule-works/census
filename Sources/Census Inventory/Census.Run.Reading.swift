@@ -300,6 +300,15 @@
                 }
                 revisions[index].parts.append(.init(package: package, target: target, parts: parts))
             }
+            for row in tables.rows(.passages) {
+                let (package, index) = try home(row)
+                let target = Package::Package.Target.Name(try row.string("target"))
+                let declaration = try row.string("declaration")
+                let kind: Census.Passage.Kind = try row.word("kind")
+                revisions[index].passages += try row.names("digests").map {
+                    .init(package: package, target: target, declaration: declaration, kind: kind, digest: .init($0))
+                }
+            }
             for row in tables.rows(.failures) {
                 let package = try row.string("package")
                 guard let index = Self.enclosing(package, in: repositories) else {

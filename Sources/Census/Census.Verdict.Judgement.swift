@@ -16,7 +16,7 @@ extension Census.Verdict.Judgement {
     public static func judging(_ report: Census.Verdict.Report) -> [Self] {
         switch report {
         case .namesake, .shape: [.duplicate, .different]
-        case .generalBody, .unlinkedParts, .bodyCopy, .thinning: [.moves, .splits, .connects, .removed, .rule, .exception]
+        case .generalBody, .unlinkedParts, .bodyCopy, .repeatedPassage, .sharedPassage, .lowerPassage, .sharedNumber, .thinning: [.moves, .splits, .connects, .removed, .rule, .exception]
         }
     }
 }

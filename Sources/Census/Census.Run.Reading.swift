@@ -39,6 +39,7 @@ extension Census.Run.Reading {
             let read = facts.packages.flatMap { resolved[$0.id] ?? [] }
             revisions[index].bodies = .init(general: facts, resolved: read, uses: uses)
             revisions[index].parts = .init(parted: facts, resolved: read, users: users)
+            revisions[index].passages = .init(untested: facts)
         }
     }
 }

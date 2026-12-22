@@ -209,6 +209,34 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
       "rule": "body copy",
       "findings": 1,
       "exceptions": 0
+    },
+    {
+      "run": 6,
+      "at": 1795003600,
+      "rule": "repeated passage",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 6,
+      "at": 1795003600,
+      "rule": "shared passage",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 6,
+      "at": 1795003600,
+      "rule": "lower passage",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 6,
+      "at": 1795003600,
+      "rule": "shared number",
+      "findings": 0,
+      "exceptions": 0
     }
   ]
 }

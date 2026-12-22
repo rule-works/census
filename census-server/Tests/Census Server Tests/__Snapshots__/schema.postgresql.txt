@@ -30,6 +30,12 @@ column bodyDigests 002 package text NOT NULL
 column bodyDigests 003 target text NOT NULL
 column bodyDigests 004 declaration text NOT NULL
 column bodyDigests 005 digest text NOT NULL
+column bodyPassages 001 revision integer NOT NULL
+column bodyPassages 002 package text NOT NULL
+column bodyPassages 003 target text NOT NULL
+column bodyPassages 004 declaration text NOT NULL
+column bodyPassages 005 kind text NOT NULL
+column bodyPassages 006 digest text NOT NULL
 column checkRequests 001 repository text NOT NULL
 column checkRequests 002 head text NOT NULL
 column checkRequests 003 kind text NOT NULL
@@ -463,6 +469,7 @@ column verdicts 007 destination text
 column verdicts 008 issue text
 column verdicts 009 who text
 constraint bodyDigests bodyDigests_revision_fkey FOREIGN KEY (revision) REFERENCES "repositoryRevisions"(id) ON DELETE CASCADE
+constraint bodyPassages bodyPassages_revision_fkey FOREIGN KEY (revision) REFERENCES "repositoryRevisions"(id) ON DELETE CASCADE
 constraint checkRequests checkRequests_pkey PRIMARY KEY (repository, head, kind)
 constraint declarations declarations_revision_fkey1 FOREIGN KEY (revision) REFERENCES "repositoryRevisions"(id) ON DELETE CASCADE
 constraint failures failures_revision_fkey FOREIGN KEY (revision) REFERENCES "repositoryRevisions"(id) ON DELETE CASCADE
@@ -501,6 +508,8 @@ index allocationUncountedRepository CREATE INDEX "allocationUncountedRepository"
 index baselineResultsKey CREATE UNIQUE INDEX "baselineResultsKey" ON public."baselineResults" USING btree (repository, head, kind)
 index bodyDigestsDigest CREATE INDEX "bodyDigestsDigest" ON public."bodyDigests" USING btree (digest)
 index bodyDigestsRevision CREATE INDEX "bodyDigestsRevision" ON public."bodyDigests" USING btree (revision)
+index bodyPassagesDigest CREATE INDEX "bodyPassagesDigest" ON public."bodyPassages" USING btree (digest)
+index bodyPassagesRevision CREATE INDEX "bodyPassagesRevision" ON public."bodyPassages" USING btree (revision)
 index checkRequests_pkey CREATE UNIQUE INDEX "checkRequests_pkey" ON public."checkRequests" USING btree (repository, head, kind)
 index checksKey CREATE UNIQUE INDEX "checksKey" ON public.checks USING btree (repository, head, kind)
 index checksLatest CREATE INDEX "checksLatest" ON public.checks USING btree (repository, kind, at)
