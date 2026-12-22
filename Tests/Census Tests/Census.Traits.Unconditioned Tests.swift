@@ -9,6 +9,7 @@ import Testing
     static func traits(
         gates: [Swift.String: [Swift.String]],
         shipped: [Swift.String] = ["IO", "IO Lock"],
+        declared: [Census.Trait] = [.init(package: io, name: "Lock")],
         _ requirements: [Census.Requirement]
     ) -> Census.Traits {
         let names = ["IO", "IO Lock", "IO Lock Tests"]
@@ -18,7 +19,7 @@ import Testing
             targets: names.map { .init(package: io, name: .init($0), path: nil, gates: gates[$0] ?? [], reads: gates[$0] ?? []) }
                 + [.init(package: lock, name: "Lock", path: nil)],
             products: shipped.map { .init(package: io, name: .init($0), targets: [.init($0)]) } + [.init(package: lock, name: "Lock", targets: ["Lock"])],
-            traits: [.init(package: io, name: "Lock")],
+            traits: declared,
             exports: []
         )
     }
@@ -63,5 +64,19 @@ import Testing
         #expect(traits.findings(of: .unconditionedTraitDependency).map(\.detail) == ["Lock: stack/lock for IO Lock"])
         let open = Census.Requirement(package: Self.io, target: "IO", kind: .target, name: "IO Lock")
         #expect(Self.traits(gates: [:], shipped: ["IO"], [open, Self.takes("IO Lock")]).findings(of: .unconditionedTraitDependency) == [])
+    }
+
+    @Test func `a trait another trait implies is not found while rule-codes/toolchain-issues#49 is open`() {
+        let lock = Census.Trait(package: Self.io, name: "Lock")
+        func found(_ other: Swift.String) -> [Swift.String] {
+            Self.traits(
+                gates: ["IO Lock": ["Lock"]],
+                declared: [lock, .init(package: Self.io, name: other, enables: ["Lock"])],
+                [Self.takes("IO Lock")]
+            )
+            .findings(of: .unconditionedTraitDependency).map(\.detail)
+        }
+        #expect(found("Clock") == [])
+        #expect(found("default") == ["Lock: stack/lock for IO Lock"])
     }
 }
