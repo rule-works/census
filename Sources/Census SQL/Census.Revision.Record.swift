@@ -42,6 +42,11 @@
     }
 
     extension Census.Revision.Record {
+        public static func outdating(_ repository: String) -> SQL::SQL.UpdateOf<Self> {
+            let lowered = repository.lowercased()
+            return Self.where { $0.repository.lower().eq(lowered) }.update { $0.reader = Census.Revision.Facts.version.underlying - 1 }
+        }
+
         public static func unclassing(_ repository: String) -> SQL::SQL.UpdateOf<Self> {
             let lowered = repository.lowercased()
             return Self.where { $0.repository.lower().eq(lowered) }.update { $0.class = Swift.String?.none }
@@ -66,10 +71,10 @@
             Self.where { $0.id.in(Census.Run.Member.revisions(in: run)) }.select { $0.repository }
         }
 
-        public static func classes(in run: Census.Run.ID) -> some SQL::SQL.Statement<(String, String?)> {
+        public static func classes(in run: Census.Run.ID) -> some SQL::SQL.Statement<(String, String?, Int?)> {
             Self.where { $0.id.in(Census.Run.Member.revisions(in: run)) }
                 .group { $0.repository.lower() }
-                .select { ($0.repository.lower(), $0.class.max()) }
+                .select { ($0.repository.lower(), $0.class.max(), $0.reader.min()) }
         }
 
         public static func unpackaged(in run: Census.Run.ID) -> some SQL::SQL.Statement<String> {

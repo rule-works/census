@@ -309,7 +309,7 @@ the newest sweeps, the heads of the newest run and the newest run itself, are na
   general body, unlinked parts or body copy, or with a repository of `census_thinning`; the finding counts until it is gone. An exception names an open
   issue and who gave it: the finding stands apart while the issue is open, and counts again when it is closed.
 - **Unlinked parts and body copy make a repository red only after zero.** A repository the rule once found nothing in
-  is not ready while such a finding has no verdict. General body is counted and never makes a repository red. The work
+  is not ready while such a finding has no verdict. Only a revision that the current reader version read counts as zero. General body is counted and never makes a repository red. The work
   list of a repository gives the counts of the last 20 runs as `levels`.
 - **A package's depth is derived per run, never stored.** It is 0 when the package takes no library of the run, and
   otherwise one more than the deepest library it takes, over every edge, gated or not. Packages on a cycle share one
