@@ -109,6 +109,7 @@ let package = Package(
                 .product(name: "JSON", package: "json"),
                 .product(name: "SQL", package: "sql"),
                 .product(name: "SQL Macros", package: "sql"),
+                .product(name: "Optic", package: "optic"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Path", package: "path"),
                 .product(name: "GitHub", package: "github"),

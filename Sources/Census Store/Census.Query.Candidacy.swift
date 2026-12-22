@@ -41,7 +41,7 @@
                 let rows = try latest + Census.Check.Record.of(heads: headed).fetch.all(connection)
                 var seen: Swift.Set<Swift.String> = []
                 for row in rows where seen.insert("\(row.repository)\u{0}\(row.head)\u{0}\(row.kind)").inserted {
-                    guard let check = Census.Check(row) else { continue }
+                    guard let check = try? row.value() else { continue }
                     checks[check.repository.underlying.lowercased(), default: []].append(check)
                 }
                 for count in try Census.Lint.Record.of(heads: headed).fetch.all(connection).compactMap(Census.Lint.init) {

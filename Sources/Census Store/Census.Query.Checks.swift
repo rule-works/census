@@ -25,7 +25,7 @@
         public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> [Census.Check] {
             let rows = try Census.Check.Record.latest(repository: repository, kind: kind, state: state).fetch.all(connection)
             var latest: [Swift.String: Census.Check] = [:]
-            for check in rows.compactMap(Census.Check.init) {
+            for check in rows.compactMap({ row in try? row.value() }) {
                 let key = "\(check.repository.underlying)\u{0}\(check.kind.rawValue)"
                 if let held = latest[key], held.head.description >= check.head.description { continue }
                 latest[key] = check
