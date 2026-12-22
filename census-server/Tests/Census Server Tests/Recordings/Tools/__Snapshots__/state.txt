@@ -9,3 +9,715 @@ refused
 {
   "error": "placement(\"stack/lamp states a class this census does not know\")"
 }
+
+{"repository":"stack/wick"}
+answered
+[
+  {
+    "repository": "stack/wick",
+    "visibility": "public",
+    "archived": false,
+    "description": null,
+    "statement": {
+      "class": "atom",
+      "governs": null,
+      "readme": null,
+      "vendor": null,
+      "clash": null,
+      "platforms": [],
+      "embeddedTarget": null,
+      "upstream": null,
+      "matches": null,
+      "baseline": null,
+      "ci": null,
+      "role": null,
+      "latest": null,
+      "organization": null,
+      "layer": null,
+      "proof": null,
+      "differences": null,
+      "tagged": null,
+      "names": [],
+      "exceptions": [],
+      "former": []
+    },
+    "depth": null,
+    "id": null
+  }
+]
+{
+  "as-of": {
+    "run": {
+      "id": 6,
+      "name": "fleet",
+      "at": 1795003600
+    },
+    "facts": []
+  }
+}
+
+{"repositories":[{"repository":"stack/couple","readme":"E","vendor":"Couple","platforms":[],"clash":null,"organization":"","exceptions":[]}]}
+answered
+{
+  "stated": 1
+}
+
+{"repository":"stack/couple"}
+answered
+[
+  {
+    "repository": "stack/couple",
+    "visibility": "public",
+    "archived": false,
+    "description": null,
+    "statement": {
+      "class": "composition",
+      "governs": null,
+      "readme": "E",
+      "vendor": "Couple",
+      "clash": null,
+      "platforms": [],
+      "embeddedTarget": null,
+      "upstream": null,
+      "matches": null,
+      "baseline": null,
+      "ci": null,
+      "role": null,
+      "latest": null,
+      "organization": null,
+      "layer": null,
+      "proof": null,
+      "differences": null,
+      "tagged": null,
+      "names": [],
+      "exceptions": [],
+      "former": []
+    },
+    "depth": 1,
+    "id": null
+  }
+]
+{
+  "as-of": {
+    "run": {
+      "id": 6,
+      "name": "fleet",
+      "at": 1795003600
+    },
+    "facts": [
+      {
+        "repository": "stack/couple",
+        "source": "lint",
+        "tool": "swift-linter",
+        "kind": null,
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795172800
+      },
+      {
+        "repository": "stack/couple",
+        "source": "lint",
+        "tool": "swift-format",
+        "kind": null,
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795172800
+      },
+      {
+        "repository": "stack/couple",
+        "source": "lint",
+        "tool": "swiftlint",
+        "kind": null,
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795172800
+      },
+      {
+        "repository": "stack/couple",
+        "source": "check",
+        "tool": null,
+        "kind": "linux",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795172800
+      },
+      {
+        "repository": "stack/couple",
+        "source": "check",
+        "tool": null,
+        "kind": "macos",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086500
+      },
+      {
+        "repository": "stack/couple",
+        "source": "check",
+        "tool": null,
+        "kind": "windows",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086600
+      },
+      {
+        "repository": "stack/couple",
+        "source": "check",
+        "tool": null,
+        "kind": "embedded",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086700
+      },
+      {
+        "repository": "stack/couple",
+        "source": "check",
+        "tool": null,
+        "kind": "linux-default",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086800
+      }
+    ]
+  }
+}
+
+{"repositories":[{"repository":"acme/hidden-ledger","names":["ledgerdemain"],"governs":true}]}
+answered
+{
+  "stated": 1
+}
+
+{"repository":"acme/hidden-ledger"}
+answered
+[
+  {
+    "repository": "acme/hidden-ledger",
+    "visibility": "private",
+    "archived": false,
+    "description": null,
+    "statement": {
+      "class": "product",
+      "governs": true,
+      "readme": null,
+      "vendor": null,
+      "clash": null,
+      "platforms": [],
+      "embeddedTarget": null,
+      "upstream": null,
+      "matches": null,
+      "baseline": null,
+      "ci": null,
+      "role": null,
+      "latest": null,
+      "organization": null,
+      "layer": null,
+      "proof": null,
+      "differences": null,
+      "tagged": null,
+      "names": [
+        "ledgerdemain"
+      ],
+      "exceptions": [],
+      "former": []
+    },
+    "depth": null,
+    "id": null
+  }
+]
+{
+  "as-of": {
+    "run": {
+      "id": 6,
+      "name": "fleet",
+      "at": 1795003600
+    },
+    "facts": [
+      {
+        "repository": "acme/hidden-ledger",
+        "source": "interface",
+        "tool": null,
+        "kind": null,
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086400
+      },
+      {
+        "repository": "acme/hidden-ledger",
+        "source": "lint",
+        "tool": "swift-linter",
+        "kind": null,
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795172800
+      },
+      {
+        "repository": "acme/hidden-ledger",
+        "source": "lint",
+        "tool": "swift-format",
+        "kind": null,
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795172800
+      },
+      {
+        "repository": "acme/hidden-ledger",
+        "source": "lint",
+        "tool": "swiftlint",
+        "kind": null,
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795172800
+      },
+      {
+        "repository": "acme/hidden-ledger",
+        "source": "check",
+        "tool": null,
+        "kind": "linux",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795172800
+      },
+      {
+        "repository": "acme/hidden-ledger",
+        "source": "check",
+        "tool": null,
+        "kind": "macos",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086500
+      },
+      {
+        "repository": "acme/hidden-ledger",
+        "source": "check",
+        "tool": null,
+        "kind": "windows",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086600
+      },
+      {
+        "repository": "acme/hidden-ledger",
+        "source": "check",
+        "tool": null,
+        "kind": "embedded",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086700
+      },
+      {
+        "repository": "acme/hidden-ledger",
+        "source": "check",
+        "tool": null,
+        "kind": "linux-release",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086900
+      },
+      {
+        "repository": "acme/hidden-ledger",
+        "source": "check",
+        "tool": null,
+        "kind": "allocations",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086900
+      },
+      {
+        "repository": "acme/hidden-ledger",
+        "source": "check",
+        "tool": null,
+        "kind": "validate",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086900
+      },
+      {
+        "repository": "acme/hidden-ledger",
+        "source": "check",
+        "tool": null,
+        "kind": "hops",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086900
+      },
+      {
+        "repository": "acme/hidden-ledger",
+        "source": "check",
+        "tool": null,
+        "kind": "hidden",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086900
+      },
+      {
+        "repository": "acme/hidden-ledger",
+        "source": "check",
+        "tool": null,
+        "kind": "readme",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086900
+      }
+    ]
+  }
+}
+
+{"repositories":[{"repository":"acme/hidden-ledger","names":[],"governs":null}]}
+answered
+{
+  "stated": 1
+}
+
+{"repository":"acme/hidden-ledger"}
+answered
+[
+  {
+    "repository": "acme/hidden-ledger",
+    "visibility": "private",
+    "archived": false,
+    "description": null,
+    "statement": {
+      "class": "product",
+      "governs": null,
+      "readme": null,
+      "vendor": null,
+      "clash": null,
+      "platforms": [],
+      "embeddedTarget": null,
+      "upstream": null,
+      "matches": null,
+      "baseline": null,
+      "ci": null,
+      "role": null,
+      "latest": null,
+      "organization": null,
+      "layer": null,
+      "proof": null,
+      "differences": null,
+      "tagged": null,
+      "names": [],
+      "exceptions": [],
+      "former": []
+    },
+    "depth": null,
+    "id": null
+  }
+]
+{
+  "as-of": {
+    "run": {
+      "id": 6,
+      "name": "fleet",
+      "at": 1795003600
+    },
+    "facts": [
+      {
+        "repository": "acme/hidden-ledger",
+        "source": "interface",
+        "tool": null,
+        "kind": null,
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086400
+      },
+      {
+        "repository": "acme/hidden-ledger",
+        "source": "lint",
+        "tool": "swift-linter",
+        "kind": null,
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795172800
+      },
+      {
+        "repository": "acme/hidden-ledger",
+        "source": "lint",
+        "tool": "swift-format",
+        "kind": null,
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795172800
+      },
+      {
+        "repository": "acme/hidden-ledger",
+        "source": "lint",
+        "tool": "swiftlint",
+        "kind": null,
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795172800
+      },
+      {
+        "repository": "acme/hidden-ledger",
+        "source": "check",
+        "tool": null,
+        "kind": "linux",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795172800
+      },
+      {
+        "repository": "acme/hidden-ledger",
+        "source": "check",
+        "tool": null,
+        "kind": "macos",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086500
+      },
+      {
+        "repository": "acme/hidden-ledger",
+        "source": "check",
+        "tool": null,
+        "kind": "windows",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086600
+      },
+      {
+        "repository": "acme/hidden-ledger",
+        "source": "check",
+        "tool": null,
+        "kind": "embedded",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086700
+      },
+      {
+        "repository": "acme/hidden-ledger",
+        "source": "check",
+        "tool": null,
+        "kind": "linux-release",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086900
+      },
+      {
+        "repository": "acme/hidden-ledger",
+        "source": "check",
+        "tool": null,
+        "kind": "allocations",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086900
+      },
+      {
+        "repository": "acme/hidden-ledger",
+        "source": "check",
+        "tool": null,
+        "kind": "validate",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086900
+      },
+      {
+        "repository": "acme/hidden-ledger",
+        "source": "check",
+        "tool": null,
+        "kind": "hops",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086900
+      },
+      {
+        "repository": "acme/hidden-ledger",
+        "source": "check",
+        "tool": null,
+        "kind": "hidden",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086900
+      },
+      {
+        "repository": "acme/hidden-ledger",
+        "source": "check",
+        "tool": null,
+        "kind": "readme",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086900
+      }
+    ]
+  }
+}
+
+{"repositories":[{"repository":"stack/couple","names":["pairing"]}]}
+refused
+{
+  "error": "stack/couple is public, and names are stated of a private repository alone"
+}
+
+{"repositories":[{"repository":"stack/couple","vendor":null,"exceptions":[{"kind":"linux","issue":"stack/couple#4","who":"Ben"}]}]}
+answered
+{
+  "stated": 1
+}
+
+{"repository":"stack/couple"}
+answered
+[
+  {
+    "repository": "stack/couple",
+    "visibility": "public",
+    "archived": false,
+    "description": null,
+    "statement": {
+      "class": "composition",
+      "governs": null,
+      "readme": "E",
+      "vendor": null,
+      "clash": null,
+      "platforms": [],
+      "embeddedTarget": null,
+      "upstream": null,
+      "matches": null,
+      "baseline": null,
+      "ci": null,
+      "role": null,
+      "latest": null,
+      "organization": null,
+      "layer": null,
+      "proof": null,
+      "differences": null,
+      "tagged": null,
+      "names": [],
+      "exceptions": [
+        {
+          "kind": "linux",
+          "issue": {
+            "repository": "stack/couple",
+            "number": 4
+          },
+          "who": "Ben",
+          "at": 1795900000
+        }
+      ],
+      "former": []
+    },
+    "depth": 1,
+    "id": null
+  }
+]
+{
+  "as-of": {
+    "run": {
+      "id": 6,
+      "name": "fleet",
+      "at": 1795003600
+    },
+    "facts": [
+      {
+        "repository": "stack/couple",
+        "source": "lint",
+        "tool": "swift-linter",
+        "kind": null,
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795172800
+      },
+      {
+        "repository": "stack/couple",
+        "source": "lint",
+        "tool": "swift-format",
+        "kind": null,
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795172800
+      },
+      {
+        "repository": "stack/couple",
+        "source": "lint",
+        "tool": "swiftlint",
+        "kind": null,
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795172800
+      },
+      {
+        "repository": "stack/couple",
+        "source": "check",
+        "tool": null,
+        "kind": "linux",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795172800
+      },
+      {
+        "repository": "stack/couple",
+        "source": "check",
+        "tool": null,
+        "kind": "macos",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086500
+      },
+      {
+        "repository": "stack/couple",
+        "source": "check",
+        "tool": null,
+        "kind": "windows",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086600
+      },
+      {
+        "repository": "stack/couple",
+        "source": "check",
+        "tool": null,
+        "kind": "embedded",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086700
+      },
+      {
+        "repository": "stack/couple",
+        "source": "check",
+        "tool": null,
+        "kind": "linux-default",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086800
+      }
+    ]
+  }
+}
+
+{"repositories":[{"repository":"stack/lit","formerly":"stack/wick","archived":true}]}
+answered
+{
+  "stated": 1
+}
+
+{"repository":"stack/lit"}
+answered
+[
+  {
+    "repository": "stack/lit",
+    "visibility": "public",
+    "archived": true,
+    "description": null,
+    "statement": {
+      "class": "atom",
+      "governs": null,
+      "readme": null,
+      "vendor": null,
+      "clash": null,
+      "platforms": [],
+      "embeddedTarget": null,
+      "upstream": null,
+      "matches": null,
+      "baseline": null,
+      "ci": null,
+      "role": null,
+      "latest": null,
+      "organization": null,
+      "layer": null,
+      "proof": null,
+      "differences": null,
+      "tagged": null,
+      "names": [],
+      "exceptions": [],
+      "former": [
+        "stack/wick"
+      ]
+    },
+    "depth": null,
+    "id": null
+  }
+]
+{
+  "as-of": {
+    "run": {
+      "id": 6,
+      "name": "fleet",
+      "at": 1795003600
+    },
+    "facts": []
+  }
+}
+
+{}
+refused
+{
+  "error": "repositories names none"
+}
+
+{"repositories":[]}
+refused
+{
+  "error": "repositories names none"
+}
+
+{"repositories":[{"repository":"stack/pair"},{"repository":"pair"}]}
+refused
+{
+  "error": "repository 1 is no owner/name"
+}
+
+{"repositories":[{"repository":"stack/pair","formerly":"pair"}]}
+refused
+{
+  "error": "formerly of repository 0 is no owner/name"
+}
+
+{"repositories":[{"repository":"stack/nowhere","class":"atom"}]}
+refused
+{
+  "error": "census's inventory holds none of stack/nowhere; say where each is held: its visibility and whether it is archived"
+}

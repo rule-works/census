@@ -131,6 +131,47 @@
             #expect(try await store.checks(repository: "stack/alpha", state: .red) == [])
         }
 
+        @Test func `two heads counted at one time have one newest lint count, and a comparison takes its value and its head from that one`() async throws {
+            let store = Census.Store(try SQLite.Database())
+            try await store.install()
+            let slug = try #require(GitHub.Repository.Slug("stack/alpha"))
+            _ = try await store.state(
+                [(slug, .init(stating: .init(baseline: .invented(9))))],
+                placing: [.init(repository: slug, visibility: .public, archived: false)],
+                at: .init(secondsSinceUnixEpoch: 1)
+            )
+            _ = try await store.record(
+                .invented(
+                    at: 100,
+                    checks: [],
+                    lint: [("stack/alpha", .invented(1), .swiftLinter, 5), ("stack/alpha", .invented(2), .swiftLinter, 3)]
+                )
+            )
+            #expect(try await store.lint(repository: "stack/alpha").map(\.head) == [.invented(2)])
+            let compared = try await store.comparison(repository: "stack/alpha")?.measures.first { $0.metric == .findings }
+            #expect(compared?.after == 3)
+            #expect(compared?.head == .invented(2))
+        }
+
+        @Test func `lint counts come by repository, and in it by the order of the tools`() async throws {
+            let store = Census.Store(try SQLite.Database())
+            try await store.install()
+            _ = try await store.record(
+                .invented(
+                    at: 100,
+                    checks: [],
+                    lint: [
+                        ("stack/beta", .invented(1), .swiftFormat, 1), ("stack/beta", .invented(1), .swiftLinter, 1),
+                        ("stack/alpha", .invented(1), .swiftlint, 1), ("stack/alpha", .invented(1), .swiftFormat, 1),
+                        ("stack/alpha", .invented(1), .swiftLinter, 1),
+                    ]
+                )
+            )
+            let lint = try await store.lint()
+            #expect(lint.map(\.repository) == ["stack/alpha", "stack/alpha", "stack/alpha", "stack/beta", "stack/beta"])
+            #expect(lint.map(\.tool) == [.swiftLinter, .swiftFormat, .swiftlint, .swiftLinter, .swiftFormat])
+        }
+
         @Test func `a red check with several failing tests reads back each issue line in full`() async throws {
             let store = Census.Store(try SQLite.Database())
             try await store.install()

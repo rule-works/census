@@ -53,25 +53,26 @@
         }
     }
 
+    extension SQL.Where where From == Census.Lint.Record {
+        func of(_ repository: Census.Repository.ID?) -> Self {
+            self.where { if let repository { $0.repository.eq(repository.underlying.lowercased()) } }
+        }
+
+        func newest() -> SQL::SQL.SelectOf<Census.Lint.Record> {
+            newest(per: { ($0.repository, $0.tool) }, by: { ($0.at, $0.head) })
+        }
+    }
+
     extension Census.Lint.Record {
-        public static func latest(repository: Census.Repository.ID?, tool: Census.Lint.Tool?) -> SQL.Expression<Self> {
-            let lowered = repository?.underlying.lowercased()
-            let named = tool?.rawValue
-            var grouped = Self.where { _ in true }
-            if let lowered { grouped = grouped.where { $0.repository.eq(lowered) } }
-            if let named { grouped = grouped.where { $0.tool.eq(named) } }
-            return SQL.Expression(
-                SQL::SQL.With {
-                    grouped
-                        .group { ($0.repository, $0.tool) }
-                        .select { Census.Lint.Latest.Columns(repository: $0.repository, tool: $0.tool, at: $0.at.max()) }
-                } query: {
-                    Self.join(Census.Lint.Latest.all) { row, latest in
-                        row.repository.eq(latest.repository) && row.tool.eq(latest.tool) && latest.at.is(row.at)
-                    }
-                    .select { row, _ in row }
+        public static func latest(repository: Census.Repository.ID?, tool: Census.Lint.Tool?) -> SQL::SQL.SelectOf<Self> {
+            Self.all.of(repository).where { if let tool { $0.tool.eq(tool.rawValue) } }.newest()
+                .order { $0.repository }
+                .order {
+                    SQL::SQL.Case<Bool, Int>()
+                        .when($0.tool.eq(Census.Lint.Tool.swiftLinter.rawValue), then: 0)
+                        .when($0.tool.eq(Census.Lint.Tool.swiftFormat.rawValue), then: 1)
+                        .else(2)
                 }
-            )
         }
     }
 
@@ -106,31 +107,12 @@
 
 #if SQL
     extension Census.Lint.Record {
-        public static func latestCount(in repositories: [String]) -> some SQL::SQL.Statement<Int> {
-            SQL::SQL.With {
-                Self.where { $0.repository.in(repositories) }
-                    .group { ($0.repository, $0.tool) }
-                    .select { Census.Lint.Latest.Columns(repository: $0.repository, tool: $0.tool, at: $0.at.max()) }
-            } query: {
-                Self.join(Census.Lint.Latest.all) { row, latest in
-                    row.repository.eq(latest.repository) && row.tool.eq(latest.tool) && latest.at.is(row.at)
-                }
-                .select { row, _ in row.repository.count() }
-            }
+        public static func latest(in repositories: [String]) -> SQL::SQL.SelectOf<Self> {
+            Self.where { $0.repository.in(repositories) }.newest()
         }
 
         public static func replaced(in repositories: [String], run: String, at: Time.Instant) -> some SQL::SQL.Statement<(String, String)> {
-            SQL::SQL.With {
-                Self.where { $0.repository.in(repositories) }
-                    .group { ($0.repository, $0.tool) }
-                    .select { Census.Lint.Latest.Columns(repository: $0.repository, tool: $0.tool, at: $0.at.max()) }
-            } query: {
-                Self.join(Census.Lint.Latest.all) { row, latest in
-                    row.repository.eq(latest.repository) && row.tool.eq(latest.tool) && latest.at.is(row.at)
-                }
-                .where { row, _ in row.run.eq(run) && row.at.eq(at) }
-                .select { row, _ in (row.repository, row.tool) }
-            }
+            latest(in: repositories).where { $0.run.eq(run) && $0.at.eq(at) }.select { ($0.repository, $0.tool) }
         }
     }
 #endif
@@ -147,23 +129,9 @@
                 .select { $0.repository }
         }
 
-        public static func standing(repository: Census.Repository.ID?) -> SQL.Expression<Self> {
-            let lowered = repository?.underlying.lowercased()
-            let zeroed = Self.zeroed(in: lowered.map { [$0] })
-            var grouped = Self.where { $0.repository.in(zeroed) }
-            if let lowered { grouped = grouped.where { $0.repository.eq(lowered) } }
-            return SQL.Expression(
-                SQL::SQL.With {
-                    grouped
-                        .group { ($0.repository, $0.tool) }
-                        .select { Census.Lint.Latest.Columns(repository: $0.repository, tool: $0.tool, at: $0.at.max()) }
-                } query: {
-                    Self.join(Census.Lint.Latest.all) { row, latest in
-                        row.repository.eq(latest.repository) && row.tool.eq(latest.tool) && latest.at.is(row.at)
-                    }
-                    .select { row, _ in row }
-                }
-            )
+        public static func standing(repository: Census.Repository.ID?) -> SQL::SQL.SelectOf<Self> {
+            let zeroed = Self.zeroed(in: repository.map { [$0.underlying.lowercased()] })
+            return Self.where { $0.repository.in(zeroed) }.of(repository).newest()
         }
     }
 #endif

@@ -4,7 +4,6 @@ import Census_API
 import Census_MCP
 import Census_Pages
 import Census_Routing
-@testable import Census_Server
 import Census_Site
 import Census_Store
 import Census_Test_Support
@@ -28,6 +27,8 @@ import SQLite_SQL
 import Test
 import Testing
 import Time
+
+@testable import Census_Server
 
 @Suite(.timeLimit(.minutes(5))) struct `Recordings Tests` {
     typealias Instance = Census.Laws.Instance
@@ -168,11 +169,16 @@ extension `Recordings Tests` {
             for argument in arguments { parts.append(try await call(tool, argument).text) }
             texts["\(tool).txt"] = parts.joined(separator: "\n")
         }
-        for (tool, accepted, refused) in Self.writing {
-            let first = try await call(tool, accepted)
-            let second = try await call(tool, refused)
-            #expect(!first.refused && second.refused, "\(tool) answers \(first.text) and \(second.text)")
-            texts["\(tool).txt"] = "\(first.text)\n\(second.text)"
+        for (tool, calls) in Self.writing {
+            var parts: [String] = []
+            var refusals = 0
+            for (called, arguments) in calls {
+                let (text, refused) = try await call(called, arguments)
+                parts.append(text)
+                if refused { refusals += 1 }
+            }
+            #expect(refusals > 0 && refusals < calls.count, "\(tool) refuses \(refusals) of \(calls.count) calls")
+            texts["\(tool).txt"] = parts.joined(separator: "\n")
         }
         let called = Set(Self.reading.map(\.tool) + Self.writing.map(\.tool))
         for tool in server.tools { #expect(called.contains(String(tool.definition.name.dropFirst("census_".count))), "\(tool.definition.name) has no recorded call") }
