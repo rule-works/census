@@ -4,9 +4,11 @@ import Census_Rules
 import Census_Store
 public import ISO_9075_Call_Level_Interface
 import PostgreSQL
+import PostgreSQL_SQL
 import SQL
 import SQL_Migrations
 import SQLite
+import SQLite_SQL
 public import Tagged
 
 extension Census.Server {

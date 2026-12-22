@@ -2,6 +2,7 @@ import Census
 import Census_Store
 import Census_Test_Support
 import PostgreSQL
+import PostgreSQL_SQL
 import PostgreSQL_Test_Support
 import Testing
 

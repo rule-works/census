@@ -2,19 +2,13 @@ import Census_Schema
 import Environment
 import File_System
 import PostgreSQL
+import PostgreSQL_SQL
 import PostgreSQL_Test_Support
 import SQL
 import SQL_Macros
 import SQL_Migrations
 import Testing
 
-/// The schema a fresh PostgreSQL database holds, against `__Snapshots__/schema.postgresql.txt`: its columns, indexes
-/// and constraints, each a line, in the order of their bytes. A change of schema re-records the file: the test writes
-/// what it found and fails once, and the file is committed with the change. The root holds SQLite's.
-///
-/// A column's line says whether it is `NOT NULL`, and that is the one place the snapshot says so. PostgreSQL 18 also
-/// lists each `NOT NULL` as a named constraint in `pg_constraint`, which earlier versions do not: those rows are left
-/// out, so the snapshot is the same on every version.
 @Suite(
     .enabled(if: postgreSQL, "POSTGRES_HOST is not set: no PostgreSQL server to ask"),
     .postgreSQL(configuration: .test, setUp: []),
@@ -54,7 +48,6 @@ struct `Census_Schema on PostgreSQL` {
         #expect(recorded == schema, "the schema changed: __Snapshots__/schema.postgresql.txt is re-recorded; commit it")
     }
 
-    /// The text of the file at `path`; none when it cannot be read.
     static func text(at path: File.Path) -> Swift.String? {
         do throws(Either<File.System.Read.Full.Error, Never>) {
             return try File(path).read.full { view in

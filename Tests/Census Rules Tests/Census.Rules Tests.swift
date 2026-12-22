@@ -8,6 +8,7 @@
     import Package
     import Path
     import SQLite
+    import SQLite_SQL
     import Tagged
     import Testing
     import Time

@@ -21,6 +21,7 @@
     import IETF_RFC_9110
     import ISO_9075_Call_Level_Interface
     import SQLite
+    import SQLite_SQL
     import Tagged
     import Testing
     import Time

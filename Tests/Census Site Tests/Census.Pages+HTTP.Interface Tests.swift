@@ -8,6 +8,7 @@
     import HTTP_Router
     import HTTP_Router_Interface
     import SQLite
+    import SQLite_SQL
     import Testing
     import Time
 

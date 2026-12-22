@@ -1,6 +1,7 @@
 import Census
 import ISO_9075_Call_Level_Interface
 import PostgreSQL
+import PostgreSQL_SQL
 import PostgreSQL_Test_Support
 import SQL
 import Synchronization

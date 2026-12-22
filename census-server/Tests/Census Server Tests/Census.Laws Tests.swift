@@ -5,12 +5,12 @@ import Environment
 import File_System
 import File_System_Test_Support
 import PostgreSQL
+import PostgreSQL_SQL
 import PostgreSQL_Test_Support
 import SQLite
+import SQLite_SQL
 import Testing
 
-/// The store's and the rules' laws on the engines a command opens: a SQLite file, and PostgreSQL. The laws are the
-/// root's own functions, so the same code is asked of each engine.
 @Suite(.timeLimit(.minutes(1))) struct `Census.Laws on a SQLite file` {
     @Test func `the store and its rules keep their laws`() async throws {
         try await File.Directory.temporary { scratch in
@@ -28,10 +28,10 @@ import Testing
                 #expect(try await Census.Laws.violations(of: law, on: database) == [])
             }
             #expect(try await Census.Laws.namesakes(on: database) == [])
-        #expect(try await Census.Laws.roles(on: database) == [])
-        #expect(try await Census.Laws.interface(on: database) == [])
-        #expect(try await Census.Laws.matches(on: database) == [])
-        #expect(try await Census.Laws.reports(on: database) == [])
+            #expect(try await Census.Laws.roles(on: database) == [])
+            #expect(try await Census.Laws.interface(on: database) == [])
+            #expect(try await Census.Laws.matches(on: database) == [])
+            #expect(try await Census.Laws.reports(on: database) == [])
             #expect(try await Census.Laws.roles(on: database) == [])
             #expect(try await Census.Laws.interface(on: database) == [])
             #expect(try await Census.Laws.matches(on: database) == [])
@@ -44,12 +44,8 @@ import Testing
     }
 }
 
-/// Whether a PostgreSQL server is named for this run: `POSTGRES_HOST`, with `POSTGRES_PORT`, `POSTGRES_USER`,
-/// `POSTGRES_PASSWORD` and `POSTGRES_DB` as swift-postgresql's own tests read them. Without it the suites below are
-/// skipped, and say so: a green run without a server says nothing about PostgreSQL.
 let postgreSQL = Environment.read("POSTGRES_HOST") != nil
 
-/// Each suite gets a database of its own, made and dropped by swift-postgresql's test scope.
 @Suite(
     .enabled(if: postgreSQL, "POSTGRES_HOST is not set: no PostgreSQL server to ask"),
     .postgreSQL(configuration: .test, setUp: []),

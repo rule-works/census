@@ -10,6 +10,7 @@
     import JSON
     import SQL
     import SQLite
+    import SQLite_SQL
     import Synchronization
     import Testing
     import Time

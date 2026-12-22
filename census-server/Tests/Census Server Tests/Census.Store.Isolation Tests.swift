@@ -5,6 +5,7 @@ import Census_Test_Support
 import Git
 import ISO_9075_Call_Level_Interface
 import PostgreSQL
+import PostgreSQL_SQL
 import PostgreSQL_Test_Support
 import Synchronization
 import Tagged

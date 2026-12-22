@@ -20,6 +20,7 @@ import ISO_9945_Kernel_Identity
 import JSON
 import Path
 import PostgreSQL
+import PostgreSQL_SQL
 import Tagged
 import Testing
 import Time
