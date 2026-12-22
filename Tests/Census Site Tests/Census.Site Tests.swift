@@ -650,6 +650,37 @@
                 #expect(page.contains("Placement") && page.contains("product"))
             }
 
+            @Test func `whether a repository governs the fleet's work, stated with census_state, is in placement.json`() async throws {
+                let database = try SQLite.Database()
+                let store = Census.Store(database)
+                try await store.install()
+                _ = try await store.ingest(.unsound)
+                _ = try await store.place(Self.listing)
+                let tool = Census.MCP.state { changes, placing, renames throws(Census.Writing.Fault) in
+                    do throws(ISO.`9075`.Error) {
+                        return try await store.state(changes, placing: placing, renaming: renames, at: .init(secondsSinceUnixEpoch: 2_000)).map { Swift.Int(clamping: $0) }
+                    } catch {
+                        throw .failed("\(error)")
+                    }
+                }
+                let rows: [JSON] = ["invented/open", "invented/closed"].map { .object([("repository", .string($0)), ("governs", true)]) }
+                _ = await tool.call(.object([("repositories", .array(rows))]))
+                func governing(_ shown: Set<GitHub.Repository.Visibility>) async throws -> [String] {
+                    let site = Census.Site(pages: Census.Pages(database, showing: shown))
+                    let answer = await `Census.Site Tests`.get("/repositories/placement.json", from: site)
+                    let copy = try JSON.parse(`Census.Site Tests`.text(answer))
+                    let placed = copy["placement"].array ?? []
+                    return placed.filter { Bool($0["governs"]) == true }.map { String($0["repository"]) }
+                }
+                #expect(try await governing([.public]) == ["invented/open"])
+                #expect(try await governing([.public, .private]) == ["invented/closed", "invented/open"])
+                let held = try await store.placements(repository: .init("invented/open")).first
+                #expect(held?.statement == .init(class: .product, governs: true))
+                _ = try await store.place(.init(owners: ["invented"], placements: [], at: .init(secondsSinceUnixEpoch: 3_000), complete: true))
+                _ = try await store.place(Self.listing)
+                #expect(try await governing([.public]) == ["invented/open"])
+            }
+
             @Test func `a listing replaces what was held of the owners it names, and keeps the rest`() async throws {
                 let database = try SQLite.Database()
                 let store = Census.Store(database)

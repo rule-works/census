@@ -40,6 +40,22 @@
             }
         }
 
+        @Test func `a row states whether a repository governs the fleet's work, and null clears it`() throws {
+            for value in [true, false] {
+                let change = try Census.Repository.Statement.Change(.object([("repository", "invented/alpha"), ("governs", .bool(value))]), of: alpha)
+                #expect(change.named == [.governs])
+                let stated = Census.Repository.Statement(.init(class: .atom), changing: change)
+                #expect(stated == .init(class: .atom, governs: value))
+                let placement = Census.Placement(repository: alpha, visibility: .public, archived: false, statement: stated)
+                #expect(Bool(JSON(placement)["governs"]) == value)
+                let cleared = try Census.Repository.Statement.Change(.object([("repository", "invented/alpha"), ("governs", .null)]), of: alpha)
+                #expect(Census.Repository.Statement(stated, changing: cleared) == .init(class: .atom))
+            }
+            #expect(throws: Census.Inventory.Error.self) {
+                try Census.Repository.Statement.Change(.object([("repository", "invented/alpha"), ("governs", "yes")]), of: alpha)
+            }
+        }
+
         @Test func `a row's upstream counts name the proof`() throws {
             let row: JSON = .object([("repository", "invented/alpha"), ("upstream-tests", .number(3)), ("upstream-passing", .number(2))])
             let change = try Census.Repository.Statement.Change(row, of: alpha)

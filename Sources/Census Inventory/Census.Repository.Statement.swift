@@ -18,6 +18,13 @@
                 }
                 stated = named
             }
+            var governs: Bool?
+            if !row["governs"].isNull {
+                guard let flag = Bool(row["governs"]) else {
+                    throw .placement("\(repository) states governs that is neither true nor false")
+                }
+                governs = flag
+            }
             var platforms: [Swift.String] = []
             if !row["platforms"].isNull {
                 guard let listed = row["platforms"].array, listed.allSatisfy(\.isString) else {
@@ -86,6 +93,7 @@
             }
             self.init(
                 class: stated,
+                governs: governs,
                 readme: text("readme"),
                 platforms: platforms,
                 embeddedTarget: text("embedded-target"),

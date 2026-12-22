@@ -307,6 +307,7 @@ TABLE "placementDepartures"
   "gone" TIMESTAMP NOT NULL
   "id" INT
   "baseline" TEXT
+  "governs" BOOL
 TABLE "placements"
   "owner" TEXT NOT NULL
   "name" TEXT NOT NULL
@@ -333,6 +334,7 @@ TABLE "placements"
   "former" TEXT
   "id" INT
   "baseline" TEXT
+  "governs" BOOL
 TABLE "products"
   "revision" INT NOT NULL
   "package" TEXT NOT NULL

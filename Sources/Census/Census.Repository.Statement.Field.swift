@@ -1,6 +1,7 @@
 extension Census.Repository.Statement {
     public enum Field: String, CaseIterable, Hashable, Sendable {
         case `class`
+        case governs
         case readme
         case platforms
         case embeddedTarget = "embedded-target"

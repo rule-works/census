@@ -17,6 +17,7 @@ extension Census.Repository.Statement {
         for field in change.named {
             switch field {
             case .class: stated.class = values.class
+            case .governs: stated.governs = values.governs
             case .readme: stated.readme = values.readme
             case .platforms: stated.platforms = values.platforms
             case .embeddedTarget: stated.embeddedTarget = values.embeddedTarget
@@ -42,6 +43,7 @@ extension Census.Repository.Statement.Change {
     public init(stating values: Census.Repository.Statement) {
         let stated: [(Census.Repository.Statement.Field, Bool)] = [
             (.class, values.class != nil),
+            (.governs, values.governs != nil),
             (.readme, values.readme != nil),
             (.platforms, !values.platforms.isEmpty),
             (.embeddedTarget, values.embeddedTarget != nil),

@@ -155,6 +155,16 @@
                     .object([
                         ("repository", .object([("type", "string"), ("description", "owner/name of the repository.")])),
                         ("class", .object([("type", "string"), ("enum", .array(Census.Repository.Class.allCases.map { .string($0.description) }))])),
+                        (
+                            "governs",
+                            .object([
+                                ("type", "boolean"),
+                                (
+                                    "description",
+                                    "Whether it governs how the fleet works, as lint, census and the host do, whatever its class: a job that writes only such repositories is process work."
+                                ),
+                            ])
+                        ),
                         ("readme", .object([("type", "string"), ("description", "The README's family, a letter such as E.")])),
                         ("platforms", .object([("type", "array"), ("items", word), ("description", "Such as apple, linux, windows, embedded; none is every platform.")])),
                         ("embedded-target", .object([("type", "string"), ("description", "The target the Embedded sweep builds.")])),

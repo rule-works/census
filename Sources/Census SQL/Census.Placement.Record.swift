@@ -18,6 +18,7 @@
             public let archived: Bool
             public let description: String?
             public let `class`: String?
+            public let governs: Bool?
             public let readme: String?
             public let platforms: String?
             public let embeddedTarget: String?
@@ -46,6 +47,7 @@
                 description = placement.description
                 let statement = placement.statement
                 `class` = statement.class?.rawValue
+                governs = statement.governs
                 readme = statement.readme
                 platforms = statement.platforms.isEmpty ? nil : statement.platforms.joined(separator: ",")
                 embeddedTarget = statement.embeddedTarget
@@ -133,6 +135,7 @@
                 description: record.description,
                 statement: .init(
                     class: stated,
+                    governs: record.governs,
                     readme: record.readme,
                     platforms: record.platforms.map { $0.split(separator: ",").map(String.init) } ?? [],
                     embeddedTarget: record.embeddedTarget,
