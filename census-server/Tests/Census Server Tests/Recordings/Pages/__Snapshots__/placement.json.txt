@@ -1,0 +1,108 @@
+/repositories/placement.json
+200
+Content-Type: application/json
+Cache-Control: public, max-age=60, stale-while-revalidate=300
+Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
+
+{
+  "owners": [
+    "acme",
+    "stack"
+  ],
+  "placement": [
+    {
+      "repository": "acme/orchard",
+      "owner": "acme",
+      "visibility": "public",
+      "archived": false,
+      "class": "product",
+      "governs": true
+    },
+    {
+      "repository": "stack/couple",
+      "owner": "stack",
+      "visibility": "public",
+      "archived": false,
+      "class": "composition",
+      "clash": "Couple by another maker",
+      "platforms": [
+        "apple",
+        "linux"
+      ],
+      "organization": "stack",
+      "depth": 1,
+      "exceptions": [
+        {
+          "kind": "windows",
+          "issue": "stack/couple#3",
+          "who": "Ada",
+          "at": 1795000010
+        }
+      ]
+    },
+    {
+      "repository": "stack/ember",
+      "owner": "stack",
+      "visibility": "public",
+      "archived": true,
+      "class": "atom"
+    },
+    {
+      "repository": "stack/flame",
+      "owner": "stack",
+      "visibility": "public",
+      "archived": false,
+      "class": "standard",
+      "vendor": "Flame Inc.",
+      "platform": true,
+      "layer": "system",
+      "depth": 0
+    },
+    {
+      "repository": "stack/lamp",
+      "owner": "stack",
+      "visibility": "public",
+      "archived": false,
+      "class": "composition",
+      "depth": 1
+    },
+    {
+      "repository": "stack/lantern",
+      "owner": "stack",
+      "visibility": "public",
+      "archived": false,
+      "class": "fork",
+      "upstream": "https://github.com/elsewhere/lantern",
+      "matches": "1.4.2",
+      "baseline": "00000000000000000000000000000000000000b0",
+      "ci": "per-issue",
+      "latest": "1.4.3",
+      "upstream-tests": 12,
+      "upstream-passing": 11,
+      "differences": [
+        "Lantern.dim() throws."
+      ],
+      "tagged": [
+        "1.4.2 0000000000000000000000000000000000000001"
+      ]
+    },
+    {
+      "repository": "stack/pair",
+      "owner": "stack",
+      "visibility": "public",
+      "archived": false,
+      "class": "atom",
+      "description": "Two values as one.",
+      "readme": "A",
+      "platforms": [
+        "apple",
+        "linux",
+        "embedded"
+      ],
+      "embedded-target": "Pair",
+      "role": "pairs",
+      "depth": 0,
+      "id": 101
+    }
+  ]
+}

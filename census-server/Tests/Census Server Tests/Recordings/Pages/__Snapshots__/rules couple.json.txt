@@ -1,0 +1,63 @@
+/repositories/rules.json?repository=stack/couple
+200
+Content-Type: application/json
+Cache-Control: public, max-age=60, stale-while-revalidate=300
+Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"repository":"stack/couple","source":"lint","tool":"swift-linter","kind":null,"head":"00000000000000000000000000000000000000f5","at":1795172800},{"repository":"stack/couple","source":"lint","tool":"swift-format","kind":null,"head":"00000000000000000000000000000000000000f5","at":1795172800},{"repository":"stack/couple","source":"lint","tool":"swiftlint","kind":null,"head":"00000000000000000000000000000000000000f5","at":1795172800},{"repository":"stack/couple","source":"check","tool":null,"kind":"linux","head":"00000000000000000000000000000000000000f5","at":1795172800},{"repository":"stack/couple","source":"check","tool":null,"kind":"macos","head":"00000000000000000000000000000000000000f5","at":1795086500},{"repository":"stack/couple","source":"check","tool":null,"kind":"windows","head":"00000000000000000000000000000000000000f5","at":1795086600},{"repository":"stack/couple","source":"check","tool":null,"kind":"embedded","head":"00000000000000000000000000000000000000f5","at":1795086700},{"repository":"stack/couple","source":"check","tool":null,"kind":"linux-default","head":"00000000000000000000000000000000000000f5","at":1795086800}]}
+
+{
+  "totals": [
+    {
+      "tool": "swift-linter",
+      "rule": "forwarder",
+      "severity": "error",
+      "findings": 2,
+      "repositories": 1
+    },
+    {
+      "tool": "swift-linter",
+      "rule": "general body",
+      "severity": "note",
+      "findings": 1,
+      "repositories": 1
+    },
+    {
+      "tool": "swift-linter",
+      "rule": "raw concept",
+      "severity": "warning",
+      "findings": 1,
+      "repositories": 1
+    }
+  ],
+  "counts": [
+    {
+      "repository": "stack/couple",
+      "head": "00000000000000000000000000000000000000f5",
+      "tool": "swift-linter",
+      "rule": "forwarder",
+      "severity": "error",
+      "findings": 2,
+      "run": "https://invented.example/runs/linux/172800",
+      "at": 1795172800
+    },
+    {
+      "repository": "stack/couple",
+      "head": "00000000000000000000000000000000000000f5",
+      "tool": "swift-linter",
+      "rule": "general body",
+      "severity": "note",
+      "findings": 1,
+      "run": "https://invented.example/runs/linux/172800",
+      "at": 1795172800
+    },
+    {
+      "repository": "stack/couple",
+      "head": "00000000000000000000000000000000000000f5",
+      "tool": "swift-linter",
+      "rule": "raw concept",
+      "severity": "warning",
+      "findings": 1,
+      "run": "https://invented.example/runs/linux/172800",
+      "at": 1795172800
+    }
+  ]
+}

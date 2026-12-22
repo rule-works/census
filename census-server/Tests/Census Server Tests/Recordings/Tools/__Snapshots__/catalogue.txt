@@ -1,0 +1,179 @@
+{}
+answered
+{
+  "entries": [
+    {
+      "repository": "stack/pair",
+      "class": "atom",
+      "computed": "atom",
+      "depth": 0,
+      "description": "Two values as one.",
+      "platforms": [
+        "apple",
+        "linux",
+        "embedded"
+      ],
+      "embeddedTarget": "Pair",
+      "products": [
+        "Pair"
+      ],
+      "takes": [],
+      "taken": [
+        "stack/couple",
+        "stack/lamp"
+      ]
+    },
+    {
+      "repository": "stack/flame",
+      "class": "standard",
+      "computed": null,
+      "depth": 0,
+      "description": null,
+      "platforms": [],
+      "embeddedTarget": null,
+      "products": [
+        "Flame",
+        "Flame Kit"
+      ],
+      "takes": [],
+      "taken": [
+        "stack/lamp"
+      ]
+    },
+    {
+      "repository": "stack/couple",
+      "class": "composition",
+      "computed": "atom",
+      "depth": 1,
+      "description": "Couple, invented.",
+      "platforms": [
+        "apple",
+        "linux"
+      ],
+      "embeddedTarget": null,
+      "products": [
+        "Couple"
+      ],
+      "takes": [
+        "stack/pair"
+      ],
+      "taken": []
+    },
+    {
+      "repository": "stack/lamp",
+      "class": "composition",
+      "computed": "composition",
+      "depth": 1,
+      "description": null,
+      "platforms": [],
+      "embeddedTarget": null,
+      "products": [
+        "lamp"
+      ],
+      "takes": [
+        "stack/flame",
+        "stack/pair"
+      ],
+      "taken": []
+    }
+  ],
+  "heights": [
+    {
+      "package": "acme/hidden-ledger",
+      "height": 2
+    },
+    {
+      "package": "acme/orchard",
+      "height": 3
+    },
+    {
+      "package": "stack/lantern",
+      "height": 0
+    }
+  ]
+}
+{
+  "as-of": {
+    "run": {
+      "id": 6,
+      "name": "fleet",
+      "at": 1795003600
+    },
+    "facts": []
+  }
+}
+
+{"stated":"atom"}
+answered
+{
+  "entries": [
+    {
+      "repository": "stack/pair",
+      "class": "atom",
+      "computed": "atom",
+      "depth": 0,
+      "description": "Two values as one.",
+      "platforms": [
+        "apple",
+        "linux",
+        "embedded"
+      ],
+      "embeddedTarget": "Pair",
+      "products": [
+        "Pair"
+      ],
+      "takes": [],
+      "taken": [
+        "stack/couple",
+        "stack/lamp"
+      ]
+    }
+  ]
+}
+{
+  "as-of": {
+    "run": {
+      "id": 6,
+      "name": "fleet",
+      "at": 1795003600
+    },
+    "facts": []
+  }
+}
+
+{"name":"coup"}
+answered
+{
+  "entries": [
+    {
+      "repository": "stack/couple",
+      "class": "composition",
+      "computed": "atom",
+      "depth": 1,
+      "description": "Couple, invented.",
+      "platforms": [
+        "apple",
+        "linux"
+      ],
+      "embeddedTarget": null,
+      "products": [
+        "Couple"
+      ],
+      "takes": [
+        "stack/pair"
+      ],
+      "taken": []
+    }
+  ],
+  "heights": []
+}
+{
+  "as-of": {
+    "run": {
+      "id": 6,
+      "name": "fleet",
+      "at": 1795003600
+    },
+    "facts": []
+  }
+}

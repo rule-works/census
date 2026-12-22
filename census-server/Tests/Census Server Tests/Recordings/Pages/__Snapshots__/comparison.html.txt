@@ -1,0 +1,198 @@
+/packages/stack/lantern/comparison
+200
+Content-Type: text/html; charset=utf-8
+Cache-Control: public, max-age=60, stale-while-revalidate=300
+Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"repository":"stack/lantern","source":"lint","tool":"swift-linter","kind":null,"head":"00000000000000000000000000000000000000f5","at":1795259200},{"repository":"stack/lantern","source":"check","tool":null,"kind":"macos","head":"00000000000000000000000000000000000000f5","at":1795259200}]}
+
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stack/lantern before and after gutting · census</title>
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
+</head>
+<body>
+<div class="site-shell" id="site-shell">
+<nav class="site-side" id="site-side" aria-label="Menu">
+<div class="site-brand">
+<a class="site-mark" href="/packages">
+<span class="site-word">census</span>
+</a>
+<button class="site-icon" type="button" data-site-side aria-label="Hide or show the sidebar" aria-controls="site-side" aria-expanded="true" aria-keyshortcuts="Meta+Shift+S Control+Shift+S">
+<svg stroke-linejoin="round" aria-hidden="true" stroke-linecap="round" stroke-width="2" stroke="currentColor" fill="none" viewBox="0 0 24 24" height="20" width="20">
+<rect rx="3" height="16" width="18" y="4" x="3">
+</rect>
+<path d="M9 4v16">
+</path>
+</svg>
+<span class="site-tip" aria-hidden="true">Hide or show the sidebar<kbd>⇧⌘S</kbd>
+</span>
+</button>
+</div>
+<div class="site-rows">
+</div>
+</nav>
+<button class="site-scrim" type="button" tabindex="-1" data-site-shut aria-label="Close the menu">
+</button>
+<div class="site-page">
+<header class="site-bar">
+<button class="site-icon site-burger" type="button" data-site-side aria-label="Menu" aria-controls="site-side" aria-expanded="false">
+<svg stroke-linejoin="round" aria-hidden="true" stroke-linecap="round" stroke-width="2" stroke="currentColor" fill="none" viewBox="0 0 24 24" height="20" width="20">
+<rect rx="3" height="16" width="18" y="4" x="3">
+</rect>
+<path d="M9 4v16">
+</path>
+</svg>
+</button>
+<a class="site-mark" href="/packages">census</a>
+</header>
+<main class="site-main site-wide">
+<nav class="site-chips">
+<a aria-current="page" href="/packages">Packages</a>
+<a href="/packages/status">Status</a>
+<a href="/repositories">work list</a>
+<a href="/repositories/findings">Findings</a>
+<a href="/repositories/thinning">Thinning</a>
+<a href="/repositories/roles">Roles</a>
+<a href="/repositories/namesakes">Namesakes</a>
+<a href="/repositories/shapes">Shapes</a>
+<a href="/repositories/locks">Locks</a>
+<a href="/repositories/loosenings">Loosened tests</a>
+<a href="/repositories/runs">Runs</a>
+<a href="/repositories/checks">Checks</a>
+<a href="/repositories/lint">Lint</a>
+<a href="/packages/stack/lantern/comparison.json">JSON</a>
+</nav>
+<h1>stack/lantern before and after gutting</h1>
+<p>Before gutting, at 00000000000000000000000000000000000000b0, beside the current head, 00000000000000000000000000000000000000f5.</p>
+<table class="site-table">
+<thead>
+<tr>
+<th scope="col">Platform</th>
+<th scope="col">Before</th>
+<th scope="col" class="site-number">Tests before</th>
+<th scope="col">After</th>
+<th scope="col" class="site-number">Tests after</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-head="Platform">macos</td>
+<td data-head="Before">green</td>
+<td class="site-number" data-head="Tests before">9</td>
+<td data-head="After">green</td>
+<td class="site-number" data-head="Tests after">4</td>
+</tr>
+</tbody>
+</table>
+<table class="site-table">
+<thead>
+<tr>
+<th scope="col">Measure</th>
+<th scope="col">Of</th>
+<th scope="col">Platform</th>
+<th scope="col" class="site-number">Before</th>
+<th scope="col" class="site-number">After</th>
+<th scope="col" class="site-number">Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-head="Measure">Swift files</td>
+<td data-head="Of">
+</td>
+<td data-head="Platform">
+</td>
+<td class="site-number" data-head="Before">
+</td>
+<td class="site-number" data-head="After">1</td>
+<td class="site-number" data-head="Change">
+</td>
+</tr>
+<tr>
+<td data-head="Measure">Swift files</td>
+<td data-head="Of">
+</td>
+<td data-head="Platform">macos</td>
+<td class="site-number" data-head="Before">9</td>
+<td class="site-number" data-head="After">4</td>
+<td class="site-number" data-head="Change">-5</td>
+</tr>
+<tr>
+<td data-head="Measure">targets</td>
+<td data-head="Of">
+</td>
+<td data-head="Platform">
+</td>
+<td class="site-number" data-head="Before">
+</td>
+<td class="site-number" data-head="After">1</td>
+<td class="site-number" data-head="Change">
+</td>
+</tr>
+<tr>
+<td data-head="Measure">public types</td>
+<td data-head="Of">
+</td>
+<td data-head="Platform">
+</td>
+<td class="site-number" data-head="Before">
+</td>
+<td class="site-number" data-head="After">1</td>
+<td class="site-number" data-head="Change">
+</td>
+</tr>
+<tr>
+<td data-head="Measure">outside dependencies</td>
+<td data-head="Of">
+</td>
+<td data-head="Platform">
+</td>
+<td class="site-number" data-head="Before">
+</td>
+<td class="site-number" data-head="After">0</td>
+<td class="site-number" data-head="Change">
+</td>
+</tr>
+<tr>
+<td data-head="Measure">findings</td>
+<td data-head="Of">swift-linter</td>
+<td data-head="Platform">
+</td>
+<td class="site-number" data-head="Before">9</td>
+<td class="site-number" data-head="After">9</td>
+<td class="site-number" data-head="Change">0</td>
+</tr>
+<tr>
+<td data-head="Measure">ns of wall time</td>
+<td data-head="Of">parse</td>
+<td data-head="Platform">macos</td>
+<td class="site-number" data-head="Before">9</td>
+<td class="site-number" data-head="After">4</td>
+<td class="site-number" data-head="Change">-5</td>
+</tr>
+<tr>
+<td data-head="Measure">millionths of the full score</td>
+<td data-head="Of">answers</td>
+<td data-head="Platform">macos</td>
+<td class="site-number" data-head="Before">9</td>
+<td class="site-number" data-head="After">4</td>
+<td class="site-number" data-head="Change">-5</td>
+</tr>
+</tbody>
+</table>
+<footer>
+<p>As of run 6, 2026-11-18 12:06 UTC.</p>
+<p>lint swift-linter at commit 000000000000, 2026-11-21 11:06 UTC.</p>
+<p>check macos at commit 000000000000, 2026-11-21 11:06 UTC.</p>
+</footer>
+</main>
+<footer class="site-footer site-wide">
+</footer>
+</div>
+</div>
+</body>
+</html>

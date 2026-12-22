@@ -1,0 +1,43 @@
+census comparison --help
+exited(code: 0)
+--- standard output
+USAGE: census comparison [--database <url-or-file>] [--repository <owner/name>]
+
+OVERVIEW: Print a thin fork at its baseline, before gutting, beside the same fork at its current head.
+
+DISCUSSION:
+  Standard output gets a line with the repository, its baseline and its head, then one line per platform with the result of its build and tests before and after, then one line per measure with its metric, platform, suite, before and after. A side that was not measured is null or absent. The command fails where the inventory states no baseline of the repository; census_state states one.
+
+OPTIONS:
+  --database <url-or-file>  postgres://user@host:port/database, with the password in POSTGRES_PASSWORD, or the path of a SQLite file.
+  --repository <owner/name>  The fork.
+  -h, --help                Show help information.
+
+--- standard error
+
+census comparison --database DATABASE --repository stack/lantern
+exited(code: 0)
+--- standard output
+{"repository":"stack/lantern","baseline":"00000000000000000000000000000000000000b0","head":"00000000000000000000000000000000000000f5"}
+{"platform":"macos","before":{"repository":"stack/lantern","head":"00000000000000000000000000000000000000b0","kind":"macos","state":"green","reason":null,"detail":"","tests":9,"testSeconds":9,"seconds":null,"run":"https://invented.example/runs/macos/259200","at":1795259200},"after":{"repository":"stack/lantern","head":"00000000000000000000000000000000000000f5","kind":"macos","state":"green","reason":null,"detail":"","tests":4,"testSeconds":4,"seconds":null,"run":"https://invented.example/runs/macos/259200","at":1795259200}}
+{"metric":"files","platform":null,"suite":"","before":null,"after":1,"head":"00000000000000000000000000000000000000f5"}
+{"metric":"files","platform":"macos","suite":"","before":9,"after":4,"head":"00000000000000000000000000000000000000f5"}
+{"metric":"targets","platform":null,"suite":"","before":null,"after":1,"head":"00000000000000000000000000000000000000f5"}
+{"metric":"types","platform":null,"suite":"","before":null,"after":1,"head":"00000000000000000000000000000000000000f5"}
+{"metric":"dependencies","platform":null,"suite":"","before":null,"after":0,"head":"00000000000000000000000000000000000000f5"}
+{"metric":"findings","platform":null,"suite":"swift-linter","before":9,"after":9,"head":"00000000000000000000000000000000000000f5"}
+{"metric":"wall","platform":"macos","suite":"parse","before":9,"after":4,"head":"00000000000000000000000000000000000000f5"}
+{"metric":"score","platform":"macos","suite":"answers","before":9,"after":4,"head":"00000000000000000000000000000000000000f5"}
+--- standard error
+
+census comparison --database DATABASE --repository stack/pair
+exited(code: 1)
+--- standard output
+--- standard error
+census: census's inventory states no baseline of stack/pair
+
+census comparison --database DATABASE
+exited(code: 64)
+--- standard output
+--- standard error
+Error: comparison needs --repository as owner/name

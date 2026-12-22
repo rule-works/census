@@ -1,0 +1,278 @@
+/repositories/checks
+200
+Content-Type: text/html; charset=utf-8
+Cache-Control: public, max-age=60, stale-while-revalidate=300
+Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
+
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checks · census</title>
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
+</head>
+<body>
+<div class="site-shell" id="site-shell">
+<nav class="site-side" id="site-side" aria-label="Menu">
+<div class="site-brand">
+<a class="site-mark" href="/packages">
+<span class="site-word">census</span>
+</a>
+<button class="site-icon" type="button" data-site-side aria-label="Hide or show the sidebar" aria-controls="site-side" aria-expanded="true" aria-keyshortcuts="Meta+Shift+S Control+Shift+S">
+<svg stroke-linejoin="round" aria-hidden="true" stroke-linecap="round" stroke-width="2" stroke="currentColor" fill="none" viewBox="0 0 24 24" height="20" width="20">
+<rect rx="3" height="16" width="18" y="4" x="3">
+</rect>
+<path d="M9 4v16">
+</path>
+</svg>
+<span class="site-tip" aria-hidden="true">Hide or show the sidebar<kbd>⇧⌘S</kbd>
+</span>
+</button>
+</div>
+<div class="site-rows">
+</div>
+</nav>
+<button class="site-scrim" type="button" tabindex="-1" data-site-shut aria-label="Close the menu">
+</button>
+<div class="site-page">
+<header class="site-bar">
+<button class="site-icon site-burger" type="button" data-site-side aria-label="Menu" aria-controls="site-side" aria-expanded="false">
+<svg stroke-linejoin="round" aria-hidden="true" stroke-linecap="round" stroke-width="2" stroke="currentColor" fill="none" viewBox="0 0 24 24" height="20" width="20">
+<rect rx="3" height="16" width="18" y="4" x="3">
+</rect>
+<path d="M9 4v16">
+</path>
+</svg>
+</button>
+<a class="site-mark" href="/packages">census</a>
+</header>
+<main class="site-main site-wide">
+<nav class="site-chips">
+<a aria-current="page" href="/packages">Packages</a>
+<a href="/packages/status">Status</a>
+<a href="/repositories">work list</a>
+<a href="/repositories/findings">Findings</a>
+<a href="/repositories/thinning">Thinning</a>
+<a href="/repositories/roles">Roles</a>
+<a href="/repositories/namesakes">Namesakes</a>
+<a href="/repositories/shapes">Shapes</a>
+<a href="/repositories/locks">Locks</a>
+<a href="/repositories/loosenings">Loosened tests</a>
+<a href="/repositories/runs">Runs</a>
+<a href="/repositories/checks">Checks</a>
+<a href="/repositories/lint">Lint</a>
+<a href="/repositories/checks.json">JSON</a>
+</nav>
+<h1>Checks</h1>
+<p>10 green, 4 red, 1 excepted, 1 empty, 1 offplatform, 1 notbuilt, 0 notrun.</p>
+<table class="site-table">
+<thead>
+<tr>
+<th scope="col">Repository</th>
+<th scope="col">Kind</th>
+<th scope="col">State</th>
+<th scope="col">Since</th>
+<th scope="col">Head</th>
+<th scope="col">Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-head="Repository">
+<a href="/repositories/stack/couple">stack/couple</a>
+</td>
+<td data-head="Kind">linux</td>
+<td data-head="State">red</td>
+<td data-head="Since">2026-11-20 11:06 UTC</td>
+<td data-head="Head">00000000000000000000000000000000000000f5</td>
+<td data-head="Detail">error: cannot find 'left' in scope</td>
+</tr>
+<tr>
+<td data-head="Repository">
+<a href="/repositories/stack/couple">stack/couple</a>
+</td>
+<td data-head="Kind">macos</td>
+<td data-head="State">red</td>
+<td data-head="Since">2026-11-19 11:08 UTC</td>
+<td data-head="Head">00000000000000000000000000000000000000f5</td>
+<td data-head="Detail">a test fails</td>
+</tr>
+<tr>
+<td data-head="Repository">
+<a href="/repositories/stack/couple">stack/couple</a>
+</td>
+<td data-head="Kind">windows</td>
+<td data-head="State">excepted</td>
+<td data-head="Since">2026-11-19 11:10 UTC</td>
+<td data-head="Head">00000000000000000000000000000000000000f5</td>
+<td data-head="Detail">excepted</td>
+</tr>
+<tr>
+<td data-head="Repository">
+<a href="/repositories/stack/couple">stack/couple</a>
+</td>
+<td data-head="Kind">embedded</td>
+<td data-head="State">offplatform</td>
+<td data-head="Since">2026-11-19 11:11 UTC</td>
+<td data-head="Head">00000000000000000000000000000000000000f5</td>
+<td data-head="Detail">it names it nowhere</td>
+</tr>
+<tr>
+<td data-head="Repository">
+<a href="/repositories/stack/couple">stack/couple</a>
+</td>
+<td data-head="Kind">linux-default</td>
+<td data-head="State">green</td>
+<td data-head="Since">2026-11-19 11:13 UTC</td>
+<td data-head="Head">00000000000000000000000000000000000000f5</td>
+<td data-head="Detail">
+</td>
+</tr>
+<tr>
+<td data-head="Repository">
+<a href="/repositories/stack/lantern">stack/lantern</a>
+</td>
+<td data-head="Kind">macos</td>
+<td data-head="State">green</td>
+<td data-head="Since">2026-11-21 11:06 UTC</td>
+<td data-head="Head">00000000000000000000000000000000000000f5</td>
+<td data-head="Detail">its tests pass</td>
+</tr>
+<tr>
+<td data-head="Repository">
+<a href="/repositories/stack/pair">stack/pair</a>
+</td>
+<td data-head="Kind">linux</td>
+<td data-head="State">green</td>
+<td data-head="Since">2026-11-19 11:06 UTC</td>
+<td data-head="Head">00000000000000000000000000000000000000f5</td>
+<td data-head="Detail">its tests pass</td>
+</tr>
+<tr>
+<td data-head="Repository">
+<a href="/repositories/stack/pair">stack/pair</a>
+</td>
+<td data-head="Kind">macos</td>
+<td data-head="State">green</td>
+<td data-head="Since">2026-11-19 11:08 UTC</td>
+<td data-head="Head">00000000000000000000000000000000000000f5</td>
+<td data-head="Detail">its tests pass</td>
+</tr>
+<tr>
+<td data-head="Repository">
+<a href="/repositories/stack/pair">stack/pair</a>
+</td>
+<td data-head="Kind">windows</td>
+<td data-head="State">notbuilt</td>
+<td data-head="Since">2026-11-19 11:10 UTC</td>
+<td data-head="Head">00000000000000000000000000000000000000f5</td>
+<td data-head="Detail">it depends on couple, whose sources do not compile</td>
+</tr>
+<tr>
+<td data-head="Repository">
+<a href="/repositories/stack/pair">stack/pair</a>
+</td>
+<td data-head="Kind">embedded</td>
+<td data-head="State">green</td>
+<td data-head="Since">2026-11-19 11:11 UTC</td>
+<td data-head="Head">00000000000000000000000000000000000000f5</td>
+<td data-head="Detail">
+</td>
+</tr>
+<tr>
+<td data-head="Repository">
+<a href="/repositories/stack/pair">stack/pair</a>
+</td>
+<td data-head="Kind">linux-release</td>
+<td data-head="State">green</td>
+<td data-head="Since">2026-11-19 11:15 UTC</td>
+<td data-head="Head">00000000000000000000000000000000000000f5</td>
+<td data-head="Detail">
+</td>
+</tr>
+<tr>
+<td data-head="Repository">
+<a href="/repositories/stack/pair">stack/pair</a>
+</td>
+<td data-head="Kind">linux-default</td>
+<td data-head="State">empty</td>
+<td data-head="Since">2026-11-19 11:13 UTC</td>
+<td data-head="Head">00000000000000000000000000000000000000f5</td>
+<td data-head="Detail">no source without a trait</td>
+</tr>
+<tr>
+<td data-head="Repository">
+<a href="/repositories/stack/pair">stack/pair</a>
+</td>
+<td data-head="Kind">allocations</td>
+<td data-head="State">red</td>
+<td data-head="Since">2026-11-19 11:15 UTC</td>
+<td data-head="Head">00000000000000000000000000000000000000f5</td>
+<td data-head="Detail">2 calls counted, 1 over</td>
+</tr>
+<tr>
+<td data-head="Repository">
+<a href="/repositories/stack/pair">stack/pair</a>
+</td>
+<td data-head="Kind">validate</td>
+<td data-head="State">green</td>
+<td data-head="Since">2026-11-19 11:15 UTC</td>
+<td data-head="Head">00000000000000000000000000000000000000f5</td>
+<td data-head="Detail">
+</td>
+</tr>
+<tr>
+<td data-head="Repository">
+<a href="/repositories/stack/pair">stack/pair</a>
+</td>
+<td data-head="Kind">hops</td>
+<td data-head="State">green</td>
+<td data-head="Since">2026-11-19 11:15 UTC</td>
+<td data-head="Head">00000000000000000000000000000000000000f5</td>
+<td data-head="Detail">4 of 10</td>
+</tr>
+<tr>
+<td data-head="Repository">
+<a href="/repositories/stack/pair">stack/pair</a>
+</td>
+<td data-head="Kind">hidden</td>
+<td data-head="State">green</td>
+<td data-head="Since">2026-11-19 11:15 UTC</td>
+<td data-head="Head">00000000000000000000000000000000000000f5</td>
+<td data-head="Detail">2 of 10</td>
+</tr>
+<tr>
+<td data-head="Repository">
+<a href="/repositories/stack/pair">stack/pair</a>
+</td>
+<td data-head="Kind">readme</td>
+<td data-head="State">red</td>
+<td data-head="Since">2026-11-19 11:15 UTC</td>
+<td data-head="Head">00000000000000000000000000000000000000f5</td>
+<td data-head="Detail">README-GENERATED 1</td>
+</tr>
+<tr>
+<td data-head="Repository">
+<a href="/repositories/stack/pair">stack/pair</a>
+</td>
+<td data-head="Kind">lint</td>
+<td data-head="State">green</td>
+<td data-head="Since">2026-11-20 11:06 UTC</td>
+<td data-head="Head">00000000000000000000000000000000000000f5</td>
+<td data-head="Detail">zero findings</td>
+</tr>
+</tbody>
+</table>
+<footer>
+<p>As of run 6, 2026-11-18 12:06 UTC.</p>
+</footer>
+</main>
+<footer class="site-footer site-wide">
+</footer>
+</div>
+</div>
+</body>
+</html>

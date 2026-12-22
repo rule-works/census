@@ -1,0 +1,197 @@
+{}
+answered
+[
+  {
+    "repository": "acme/hidden-ledger",
+    "head": "00000000000000000000000000000000000000f5",
+    "tool": "fix",
+    "verdict": "kept",
+    "reason": "fewer findings",
+    "before": 5,
+    "after": 2,
+    "run": "https://invented.example/harness/fix",
+    "at": 1795345600
+  },
+  {
+    "repository": "acme/hidden-ledger",
+    "head": "00000000000000000000000000000000000000f5",
+    "tool": "rename",
+    "verdict": "dropped",
+    "reason": "its tests fail",
+    "before": 5,
+    "after": 5,
+    "run": "https://invented.example/harness/rename",
+    "at": 1795345601
+  },
+  {
+    "repository": "stack/couple",
+    "head": "00000000000000000000000000000000000000f5",
+    "tool": "fix",
+    "verdict": "kept",
+    "reason": "fewer findings",
+    "before": 5,
+    "after": 2,
+    "run": "https://invented.example/harness/fix",
+    "at": 1795345600
+  },
+  {
+    "repository": "stack/couple",
+    "head": "00000000000000000000000000000000000000f5",
+    "tool": "rename",
+    "verdict": "dropped",
+    "reason": "its tests fail",
+    "before": 5,
+    "after": 5,
+    "run": "https://invented.example/harness/rename",
+    "at": 1795345601
+  }
+]
+{
+  "as-of": {
+    "run": {
+      "id": 6,
+      "name": "fleet",
+      "at": 1795003600
+    },
+    "facts": []
+  }
+}
+
+{"repository":"stack/couple"}
+answered
+[
+  {
+    "repository": "stack/couple",
+    "head": "00000000000000000000000000000000000000f5",
+    "tool": "fix",
+    "verdict": "kept",
+    "reason": "fewer findings",
+    "before": 5,
+    "after": 2,
+    "run": "https://invented.example/harness/fix",
+    "at": 1795345600
+  },
+  {
+    "repository": "stack/couple",
+    "head": "00000000000000000000000000000000000000f5",
+    "tool": "rename",
+    "verdict": "dropped",
+    "reason": "its tests fail",
+    "before": 5,
+    "after": 5,
+    "run": "https://invented.example/harness/rename",
+    "at": 1795345601
+  }
+]
+{
+  "as-of": {
+    "run": {
+      "id": 6,
+      "name": "fleet",
+      "at": 1795003600
+    },
+    "facts": [
+      {
+        "repository": "stack/couple",
+        "source": "lint",
+        "tool": "swift-linter",
+        "kind": null,
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795172800
+      },
+      {
+        "repository": "stack/couple",
+        "source": "lint",
+        "tool": "swift-format",
+        "kind": null,
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795172800
+      },
+      {
+        "repository": "stack/couple",
+        "source": "lint",
+        "tool": "swiftlint",
+        "kind": null,
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795172800
+      },
+      {
+        "repository": "stack/couple",
+        "source": "check",
+        "tool": null,
+        "kind": "linux",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795172800
+      },
+      {
+        "repository": "stack/couple",
+        "source": "check",
+        "tool": null,
+        "kind": "macos",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086500
+      },
+      {
+        "repository": "stack/couple",
+        "source": "check",
+        "tool": null,
+        "kind": "windows",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086600
+      },
+      {
+        "repository": "stack/couple",
+        "source": "check",
+        "tool": null,
+        "kind": "embedded",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086700
+      },
+      {
+        "repository": "stack/couple",
+        "source": "check",
+        "tool": null,
+        "kind": "linux-default",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086800
+      }
+    ]
+  }
+}
+
+{"tool":"rename"}
+answered
+[
+  {
+    "repository": "acme/hidden-ledger",
+    "head": "00000000000000000000000000000000000000f5",
+    "tool": "rename",
+    "verdict": "dropped",
+    "reason": "its tests fail",
+    "before": 5,
+    "after": 5,
+    "run": "https://invented.example/harness/rename",
+    "at": 1795345601
+  },
+  {
+    "repository": "stack/couple",
+    "head": "00000000000000000000000000000000000000f5",
+    "tool": "rename",
+    "verdict": "dropped",
+    "reason": "its tests fail",
+    "before": 5,
+    "after": 5,
+    "run": "https://invented.example/harness/rename",
+    "at": 1795345601
+  }
+]
+{
+  "as-of": {
+    "run": {
+      "id": 6,
+      "name": "fleet",
+      "at": 1795003600
+    },
+    "facts": []
+  }
+}

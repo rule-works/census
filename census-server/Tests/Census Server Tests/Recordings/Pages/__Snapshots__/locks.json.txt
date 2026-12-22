@@ -1,0 +1,39 @@
+/repositories/locks.json
+200
+Content-Type: application/json
+Cache-Control: public, max-age=60, stale-while-revalidate=300
+Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
+
+{
+  "locks": [
+    {
+      "repository": "stack/pair",
+      "owner": {
+        "components": [
+          "Pair"
+        ]
+      },
+      "name": "state",
+      "type": "Mutex",
+      "isInTests": false,
+      "reason": "a synchronous callback reads it",
+      "file": "Sources/Pair/Pair.swift",
+      "line": 4
+    },
+    {
+      "repository": "stack/pair",
+      "owner": {
+        "components": [
+          "Probe"
+        ]
+      },
+      "name": "seen",
+      "type": "NSLock",
+      "isInTests": true,
+      "reason": "",
+      "file": "Tests/Pair Tests/Probe.swift",
+      "line": 7
+    }
+  ],
+  "unread": []
+}

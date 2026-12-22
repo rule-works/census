@@ -1,0 +1,46 @@
+/repositories/counts.json
+200
+Content-Type: application/json
+Cache-Control: public, max-age=60, stale-while-revalidate=300
+Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
+
+{
+  "counts": [
+    {
+      "repository": "stack/pair",
+      "head": "00000000000000000000000000000000000000f5",
+      "target": "Pair",
+      "call": "Pair.map(_:)",
+      "count": 2,
+      "expected": 0,
+      "held": false,
+      "run": "https://invented.example/runs/linux-release/86900",
+      "at": 1795086900
+    },
+    {
+      "repository": "stack/pair",
+      "head": "00000000000000000000000000000000000000f5",
+      "target": "Pair",
+      "call": "Pair.swap()",
+      "count": 0,
+      "expected": 0,
+      "held": true,
+      "run": "https://invented.example/runs/linux-release/86900",
+      "at": 1795086900
+    }
+  ],
+  "uncounted": [
+    {
+      "repository": "stack/pair",
+      "head": "00000000000000000000000000000000000000f5",
+      "target": "Pair",
+      "declaration": "Pair.folded(_:)",
+      "reason": "generic",
+      "run": "https://invented.example/runs/linux-release/86900",
+      "at": 1795086900
+    }
+  ],
+  "hops": [],
+  "hidden": [],
+  "entries": []
+}

@@ -1,0 +1,51 @@
+census roles --help
+exited(code: 0)
+--- standard output
+USAGE: census roles [--database <url-or-file>] [--run <number>]
+
+OVERVIEW: Print which library plays each role, and who else declares its name.
+
+DISCUSSION:
+  One line per library goes to standard output: role, holder, class, description and others. A role is a placed library, by name. Its others are the public top-level types of its concept that another library or a downstream repository declares in a regular target. One line goes to standard error: how many roles, and how many of them another repository declares too. An other is a question, not a finding.
+
+OPTIONS:
+  --database <url-or-file>  postgres://user@host:port/database, with the password in POSTGRES_PASSWORD, or the path of a SQLite file.
+  --run <number>            The run asked; the latest unless given.
+  -h, --help                Show help information.
+
+--- standard error
+
+census roles --database DATABASE
+exited(code: 0)
+--- standard output
+{"role":"couple","stated":null,"holder":"stack/couple","class":"composition","description":"Couple, invented.","others":[]}
+{"role":"flame","stated":null,"holder":"stack/flame","class":"standard","description":null,"others":[]}
+{"role":"lamp","stated":null,"holder":"stack/lamp","class":"composition","description":null,"others":[]}
+{"role":"pair","stated":"pairs","holder":"stack/pair","class":"atom","description":"Pair, invented.","others":[{"repository":"acme/hidden-ledger","path":"Pair","kind":"struct"},{"repository":"acme/orchard","path":"Pair","kind":"struct"}]}
+--- standard error
+census: 4 roles; 1 with a name another repository declares
+
+census roles --database DATABASE --run 1
+exited(code: 0)
+--- standard output
+{"role":"pair","stated":"pairs","holder":"stack/pair","class":"atom","description":"Pair, invented.","others":[]}
+--- standard error
+census: 1 roles; 0 with a name another repository declares
+
+census roles --database DATABASE --run 99
+exited(code: 0)
+--- standard output
+--- standard error
+census: 0 roles; 0 with a name another repository declares
+
+census roles --database DATABASE --run=-1
+exited(code: 64)
+--- standard output
+--- standard error
+Error: --run -1 is no run
+
+census roles
+exited(code: 64)
+--- standard output
+--- standard error
+Error: roles needs --database, or CENSUS_DATABASE

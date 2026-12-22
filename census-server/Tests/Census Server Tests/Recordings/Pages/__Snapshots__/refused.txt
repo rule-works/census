@@ -1,0 +1,39 @@
+/repositories/nothing
+no page
+
+/repositories/checks.json?repository=stack%2Fnowhere
+200
+Content-Type: application/json
+Cache-Control: public, max-age=60, stale-while-revalidate=300
+Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
+
+[]
+
+/repositories/checks.json?kind=none
+no page
+
+/packages/stack/nowhere
+404
+Content-Type: text/plain; charset=utf-8
+
+not held by the census
+
+/packages/stack/nowhere.json
+404
+Content-Type: application/json
+
+{
+  "error": "not held by the census"
+}
+
+/packages/acme/hidden-ledger
+404
+Content-Type: text/plain; charset=utf-8
+
+not held by the census
+
+/repositories/coverage.json?repository=acme%2Fhidden-ledger
+no page
+
+/repositories/findings.json?run=0
+no page

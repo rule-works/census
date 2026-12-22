@@ -1,0 +1,47 @@
+census burden --help
+exited(code: 0)
+--- standard output
+USAGE: census burden [--database <url-or-file>] [--run <number>]
+
+OVERVIEW: Print what each library of a run makes its users resolve and not build.
+
+DISCUSSION:
+  One line per library some package of the run takes goes to standard output, as the tool census_burden answers it: each dependency with the targets, products and traits that take it, and each user with the products it takes, the traits it has on, the dependencies it builds, those it resolves and does not build, every package it resolves only because of those, and those a trait keeps away.
+
+OPTIONS:
+  --database <url-or-file>  postgres://user@host:port/database, with the password in POSTGRES_PASSWORD, or the path of a SQLite file.
+  --run <number>            The run asked; the latest unless given.
+  -h, --help                Show help information.
+
+--- standard error
+
+census burden --database DATABASE
+exited(code: 0)
+--- standard output
+[{"package":"acme/hidden-ledger","dependencies":[{"name":"stack/couple","targets":["Hidden Ledger"],"products":["Hidden Ledger"],"traits":[]},{"name":"stack/pair","targets":["Hidden Ledger"],"products":["Hidden Ledger"],"traits":[]}],"users":[{"package":"acme/orchard","products":["hidden-ledger"],"traits":["default"],"built":["stack/couple"],"unbuilt":["stack/pair"],"resolved":[],"kept":[]}]}]
+[{"package":"stack/couple","dependencies":[{"name":"stack/pair","targets":["Couple"],"products":["Couple"],"traits":[]}],"users":[{"package":"acme/hidden-ledger","products":["couple"],"traits":["default"],"built":["stack/pair"],"unbuilt":[],"resolved":[],"kept":[]},{"package":"acme/orchard","products":["couple"],"traits":["default"],"built":[],"unbuilt":["stack/pair"],"resolved":[],"kept":[]}]}]
+[{"package":"stack/flame","dependencies":[],"users":[{"package":"stack/lamp","products":["Flame Kit"],"traits":["Kit","Spare"],"built":[],"unbuilt":[],"resolved":[],"kept":[]}]}]
+[{"package":"stack/pair","dependencies":[],"users":[{"package":"acme/hidden-ledger","products":["pair"],"traits":["default"],"built":[],"unbuilt":[],"resolved":[],"kept":[]},{"package":"stack/couple","products":["pair"],"traits":["default"],"built":[],"unbuilt":[],"resolved":[],"kept":[]},{"package":"stack/lamp","products":["pair"],"traits":["default"],"built":[],"unbuilt":[],"resolved":[],"kept":[]}]}]
+--- standard error
+
+census burden --database DATABASE --run 1
+exited(code: 0)
+--- standard output
+--- standard error
+
+census burden --database DATABASE --run 99
+exited(code: 0)
+--- standard output
+--- standard error
+
+census burden --database DATABASE --run=-1
+exited(code: 64)
+--- standard output
+--- standard error
+Error: --run -1 is no run
+
+census burden
+exited(code: 64)
+--- standard output
+--- standard error
+Error: burden needs --database, or CENSUS_DATABASE

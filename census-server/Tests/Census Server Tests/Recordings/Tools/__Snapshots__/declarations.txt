@@ -1,0 +1,141 @@
+{"words":"pair"}
+answered
+{
+  "words": [
+    "pair"
+  ],
+  "matches": [
+    {
+      "repository": "stack/pair",
+      "module": "Pair",
+      "kind": "struct",
+      "name": "Pair",
+      "declaration": "struct Pair<First, Second>",
+      "class": "atom",
+      "depth": 0,
+      "head": "00000000000000000000000000000000000000f5",
+      "at": 1795086400
+    },
+    {
+      "repository": "stack/pair",
+      "module": "Pair",
+      "kind": "method",
+      "name": "Pair.swapped()",
+      "declaration": "func swapped() -> Pair<Second, First>",
+      "class": "atom",
+      "depth": 0,
+      "head": "00000000000000000000000000000000000000f5",
+      "at": 1795086400
+    },
+    {
+      "repository": "stack/pair",
+      "module": "Pair Kit",
+      "kind": "func",
+      "name": "paired(_:_:)",
+      "declaration": "func paired<A, B>(_ a: A, _ b: B) -> Pair<A, B>",
+      "class": "atom",
+      "depth": 0,
+      "head": "00000000000000000000000000000000000000f5",
+      "at": 1795086400
+    },
+    {
+      "repository": "acme/hidden-ledger",
+      "module": "Pair",
+      "kind": "struct",
+      "name": "Pair",
+      "declaration": "struct Pair<First, Second>",
+      "class": null,
+      "depth": null,
+      "head": "00000000000000000000000000000000000000f5",
+      "at": 1795086400
+    },
+    {
+      "repository": "acme/hidden-ledger",
+      "module": "Pair",
+      "kind": "method",
+      "name": "Pair.swapped()",
+      "declaration": "func swapped() -> Pair<Second, First>",
+      "class": null,
+      "depth": null,
+      "head": "00000000000000000000000000000000000000f5",
+      "at": 1795086400
+    },
+    {
+      "repository": "acme/hidden-ledger",
+      "module": "Pair Kit",
+      "kind": "func",
+      "name": "paired(_:_:)",
+      "declaration": "func paired<A, B>(_ a: A, _ b: B) -> Pair<A, B>",
+      "class": null,
+      "depth": null,
+      "head": "00000000000000000000000000000000000000f5",
+      "at": 1795086400
+    }
+  ],
+  "left": 0
+}
+{
+  "as-of": {
+    "run": {
+      "id": 6,
+      "name": "fleet",
+      "at": 1795003600
+    },
+    "facts": []
+  }
+}
+
+{"words":"swapped","limit":1}
+answered
+{
+  "words": [
+    "swapped"
+  ],
+  "matches": [
+    {
+      "repository": "stack/pair",
+      "module": "Pair",
+      "kind": "method",
+      "name": "Pair.swapped()",
+      "declaration": "func swapped() -> Pair<Second, First>",
+      "class": "atom",
+      "depth": 0,
+      "head": "00000000000000000000000000000000000000f5",
+      "at": 1795086400
+    }
+  ],
+  "left": 1
+}
+{
+  "as-of": {
+    "run": {
+      "id": 6,
+      "name": "fleet",
+      "at": 1795003600
+    },
+    "facts": []
+  }
+}
+
+{"words":"nothing of the kind"}
+answered
+{
+  "words": [
+    "nothing",
+    "of",
+    "the",
+    "kind"
+  ],
+  "matches": [],
+  "left": 0
+}
+{
+  "as-of": {
+    "run": {
+      "id": 6,
+      "name": "fleet",
+      "at": 1795003600
+    },
+    "facts": []
+  }
+}

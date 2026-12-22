@@ -1,0 +1,117 @@
+/repositories/ready.json
+200
+Content-Type: application/json
+Cache-Control: public, max-age=60, stale-while-revalidate=300
+Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
+
+[
+  {
+    "repository": "acme/orchard",
+    "head": "00000000000000000000000000000000000000f5",
+    "missing": [
+      "lint: swift-linter not measured",
+      "lint: swift-format not measured",
+      "lint: swiftlint not measured",
+      "linux: no check",
+      "macos: no check",
+      "windows: no check",
+      "embedded: no check",
+      "linux-release: no check",
+      "linux-default: no check",
+      "allocations: no check",
+      "validate: no check"
+    ],
+    "exceptions": []
+  },
+  {
+    "repository": "stack/couple",
+    "head": "00000000000000000000000000000000000000f5",
+    "missing": [
+      "lint: swiftlint not measured",
+      "lint: 3 findings (swift-linter 3)",
+      "linux: red",
+      "macos: red",
+      "linux-release: no check",
+      "allocations: no check",
+      "validate: no check"
+    ],
+    "exceptions": [
+      {
+        "repository": "stack/couple",
+        "exception": {
+          "kind": "windows",
+          "issue": {
+            "repository": "stack/couple",
+            "number": 3
+          },
+          "who": "Ada",
+          "at": 1795000010
+        },
+        "state": "open"
+      }
+    ]
+  },
+  {
+    "repository": "stack/flame",
+    "head": "00000000000000000000000000000000000000f5",
+    "missing": [
+      "lint: swift-linter not measured",
+      "lint: swift-format not measured",
+      "lint: swiftlint not measured",
+      "linux: no check",
+      "macos: no check",
+      "windows: no check",
+      "embedded: no check",
+      "linux-release: no check",
+      "linux-default: no check",
+      "allocations: no check",
+      "validate: no check"
+    ],
+    "exceptions": []
+  },
+  {
+    "repository": "stack/lamp",
+    "head": "00000000000000000000000000000000000000f5",
+    "missing": [
+      "lint: swift-linter not measured",
+      "lint: swift-format not measured",
+      "lint: swiftlint not measured",
+      "linux: no check",
+      "macos: no check",
+      "windows: no check",
+      "embedded: no check",
+      "linux-release: no check",
+      "linux-default: no check",
+      "allocations: no check",
+      "validate: no check"
+    ],
+    "exceptions": []
+  },
+  {
+    "repository": "stack/lantern",
+    "head": "00000000000000000000000000000000000000f5",
+    "missing": [
+      "lint: swift-format not measured",
+      "lint: swiftlint not measured",
+      "lint: 4 findings (swift-linter 4)",
+      "linux: no check",
+      "windows: no check",
+      "embedded: no check",
+      "linux-release: no check",
+      "linux-default: no check",
+      "allocations: no check",
+      "validate: no check"
+    ],
+    "exceptions": []
+  },
+  {
+    "repository": "stack/pair",
+    "head": "00000000000000000000000000000000000000f5",
+    "missing": [
+      "windows: notbuilt",
+      "allocations: red",
+      "body copy: red, Pair: Pair.copied() has the same body as stack/couple Couple: Couple.copied()"
+    ],
+    "exceptions": []
+  }
+]

@@ -1,0 +1,19 @@
+/repositories/loosenings.json
+200
+Content-Type: application/json
+Cache-Control: public, max-age=60, stale-while-revalidate=300
+Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
+
+[
+  {
+    "repository": "stack/couple",
+    "commit": "00000000000000000000000000000000000000c0",
+    "file": "Tests/Couple Tests/Couple Tests.swift",
+    "line": 8,
+    "kind": "expectation",
+    "test": "holds both",
+    "named": true,
+    "run": "https://invented.example/runs/linux/172800",
+    "at": 1795172800
+  }
+]

@@ -1,0 +1,48 @@
+/repositories/shapes.json
+200
+Content-Type: application/json
+Cache-Control: public, max-age=60, stale-while-revalidate=300
+Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
+
+{
+  "shapes": [
+    {
+      "kind": "struct",
+      "text": "Int, String",
+      "types": [
+        {
+          "repository": "acme/orchard",
+          "path": {
+            "components": [
+              "Orchard",
+              "Pair"
+            ]
+          }
+        },
+        {
+          "repository": "stack/couple",
+          "path": {
+            "components": [
+              "Couple"
+            ]
+          }
+        },
+        {
+          "repository": "stack/pair",
+          "path": {
+            "components": [
+              "Pair"
+            ]
+          }
+        }
+      ],
+      "verdict": {
+        "report": "shape",
+        "key": "struct Int, String",
+        "judgement": "different",
+        "reason": "A couple has sides."
+      }
+    }
+  ],
+  "unread": []
+}

@@ -1,0 +1,324 @@
+{}
+answered
+{
+  "database": 4096,
+  "sweeps": [
+    {
+      "id": 8,
+      "kind": "macos",
+      "run": "https://invented.example/runs/macos/259200",
+      "started": null,
+      "at": 1795259200,
+      "partial": false,
+      "rule": "",
+      "swift": "",
+      "image": "",
+      "results": 2,
+      "green": 2,
+      "red": 0,
+      "ran": null,
+      "waited": null,
+      "jobs": [],
+      "totals": []
+    },
+    {
+      "id": 7,
+      "kind": "linux",
+      "run": "https://invented.example/runs/linux/172800",
+      "started": 1795171900,
+      "at": 1795172800,
+      "partial": true,
+      "rule": "0000000000000000000000000000000000000abd",
+      "swift": "Swift 6.4",
+      "image": "invented:2",
+      "results": 2,
+      "green": 0,
+      "red": 2,
+      "ran": null,
+      "waited": null,
+      "jobs": [],
+      "totals": []
+    },
+    {
+      "id": 6,
+      "kind": "linux-release",
+      "run": "https://invented.example/runs/linux-release/86900",
+      "started": null,
+      "at": 1795086900,
+      "partial": false,
+      "rule": "",
+      "swift": "",
+      "image": "",
+      "results": 2,
+      "green": 2,
+      "red": 0,
+      "ran": null,
+      "waited": null,
+      "jobs": [],
+      "totals": []
+    },
+    {
+      "id": 5,
+      "kind": "linux-default",
+      "run": "https://invented.example/runs/linux-default/86800",
+      "started": 1795086200,
+      "at": 1795086800,
+      "partial": false,
+      "rule": "0000000000000000000000000000000000000abc",
+      "swift": "Swift 6.4",
+      "image": "invented:1",
+      "results": 2,
+      "green": 1,
+      "red": 0,
+      "ran": 500,
+      "waited": 100,
+      "jobs": [],
+      "totals": []
+    },
+    {
+      "id": 4,
+      "kind": "embedded",
+      "run": "https://invented.example/runs/embedded/86700",
+      "started": 1795086100,
+      "at": 1795086700,
+      "partial": false,
+      "rule": "0000000000000000000000000000000000000abc",
+      "swift": "Swift 6.4",
+      "image": "invented:1",
+      "results": 3,
+      "green": 1,
+      "red": 0,
+      "ran": 500,
+      "waited": 100,
+      "jobs": [],
+      "totals": []
+    },
+    {
+      "id": 3,
+      "kind": "windows",
+      "run": "https://invented.example/runs/windows/86600",
+      "started": 1795086000,
+      "at": 1795086600,
+      "partial": false,
+      "rule": "0000000000000000000000000000000000000abc",
+      "swift": "Swift 6.4",
+      "image": "invented:1",
+      "results": 3,
+      "green": 0,
+      "red": 1,
+      "ran": 500,
+      "waited": 100,
+      "jobs": [],
+      "totals": []
+    },
+    {
+      "id": 2,
+      "kind": "macos",
+      "run": "https://invented.example/runs/macos/86500",
+      "started": 1795085900,
+      "at": 1795086500,
+      "partial": false,
+      "rule": "0000000000000000000000000000000000000abc",
+      "swift": "Swift 6.4",
+      "image": "invented:1",
+      "results": 3,
+      "green": 1,
+      "red": 1,
+      "ran": 500,
+      "waited": 100,
+      "jobs": [],
+      "totals": []
+    },
+    {
+      "id": 1,
+      "kind": "linux",
+      "run": "https://invented.example/runs/linux/86400",
+      "started": 1795085800,
+      "at": 1795086400,
+      "partial": false,
+      "rule": "0000000000000000000000000000000000000abc",
+      "swift": "Swift 6.4",
+      "image": "invented:1",
+      "results": 3,
+      "green": 3,
+      "red": 0,
+      "ran": 500,
+      "waited": 100,
+      "jobs": [],
+      "totals": []
+    }
+  ]
+}
+{
+  "as-of": {
+    "run": {
+      "id": 6,
+      "name": "fleet",
+      "at": 1795003600
+    },
+    "facts": []
+  }
+}
+
+{"kind":"linux"}
+answered
+{
+  "database": 4096,
+  "sweeps": [
+    {
+      "id": 7,
+      "kind": "linux",
+      "run": "https://invented.example/runs/linux/172800",
+      "started": 1795171900,
+      "at": 1795172800,
+      "partial": true,
+      "rule": "0000000000000000000000000000000000000abd",
+      "swift": "Swift 6.4",
+      "image": "invented:2",
+      "results": 2,
+      "green": 0,
+      "red": 2,
+      "ran": null,
+      "waited": null,
+      "jobs": [],
+      "totals": []
+    },
+    {
+      "id": 1,
+      "kind": "linux",
+      "run": "https://invented.example/runs/linux/86400",
+      "started": 1795085800,
+      "at": 1795086400,
+      "partial": false,
+      "rule": "0000000000000000000000000000000000000abc",
+      "swift": "Swift 6.4",
+      "image": "invented:1",
+      "results": 3,
+      "green": 3,
+      "red": 0,
+      "ran": 500,
+      "waited": 100,
+      "jobs": [],
+      "totals": []
+    }
+  ]
+}
+{
+  "as-of": {
+    "run": {
+      "id": 6,
+      "name": "fleet",
+      "at": 1795003600
+    },
+    "facts": []
+  }
+}
+
+{"sweep":1}
+answered
+{
+  "database": 4096,
+  "sweeps": [
+    {
+      "id": 1,
+      "kind": "linux",
+      "run": "https://invented.example/runs/linux/86400",
+      "started": 1795085800,
+      "at": 1795086400,
+      "partial": false,
+      "rule": "0000000000000000000000000000000000000abc",
+      "swift": "Swift 6.4",
+      "image": "invented:1",
+      "results": 3,
+      "green": 3,
+      "red": 0,
+      "ran": 500,
+      "waited": 100,
+      "jobs": [
+        {
+          "name": "sweep / Part (one)",
+          "part": "one",
+          "tested": 2,
+          "members": 3,
+          "files": 40,
+          "build": 50,
+          "test": 6,
+          "rounds": 1,
+          "seconds": 60,
+          "queued": 1795085700,
+          "started": 1795085800,
+          "completed": 1795086300,
+          "conclusion": "success"
+        },
+        {
+          "name": "sweep / Part (two)",
+          "part": "two",
+          "tested": null,
+          "members": null,
+          "files": null,
+          "build": null,
+          "test": null,
+          "rounds": null,
+          "seconds": null,
+          "queued": null,
+          "started": null,
+          "completed": null,
+          "conclusion": "cancelled"
+        }
+      ],
+      "totals": []
+    }
+  ]
+}
+{
+  "as-of": {
+    "run": {
+      "id": 6,
+      "name": "fleet",
+      "at": 1795003600
+    },
+    "facts": []
+  }
+}
+
+{"limit":1}
+answered
+{
+  "database": 4096,
+  "sweeps": [
+    {
+      "id": 8,
+      "kind": "macos",
+      "run": "https://invented.example/runs/macos/259200",
+      "started": null,
+      "at": 1795259200,
+      "partial": false,
+      "rule": "",
+      "swift": "",
+      "image": "",
+      "results": 2,
+      "green": 2,
+      "red": 0,
+      "ran": null,
+      "waited": null,
+      "jobs": [],
+      "totals": []
+    }
+  ]
+}
+{
+  "as-of": {
+    "run": {
+      "id": 6,
+      "name": "fleet",
+      "at": 1795003600
+    },
+    "facts": []
+  }
+}
+
+{"sweep":99}
+refused
+{
+  "error": "not held by the census"
+}

@@ -1,0 +1,19 @@
+census trial --help
+exited(code: 0)
+--- standard output
+USAGE: census trial [--root <directory>] [--classes <file>] [--out <file>] [--scratch <directory>] [--jobs <count>]
+
+OVERVIEW: Run general body over the libraries of a directory of checkouts, as a trial.
+
+DISCUSSION:
+  The checkouts under --root are read as ingest --root reads them, and general body is asked of every repository that --classes, lines of owner/name and class, states as a library. --out gets one JSON line per finding: the declaration, the packages its signature and body name, the lowest package that takes all of them, and the kinds it is of. One JSON object goes to standard output: the count per class, per repository and per kind. Nothing is stored, and no finding is one of the fleet.
+
+OPTIONS:
+  --root <directory>        The directory of checkouts, as owner/name.
+  --classes <file>          Lines of owner/name and class.
+  --out <file>              Where the findings are written, one JSON line each.
+  --scratch <directory>     Where manifests are evaluated; a directory under TMPDIR unless given.
+  --jobs <count>            How many manifests are evaluated and files parsed at once.
+  -h, --help                Show help information.
+
+--- standard error

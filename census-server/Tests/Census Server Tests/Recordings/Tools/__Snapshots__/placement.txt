@@ -1,0 +1,867 @@
+{}
+answered
+[
+  {
+    "repository": "acme/hidden-ledger",
+    "visibility": "private",
+    "archived": false,
+    "description": null,
+    "statement": {
+      "class": "product",
+      "governs": null,
+      "readme": null,
+      "vendor": null,
+      "clash": null,
+      "platforms": [],
+      "embeddedTarget": null,
+      "upstream": null,
+      "matches": null,
+      "baseline": null,
+      "ci": null,
+      "role": null,
+      "latest": null,
+      "organization": null,
+      "layer": null,
+      "proof": null,
+      "differences": null,
+      "tagged": null,
+      "exceptions": [],
+      "former": []
+    },
+    "depth": null,
+    "id": null
+  },
+  {
+    "repository": "acme/orchard",
+    "visibility": "public",
+    "archived": false,
+    "description": null,
+    "statement": {
+      "class": "product",
+      "governs": true,
+      "readme": null,
+      "vendor": null,
+      "clash": null,
+      "platforms": [],
+      "embeddedTarget": null,
+      "upstream": null,
+      "matches": null,
+      "baseline": null,
+      "ci": null,
+      "role": null,
+      "latest": null,
+      "organization": null,
+      "layer": null,
+      "proof": null,
+      "differences": null,
+      "tagged": null,
+      "exceptions": [],
+      "former": []
+    },
+    "depth": null,
+    "id": null
+  },
+  {
+    "repository": "stack/couple",
+    "visibility": "public",
+    "archived": false,
+    "description": null,
+    "statement": {
+      "class": "composition",
+      "governs": null,
+      "readme": null,
+      "vendor": null,
+      "clash": "Couple by another maker",
+      "platforms": [
+        "apple",
+        "linux"
+      ],
+      "embeddedTarget": null,
+      "upstream": null,
+      "matches": null,
+      "baseline": null,
+      "ci": null,
+      "role": null,
+      "latest": null,
+      "organization": "stack",
+      "layer": null,
+      "proof": null,
+      "differences": null,
+      "tagged": null,
+      "exceptions": [
+        {
+          "kind": "windows",
+          "issue": {
+            "repository": "stack/couple",
+            "number": 3
+          },
+          "who": "Ada",
+          "at": 1795000010
+        }
+      ],
+      "former": []
+    },
+    "depth": 1,
+    "id": null
+  },
+  {
+    "repository": "stack/ember",
+    "visibility": "public",
+    "archived": true,
+    "description": null,
+    "statement": {
+      "class": "atom",
+      "governs": null,
+      "readme": null,
+      "vendor": null,
+      "clash": null,
+      "platforms": [],
+      "embeddedTarget": null,
+      "upstream": null,
+      "matches": null,
+      "baseline": null,
+      "ci": null,
+      "role": null,
+      "latest": null,
+      "organization": null,
+      "layer": null,
+      "proof": null,
+      "differences": null,
+      "tagged": null,
+      "exceptions": [],
+      "former": []
+    },
+    "depth": null,
+    "id": null
+  },
+  {
+    "repository": "stack/flame",
+    "visibility": "public",
+    "archived": false,
+    "description": null,
+    "statement": {
+      "class": "standard",
+      "governs": null,
+      "readme": null,
+      "vendor": "Flame Inc.",
+      "clash": null,
+      "platforms": [],
+      "embeddedTarget": null,
+      "upstream": null,
+      "matches": null,
+      "baseline": null,
+      "ci": null,
+      "role": null,
+      "latest": null,
+      "organization": null,
+      "layer": "system",
+      "proof": null,
+      "differences": null,
+      "tagged": null,
+      "exceptions": [],
+      "former": []
+    },
+    "depth": 0,
+    "id": null
+  },
+  {
+    "repository": "stack/lamp",
+    "visibility": "public",
+    "archived": false,
+    "description": null,
+    "statement": {
+      "class": "composition",
+      "governs": null,
+      "readme": null,
+      "vendor": null,
+      "clash": null,
+      "platforms": [],
+      "embeddedTarget": null,
+      "upstream": null,
+      "matches": null,
+      "baseline": null,
+      "ci": null,
+      "role": null,
+      "latest": null,
+      "organization": null,
+      "layer": null,
+      "proof": null,
+      "differences": null,
+      "tagged": null,
+      "exceptions": [],
+      "former": []
+    },
+    "depth": 1,
+    "id": null
+  },
+  {
+    "repository": "stack/lantern",
+    "visibility": "public",
+    "archived": false,
+    "description": null,
+    "statement": {
+      "class": "fork",
+      "governs": null,
+      "readme": null,
+      "vendor": null,
+      "clash": null,
+      "platforms": [],
+      "embeddedTarget": null,
+      "upstream": "https://github.com/elsewhere/lantern",
+      "matches": "1.4.2",
+      "baseline": "00000000000000000000000000000000000000b0",
+      "ci": "per-issue",
+      "role": null,
+      "latest": "1.4.3",
+      "organization": null,
+      "layer": null,
+      "proof": {
+        "tests": 12,
+        "passing": 11
+      },
+      "differences": [
+        "Lantern.dim() throws."
+      ],
+      "tagged": [
+        "1.4.2 0000000000000000000000000000000000000001"
+      ],
+      "exceptions": [],
+      "former": []
+    },
+    "depth": null,
+    "id": null
+  },
+  {
+    "repository": "stack/pair",
+    "visibility": "public",
+    "archived": false,
+    "description": "Two values as one.",
+    "statement": {
+      "class": "atom",
+      "governs": null,
+      "readme": "A",
+      "vendor": null,
+      "clash": null,
+      "platforms": [
+        "apple",
+        "linux",
+        "embedded"
+      ],
+      "embeddedTarget": "Pair",
+      "upstream": null,
+      "matches": null,
+      "baseline": null,
+      "ci": null,
+      "role": "pairs",
+      "latest": null,
+      "organization": null,
+      "layer": null,
+      "proof": null,
+      "differences": null,
+      "tagged": null,
+      "exceptions": [],
+      "former": [
+        "stack/duo"
+      ]
+    },
+    "depth": 0,
+    "id": 101
+  }
+]
+{
+  "as-of": {
+    "run": {
+      "id": 6,
+      "name": "fleet",
+      "at": 1795003600
+    },
+    "facts": []
+  }
+}
+
+{"owner":"stack"}
+answered
+[
+  {
+    "repository": "stack/couple",
+    "visibility": "public",
+    "archived": false,
+    "description": null,
+    "statement": {
+      "class": "composition",
+      "governs": null,
+      "readme": null,
+      "vendor": null,
+      "clash": "Couple by another maker",
+      "platforms": [
+        "apple",
+        "linux"
+      ],
+      "embeddedTarget": null,
+      "upstream": null,
+      "matches": null,
+      "baseline": null,
+      "ci": null,
+      "role": null,
+      "latest": null,
+      "organization": "stack",
+      "layer": null,
+      "proof": null,
+      "differences": null,
+      "tagged": null,
+      "exceptions": [
+        {
+          "kind": "windows",
+          "issue": {
+            "repository": "stack/couple",
+            "number": 3
+          },
+          "who": "Ada",
+          "at": 1795000010
+        }
+      ],
+      "former": []
+    },
+    "depth": 1,
+    "id": null
+  },
+  {
+    "repository": "stack/ember",
+    "visibility": "public",
+    "archived": true,
+    "description": null,
+    "statement": {
+      "class": "atom",
+      "governs": null,
+      "readme": null,
+      "vendor": null,
+      "clash": null,
+      "platforms": [],
+      "embeddedTarget": null,
+      "upstream": null,
+      "matches": null,
+      "baseline": null,
+      "ci": null,
+      "role": null,
+      "latest": null,
+      "organization": null,
+      "layer": null,
+      "proof": null,
+      "differences": null,
+      "tagged": null,
+      "exceptions": [],
+      "former": []
+    },
+    "depth": null,
+    "id": null
+  },
+  {
+    "repository": "stack/flame",
+    "visibility": "public",
+    "archived": false,
+    "description": null,
+    "statement": {
+      "class": "standard",
+      "governs": null,
+      "readme": null,
+      "vendor": "Flame Inc.",
+      "clash": null,
+      "platforms": [],
+      "embeddedTarget": null,
+      "upstream": null,
+      "matches": null,
+      "baseline": null,
+      "ci": null,
+      "role": null,
+      "latest": null,
+      "organization": null,
+      "layer": "system",
+      "proof": null,
+      "differences": null,
+      "tagged": null,
+      "exceptions": [],
+      "former": []
+    },
+    "depth": 0,
+    "id": null
+  },
+  {
+    "repository": "stack/lamp",
+    "visibility": "public",
+    "archived": false,
+    "description": null,
+    "statement": {
+      "class": "composition",
+      "governs": null,
+      "readme": null,
+      "vendor": null,
+      "clash": null,
+      "platforms": [],
+      "embeddedTarget": null,
+      "upstream": null,
+      "matches": null,
+      "baseline": null,
+      "ci": null,
+      "role": null,
+      "latest": null,
+      "organization": null,
+      "layer": null,
+      "proof": null,
+      "differences": null,
+      "tagged": null,
+      "exceptions": [],
+      "former": []
+    },
+    "depth": 1,
+    "id": null
+  },
+  {
+    "repository": "stack/lantern",
+    "visibility": "public",
+    "archived": false,
+    "description": null,
+    "statement": {
+      "class": "fork",
+      "governs": null,
+      "readme": null,
+      "vendor": null,
+      "clash": null,
+      "platforms": [],
+      "embeddedTarget": null,
+      "upstream": "https://github.com/elsewhere/lantern",
+      "matches": "1.4.2",
+      "baseline": "00000000000000000000000000000000000000b0",
+      "ci": "per-issue",
+      "role": null,
+      "latest": "1.4.3",
+      "organization": null,
+      "layer": null,
+      "proof": {
+        "tests": 12,
+        "passing": 11
+      },
+      "differences": [
+        "Lantern.dim() throws."
+      ],
+      "tagged": [
+        "1.4.2 0000000000000000000000000000000000000001"
+      ],
+      "exceptions": [],
+      "former": []
+    },
+    "depth": null,
+    "id": null
+  },
+  {
+    "repository": "stack/pair",
+    "visibility": "public",
+    "archived": false,
+    "description": "Two values as one.",
+    "statement": {
+      "class": "atom",
+      "governs": null,
+      "readme": "A",
+      "vendor": null,
+      "clash": null,
+      "platforms": [
+        "apple",
+        "linux",
+        "embedded"
+      ],
+      "embeddedTarget": "Pair",
+      "upstream": null,
+      "matches": null,
+      "baseline": null,
+      "ci": null,
+      "role": "pairs",
+      "latest": null,
+      "organization": null,
+      "layer": null,
+      "proof": null,
+      "differences": null,
+      "tagged": null,
+      "exceptions": [],
+      "former": [
+        "stack/duo"
+      ]
+    },
+    "depth": 0,
+    "id": 101
+  }
+]
+{
+  "as-of": {
+    "run": {
+      "id": 6,
+      "name": "fleet",
+      "at": 1795003600
+    },
+    "facts": []
+  }
+}
+
+{"repository":"stack/pair"}
+answered
+[
+  {
+    "repository": "stack/pair",
+    "visibility": "public",
+    "archived": false,
+    "description": "Two values as one.",
+    "statement": {
+      "class": "atom",
+      "governs": null,
+      "readme": "A",
+      "vendor": null,
+      "clash": null,
+      "platforms": [
+        "apple",
+        "linux",
+        "embedded"
+      ],
+      "embeddedTarget": "Pair",
+      "upstream": null,
+      "matches": null,
+      "baseline": null,
+      "ci": null,
+      "role": "pairs",
+      "latest": null,
+      "organization": null,
+      "layer": null,
+      "proof": null,
+      "differences": null,
+      "tagged": null,
+      "exceptions": [],
+      "former": [
+        "stack/duo"
+      ]
+    },
+    "depth": 0,
+    "id": 101
+  }
+]
+{
+  "as-of": {
+    "run": {
+      "id": 6,
+      "name": "fleet",
+      "at": 1795003600
+    },
+    "facts": [
+      {
+        "repository": "stack/pair",
+        "source": "interface",
+        "tool": null,
+        "kind": null,
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086400
+      },
+      {
+        "repository": "stack/pair",
+        "source": "lint",
+        "tool": "swift-linter",
+        "kind": null,
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795172800
+      },
+      {
+        "repository": "stack/pair",
+        "source": "lint",
+        "tool": "swift-format",
+        "kind": null,
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795172800
+      },
+      {
+        "repository": "stack/pair",
+        "source": "lint",
+        "tool": "swiftlint",
+        "kind": null,
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795172800
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "linux",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086400
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "macos",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086500
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "windows",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086600
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "embedded",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086700
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "linux-release",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086900
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "linux-default",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086800
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "allocations",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086900
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "validate",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086900
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "hops",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086900
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "hidden",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086900
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "readme",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086900
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "lint",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795172800
+      }
+    ]
+  }
+}
+
+{"repository":"stack/duo"}
+answered
+[
+  {
+    "repository": "stack/pair",
+    "visibility": "public",
+    "archived": false,
+    "description": "Two values as one.",
+    "statement": {
+      "class": "atom",
+      "governs": null,
+      "readme": "A",
+      "vendor": null,
+      "clash": null,
+      "platforms": [
+        "apple",
+        "linux",
+        "embedded"
+      ],
+      "embeddedTarget": "Pair",
+      "upstream": null,
+      "matches": null,
+      "baseline": null,
+      "ci": null,
+      "role": "pairs",
+      "latest": null,
+      "organization": null,
+      "layer": null,
+      "proof": null,
+      "differences": null,
+      "tagged": null,
+      "exceptions": [],
+      "former": [
+        "stack/duo"
+      ]
+    },
+    "depth": 0,
+    "id": 101
+  }
+]
+{
+  "as-of": {
+    "run": {
+      "id": 6,
+      "name": "fleet",
+      "at": 1795003600
+    },
+    "facts": [
+      {
+        "repository": "stack/pair",
+        "source": "interface",
+        "tool": null,
+        "kind": null,
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086400
+      },
+      {
+        "repository": "stack/pair",
+        "source": "lint",
+        "tool": "swift-linter",
+        "kind": null,
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795172800
+      },
+      {
+        "repository": "stack/pair",
+        "source": "lint",
+        "tool": "swift-format",
+        "kind": null,
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795172800
+      },
+      {
+        "repository": "stack/pair",
+        "source": "lint",
+        "tool": "swiftlint",
+        "kind": null,
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795172800
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "linux",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086400
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "macos",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086500
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "windows",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086600
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "embedded",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086700
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "linux-release",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086900
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "linux-default",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086800
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "allocations",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086900
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "validate",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086900
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "hops",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086900
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "hidden",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086900
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "readme",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086900
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "lint",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795172800
+      }
+    ]
+  }
+}
+
+{"repository":"stack/nowhere"}
+refused
+{
+  "error": "not held by the census"
+}

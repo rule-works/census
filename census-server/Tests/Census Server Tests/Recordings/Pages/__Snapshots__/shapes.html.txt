@@ -1,0 +1,100 @@
+/repositories/shapes
+200
+Content-Type: text/html; charset=utf-8
+Cache-Control: public, max-age=60, stale-while-revalidate=300
+Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
+
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shapes · census</title>
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
+</head>
+<body>
+<div class="site-shell" id="site-shell">
+<nav class="site-side" id="site-side" aria-label="Menu">
+<div class="site-brand">
+<a class="site-mark" href="/packages">
+<span class="site-word">census</span>
+</a>
+<button class="site-icon" type="button" data-site-side aria-label="Hide or show the sidebar" aria-controls="site-side" aria-expanded="true" aria-keyshortcuts="Meta+Shift+S Control+Shift+S">
+<svg stroke-linejoin="round" aria-hidden="true" stroke-linecap="round" stroke-width="2" stroke="currentColor" fill="none" viewBox="0 0 24 24" height="20" width="20">
+<rect rx="3" height="16" width="18" y="4" x="3">
+</rect>
+<path d="M9 4v16">
+</path>
+</svg>
+<span class="site-tip" aria-hidden="true">Hide or show the sidebar<kbd>⇧⌘S</kbd>
+</span>
+</button>
+</div>
+<div class="site-rows">
+</div>
+</nav>
+<button class="site-scrim" type="button" tabindex="-1" data-site-shut aria-label="Close the menu">
+</button>
+<div class="site-page">
+<header class="site-bar">
+<button class="site-icon site-burger" type="button" data-site-side aria-label="Menu" aria-controls="site-side" aria-expanded="false">
+<svg stroke-linejoin="round" aria-hidden="true" stroke-linecap="round" stroke-width="2" stroke="currentColor" fill="none" viewBox="0 0 24 24" height="20" width="20">
+<rect rx="3" height="16" width="18" y="4" x="3">
+</rect>
+<path d="M9 4v16">
+</path>
+</svg>
+</button>
+<a class="site-mark" href="/packages">census</a>
+</header>
+<main class="site-main site-wide">
+<nav class="site-chips">
+<a aria-current="page" href="/packages">Packages</a>
+<a href="/packages/status">Status</a>
+<a href="/repositories">work list</a>
+<a href="/repositories/findings">Findings</a>
+<a href="/repositories/thinning">Thinning</a>
+<a href="/repositories/roles">Roles</a>
+<a href="/repositories/namesakes">Namesakes</a>
+<a href="/repositories/shapes">Shapes</a>
+<a href="/repositories/locks">Locks</a>
+<a href="/repositories/loosenings">Loosened tests</a>
+<a href="/repositories/runs">Runs</a>
+<a href="/repositories/checks">Checks</a>
+<a href="/repositories/lint">Lint</a>
+<a href="/repositories/shapes.json">JSON</a>
+</nav>
+<h1>Shapes</h1>
+<p>1 shapes are shared by 3 types of different repositories under different names. 0 repositories are not read for their shapes yet. 0 shapes that three or more types share have no verdict yet.</p>
+<table class="site-table">
+<thead>
+<tr>
+<th scope="col" class="site-number">Types</th>
+<th scope="col">Kind</th>
+<th scope="col">Shape</th>
+<th scope="col">Declared as</th>
+<th scope="col">Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="site-number" data-head="Types">3</td>
+<td data-head="Kind">struct</td>
+<td data-head="Shape">Int, String</td>
+<td data-head="Declared as">Orchard.Pair (acme/orchard), Couple (stack/couple), Pair (stack/pair)</td>
+<td data-head="Verdict">different: A couple has sides.</td>
+</tr>
+</tbody>
+</table>
+<footer>
+<p>As of run 6, 2026-11-18 12:06 UTC.</p>
+</footer>
+</main>
+<footer class="site-footer site-wide">
+</footer>
+</div>
+</div>
+</body>
+</html>

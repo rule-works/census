@@ -1,0 +1,23 @@
+census settings --help
+exited(code: 0)
+--- standard output
+USAGE: census settings [--work <directory>] [--owner <organization>] [--slice <number>] [--slices <count>] [--only <repository>]... [--also <owner>]... [--apply] [--organization <organization>]... [--inventory <url>]
+
+OVERVIEW: Read from GitHub whether main and the tags are protected and private vulnerability reporting and secret scanning are on, and set them with --apply.
+
+DISCUSSION:
+  --work holds heads.json, the sweep's repositories with their owners and heads. For each repository of one slice of it, or of those --only names (as name or owner/name), and of each public repository of an owner --also names, it asks GitHub, at the owner its line names (--owner for a line that names none), four questions any reader of a public repository may ask: rules/branches/main, rulesets?includes_parents=true, private-vulnerability-reporting and the repository itself. Of a repository that holds a root Package.swift and whose class in --inventory is a library or control, or is not stated, it reads .github/workflows/ci.yml at its head from raw.githubusercontent.com and compares it with the standard one, which may pass inputs to the shared workflow and add jobs of its own. The token is the owner's own, SETTINGS_TOKEN_RULE_CODES for rule-codes, or else GH_TOKEN, or else what gh auth token prints. It writes one line for each repository to <work>/settings-1.jsonl, the lines census record reads as the check settings: green when all that is known is set, red with what is not, notrun when GitHub did not answer. GitHub tells only a token with admin rights whether secret scanning is on; without it the line says that secret scanning is not known. Without --apply it sets nothing. With --apply it first sets what a repository lacks of these four, never a description or ci.yml, and then reads it back: main and the tags are protected by a ruleset of the organization for an owner --organization names, and by one on each repository elsewhere, as GitHub's free plan needs. A setting GitHub refuses is named in the detail, and the line is red. With --slices n the sorted names are read in n slices and --slice says which, so that one run asks GitHub few enough questions for the token's hourly limit.
+
+OPTIONS:
+  --work <directory>        The sweep's work directory (default: work).
+  --owner <organization>    The owner of a repository whose line in heads.json names none.
+  --slice <number>          The slice to read, counted from 0 (default: 0).
+  --slices <count>          How many slices the names are read in (default: 1, every name).
+  --only <repository>...    Read these repositories only, separated by spaces; repeatable. Empty names none.
+  --also <owner>...         Read the public repositories of this owner too, which heads.json does not hold; repeatable.
+  --apply                   Set what a repository lacks before reading it back.
+  --organization <organization>...  With --apply, protect this organization with rulesets of its own, not one on each repository; repeatable.
+  --inventory <url>         Where census's inventory states each repository's class; <CENSUS_SITE>/repositories/placement.json when not given.
+  -h, --help                Show help information.
+
+--- standard error

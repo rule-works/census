@@ -1,0 +1,265 @@
+{}
+answered
+{
+  "counts": [
+    {
+      "repository": "acme/hidden-ledger",
+      "head": "00000000000000000000000000000000000000f5",
+      "target": "Pair",
+      "call": "Pair.map(_:)",
+      "count": 2,
+      "expected": 0,
+      "held": false,
+      "run": "https://invented.example/runs/linux-release/86900",
+      "at": 1795086900
+    },
+    {
+      "repository": "acme/hidden-ledger",
+      "head": "00000000000000000000000000000000000000f5",
+      "target": "Pair",
+      "call": "Pair.swap()",
+      "count": 0,
+      "expected": 0,
+      "held": true,
+      "run": "https://invented.example/runs/linux-release/86900",
+      "at": 1795086900
+    },
+    {
+      "repository": "stack/pair",
+      "head": "00000000000000000000000000000000000000f5",
+      "target": "Pair",
+      "call": "Pair.map(_:)",
+      "count": 2,
+      "expected": 0,
+      "held": false,
+      "run": "https://invented.example/runs/linux-release/86900",
+      "at": 1795086900
+    },
+    {
+      "repository": "stack/pair",
+      "head": "00000000000000000000000000000000000000f5",
+      "target": "Pair",
+      "call": "Pair.swap()",
+      "count": 0,
+      "expected": 0,
+      "held": true,
+      "run": "https://invented.example/runs/linux-release/86900",
+      "at": 1795086900
+    }
+  ],
+  "uncounted": [
+    {
+      "repository": "acme/hidden-ledger",
+      "head": "00000000000000000000000000000000000000f5",
+      "target": "Pair",
+      "declaration": "Pair.folded(_:)",
+      "reason": "generic",
+      "run": "https://invented.example/runs/linux-release/86900",
+      "at": 1795086900
+    },
+    {
+      "repository": "stack/pair",
+      "head": "00000000000000000000000000000000000000f5",
+      "target": "Pair",
+      "declaration": "Pair.folded(_:)",
+      "reason": "generic",
+      "run": "https://invented.example/runs/linux-release/86900",
+      "at": 1795086900
+    }
+  ],
+  "hops": [],
+  "hidden": [],
+  "entries": []
+}
+{
+  "as-of": {
+    "run": {
+      "id": 6,
+      "name": "fleet",
+      "at": 1795003600
+    },
+    "facts": []
+  }
+}
+
+{"repository":"stack/pair"}
+answered
+{
+  "counts": [
+    {
+      "repository": "stack/pair",
+      "head": "00000000000000000000000000000000000000f5",
+      "target": "Pair",
+      "call": "Pair.map(_:)",
+      "count": 2,
+      "expected": 0,
+      "held": false,
+      "run": "https://invented.example/runs/linux-release/86900",
+      "at": 1795086900
+    },
+    {
+      "repository": "stack/pair",
+      "head": "00000000000000000000000000000000000000f5",
+      "target": "Pair",
+      "call": "Pair.swap()",
+      "count": 0,
+      "expected": 0,
+      "held": true,
+      "run": "https://invented.example/runs/linux-release/86900",
+      "at": 1795086900
+    }
+  ],
+  "uncounted": [
+    {
+      "repository": "stack/pair",
+      "head": "00000000000000000000000000000000000000f5",
+      "target": "Pair",
+      "declaration": "Pair.folded(_:)",
+      "reason": "generic",
+      "run": "https://invented.example/runs/linux-release/86900",
+      "at": 1795086900
+    }
+  ],
+  "hops": [],
+  "hidden": [],
+  "entries": []
+}
+{
+  "as-of": {
+    "run": {
+      "id": 6,
+      "name": "fleet",
+      "at": 1795003600
+    },
+    "facts": [
+      {
+        "repository": "stack/pair",
+        "source": "interface",
+        "tool": null,
+        "kind": null,
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086400
+      },
+      {
+        "repository": "stack/pair",
+        "source": "lint",
+        "tool": "swift-linter",
+        "kind": null,
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795172800
+      },
+      {
+        "repository": "stack/pair",
+        "source": "lint",
+        "tool": "swift-format",
+        "kind": null,
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795172800
+      },
+      {
+        "repository": "stack/pair",
+        "source": "lint",
+        "tool": "swiftlint",
+        "kind": null,
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795172800
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "linux",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086400
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "macos",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086500
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "windows",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086600
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "embedded",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086700
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "linux-release",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086900
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "linux-default",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086800
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "allocations",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086900
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "validate",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086900
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "hops",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086900
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "hidden",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086900
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "readme",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086900
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "lint",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795172800
+      }
+    ]
+  }
+}

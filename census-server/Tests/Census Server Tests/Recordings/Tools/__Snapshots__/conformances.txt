@@ -1,0 +1,178 @@
+{"repository":"stack/pair"}
+answered
+{
+  "repository": "stack/pair",
+  "head": "00000000000000000000000000000000000000f5",
+  "platform": "linux",
+  "run": "https://invented.example/runs/conformances/86400",
+  "at": 1795086400,
+  "state": "red",
+  "types": 1,
+  "answers": [
+    {
+      "target": "Pair",
+      "type": "Pair",
+      "conformance": "Sendable",
+      "state": "declared",
+      "frozen": true,
+      "generic": true,
+      "finding": "declared and inferred",
+      "message": ""
+    },
+    {
+      "target": "Pair",
+      "type": "Pair",
+      "conformance": "Hashable",
+      "state": "missing",
+      "frozen": false,
+      "generic": true,
+      "finding": "",
+      "message": "Second is not Hashable"
+    }
+  ]
+}
+{
+  "as-of": {
+    "run": {
+      "id": 6,
+      "name": "fleet",
+      "at": 1795003600
+    },
+    "facts": [
+      {
+        "repository": "stack/pair",
+        "source": "interface",
+        "tool": null,
+        "kind": null,
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086400
+      },
+      {
+        "repository": "stack/pair",
+        "source": "lint",
+        "tool": "swift-linter",
+        "kind": null,
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795172800
+      },
+      {
+        "repository": "stack/pair",
+        "source": "lint",
+        "tool": "swift-format",
+        "kind": null,
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795172800
+      },
+      {
+        "repository": "stack/pair",
+        "source": "lint",
+        "tool": "swiftlint",
+        "kind": null,
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795172800
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "linux",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086400
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "macos",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086500
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "windows",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086600
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "embedded",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086700
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "linux-release",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086900
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "linux-default",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086800
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "allocations",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086900
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "validate",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086900
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "hops",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086900
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "hidden",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086900
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "readme",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086900
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "lint",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795172800
+      }
+    ]
+  }
+}
+
+{"repository":"stack/nowhere"}
+refused
+{
+  "error": "not held by the census"
+}

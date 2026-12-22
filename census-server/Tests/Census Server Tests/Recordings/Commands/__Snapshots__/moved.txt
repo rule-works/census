@@ -1,0 +1,17 @@
+census moved --help
+exited(code: 0)
+--- standard output
+USAGE: census moved [--heads <file>] [--held <file>] [--output <file>]
+
+OVERVIEW: Name the repositories whose pushed head a census does not hold: those census read would read.
+
+DISCUSSION:
+  --heads and --held are the files census read takes: the fleet's pushed heads, as `rule codes sweep heads` writes them, and what the census answers when asked what it holds; without --held every repository moved. Nothing is fetched and nothing is read of a repository. A repository that is held and no longer pushed is not named. Standard output gets the names as {"repositories": ["owner/name", …]}. With --output the lines count=<number> and names=["owner/name",…] are added to that file, as GitHub's step outputs take them. A file that cannot be read, or is not of its form, fails the command.
+
+OPTIONS:
+  --heads <file>            The fleet's pushed heads, as rule codes sweep heads writes them.
+  --held <file>             What the census holds, as it answers; every repository moved without it.
+  --output <file>           A file of step outputs to add count and names to.
+  -h, --help                Show help information.
+
+--- standard error

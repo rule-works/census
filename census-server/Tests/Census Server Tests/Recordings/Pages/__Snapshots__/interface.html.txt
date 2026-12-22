@@ -1,0 +1,126 @@
+/packages/stack/pair/interface
+200
+Content-Type: text/html; charset=utf-8
+Cache-Control: public, max-age=60, stale-while-revalidate=300
+Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"repository":"stack/pair","source":"interface","tool":null,"kind":null,"head":"00000000000000000000000000000000000000f5","at":1795086400},{"repository":"stack/pair","source":"lint","tool":"swift-linter","kind":null,"head":"00000000000000000000000000000000000000f5","at":1795172800},{"repository":"stack/pair","source":"lint","tool":"swift-format","kind":null,"head":"00000000000000000000000000000000000000f5","at":1795172800},{"repository":"stack/pair","source":"lint","tool":"swiftlint","kind":null,"head":"00000000000000000000000000000000000000f5","at":1795172800},{"repository":"stack/pair","source":"check","tool":null,"kind":"linux","head":"00000000000000000000000000000000000000f5","at":1795086400},{"repository":"stack/pair","source":"check","tool":null,"kind":"macos","head":"00000000000000000000000000000000000000f5","at":1795086500},{"repository":"stack/pair","source":"check","tool":null,"kind":"windows","head":"00000000000000000000000000000000000000f5","at":1795086600},{"repository":"stack/pair","source":"check","tool":null,"kind":"embedded","head":"00000000000000000000000000000000000000f5","at":1795086700},{"repository":"stack/pair","source":"check","tool":null,"kind":"linux-release","head":"00000000000000000000000000000000000000f5","at":1795086900},{"repository":"stack/pair","source":"check","tool":null,"kind":"linux-default","head":"00000000000000000000000000000000000000f5","at":1795086800},{"repository":"stack/pair","source":"check","tool":null,"kind":"allocations","head":"00000000000000000000000000000000000000f5","at":1795086900},{"repository":"stack/pair","source":"check","tool":null,"kind":"validate","head":"00000000000000000000000000000000000000f5","at":1795086900},{"repository":"stack/pair","source":"check","tool":null,"kind":"hops","head":"00000000000000000000000000000000000000f5","at":1795086900},{"repository":"stack/pair","source":"check","tool":null,"kind":"hidden","head":"00000000000000000000000000000000000000f5","at":1795086900},{"repository":"stack/pair","source":"check","tool":null,"kind":"readme","head":"00000000000000000000000000000000000000f5","at":1795086900},{"repository":"stack/pair","source":"check","tool":null,"kind":"lint","head":"00000000000000000000000000000000000000f5","at":1795172800}]}
+
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interface of stack/pair · census</title>
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
+</head>
+<body>
+<div class="site-shell" id="site-shell">
+<nav class="site-side" id="site-side" aria-label="Menu">
+<div class="site-brand">
+<a class="site-mark" href="/packages">
+<span class="site-word">census</span>
+</a>
+<button class="site-icon" type="button" data-site-side aria-label="Hide or show the sidebar" aria-controls="site-side" aria-expanded="true" aria-keyshortcuts="Meta+Shift+S Control+Shift+S">
+<svg stroke-linejoin="round" aria-hidden="true" stroke-linecap="round" stroke-width="2" stroke="currentColor" fill="none" viewBox="0 0 24 24" height="20" width="20">
+<rect rx="3" height="16" width="18" y="4" x="3">
+</rect>
+<path d="M9 4v16">
+</path>
+</svg>
+<span class="site-tip" aria-hidden="true">Hide or show the sidebar<kbd>⇧⌘S</kbd>
+</span>
+</button>
+</div>
+<div class="site-rows">
+</div>
+</nav>
+<button class="site-scrim" type="button" tabindex="-1" data-site-shut aria-label="Close the menu">
+</button>
+<div class="site-page">
+<header class="site-bar">
+<button class="site-icon site-burger" type="button" data-site-side aria-label="Menu" aria-controls="site-side" aria-expanded="false">
+<svg stroke-linejoin="round" aria-hidden="true" stroke-linecap="round" stroke-width="2" stroke="currentColor" fill="none" viewBox="0 0 24 24" height="20" width="20">
+<rect rx="3" height="16" width="18" y="4" x="3">
+</rect>
+<path d="M9 4v16">
+</path>
+</svg>
+</button>
+<a class="site-mark" href="/packages">census</a>
+</header>
+<main class="site-main site-wide">
+<nav class="site-chips">
+<a aria-current="page" href="/packages">Packages</a>
+<a href="/packages/status">Status</a>
+<a href="/repositories">work list</a>
+<a href="/repositories/findings">Findings</a>
+<a href="/repositories/thinning">Thinning</a>
+<a href="/repositories/roles">Roles</a>
+<a href="/repositories/namesakes">Namesakes</a>
+<a href="/repositories/shapes">Shapes</a>
+<a href="/repositories/locks">Locks</a>
+<a href="/repositories/loosenings">Loosened tests</a>
+<a href="/repositories/runs">Runs</a>
+<a href="/repositories/checks">Checks</a>
+<a href="/repositories/lint">Lint</a>
+<a href="/packages/stack/pair/interface.json">JSON</a>
+</nav>
+<h1>Interface of stack/pair</h1>
+<p class="site-lead">3 public symbols in 2 modules, read from the symbol graph of stack/pair at 00000000000000000000000000000000000000f5 on linux.</p>
+<h2>Pair</h2>
+<div class="site-snippet">
+<button class="site-copy" type="button" aria-label="Copy" data-copy="struct Pair&lt;First, Second&gt;
+    conforms to Swift.Sendable where First: Sendable
+    conforms to Swift.Equatable
+
+func swapped() -&gt; Pair&lt;Second, First&gt;" data-copied="Copied">
+<span class="site-sheets">
+</span>
+<span class="site-label" data-copy-tip aria-hidden="true">Copy</span>
+</button>
+<pre class="site-code">
+<code>struct Pair&lt;First, Second&gt;
+    conforms to Swift.Sendable where First: Sendable
+    conforms to Swift.Equatable
+
+func swapped() -&gt; Pair&lt;Second, First&gt;</code>
+</pre>
+</div>
+<h2>Pair Kit</h2>
+<div class="site-snippet">
+<button class="site-copy" type="button" aria-label="Copy" data-copy="func paired&lt;A, B&gt;(_ a: A, _ b: B) -&gt; Pair&lt;A, B&gt;" data-copied="Copied">
+<span class="site-sheets">
+</span>
+<span class="site-label" data-copy-tip aria-hidden="true">Copy</span>
+</button>
+<pre class="site-code">
+<code>func paired&lt;A, B&gt;(_ a: A, _ b: B) -&gt; Pair&lt;A, B&gt;</code>
+</pre>
+</div>
+<footer>
+<p>As of run 6, 2026-11-18 12:06 UTC.</p>
+<p>interface at commit 000000000000, 2026-11-19 11:06 UTC.</p>
+<p>lint swift-linter at commit 000000000000, 2026-11-20 11:06 UTC.</p>
+<p>lint swift-format at commit 000000000000, 2026-11-20 11:06 UTC.</p>
+<p>lint swiftlint at commit 000000000000, 2026-11-20 11:06 UTC.</p>
+<p>check linux at commit 000000000000, 2026-11-19 11:06 UTC.</p>
+<p>check macos at commit 000000000000, 2026-11-19 11:08 UTC.</p>
+<p>check windows at commit 000000000000, 2026-11-19 11:10 UTC.</p>
+<p>check embedded at commit 000000000000, 2026-11-19 11:11 UTC.</p>
+<p>check linux-release at commit 000000000000, 2026-11-19 11:15 UTC.</p>
+<p>check linux-default at commit 000000000000, 2026-11-19 11:13 UTC.</p>
+<p>check allocations at commit 000000000000, 2026-11-19 11:15 UTC.</p>
+<p>check validate at commit 000000000000, 2026-11-19 11:15 UTC.</p>
+<p>check hops at commit 000000000000, 2026-11-19 11:15 UTC.</p>
+<p>check hidden at commit 000000000000, 2026-11-19 11:15 UTC.</p>
+<p>check readme at commit 000000000000, 2026-11-19 11:15 UTC.</p>
+<p>check lint at commit 000000000000, 2026-11-20 11:06 UTC.</p>
+</footer>
+</main>
+<footer class="site-footer site-wide">
+</footer>
+</div>
+</div>
+</body>
+</html>

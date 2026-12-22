@@ -1,0 +1,86 @@
+/repositories/results.json?repository=stack/couple
+200
+Content-Type: application/json
+Cache-Control: public, max-age=60, stale-while-revalidate=300
+Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"repository":"stack/couple","source":"lint","tool":"swift-linter","kind":null,"head":"00000000000000000000000000000000000000f5","at":1795172800},{"repository":"stack/couple","source":"lint","tool":"swift-format","kind":null,"head":"00000000000000000000000000000000000000f5","at":1795172800},{"repository":"stack/couple","source":"lint","tool":"swiftlint","kind":null,"head":"00000000000000000000000000000000000000f5","at":1795172800},{"repository":"stack/couple","source":"check","tool":null,"kind":"linux","head":"00000000000000000000000000000000000000f5","at":1795172800},{"repository":"stack/couple","source":"check","tool":null,"kind":"macos","head":"00000000000000000000000000000000000000f5","at":1795086500},{"repository":"stack/couple","source":"check","tool":null,"kind":"windows","head":"00000000000000000000000000000000000000f5","at":1795086600},{"repository":"stack/couple","source":"check","tool":null,"kind":"embedded","head":"00000000000000000000000000000000000000f5","at":1795086700},{"repository":"stack/couple","source":"check","tool":null,"kind":"linux-default","head":"00000000000000000000000000000000000000f5","at":1795086800}]}
+
+[
+  {
+    "repository": "stack/couple",
+    "head": "00000000000000000000000000000000000000f5",
+    "kind": "linux",
+    "state": "red",
+    "reason": "compile",
+    "detail": "error: cannot find 'left' in scope",
+    "tests": null,
+    "testSeconds": null,
+    "seconds": 31,
+    "run": "https://invented.example/runs/linux/172800",
+    "at": 1795172800
+  },
+  {
+    "repository": "stack/couple",
+    "head": "00000000000000000000000000000000000000f5",
+    "kind": "linux-default",
+    "state": "green",
+    "reason": null,
+    "detail": "",
+    "tests": 9,
+    "testSeconds": 3,
+    "seconds": 20,
+    "run": "https://invented.example/runs/linux-default/86800",
+    "at": 1795086800
+  },
+  {
+    "repository": "stack/couple",
+    "head": "00000000000000000000000000000000000000f5",
+    "kind": "embedded",
+    "state": "offplatform",
+    "reason": null,
+    "detail": "it names it nowhere",
+    "tests": null,
+    "testSeconds": null,
+    "seconds": 20,
+    "run": "https://invented.example/runs/embedded/86700",
+    "at": 1795086700
+  },
+  {
+    "repository": "stack/couple",
+    "head": "00000000000000000000000000000000000000f5",
+    "kind": "windows",
+    "state": "excepted",
+    "reason": null,
+    "detail": "excepted",
+    "tests": null,
+    "testSeconds": null,
+    "seconds": 20,
+    "run": "https://invented.example/runs/windows/86600",
+    "at": 1795086600
+  },
+  {
+    "repository": "stack/couple",
+    "head": "00000000000000000000000000000000000000f5",
+    "kind": "macos",
+    "state": "red",
+    "reason": "test",
+    "detail": "a test fails",
+    "tests": null,
+    "testSeconds": null,
+    "seconds": 20,
+    "run": "https://invented.example/runs/macos/86500",
+    "at": 1795086500
+  },
+  {
+    "repository": "stack/couple",
+    "head": "00000000000000000000000000000000000000f5",
+    "kind": "linux",
+    "state": "green",
+    "reason": null,
+    "detail": "",
+    "tests": 9,
+    "testSeconds": 3,
+    "seconds": 20,
+    "run": "https://invented.example/runs/linux/86400",
+    "at": 1795086400
+  }
+]

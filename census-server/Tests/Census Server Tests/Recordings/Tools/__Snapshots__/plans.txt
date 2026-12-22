@@ -1,0 +1,34 @@
+{}
+answered
+[
+  {
+    "kind": "linux",
+    "run": "https://invented.example/runs/linux/next",
+    "started": 1795896400,
+    "parts": [
+      {
+        "id": "linux-1",
+        "repositories": [
+          "stack/pair",
+          "acme/hidden-ledger"
+        ]
+      },
+      {
+        "id": "linux-2",
+        "repositories": [
+          "stack/couple"
+        ]
+      }
+    ]
+  }
+]
+{
+  "as-of": {
+    "run": {
+      "id": 6,
+      "name": "fleet",
+      "at": 1795003600
+    },
+    "facts": []
+  }
+}

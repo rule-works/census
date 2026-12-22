@@ -1,0 +1,533 @@
+{}
+answered
+{
+  "findings": [
+    {
+      "rule": "unread manifest",
+      "package": "stack/couple/Broken",
+      "detail": "invented: the manifest does not evaluate"
+    },
+    {
+      "rule": "class placement",
+      "package": "stack/couple",
+      "detail": "atom"
+    },
+    {
+      "rule": "class difference",
+      "package": "stack/couple",
+      "detail": "composition stated, atom computed: takes only atoms: stack/pair"
+    },
+    {
+      "rule": "private dependency",
+      "package": "acme/orchard",
+      "detail": "acme/hidden-ledger"
+    },
+    {
+      "rule": "duplicate downstream",
+      "package": "acme/hidden-ledger",
+      "detail": "Pair (declared in stack/pair)"
+    },
+    {
+      "rule": "duplicate downstream",
+      "package": "acme/orchard",
+      "detail": "Pair (declared in stack/pair)"
+    },
+    {
+      "rule": "stale fork",
+      "package": "stack/lantern",
+      "detail": "https://github.com/elsewhere/lantern: matches 1.4.2, latest 1.4.3"
+    },
+    {
+      "rule": "upstream tag",
+      "package": "stack/lantern",
+      "detail": "tags on the history of https://github.com/elsewhere/lantern: [\"1.4.2 0000000000000000000000000000000000000001\"]"
+    },
+    {
+      "rule": "general body",
+      "package": "acme/hidden-ledger",
+      "detail": "Hidden Ledger: Ledger.plain() names no type of a package"
+    },
+    {
+      "rule": "general body",
+      "package": "acme/orchard",
+      "detail": "Orchard: Orchard.paired() names at most stack/pair"
+    },
+    {
+      "rule": "general body",
+      "package": "acme/orchard",
+      "detail": "Orchard: Orchard.plain() names no type of a package",
+      "verdict": {
+        "report": "general body",
+        "key": "acme/orchard Orchard: Orchard.plain()",
+        "judgement": "moves",
+        "job": 8,
+        "destination": "acme/hidden-ledger",
+        "reason": "It belongs in the ledger."
+      }
+    },
+    {
+      "rule": "body copy",
+      "package": "stack/couple",
+      "detail": "Couple: Couple.copied() has the same body as stack/pair Pair: Pair.copied()"
+    },
+    {
+      "rule": "body copy",
+      "package": "stack/pair",
+      "detail": "Pair: Pair.copied() has the same body as stack/couple Couple: Couple.copied()"
+    }
+  ],
+  "rules": [
+    {
+      "rule": "package cycle",
+      "read": 4,
+      "unread": [
+        {
+          "reason": "its manifest does not evaluate",
+          "packages": 1
+        }
+      ]
+    },
+    {
+      "rule": "duplicate path",
+      "read": 4,
+      "unread": [
+        {
+          "reason": "its manifest does not evaluate",
+          "packages": 1
+        }
+      ]
+    },
+    {
+      "rule": "kind package",
+      "read": 4,
+      "unread": [
+        {
+          "reason": "its manifest does not evaluate",
+          "packages": 1
+        }
+      ]
+    },
+    {
+      "rule": "glue package",
+      "read": 4,
+      "unread": [
+        {
+          "reason": "its manifest does not evaluate",
+          "packages": 1
+        }
+      ]
+    },
+    {
+      "rule": "unread manifest",
+      "read": 5,
+      "unread": []
+    },
+    {
+      "rule": "class placement",
+      "read": 2,
+      "unread": [
+        {
+          "reason": "its manifest does not evaluate",
+          "packages": 1
+        }
+      ]
+    },
+    {
+      "rule": "class difference",
+      "read": 4,
+      "unread": [
+        {
+          "reason": "its manifest does not evaluate",
+          "packages": 1
+        }
+      ]
+    },
+    {
+      "rule": "standard dependency",
+      "read": 4,
+      "unread": [
+        {
+          "reason": "its manifest does not evaluate",
+          "packages": 1
+        }
+      ]
+    },
+    {
+      "rule": "extensions dependency",
+      "read": 4,
+      "unread": [
+        {
+          "reason": "its manifest does not evaluate",
+          "packages": 1
+        }
+      ]
+    },
+    {
+      "rule": "unnamed trait",
+      "read": 7,
+      "unread": [
+        {
+          "reason": "its manifest does not evaluate",
+          "packages": 1
+        }
+      ]
+    },
+    {
+      "rule": "unneeded trait",
+      "read": 7,
+      "unread": [
+        {
+          "reason": "its manifest does not evaluate",
+          "packages": 1
+        }
+      ]
+    },
+    {
+      "rule": "untraited partial dependency",
+      "read": 7,
+      "unread": [
+        {
+          "reason": "its manifest does not evaluate",
+          "packages": 1
+        }
+      ]
+    },
+    {
+      "rule": "unconditioned trait dependency",
+      "read": 7,
+      "unread": [
+        {
+          "reason": "its manifest does not evaluate",
+          "packages": 1
+        }
+      ]
+    },
+    {
+      "rule": "private dependency",
+      "read": 7,
+      "unread": [
+        {
+          "reason": "its manifest does not evaluate",
+          "packages": 1
+        }
+      ]
+    },
+    {
+      "rule": "upstream fork",
+      "read": 7,
+      "unread": [
+        {
+          "reason": "its manifest does not evaluate",
+          "packages": 1
+        }
+      ]
+    },
+    {
+      "rule": "product boundary",
+      "read": 7,
+      "unread": [
+        {
+          "reason": "its manifest does not evaluate",
+          "packages": 1
+        }
+      ]
+    },
+    {
+      "rule": "duplicate downstream",
+      "read": 2,
+      "unread": []
+    },
+    {
+      "rule": "stale fork",
+      "read": 1,
+      "unread": []
+    },
+    {
+      "rule": "frozen layout change",
+      "read": 7,
+      "unread": [
+        {
+          "reason": "its manifest does not evaluate",
+          "packages": 1
+        }
+      ]
+    },
+    {
+      "rule": "upstream tag",
+      "read": 1,
+      "unread": []
+    },
+    {
+      "rule": "platform layer",
+      "read": 7,
+      "unread": [
+        {
+          "reason": "its manifest does not evaluate",
+          "packages": 1
+        }
+      ]
+    },
+    {
+      "rule": "lower namespace",
+      "read": 4,
+      "unread": [
+        {
+          "reason": "its manifest does not evaluate",
+          "packages": 1
+        }
+      ]
+    },
+    {
+      "rule": "general body",
+      "read": 2,
+      "unread": []
+    },
+    {
+      "rule": "unlinked parts",
+      "read": 3,
+      "unread": [
+        {
+          "reason": "its manifest does not evaluate",
+          "packages": 1
+        }
+      ]
+    },
+    {
+      "rule": "body copy",
+      "read": 7,
+      "unread": [
+        {
+          "reason": "its manifest does not evaluate",
+          "packages": 1
+        }
+      ]
+    },
+    {
+      "rule": "peer glue",
+      "read": 4,
+      "unread": [
+        {
+          "reason": "its manifest does not evaluate",
+          "packages": 1
+        }
+      ]
+    }
+  ]
+}
+{
+  "as-of": {
+    "run": {
+      "id": 6,
+      "name": "fleet",
+      "at": 1795003600
+    },
+    "facts": []
+  }
+}
+
+{"rule":"general body"}
+answered
+{
+  "findings": [
+    {
+      "rule": "general body",
+      "package": "acme/hidden-ledger",
+      "detail": "Hidden Ledger: Ledger.plain() names no type of a package"
+    },
+    {
+      "rule": "general body",
+      "package": "acme/orchard",
+      "detail": "Orchard: Orchard.paired() names at most stack/pair"
+    },
+    {
+      "rule": "general body",
+      "package": "acme/orchard",
+      "detail": "Orchard: Orchard.plain() names no type of a package",
+      "verdict": {
+        "report": "general body",
+        "key": "acme/orchard Orchard: Orchard.plain()",
+        "judgement": "moves",
+        "job": 8,
+        "destination": "acme/hidden-ledger",
+        "reason": "It belongs in the ledger."
+      }
+    }
+  ],
+  "rules": [
+    {
+      "rule": "general body",
+      "read": 2,
+      "unread": []
+    }
+  ]
+}
+{
+  "as-of": {
+    "run": {
+      "id": 6,
+      "name": "fleet",
+      "at": 1795003600
+    },
+    "facts": []
+  }
+}
+
+{"run":1}
+answered
+{
+  "findings": [],
+  "rules": [
+    {
+      "rule": "package cycle",
+      "read": 1,
+      "unread": []
+    },
+    {
+      "rule": "duplicate path",
+      "read": 1,
+      "unread": []
+    },
+    {
+      "rule": "kind package",
+      "read": 1,
+      "unread": []
+    },
+    {
+      "rule": "glue package",
+      "read": 1,
+      "unread": []
+    },
+    {
+      "rule": "unread manifest",
+      "read": 1,
+      "unread": []
+    },
+    {
+      "rule": "class placement",
+      "read": 0,
+      "unread": []
+    },
+    {
+      "rule": "class difference",
+      "read": 1,
+      "unread": []
+    },
+    {
+      "rule": "standard dependency",
+      "read": 1,
+      "unread": []
+    },
+    {
+      "rule": "extensions dependency",
+      "read": 1,
+      "unread": []
+    },
+    {
+      "rule": "unnamed trait",
+      "read": 1,
+      "unread": []
+    },
+    {
+      "rule": "unneeded trait",
+      "read": 1,
+      "unread": []
+    },
+    {
+      "rule": "untraited partial dependency",
+      "read": 1,
+      "unread": []
+    },
+    {
+      "rule": "unconditioned trait dependency",
+      "read": 1,
+      "unread": []
+    },
+    {
+      "rule": "private dependency",
+      "read": 1,
+      "unread": []
+    },
+    {
+      "rule": "upstream fork",
+      "read": 1,
+      "unread": []
+    },
+    {
+      "rule": "product boundary",
+      "read": 1,
+      "unread": []
+    },
+    {
+      "rule": "duplicate downstream",
+      "read": 0,
+      "unread": []
+    },
+    {
+      "rule": "stale fork",
+      "read": 0,
+      "unread": []
+    },
+    {
+      "rule": "frozen layout change",
+      "read": 1,
+      "unread": []
+    },
+    {
+      "rule": "upstream tag",
+      "read": 0,
+      "unread": []
+    },
+    {
+      "rule": "platform layer",
+      "read": 1,
+      "unread": []
+    },
+    {
+      "rule": "lower namespace",
+      "read": 1,
+      "unread": []
+    },
+    {
+      "rule": "general body",
+      "read": 0,
+      "unread": []
+    },
+    {
+      "rule": "unlinked parts",
+      "read": 1,
+      "unread": []
+    },
+    {
+      "rule": "body copy",
+      "read": 1,
+      "unread": []
+    },
+    {
+      "rule": "peer glue",
+      "read": 1,
+      "unread": []
+    }
+  ]
+}
+{
+  "as-of": {
+    "run": {
+      "id": 1,
+      "name": "pair 1",
+      "at": 1795000060
+    },
+    "facts": []
+  }
+}
+
+{"run":99}
+refused
+{
+  "error": "not held by the census"
+}
+
+{"rule":"no rule"}
+refused
+{
+  "error": "invalid arguments: at rule, byte 17: Type mismatch: expected Rule, got no rule"
+}

@@ -1,0 +1,47 @@
+census namesakes --help
+exited(code: 0)
+--- standard output
+USAGE: census namesakes [--database <url-or-file>] [--run <number>]
+
+OVERVIEW: Print each type named for an atom that its package does not take.
+
+DISCUSSION:
+  One line per type goes to standard output: atom, repository, path, and kind. A type is listed when it is a public nested struct, class, actor or enum with cases, in a regular target of an atom, a composition or a downstream repository, and its last name has the concept of a placed atom that no regular target of its repository takes. The names error, options, context are left out. One line goes to standard error: how many types, in how many repositories, for how many atoms. A listed type is a question, not a finding: X.Y may stand beside Y where the two differ in meaning.
+
+OPTIONS:
+  --database <url-or-file>  postgres://user@host:port/database, with the password in POSTGRES_PASSWORD, or the path of a SQLite file.
+  --run <number>            The run asked; the latest unless given.
+  -h, --help                Show help information.
+
+--- standard error
+
+census namesakes --database DATABASE
+exited(code: 0)
+--- standard output
+{"atom":"stack/pair","repository":"acme/orchard","path":{"components":["Orchard","Pair"]},"kind":"struct","sharesShape":true,"verdict":null}
+--- standard error
+census: 1 types in 1 repositories for 1 atoms; 1 with the atom's shape
+
+census namesakes --database DATABASE --run 1
+exited(code: 0)
+--- standard output
+--- standard error
+census: 0 types in 0 repositories for 0 atoms; 0 with the atom's shape
+
+census namesakes --database DATABASE --run 99
+exited(code: 0)
+--- standard output
+--- standard error
+census: 0 types in 0 repositories for 0 atoms; 0 with the atom's shape
+
+census namesakes --database DATABASE --run=-1
+exited(code: 64)
+--- standard output
+--- standard error
+Error: --run -1 is no run
+
+census namesakes
+exited(code: 64)
+--- standard output
+--- standard error
+Error: namesakes needs --database, or CENSUS_DATABASE

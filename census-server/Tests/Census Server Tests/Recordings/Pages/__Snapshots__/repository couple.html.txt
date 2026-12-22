@@ -1,0 +1,307 @@
+/repositories/stack/couple
+200
+Content-Type: text/html; charset=utf-8
+Cache-Control: public, max-age=60, stale-while-revalidate=300
+Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"repository":"stack/couple","source":"lint","tool":"swift-linter","kind":null,"head":"00000000000000000000000000000000000000f5","at":1795172800},{"repository":"stack/couple","source":"lint","tool":"swift-format","kind":null,"head":"00000000000000000000000000000000000000f5","at":1795172800},{"repository":"stack/couple","source":"lint","tool":"swiftlint","kind":null,"head":"00000000000000000000000000000000000000f5","at":1795172800},{"repository":"stack/couple","source":"check","tool":null,"kind":"linux","head":"00000000000000000000000000000000000000f5","at":1795172800},{"repository":"stack/couple","source":"check","tool":null,"kind":"macos","head":"00000000000000000000000000000000000000f5","at":1795086500},{"repository":"stack/couple","source":"check","tool":null,"kind":"windows","head":"00000000000000000000000000000000000000f5","at":1795086600},{"repository":"stack/couple","source":"check","tool":null,"kind":"embedded","head":"00000000000000000000000000000000000000f5","at":1795086700},{"repository":"stack/couple","source":"check","tool":null,"kind":"linux-default","head":"00000000000000000000000000000000000000f5","at":1795086800}]}
+
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Work list of stack/couple · census</title>
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
+</head>
+<body>
+<div class="site-shell" id="site-shell">
+<nav class="site-side" id="site-side" aria-label="Menu">
+<div class="site-brand">
+<a class="site-mark" href="/packages">
+<span class="site-word">census</span>
+</a>
+<button class="site-icon" type="button" data-site-side aria-label="Hide or show the sidebar" aria-controls="site-side" aria-expanded="true" aria-keyshortcuts="Meta+Shift+S Control+Shift+S">
+<svg stroke-linejoin="round" aria-hidden="true" stroke-linecap="round" stroke-width="2" stroke="currentColor" fill="none" viewBox="0 0 24 24" height="20" width="20">
+<rect rx="3" height="16" width="18" y="4" x="3">
+</rect>
+<path d="M9 4v16">
+</path>
+</svg>
+<span class="site-tip" aria-hidden="true">Hide or show the sidebar<kbd>⇧⌘S</kbd>
+</span>
+</button>
+</div>
+<div class="site-rows">
+</div>
+</nav>
+<button class="site-scrim" type="button" tabindex="-1" data-site-shut aria-label="Close the menu">
+</button>
+<div class="site-page">
+<header class="site-bar">
+<button class="site-icon site-burger" type="button" data-site-side aria-label="Menu" aria-controls="site-side" aria-expanded="false">
+<svg stroke-linejoin="round" aria-hidden="true" stroke-linecap="round" stroke-width="2" stroke="currentColor" fill="none" viewBox="0 0 24 24" height="20" width="20">
+<rect rx="3" height="16" width="18" y="4" x="3">
+</rect>
+<path d="M9 4v16">
+</path>
+</svg>
+</button>
+<a class="site-mark" href="/packages">census</a>
+</header>
+<main class="site-main site-wide">
+<nav class="site-chips">
+<a aria-current="page" href="/packages">Packages</a>
+<a href="/packages/status">Status</a>
+<a href="/repositories">work list</a>
+<a href="/repositories/findings">Findings</a>
+<a href="/repositories/thinning">Thinning</a>
+<a href="/repositories/roles">Roles</a>
+<a href="/repositories/namesakes">Namesakes</a>
+<a href="/repositories/shapes">Shapes</a>
+<a href="/repositories/locks">Locks</a>
+<a href="/repositories/loosenings">Loosened tests</a>
+<a href="/repositories/runs">Runs</a>
+<a href="/repositories/checks">Checks</a>
+<a href="/repositories/lint">Lint</a>
+<a href="/repositories/stack/couple.json">JSON</a>
+</nav>
+<h1>Work list of stack/couple</h1>
+<h2>Placement</h2>
+<p>1 repository.</p>
+<table class="site-table">
+<thead>
+<tr>
+<th scope="col">Repository</th>
+<th scope="col">Owner</th>
+<th scope="col">Visibility</th>
+<th scope="col">Archived</th>
+<th scope="col">Class</th>
+<th scope="col">Depth</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-head="Repository">
+<a href="/repositories/stack/couple">stack/couple</a>
+</td>
+<td data-head="Owner">stack</td>
+<td data-head="Visibility">public</td>
+<td data-head="Archived">
+</td>
+<td data-head="Class">composition</td>
+<td data-head="Depth">1</td>
+</tr>
+</tbody>
+</table>
+<h2>Work list</h2>
+<p>6 items in 2 packages. 1 more are excepted while their issue is open.</p>
+<table class="site-table">
+<thead>
+<tr>
+<th scope="col">Package</th>
+<th scope="col">Rule or signal</th>
+<th scope="col">Action</th>
+<th scope="col">Detail</th>
+<th scope="col">Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-head="Package">
+<a href="/repositories/stack/couple">stack/couple</a>
+</td>
+<td data-head="Rule or signal">class placement</td>
+<td data-head="Action">state the class it can have: it needs nothing beyond that class</td>
+<td data-head="Detail">atom</td>
+<td data-head="Verdict">
+</td>
+</tr>
+<tr>
+<td data-head="Package">
+<a href="/repositories/stack/couple">stack/couple</a>
+</td>
+<td data-head="Rule or signal">class difference</td>
+<td data-head="Action">change the stated class, or repair the dependency that decides, so the class stated is the class computed</td>
+<td data-head="Detail">composition stated, atom computed: takes only atoms: stack/pair</td>
+<td data-head="Verdict">
+</td>
+</tr>
+<tr>
+<td data-head="Package">
+<a href="/repositories/stack/couple">stack/couple</a>
+</td>
+<td data-head="Rule or signal">body copy</td>
+<td data-head="Action">keep one body: move it into a package that each repository takes, or improve the rule where the finding is false</td>
+<td data-head="Detail">Couple: Couple.copied() has the same body as stack/pair Pair: Pair.copied()</td>
+<td data-head="Verdict">
+</td>
+</tr>
+<tr>
+<td data-head="Package">
+<a href="/repositories/stack/couple">stack/couple</a>
+</td>
+<td data-head="Rule or signal">red</td>
+<td data-head="Action">make it build and its tests pass, starting from the first error</td>
+<td data-head="Detail">linux: error: cannot find 'left' in scope</td>
+<td data-head="Verdict">
+</td>
+</tr>
+<tr>
+<td data-head="Package">
+<a href="/repositories/stack/couple">stack/couple</a>
+</td>
+<td data-head="Rule or signal">red</td>
+<td data-head="Action">make it build and its tests pass, starting from the first error</td>
+<td data-head="Detail">macos: a test fails</td>
+<td data-head="Verdict">
+</td>
+</tr>
+<tr>
+<td data-head="Package">
+<a href="/repositories/stack/couple">stack/couple/Broken</a>
+</td>
+<td data-head="Rule or signal">unread manifest</td>
+<td data-head="Action">make the manifest evaluate</td>
+<td data-head="Detail">invented: the manifest does not evaluate</td>
+<td data-head="Verdict">
+</td>
+</tr>
+<tr>
+<td data-head="Package">
+<a href="/repositories/stack/couple">stack/couple</a>
+</td>
+<td data-head="Rule or signal">unlinked parts</td>
+<td data-head="Action">repair the target: split the part off, or connect it where the link is what was missing, or improve the rule where the finding is false</td>
+<td data-head="Detail">Couple: 2 parts share no type: Couple, used by Orchard; Couple.Side, no type to trace its users</td>
+<td data-head="Verdict">exception, stack/couple#3, given by Ada: Until the split.</td>
+</tr>
+</tbody>
+</table>
+<h2>Checks</h2>
+<p>1 green, 2 red, 1 excepted, 0 empty, 1 offplatform, 0 notbuilt, 0 notrun.</p>
+<table class="site-table">
+<thead>
+<tr>
+<th scope="col">Repository</th>
+<th scope="col">Kind</th>
+<th scope="col">State</th>
+<th scope="col">Since</th>
+<th scope="col">Head</th>
+<th scope="col">Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-head="Repository">
+<a href="/repositories/stack/couple">stack/couple</a>
+</td>
+<td data-head="Kind">linux</td>
+<td data-head="State">red</td>
+<td data-head="Since">2026-11-20 11:06 UTC</td>
+<td data-head="Head">00000000000000000000000000000000000000f5</td>
+<td data-head="Detail">error: cannot find 'left' in scope</td>
+</tr>
+<tr>
+<td data-head="Repository">
+<a href="/repositories/stack/couple">stack/couple</a>
+</td>
+<td data-head="Kind">macos</td>
+<td data-head="State">red</td>
+<td data-head="Since">2026-11-19 11:08 UTC</td>
+<td data-head="Head">00000000000000000000000000000000000000f5</td>
+<td data-head="Detail">a test fails</td>
+</tr>
+<tr>
+<td data-head="Repository">
+<a href="/repositories/stack/couple">stack/couple</a>
+</td>
+<td data-head="Kind">windows</td>
+<td data-head="State">excepted</td>
+<td data-head="Since">2026-11-19 11:10 UTC</td>
+<td data-head="Head">00000000000000000000000000000000000000f5</td>
+<td data-head="Detail">excepted</td>
+</tr>
+<tr>
+<td data-head="Repository">
+<a href="/repositories/stack/couple">stack/couple</a>
+</td>
+<td data-head="Kind">embedded</td>
+<td data-head="State">offplatform</td>
+<td data-head="Since">2026-11-19 11:11 UTC</td>
+<td data-head="Head">00000000000000000000000000000000000000f5</td>
+<td data-head="Detail">it names it nowhere</td>
+</tr>
+<tr>
+<td data-head="Repository">
+<a href="/repositories/stack/couple">stack/couple</a>
+</td>
+<td data-head="Kind">linux-default</td>
+<td data-head="State">green</td>
+<td data-head="Since">2026-11-19 11:13 UTC</td>
+<td data-head="Head">00000000000000000000000000000000000000f5</td>
+<td data-head="Detail">
+</td>
+</tr>
+</tbody>
+</table>
+<h2>Lint</h2>
+<p>3 findings and 1 notes in 2 counts; 1 not measured.</p>
+<table class="site-table">
+<thead>
+<tr>
+<th scope="col">Repository</th>
+<th scope="col">Tool</th>
+<th scope="col">Findings</th>
+<th scope="col">Notes</th>
+<th scope="col">Head</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-head="Repository">
+<a href="/repositories/stack/couple">stack/couple</a>
+</td>
+<td data-head="Tool">swift-linter</td>
+<td data-head="Findings">3</td>
+<td data-head="Notes">1</td>
+<td data-head="Head">00000000000000000000000000000000000000f5</td>
+</tr>
+<tr>
+<td data-head="Repository">
+<a href="/repositories/stack/couple">stack/couple</a>
+</td>
+<td data-head="Tool">swift-format</td>
+<td data-head="Findings">0</td>
+<td data-head="Notes">0</td>
+<td data-head="Head">00000000000000000000000000000000000000f5</td>
+</tr>
+<tr>
+<td data-head="Repository">
+<a href="/repositories/stack/couple">stack/couple</a>
+</td>
+<td data-head="Tool">swiftlint</td>
+<td data-head="Findings">not measured</td>
+<td data-head="Notes">0</td>
+<td data-head="Head">00000000000000000000000000000000000000f5</td>
+</tr>
+</tbody>
+</table>
+<footer>
+<p>As of run 6, 2026-11-18 12:06 UTC.</p>
+<p>lint swift-linter at commit 000000000000, 2026-11-20 11:06 UTC.</p>
+<p>lint swift-format at commit 000000000000, 2026-11-20 11:06 UTC.</p>
+<p>lint swiftlint at commit 000000000000, 2026-11-20 11:06 UTC.</p>
+<p>check linux at commit 000000000000, 2026-11-20 11:06 UTC.</p>
+<p>check macos at commit 000000000000, 2026-11-19 11:08 UTC.</p>
+<p>check windows at commit 000000000000, 2026-11-19 11:10 UTC.</p>
+<p>check embedded at commit 000000000000, 2026-11-19 11:11 UTC.</p>
+<p>check linux-default at commit 000000000000, 2026-11-19 11:13 UTC.</p>
+</footer>
+</main>
+<footer class="site-footer site-wide">
+</footer>
+</div>
+</div>
+</body>
+</html>

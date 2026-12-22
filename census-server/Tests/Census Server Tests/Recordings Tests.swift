@@ -104,7 +104,7 @@ struct `Recordings on PostgreSQL` {
 extension `Recordings Tests` {
     static func hold(_ answers: [String: String], in name: String) throws {
         let root = String(#filePath).split(separator: "/", omittingEmptySubsequences: false).dropLast().joined(separator: "/")
-        let directory = try File.Directory(validating: "\(root)/__Snapshots__/\(name)")
+        let directory = try File.Directory(validating: "\(root)/Recordings/\(name)/__Snapshots__")
         try directory.create.recursive()
         var texts: [String: String] = [:]
         for file in try directory.files() {

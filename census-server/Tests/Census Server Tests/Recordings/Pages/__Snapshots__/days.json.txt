@@ -1,0 +1,68 @@
+/repositories/days.json?repository=stack/couple
+200
+Content-Type: application/json
+Cache-Control: public, max-age=60, stale-while-revalidate=300
+Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"repository":"stack/couple","source":"lint","tool":"swift-linter","kind":null,"head":"00000000000000000000000000000000000000f5","at":1795172800},{"repository":"stack/couple","source":"lint","tool":"swift-format","kind":null,"head":"00000000000000000000000000000000000000f5","at":1795172800},{"repository":"stack/couple","source":"lint","tool":"swiftlint","kind":null,"head":"00000000000000000000000000000000000000f5","at":1795172800},{"repository":"stack/couple","source":"check","tool":null,"kind":"linux","head":"00000000000000000000000000000000000000f5","at":1795172800},{"repository":"stack/couple","source":"check","tool":null,"kind":"macos","head":"00000000000000000000000000000000000000f5","at":1795086500},{"repository":"stack/couple","source":"check","tool":null,"kind":"windows","head":"00000000000000000000000000000000000000f5","at":1795086600},{"repository":"stack/couple","source":"check","tool":null,"kind":"embedded","head":"00000000000000000000000000000000000000f5","at":1795086700},{"repository":"stack/couple","source":"check","tool":null,"kind":"linux-default","head":"00000000000000000000000000000000000000f5","at":1795086800}]}
+
+[
+  {
+    "repository": "stack/couple",
+    "kind": "linux",
+    "day": 20777,
+    "sweeps": 1,
+    "green": 0,
+    "red": 1,
+    "median": null,
+    "longest": null
+  },
+  {
+    "repository": "stack/couple",
+    "kind": "embedded",
+    "day": 20776,
+    "sweeps": 1,
+    "green": 0,
+    "red": 0,
+    "median": null,
+    "longest": null
+  },
+  {
+    "repository": "stack/couple",
+    "kind": "linux",
+    "day": 20776,
+    "sweeps": 1,
+    "green": 1,
+    "red": 0,
+    "median": 3,
+    "longest": 3
+  },
+  {
+    "repository": "stack/couple",
+    "kind": "linux-default",
+    "day": 20776,
+    "sweeps": 1,
+    "green": 1,
+    "red": 0,
+    "median": 3,
+    "longest": 3
+  },
+  {
+    "repository": "stack/couple",
+    "kind": "macos",
+    "day": 20776,
+    "sweeps": 1,
+    "green": 0,
+    "red": 1,
+    "median": null,
+    "longest": null
+  },
+  {
+    "repository": "stack/couple",
+    "kind": "windows",
+    "day": 20776,
+    "sweeps": 1,
+    "green": 0,
+    "red": 0,
+    "median": null,
+    "longest": null
+  }
+]

@@ -1,0 +1,19 @@
+/repositories/settled.json
+200
+Content-Type: application/json
+Cache-Control: public, max-age=60, stale-while-revalidate=300
+Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
+
+[
+  {
+    "repository": "stack/pair",
+    "path": {
+      "components": [
+        "Pair"
+      ]
+    },
+    "kind": "struct",
+    "layout": "first: Int, second: String",
+    "heads": 5
+  }
+]

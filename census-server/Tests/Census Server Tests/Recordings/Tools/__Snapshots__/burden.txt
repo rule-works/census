@@ -1,0 +1,48 @@
+{}
+answered
+[]
+{
+  "as-of": {
+    "run": {
+      "id": 6,
+      "name": "fleet",
+      "at": 1795003600
+    },
+    "facts": []
+  }
+}
+
+{"repository":"stack/flame"}
+answered
+[
+  {
+    "package": "stack/flame",
+    "dependencies": [],
+    "users": [
+      {
+        "package": "stack/lamp",
+        "products": [
+          "Flame Kit"
+        ],
+        "traits": [
+          "Kit",
+          "Spare"
+        ],
+        "built": [],
+        "unbuilt": [],
+        "resolved": [],
+        "kept": []
+      }
+    ]
+  }
+]
+{
+  "as-of": {
+    "run": {
+      "id": 6,
+      "name": "fleet",
+      "at": 1795003600
+    },
+    "facts": []
+  }
+}

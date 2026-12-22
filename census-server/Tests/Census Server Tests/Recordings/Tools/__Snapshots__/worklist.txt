@@ -1,0 +1,1300 @@
+{}
+answered
+{
+  "items": [
+    {
+      "source": "stale fork",
+      "package": "stack/lantern",
+      "detail": "https://github.com/elsewhere/lantern: matches 1.4.2, latest 1.4.3"
+    },
+    {
+      "source": "upstream tag",
+      "package": "stack/lantern",
+      "detail": "tags on the history of https://github.com/elsewhere/lantern: [\"1.4.2 0000000000000000000000000000000000000001\"]"
+    },
+    {
+      "source": "body copy",
+      "package": "stack/pair",
+      "detail": "Pair: Pair.copied() has the same body as stack/couple Couple: Couple.copied()"
+    },
+    {
+      "source": "red",
+      "package": "stack/pair",
+      "detail": "windows: it depends on couple, whose sources do not compile"
+    },
+    {
+      "source": "class placement",
+      "package": "stack/couple",
+      "detail": "atom"
+    },
+    {
+      "source": "class difference",
+      "package": "stack/couple",
+      "detail": "composition stated, atom computed: takes only atoms: stack/pair"
+    },
+    {
+      "source": "body copy",
+      "package": "stack/couple",
+      "detail": "Couple: Couple.copied() has the same body as stack/pair Pair: Pair.copied()"
+    },
+    {
+      "source": "red",
+      "package": "stack/couple",
+      "detail": "linux: error: cannot find 'left' in scope (the same first error in acme/hidden-ledger)"
+    },
+    {
+      "source": "red",
+      "package": "stack/couple",
+      "detail": "macos: a test fails"
+    },
+    {
+      "source": "unread manifest",
+      "package": "stack/couple/Broken",
+      "detail": "invented: the manifest does not evaluate"
+    },
+    {
+      "source": "duplicate downstream",
+      "package": "acme/hidden-ledger",
+      "detail": "Pair (declared in stack/pair)"
+    },
+    {
+      "source": "general body",
+      "package": "acme/hidden-ledger",
+      "detail": "Hidden Ledger: Ledger.plain() names no type of a package"
+    },
+    {
+      "source": "red",
+      "package": "acme/hidden-ledger",
+      "detail": "windows: error: no"
+    },
+    {
+      "source": "private dependency",
+      "package": "acme/orchard",
+      "detail": "acme/hidden-ledger"
+    },
+    {
+      "source": "duplicate downstream",
+      "package": "acme/orchard",
+      "detail": "Pair (declared in stack/pair)"
+    },
+    {
+      "source": "general body",
+      "package": "acme/orchard",
+      "detail": "Orchard: Orchard.paired() names at most stack/pair"
+    },
+    {
+      "source": "general body",
+      "package": "acme/orchard",
+      "detail": "Orchard: Orchard.plain() names no type of a package",
+      "verdict": {
+        "report": "general body",
+        "key": "acme/orchard Orchard: Orchard.plain()",
+        "judgement": "moves",
+        "job": 8,
+        "destination": "acme/hidden-ledger",
+        "reason": "It belongs in the ledger."
+      }
+    }
+  ],
+  "exceptions": [
+    {
+      "source": "unlinked parts",
+      "package": "stack/couple",
+      "detail": "Couple: 2 parts share no type: Couple, used by Orchard; Couple.Side, no type to trace its users",
+      "verdict": {
+        "report": "unlinked parts",
+        "key": "stack/couple Couple",
+        "judgement": "exception",
+        "issue": {
+          "repository": "stack/couple",
+          "number": 3
+        },
+        "who": "Ada",
+        "reason": "Until the split."
+      }
+    }
+  ],
+  "heights": [
+    {
+      "package": "acme/hidden-ledger",
+      "height": 2
+    },
+    {
+      "package": "acme/orchard",
+      "height": 3
+    },
+    {
+      "package": "stack/couple",
+      "height": 1
+    },
+    {
+      "package": "stack/flame",
+      "height": 0
+    },
+    {
+      "package": "stack/lamp",
+      "height": 1
+    },
+    {
+      "package": "stack/lantern",
+      "height": 0
+    },
+    {
+      "package": "stack/pair",
+      "height": 0
+    }
+  ]
+}
+{
+  "as-of": {
+    "run": {
+      "id": 6,
+      "name": "fleet",
+      "at": 1795003600
+    },
+    "facts": []
+  }
+}
+
+{"repository":"stack/pair"}
+answered
+{
+  "items": [
+    {
+      "source": "body copy",
+      "package": "stack/pair",
+      "detail": "Pair: Pair.copied() has the same body as stack/couple Couple: Couple.copied()"
+    },
+    {
+      "source": "red",
+      "package": "stack/pair",
+      "detail": "windows: it depends on couple, whose sources do not compile"
+    }
+  ],
+  "checks": [
+    {
+      "repository": "stack/pair",
+      "head": "00000000000000000000000000000000000000f5",
+      "kind": "linux",
+      "state": "green",
+      "since": 1795086400,
+      "detail": "its tests pass",
+      "run": "https://invented.example/runs/linux/86400",
+      "at": 1795086400
+    },
+    {
+      "repository": "stack/pair",
+      "head": "00000000000000000000000000000000000000f5",
+      "kind": "macos",
+      "state": "green",
+      "since": 1795086500,
+      "detail": "its tests pass",
+      "run": "https://invented.example/runs/macos/86500",
+      "at": 1795086500
+    },
+    {
+      "repository": "stack/pair",
+      "head": "00000000000000000000000000000000000000f5",
+      "kind": "windows",
+      "state": "notbuilt",
+      "since": 1795086600,
+      "detail": "it depends on couple, whose sources do not compile",
+      "run": "https://invented.example/runs/windows/86600",
+      "at": 1795086600
+    },
+    {
+      "repository": "stack/pair",
+      "head": "00000000000000000000000000000000000000f5",
+      "kind": "embedded",
+      "state": "green",
+      "since": 1795086700,
+      "detail": "",
+      "run": "https://invented.example/runs/embedded/86700",
+      "at": 1795086700
+    },
+    {
+      "repository": "stack/pair",
+      "head": "00000000000000000000000000000000000000f5",
+      "kind": "linux-release",
+      "state": "green",
+      "since": 1795086900,
+      "detail": "",
+      "run": "https://invented.example/runs/linux-release/86900",
+      "at": 1795086900
+    },
+    {
+      "repository": "stack/pair",
+      "head": "00000000000000000000000000000000000000f5",
+      "kind": "linux-default",
+      "state": "empty",
+      "since": 1795086800,
+      "detail": "no source without a trait",
+      "run": "https://invented.example/runs/linux-default/86800",
+      "at": 1795086800
+    },
+    {
+      "repository": "stack/pair",
+      "head": "00000000000000000000000000000000000000f5",
+      "kind": "allocations",
+      "state": "red",
+      "since": 1795086900,
+      "detail": "2 calls counted, 1 over",
+      "run": "https://invented.example/runs/linux-release/86900",
+      "at": 1795086900
+    },
+    {
+      "repository": "stack/pair",
+      "head": "00000000000000000000000000000000000000f5",
+      "kind": "validate",
+      "state": "green",
+      "since": 1795086900,
+      "detail": "",
+      "run": "https://invented.example/runs/linux-release/86900",
+      "at": 1795086900
+    },
+    {
+      "repository": "stack/pair",
+      "head": "00000000000000000000000000000000000000f5",
+      "kind": "hops",
+      "state": "green",
+      "since": 1795086900,
+      "detail": "4 of 10",
+      "run": "https://invented.example/runs/linux-release/86900",
+      "at": 1795086900
+    },
+    {
+      "repository": "stack/pair",
+      "head": "00000000000000000000000000000000000000f5",
+      "kind": "hidden",
+      "state": "green",
+      "since": 1795086900,
+      "detail": "2 of 10",
+      "run": "https://invented.example/runs/linux-release/86900",
+      "at": 1795086900
+    },
+    {
+      "repository": "stack/pair",
+      "head": "00000000000000000000000000000000000000f5",
+      "kind": "readme",
+      "state": "red",
+      "since": 1795086900,
+      "detail": "README-GENERATED 1",
+      "run": "https://invented.example/runs/linux-release/86900",
+      "at": 1795086900
+    },
+    {
+      "repository": "stack/pair",
+      "head": "00000000000000000000000000000000000000f5",
+      "kind": "lint",
+      "state": "green",
+      "since": 1795172800,
+      "detail": "zero findings",
+      "run": "https://invented.example/runs/linux/172800",
+      "at": 1795172800
+    }
+  ],
+  "lint": [
+    {
+      "repository": "stack/pair",
+      "head": "00000000000000000000000000000000000000f5",
+      "tool": "swift-linter",
+      "measured": true,
+      "findings": 0,
+      "notes": 0,
+      "run": "https://invented.example/runs/linux/172800",
+      "at": 1795172800
+    },
+    {
+      "repository": "stack/pair",
+      "head": "00000000000000000000000000000000000000f5",
+      "tool": "swift-format",
+      "measured": true,
+      "findings": 0,
+      "notes": 0,
+      "run": "https://invented.example/runs/linux/172800",
+      "at": 1795172800
+    },
+    {
+      "repository": "stack/pair",
+      "head": "00000000000000000000000000000000000000f5",
+      "tool": "swiftlint",
+      "measured": true,
+      "findings": 0,
+      "notes": 0,
+      "run": "https://invented.example/runs/linux/172800",
+      "at": 1795172800
+    }
+  ],
+  "placement": {
+    "repository": "stack/pair",
+    "visibility": "public",
+    "archived": false,
+    "description": "Two values as one.",
+    "statement": {
+      "class": "atom",
+      "governs": null,
+      "readme": "A",
+      "vendor": null,
+      "clash": null,
+      "platforms": [
+        "apple",
+        "linux",
+        "embedded"
+      ],
+      "embeddedTarget": "Pair",
+      "upstream": null,
+      "matches": null,
+      "baseline": null,
+      "ci": null,
+      "role": "pairs",
+      "latest": null,
+      "organization": null,
+      "layer": null,
+      "proof": null,
+      "differences": null,
+      "tagged": null,
+      "exceptions": [],
+      "former": [
+        "stack/duo"
+      ]
+    },
+    "depth": 0,
+    "id": 101
+  },
+  "heights": [
+    {
+      "package": "stack/pair",
+      "height": 0
+    }
+  ],
+  "levels": [
+    {
+      "run": 6,
+      "at": 1795003600,
+      "rule": "general body",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 6,
+      "at": 1795003600,
+      "rule": "unlinked parts",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 6,
+      "at": 1795003600,
+      "rule": "body copy",
+      "findings": 1,
+      "exceptions": 0
+    },
+    {
+      "run": 5,
+      "at": 1795000300,
+      "rule": "general body",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 5,
+      "at": 1795000300,
+      "rule": "unlinked parts",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 5,
+      "at": 1795000300,
+      "rule": "body copy",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 4,
+      "at": 1795000240,
+      "rule": "general body",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 4,
+      "at": 1795000240,
+      "rule": "unlinked parts",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 4,
+      "at": 1795000240,
+      "rule": "body copy",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 3,
+      "at": 1795000180,
+      "rule": "general body",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 3,
+      "at": 1795000180,
+      "rule": "unlinked parts",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 3,
+      "at": 1795000180,
+      "rule": "body copy",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 2,
+      "at": 1795000120,
+      "rule": "general body",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 2,
+      "at": 1795000120,
+      "rule": "unlinked parts",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 2,
+      "at": 1795000120,
+      "rule": "body copy",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 1,
+      "at": 1795000060,
+      "rule": "general body",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 1,
+      "at": 1795000060,
+      "rule": "unlinked parts",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 1,
+      "at": 1795000060,
+      "rule": "body copy",
+      "findings": 0,
+      "exceptions": 0
+    }
+  ]
+}
+{
+  "as-of": {
+    "run": {
+      "id": 6,
+      "name": "fleet",
+      "at": 1795003600
+    },
+    "facts": [
+      {
+        "repository": "stack/pair",
+        "source": "interface",
+        "tool": null,
+        "kind": null,
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086400
+      },
+      {
+        "repository": "stack/pair",
+        "source": "lint",
+        "tool": "swift-linter",
+        "kind": null,
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795172800
+      },
+      {
+        "repository": "stack/pair",
+        "source": "lint",
+        "tool": "swift-format",
+        "kind": null,
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795172800
+      },
+      {
+        "repository": "stack/pair",
+        "source": "lint",
+        "tool": "swiftlint",
+        "kind": null,
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795172800
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "linux",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086400
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "macos",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086500
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "windows",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086600
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "embedded",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086700
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "linux-release",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086900
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "linux-default",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086800
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "allocations",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086900
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "validate",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086900
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "hops",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086900
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "hidden",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086900
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "readme",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086900
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "lint",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795172800
+      }
+    ]
+  }
+}
+
+{"repository":"stack/couple"}
+answered
+{
+  "items": [
+    {
+      "source": "class placement",
+      "package": "stack/couple",
+      "detail": "atom"
+    },
+    {
+      "source": "class difference",
+      "package": "stack/couple",
+      "detail": "composition stated, atom computed: takes only atoms: stack/pair"
+    },
+    {
+      "source": "body copy",
+      "package": "stack/couple",
+      "detail": "Couple: Couple.copied() has the same body as stack/pair Pair: Pair.copied()"
+    },
+    {
+      "source": "red",
+      "package": "stack/couple",
+      "detail": "linux: error: cannot find 'left' in scope"
+    },
+    {
+      "source": "red",
+      "package": "stack/couple",
+      "detail": "macos: a test fails"
+    },
+    {
+      "source": "unread manifest",
+      "package": "stack/couple/Broken",
+      "detail": "invented: the manifest does not evaluate"
+    }
+  ],
+  "checks": [
+    {
+      "repository": "stack/couple",
+      "head": "00000000000000000000000000000000000000f5",
+      "kind": "linux",
+      "state": "red",
+      "since": 1795172800,
+      "detail": "error: cannot find 'left' in scope",
+      "run": "https://invented.example/runs/linux/172800",
+      "at": 1795172800
+    },
+    {
+      "repository": "stack/couple",
+      "head": "00000000000000000000000000000000000000f5",
+      "kind": "macos",
+      "state": "red",
+      "since": 1795086500,
+      "detail": "a test fails",
+      "run": "https://invented.example/runs/macos/86500",
+      "at": 1795086500
+    },
+    {
+      "repository": "stack/couple",
+      "head": "00000000000000000000000000000000000000f5",
+      "kind": "windows",
+      "state": "excepted",
+      "since": 1795086600,
+      "detail": "excepted",
+      "run": "https://invented.example/runs/windows/86600",
+      "at": 1795086600
+    },
+    {
+      "repository": "stack/couple",
+      "head": "00000000000000000000000000000000000000f5",
+      "kind": "embedded",
+      "state": "offplatform",
+      "since": 1795086700,
+      "detail": "it names it nowhere",
+      "run": "https://invented.example/runs/embedded/86700",
+      "at": 1795086700
+    },
+    {
+      "repository": "stack/couple",
+      "head": "00000000000000000000000000000000000000f5",
+      "kind": "linux-default",
+      "state": "green",
+      "since": 1795086800,
+      "detail": "",
+      "run": "https://invented.example/runs/linux-default/86800",
+      "at": 1795086800
+    }
+  ],
+  "lint": [
+    {
+      "repository": "stack/couple",
+      "head": "00000000000000000000000000000000000000f5",
+      "tool": "swift-linter",
+      "measured": true,
+      "findings": 3,
+      "notes": 1,
+      "run": "https://invented.example/runs/linux/172800",
+      "at": 1795172800
+    },
+    {
+      "repository": "stack/couple",
+      "head": "00000000000000000000000000000000000000f5",
+      "tool": "swift-format",
+      "measured": true,
+      "findings": 0,
+      "notes": 0,
+      "run": "https://invented.example/runs/linux/172800",
+      "at": 1795172800
+    },
+    {
+      "repository": "stack/couple",
+      "head": "00000000000000000000000000000000000000f5",
+      "tool": "swiftlint",
+      "measured": false,
+      "findings": 0,
+      "notes": 0,
+      "run": "https://invented.example/runs/linux/172800",
+      "at": 1795172800
+    }
+  ],
+  "placement": {
+    "repository": "stack/couple",
+    "visibility": "public",
+    "archived": false,
+    "description": null,
+    "statement": {
+      "class": "composition",
+      "governs": null,
+      "readme": null,
+      "vendor": null,
+      "clash": "Couple by another maker",
+      "platforms": [
+        "apple",
+        "linux"
+      ],
+      "embeddedTarget": null,
+      "upstream": null,
+      "matches": null,
+      "baseline": null,
+      "ci": null,
+      "role": null,
+      "latest": null,
+      "organization": "stack",
+      "layer": null,
+      "proof": null,
+      "differences": null,
+      "tagged": null,
+      "exceptions": [
+        {
+          "kind": "windows",
+          "issue": {
+            "repository": "stack/couple",
+            "number": 3
+          },
+          "who": "Ada",
+          "at": 1795000010
+        }
+      ],
+      "former": []
+    },
+    "depth": 1,
+    "id": null
+  },
+  "exceptions": [
+    {
+      "source": "unlinked parts",
+      "package": "stack/couple",
+      "detail": "Couple: 2 parts share no type: Couple, used by Orchard; Couple.Side, no type to trace its users",
+      "verdict": {
+        "report": "unlinked parts",
+        "key": "stack/couple Couple",
+        "judgement": "exception",
+        "issue": {
+          "repository": "stack/couple",
+          "number": 3
+        },
+        "who": "Ada",
+        "reason": "Until the split."
+      }
+    }
+  ],
+  "heights": [
+    {
+      "package": "stack/couple",
+      "height": 1
+    }
+  ],
+  "levels": [
+    {
+      "run": 6,
+      "at": 1795003600,
+      "rule": "general body",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 6,
+      "at": 1795003600,
+      "rule": "unlinked parts",
+      "findings": 1,
+      "exceptions": 0
+    },
+    {
+      "run": 6,
+      "at": 1795003600,
+      "rule": "body copy",
+      "findings": 1,
+      "exceptions": 0
+    }
+  ]
+}
+{
+  "as-of": {
+    "run": {
+      "id": 6,
+      "name": "fleet",
+      "at": 1795003600
+    },
+    "facts": [
+      {
+        "repository": "stack/couple",
+        "source": "lint",
+        "tool": "swift-linter",
+        "kind": null,
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795172800
+      },
+      {
+        "repository": "stack/couple",
+        "source": "lint",
+        "tool": "swift-format",
+        "kind": null,
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795172800
+      },
+      {
+        "repository": "stack/couple",
+        "source": "lint",
+        "tool": "swiftlint",
+        "kind": null,
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795172800
+      },
+      {
+        "repository": "stack/couple",
+        "source": "check",
+        "tool": null,
+        "kind": "linux",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795172800
+      },
+      {
+        "repository": "stack/couple",
+        "source": "check",
+        "tool": null,
+        "kind": "macos",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086500
+      },
+      {
+        "repository": "stack/couple",
+        "source": "check",
+        "tool": null,
+        "kind": "windows",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086600
+      },
+      {
+        "repository": "stack/couple",
+        "source": "check",
+        "tool": null,
+        "kind": "embedded",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086700
+      },
+      {
+        "repository": "stack/couple",
+        "source": "check",
+        "tool": null,
+        "kind": "linux-default",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086800
+      }
+    ]
+  }
+}
+
+{"repository":"acme/hidden-ledger"}
+answered
+{
+  "items": [
+    {
+      "source": "duplicate downstream",
+      "package": "acme/hidden-ledger",
+      "detail": "Pair (declared in stack/pair)"
+    },
+    {
+      "source": "general body",
+      "package": "acme/hidden-ledger",
+      "detail": "Hidden Ledger: Ledger.plain() names no type of a package"
+    },
+    {
+      "source": "red",
+      "package": "acme/hidden-ledger",
+      "detail": "linux: error: cannot find 'left' in scope"
+    },
+    {
+      "source": "red",
+      "package": "acme/hidden-ledger",
+      "detail": "windows: error: no"
+    }
+  ],
+  "checks": [
+    {
+      "repository": "acme/hidden-ledger",
+      "head": "00000000000000000000000000000000000000f5",
+      "kind": "linux",
+      "state": "red",
+      "since": 1795172800,
+      "detail": "error: cannot find 'left' in scope",
+      "run": "https://invented.example/runs/linux/172800",
+      "at": 1795172800
+    },
+    {
+      "repository": "acme/hidden-ledger",
+      "head": "00000000000000000000000000000000000000f5",
+      "kind": "macos",
+      "state": "notrun",
+      "since": 1795086500,
+      "detail": "its fetch failed",
+      "run": "https://invented.example/runs/macos/86500",
+      "at": 1795086500
+    },
+    {
+      "repository": "acme/hidden-ledger",
+      "head": "00000000000000000000000000000000000000f5",
+      "kind": "windows",
+      "state": "red",
+      "since": 1795086600,
+      "detail": "error: no",
+      "run": "https://invented.example/runs/windows/86600",
+      "at": 1795086600
+    },
+    {
+      "repository": "acme/hidden-ledger",
+      "head": "00000000000000000000000000000000000000f5",
+      "kind": "embedded",
+      "state": "offplatform",
+      "since": 1795086700,
+      "detail": "",
+      "run": "https://invented.example/runs/embedded/86700",
+      "at": 1795086700
+    },
+    {
+      "repository": "acme/hidden-ledger",
+      "head": "00000000000000000000000000000000000000f5",
+      "kind": "linux-release",
+      "state": "green",
+      "since": 1795086900,
+      "detail": "",
+      "run": "https://invented.example/runs/linux-release/86900",
+      "at": 1795086900
+    },
+    {
+      "repository": "acme/hidden-ledger",
+      "head": "00000000000000000000000000000000000000f5",
+      "kind": "allocations",
+      "state": "red",
+      "since": 1795086900,
+      "detail": "2 calls counted, 1 over",
+      "run": "https://invented.example/runs/linux-release/86900",
+      "at": 1795086900
+    },
+    {
+      "repository": "acme/hidden-ledger",
+      "head": "00000000000000000000000000000000000000f5",
+      "kind": "validate",
+      "state": "green",
+      "since": 1795086900,
+      "detail": "",
+      "run": "https://invented.example/runs/linux-release/86900",
+      "at": 1795086900
+    },
+    {
+      "repository": "acme/hidden-ledger",
+      "head": "00000000000000000000000000000000000000f5",
+      "kind": "hops",
+      "state": "green",
+      "since": 1795086900,
+      "detail": "4 of 10",
+      "run": "https://invented.example/runs/linux-release/86900",
+      "at": 1795086900
+    },
+    {
+      "repository": "acme/hidden-ledger",
+      "head": "00000000000000000000000000000000000000f5",
+      "kind": "hidden",
+      "state": "green",
+      "since": 1795086900,
+      "detail": "2 of 10",
+      "run": "https://invented.example/runs/linux-release/86900",
+      "at": 1795086900
+    },
+    {
+      "repository": "acme/hidden-ledger",
+      "head": "00000000000000000000000000000000000000f5",
+      "kind": "readme",
+      "state": "red",
+      "since": 1795086900,
+      "detail": "README-GENERATED 1",
+      "run": "https://invented.example/runs/linux-release/86900",
+      "at": 1795086900
+    }
+  ],
+  "lint": [
+    {
+      "repository": "acme/hidden-ledger",
+      "head": "00000000000000000000000000000000000000f5",
+      "tool": "swift-linter",
+      "measured": true,
+      "findings": 3,
+      "notes": 1,
+      "run": "https://invented.example/runs/linux/172800",
+      "at": 1795172800
+    },
+    {
+      "repository": "acme/hidden-ledger",
+      "head": "00000000000000000000000000000000000000f5",
+      "tool": "swift-format",
+      "measured": true,
+      "findings": 0,
+      "notes": 0,
+      "run": "https://invented.example/runs/linux/172800",
+      "at": 1795172800
+    },
+    {
+      "repository": "acme/hidden-ledger",
+      "head": "00000000000000000000000000000000000000f5",
+      "tool": "swiftlint",
+      "measured": false,
+      "findings": 0,
+      "notes": 0,
+      "run": "https://invented.example/runs/linux/172800",
+      "at": 1795172800
+    }
+  ],
+  "placement": {
+    "repository": "acme/hidden-ledger",
+    "visibility": "private",
+    "archived": false,
+    "description": null,
+    "statement": {
+      "class": "product",
+      "governs": null,
+      "readme": null,
+      "vendor": null,
+      "clash": null,
+      "platforms": [],
+      "embeddedTarget": null,
+      "upstream": null,
+      "matches": null,
+      "baseline": null,
+      "ci": null,
+      "role": null,
+      "latest": null,
+      "organization": null,
+      "layer": null,
+      "proof": null,
+      "differences": null,
+      "tagged": null,
+      "exceptions": [],
+      "former": []
+    },
+    "depth": null,
+    "id": null
+  },
+  "heights": [
+    {
+      "package": "acme/hidden-ledger",
+      "height": 2
+    }
+  ],
+  "levels": [
+    {
+      "run": 6,
+      "at": 1795003600,
+      "rule": "general body",
+      "findings": 1,
+      "exceptions": 0
+    },
+    {
+      "run": 6,
+      "at": 1795003600,
+      "rule": "unlinked parts",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 6,
+      "at": 1795003600,
+      "rule": "body copy",
+      "findings": 0,
+      "exceptions": 0
+    }
+  ]
+}
+{
+  "as-of": {
+    "run": {
+      "id": 6,
+      "name": "fleet",
+      "at": 1795003600
+    },
+    "facts": [
+      {
+        "repository": "acme/hidden-ledger",
+        "source": "interface",
+        "tool": null,
+        "kind": null,
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086400
+      },
+      {
+        "repository": "acme/hidden-ledger",
+        "source": "lint",
+        "tool": "swift-linter",
+        "kind": null,
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795172800
+      },
+      {
+        "repository": "acme/hidden-ledger",
+        "source": "lint",
+        "tool": "swift-format",
+        "kind": null,
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795172800
+      },
+      {
+        "repository": "acme/hidden-ledger",
+        "source": "lint",
+        "tool": "swiftlint",
+        "kind": null,
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795172800
+      },
+      {
+        "repository": "acme/hidden-ledger",
+        "source": "check",
+        "tool": null,
+        "kind": "linux",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795172800
+      },
+      {
+        "repository": "acme/hidden-ledger",
+        "source": "check",
+        "tool": null,
+        "kind": "macos",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086500
+      },
+      {
+        "repository": "acme/hidden-ledger",
+        "source": "check",
+        "tool": null,
+        "kind": "windows",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086600
+      },
+      {
+        "repository": "acme/hidden-ledger",
+        "source": "check",
+        "tool": null,
+        "kind": "embedded",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086700
+      },
+      {
+        "repository": "acme/hidden-ledger",
+        "source": "check",
+        "tool": null,
+        "kind": "linux-release",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086900
+      },
+      {
+        "repository": "acme/hidden-ledger",
+        "source": "check",
+        "tool": null,
+        "kind": "allocations",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086900
+      },
+      {
+        "repository": "acme/hidden-ledger",
+        "source": "check",
+        "tool": null,
+        "kind": "validate",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086900
+      },
+      {
+        "repository": "acme/hidden-ledger",
+        "source": "check",
+        "tool": null,
+        "kind": "hops",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086900
+      },
+      {
+        "repository": "acme/hidden-ledger",
+        "source": "check",
+        "tool": null,
+        "kind": "hidden",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086900
+      },
+      {
+        "repository": "acme/hidden-ledger",
+        "source": "check",
+        "tool": null,
+        "kind": "readme",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086900
+      }
+    ]
+  }
+}
+
+{"repository":"stack/nowhere"}
+refused
+{
+  "error": "not held by the census"
+}
+
+{"run":1}
+answered
+{
+  "items": [],
+  "heights": [
+    {
+      "package": "stack/pair",
+      "height": 0
+    }
+  ]
+}
+{
+  "as-of": {
+    "run": {
+      "id": 1,
+      "name": "pair 1",
+      "at": 1795000060
+    },
+    "facts": []
+  }
+}
+
+{"run":99}
+refused
+{
+  "error": "not held by the census"
+}

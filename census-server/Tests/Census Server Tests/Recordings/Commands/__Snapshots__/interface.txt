@@ -1,0 +1,21 @@
+census interface --help
+exited(code: 0)
+--- standard output
+USAGE: census interface [--repository <owner/name>] [--run <address>] [--platform <name>] [--out <file>] <directory>
+
+OVERVIEW: Write the public interface of a checkout, read from the symbol graph the compiler writes.
+
+DISCUSSION:
+  Runs swift package dump-symbol-graph in the checkout, with every trait and else with none, and writes one record for census post --kind interface: the repository, the head of the checkout, the platform, the run, the time it started, and per module of the package every public symbol the files of its own target declare, with its kind, its name, its declaration and its conformances. Copyable, Escapable and SendableMetatype are left out: a type has them by default, or by another conformance it states. The record goes to --out, else to standard output; one line goes to standard error: how many symbols in how many modules.
+
+ARGUMENTS:
+  <directory>               The checkout, at the head it states.
+
+OPTIONS:
+  --repository <owner/name>  The repository the checkout is of.
+  --run <address>           The address of the run that reads it.
+  --platform <name>         The platform it is read on, such as linux.
+  --out <file>              Where the record goes; standard output when not given.
+  -h, --help                Show help information.
+
+--- standard error

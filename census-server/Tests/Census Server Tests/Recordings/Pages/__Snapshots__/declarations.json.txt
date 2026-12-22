@@ -1,0 +1,47 @@
+/packages/declarations.json?words=pair
+200
+Content-Type: application/json
+Cache-Control: public, max-age=60, stale-while-revalidate=300
+Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
+
+{
+  "words": [
+    "pair"
+  ],
+  "matches": [
+    {
+      "repository": "stack/pair",
+      "module": "Pair",
+      "kind": "struct",
+      "name": "Pair",
+      "declaration": "struct Pair<First, Second>",
+      "class": "atom",
+      "depth": 0,
+      "head": "00000000000000000000000000000000000000f5",
+      "at": 1795086400
+    },
+    {
+      "repository": "stack/pair",
+      "module": "Pair",
+      "kind": "method",
+      "name": "Pair.swapped()",
+      "declaration": "func swapped() -> Pair<Second, First>",
+      "class": "atom",
+      "depth": 0,
+      "head": "00000000000000000000000000000000000000f5",
+      "at": 1795086400
+    },
+    {
+      "repository": "stack/pair",
+      "module": "Pair Kit",
+      "kind": "func",
+      "name": "paired(_:_:)",
+      "declaration": "func paired<A, B>(_ a: A, _ b: B) -> Pair<A, B>",
+      "class": "atom",
+      "depth": 0,
+      "head": "00000000000000000000000000000000000000f5",
+      "at": 1795086400
+    }
+  ],
+  "left": 0
+}

@@ -1,0 +1,108 @@
+/packages/stack/lantern/comparison.json
+200
+Content-Type: application/json
+Cache-Control: public, max-age=60, stale-while-revalidate=300
+Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"repository":"stack/lantern","source":"lint","tool":"swift-linter","kind":null,"head":"00000000000000000000000000000000000000f5","at":1795259200},{"repository":"stack/lantern","source":"check","tool":null,"kind":"macos","head":"00000000000000000000000000000000000000f5","at":1795259200}]}
+
+{
+  "repository": "stack/lantern",
+  "baseline": "00000000000000000000000000000000000000b0",
+  "head": "00000000000000000000000000000000000000f5",
+  "builds": [
+    {
+      "platform": "macos",
+      "before": {
+        "repository": "stack/lantern",
+        "head": "00000000000000000000000000000000000000b0",
+        "kind": "macos",
+        "state": "green",
+        "reason": null,
+        "detail": "",
+        "tests": 9,
+        "testSeconds": 9,
+        "seconds": null,
+        "run": "https://invented.example/runs/macos/259200",
+        "at": 1795259200
+      },
+      "after": {
+        "repository": "stack/lantern",
+        "head": "00000000000000000000000000000000000000f5",
+        "kind": "macos",
+        "state": "green",
+        "reason": null,
+        "detail": "",
+        "tests": 4,
+        "testSeconds": 4,
+        "seconds": null,
+        "run": "https://invented.example/runs/macos/259200",
+        "at": 1795259200
+      }
+    }
+  ],
+  "measures": [
+    {
+      "metric": "files",
+      "platform": null,
+      "suite": "",
+      "before": null,
+      "after": 1,
+      "head": "00000000000000000000000000000000000000f5"
+    },
+    {
+      "metric": "files",
+      "platform": "macos",
+      "suite": "",
+      "before": 9,
+      "after": 4,
+      "head": "00000000000000000000000000000000000000f5"
+    },
+    {
+      "metric": "targets",
+      "platform": null,
+      "suite": "",
+      "before": null,
+      "after": 1,
+      "head": "00000000000000000000000000000000000000f5"
+    },
+    {
+      "metric": "types",
+      "platform": null,
+      "suite": "",
+      "before": null,
+      "after": 1,
+      "head": "00000000000000000000000000000000000000f5"
+    },
+    {
+      "metric": "dependencies",
+      "platform": null,
+      "suite": "",
+      "before": null,
+      "after": 0,
+      "head": "00000000000000000000000000000000000000f5"
+    },
+    {
+      "metric": "findings",
+      "platform": null,
+      "suite": "swift-linter",
+      "before": 9,
+      "after": 9,
+      "head": "00000000000000000000000000000000000000f5"
+    },
+    {
+      "metric": "wall",
+      "platform": "macos",
+      "suite": "parse",
+      "before": 9,
+      "after": 4,
+      "head": "00000000000000000000000000000000000000f5"
+    },
+    {
+      "metric": "score",
+      "platform": "macos",
+      "suite": "answers",
+      "before": 9,
+      "after": 4,
+      "head": "00000000000000000000000000000000000000f5"
+    }
+  ]
+}

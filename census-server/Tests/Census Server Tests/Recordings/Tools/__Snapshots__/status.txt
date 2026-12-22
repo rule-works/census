@@ -1,0 +1,153 @@
+{}
+answered
+{
+  "packages": 4,
+  "platforms": [
+    {
+      "kind": "linux",
+      "green": 1,
+      "red": 1,
+      "excepted": 0,
+      "unexcepted": 0,
+      "empty": 0,
+      "offplatform": 0,
+      "unchecked": 0
+    },
+    {
+      "kind": "macos",
+      "green": 1,
+      "red": 1,
+      "excepted": 0,
+      "unexcepted": 0,
+      "empty": 0,
+      "offplatform": 0,
+      "unchecked": 0
+    },
+    {
+      "kind": "windows",
+      "green": 0,
+      "red": 0,
+      "excepted": 1,
+      "unexcepted": 0,
+      "empty": 0,
+      "offplatform": 0,
+      "unchecked": 1
+    },
+    {
+      "kind": "embedded",
+      "green": 1,
+      "red": 0,
+      "excepted": 0,
+      "unexcepted": 0,
+      "empty": 0,
+      "offplatform": 1,
+      "unchecked": 0
+    },
+    {
+      "kind": "linux-release",
+      "green": 1,
+      "red": 0,
+      "excepted": 0,
+      "unexcepted": 0,
+      "empty": 0,
+      "offplatform": 0,
+      "unchecked": 0
+    },
+    {
+      "kind": "linux-default",
+      "green": 1,
+      "red": 0,
+      "excepted": 0,
+      "unexcepted": 0,
+      "empty": 1,
+      "offplatform": 0,
+      "unchecked": 0
+    },
+    {
+      "kind": "allocations",
+      "green": 0,
+      "red": 1,
+      "excepted": 0,
+      "unexcepted": 0,
+      "empty": 0,
+      "offplatform": 0,
+      "unchecked": 0
+    },
+    {
+      "kind": "validate",
+      "green": 1,
+      "red": 0,
+      "excepted": 0,
+      "unexcepted": 0,
+      "empty": 0,
+      "offplatform": 0,
+      "unchecked": 0
+    },
+    {
+      "kind": "hops",
+      "green": 1,
+      "red": 0,
+      "excepted": 0,
+      "unexcepted": 0,
+      "empty": 0,
+      "offplatform": 0,
+      "unchecked": 0
+    },
+    {
+      "kind": "hidden",
+      "green": 1,
+      "red": 0,
+      "excepted": 0,
+      "unexcepted": 0,
+      "empty": 0,
+      "offplatform": 0,
+      "unchecked": 0
+    },
+    {
+      "kind": "readme",
+      "green": 0,
+      "red": 1,
+      "excepted": 0,
+      "unexcepted": 0,
+      "empty": 0,
+      "offplatform": 0,
+      "unchecked": 0
+    },
+    {
+      "kind": "lint",
+      "green": 1,
+      "red": 0,
+      "excepted": 0,
+      "unexcepted": 0,
+      "empty": 0,
+      "offplatform": 0,
+      "unchecked": 0
+    }
+  ],
+  "exceptions": [
+    {
+      "repository": "stack/couple",
+      "exception": {
+        "kind": "windows",
+        "issue": {
+          "repository": "stack/couple",
+          "number": 3
+        },
+        "who": "Ada",
+        "at": 1795000010
+      },
+      "state": "open"
+    }
+  ],
+  "work": 17
+}
+{
+  "as-of": {
+    "run": {
+      "id": 6,
+      "name": "fleet",
+      "at": 1795003600
+    },
+    "facts": []
+  }
+}

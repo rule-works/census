@@ -1,0 +1,126 @@
+/repositories.json
+200
+Content-Type: application/json
+Cache-Control: public, max-age=60, stale-while-revalidate=300
+Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
+
+{
+  "items": [
+    {
+      "source": "stale fork",
+      "package": "stack/lantern",
+      "detail": "https://github.com/elsewhere/lantern: matches 1.4.2, latest 1.4.3"
+    },
+    {
+      "source": "upstream tag",
+      "package": "stack/lantern",
+      "detail": "tags on the history of https://github.com/elsewhere/lantern: [\"1.4.2 0000000000000000000000000000000000000001\"]"
+    },
+    {
+      "source": "body copy",
+      "package": "stack/pair",
+      "detail": "Pair: Pair.copied() has the same body as stack/couple Couple: Couple.copied()"
+    },
+    {
+      "source": "red",
+      "package": "stack/pair",
+      "detail": "windows: it depends on couple, whose sources do not compile"
+    },
+    {
+      "source": "class placement",
+      "package": "stack/couple",
+      "detail": "atom"
+    },
+    {
+      "source": "class difference",
+      "package": "stack/couple",
+      "detail": "composition stated, atom computed: takes only atoms: stack/pair"
+    },
+    {
+      "source": "body copy",
+      "package": "stack/couple",
+      "detail": "Couple: Couple.copied() has the same body as stack/pair Pair: Pair.copied()"
+    },
+    {
+      "source": "red",
+      "package": "stack/couple",
+      "detail": "linux: error: cannot find 'left' in scope"
+    },
+    {
+      "source": "red",
+      "package": "stack/couple",
+      "detail": "macos: a test fails"
+    },
+    {
+      "source": "unread manifest",
+      "package": "stack/couple/Broken",
+      "detail": "invented: the manifest does not evaluate"
+    },
+    {
+      "source": "duplicate downstream",
+      "package": "acme/orchard",
+      "detail": "Pair (declared in stack/pair)"
+    },
+    {
+      "source": "general body",
+      "package": "acme/orchard",
+      "detail": "Orchard: Orchard.paired() names at most stack/pair"
+    },
+    {
+      "source": "general body",
+      "package": "acme/orchard",
+      "detail": "Orchard: Orchard.plain() names no type of a package",
+      "verdict": {
+        "report": "general body",
+        "key": "acme/orchard Orchard: Orchard.plain()",
+        "judgement": "moves",
+        "job": 8,
+        "reason": "It belongs in the ledger."
+      }
+    }
+  ],
+  "exceptions": [
+    {
+      "source": "unlinked parts",
+      "package": "stack/couple",
+      "detail": "Couple: 2 parts share no type: Couple, used by Orchard; Couple.Side, no type to trace its users",
+      "verdict": {
+        "report": "unlinked parts",
+        "key": "stack/couple Couple",
+        "judgement": "exception",
+        "issue": {
+          "repository": "stack/couple",
+          "number": 3
+        },
+        "who": "Ada",
+        "reason": "Until the split."
+      }
+    }
+  ],
+  "heights": [
+    {
+      "package": "acme/orchard",
+      "height": 3
+    },
+    {
+      "package": "stack/couple",
+      "height": 1
+    },
+    {
+      "package": "stack/flame",
+      "height": 0
+    },
+    {
+      "package": "stack/lamp",
+      "height": 1
+    },
+    {
+      "package": "stack/lantern",
+      "height": 0
+    },
+    {
+      "package": "stack/pair",
+      "height": 0
+    }
+  ]
+}

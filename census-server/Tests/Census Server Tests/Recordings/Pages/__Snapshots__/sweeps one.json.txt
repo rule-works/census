@@ -1,0 +1,60 @@
+/repositories/sweeps.json?sweep=1
+200
+Content-Type: application/json
+Cache-Control: public, max-age=60, stale-while-revalidate=300
+Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
+
+{
+  "database": 4096,
+  "sweeps": [
+    {
+      "id": 1,
+      "kind": "linux",
+      "run": "https://invented.example/runs/linux/86400",
+      "started": 1795085800,
+      "at": 1795086400,
+      "partial": false,
+      "rule": "0000000000000000000000000000000000000abc",
+      "swift": "Swift 6.4",
+      "image": "invented:1",
+      "results": 3,
+      "green": 3,
+      "red": 0,
+      "ran": 500,
+      "waited": 100,
+      "jobs": [
+        {
+          "name": "sweep / Part (one)",
+          "part": "one",
+          "tested": 2,
+          "members": 3,
+          "files": 40,
+          "build": 50,
+          "test": 6,
+          "rounds": 1,
+          "seconds": 60,
+          "queued": 1795085700,
+          "started": 1795085800,
+          "completed": 1795086300,
+          "conclusion": "success"
+        },
+        {
+          "name": "sweep / Part (two)",
+          "part": "two",
+          "tested": null,
+          "members": null,
+          "files": null,
+          "build": null,
+          "test": null,
+          "rounds": null,
+          "seconds": null,
+          "queued": null,
+          "started": null,
+          "completed": null,
+          "conclusion": "cancelled"
+        }
+      ],
+      "totals": []
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+/repositories/harness.json
+200
+Content-Type: application/json
+Cache-Control: public, max-age=60, stale-while-revalidate=300
+Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
+
+[
+  {
+    "repository": "stack/couple",
+    "head": "00000000000000000000000000000000000000f5",
+    "tool": "fix",
+    "verdict": "kept",
+    "reason": "fewer findings",
+    "before": 5,
+    "after": 2,
+    "run": "https://invented.example/harness/fix",
+    "at": 1795345600
+  },
+  {
+    "repository": "stack/couple",
+    "head": "00000000000000000000000000000000000000f5",
+    "tool": "rename",
+    "verdict": "dropped",
+    "reason": "its tests fail",
+    "before": 5,
+    "after": 5,
+    "run": "https://invented.example/harness/rename",
+    "at": 1795345601
+  }
+]

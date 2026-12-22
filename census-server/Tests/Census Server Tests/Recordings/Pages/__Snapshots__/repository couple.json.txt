@@ -1,0 +1,214 @@
+/repositories/stack/couple.json
+200
+Content-Type: application/json
+Cache-Control: public, max-age=60, stale-while-revalidate=300
+Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"repository":"stack/couple","source":"lint","tool":"swift-linter","kind":null,"head":"00000000000000000000000000000000000000f5","at":1795172800},{"repository":"stack/couple","source":"lint","tool":"swift-format","kind":null,"head":"00000000000000000000000000000000000000f5","at":1795172800},{"repository":"stack/couple","source":"lint","tool":"swiftlint","kind":null,"head":"00000000000000000000000000000000000000f5","at":1795172800},{"repository":"stack/couple","source":"check","tool":null,"kind":"linux","head":"00000000000000000000000000000000000000f5","at":1795172800},{"repository":"stack/couple","source":"check","tool":null,"kind":"macos","head":"00000000000000000000000000000000000000f5","at":1795086500},{"repository":"stack/couple","source":"check","tool":null,"kind":"windows","head":"00000000000000000000000000000000000000f5","at":1795086600},{"repository":"stack/couple","source":"check","tool":null,"kind":"embedded","head":"00000000000000000000000000000000000000f5","at":1795086700},{"repository":"stack/couple","source":"check","tool":null,"kind":"linux-default","head":"00000000000000000000000000000000000000f5","at":1795086800}]}
+
+{
+  "items": [
+    {
+      "source": "class placement",
+      "package": "stack/couple",
+      "detail": "atom"
+    },
+    {
+      "source": "class difference",
+      "package": "stack/couple",
+      "detail": "composition stated, atom computed: takes only atoms: stack/pair"
+    },
+    {
+      "source": "body copy",
+      "package": "stack/couple",
+      "detail": "Couple: Couple.copied() has the same body as stack/pair Pair: Pair.copied()"
+    },
+    {
+      "source": "red",
+      "package": "stack/couple",
+      "detail": "linux: error: cannot find 'left' in scope"
+    },
+    {
+      "source": "red",
+      "package": "stack/couple",
+      "detail": "macos: a test fails"
+    },
+    {
+      "source": "unread manifest",
+      "package": "stack/couple/Broken",
+      "detail": "invented: the manifest does not evaluate"
+    }
+  ],
+  "checks": [
+    {
+      "repository": "stack/couple",
+      "head": "00000000000000000000000000000000000000f5",
+      "kind": "linux",
+      "state": "red",
+      "since": 1795172800,
+      "detail": "error: cannot find 'left' in scope",
+      "run": "https://invented.example/runs/linux/172800",
+      "at": 1795172800
+    },
+    {
+      "repository": "stack/couple",
+      "head": "00000000000000000000000000000000000000f5",
+      "kind": "macos",
+      "state": "red",
+      "since": 1795086500,
+      "detail": "a test fails",
+      "run": "https://invented.example/runs/macos/86500",
+      "at": 1795086500
+    },
+    {
+      "repository": "stack/couple",
+      "head": "00000000000000000000000000000000000000f5",
+      "kind": "windows",
+      "state": "excepted",
+      "since": 1795086600,
+      "detail": "excepted",
+      "run": "https://invented.example/runs/windows/86600",
+      "at": 1795086600
+    },
+    {
+      "repository": "stack/couple",
+      "head": "00000000000000000000000000000000000000f5",
+      "kind": "embedded",
+      "state": "offplatform",
+      "since": 1795086700,
+      "detail": "it names it nowhere",
+      "run": "https://invented.example/runs/embedded/86700",
+      "at": 1795086700
+    },
+    {
+      "repository": "stack/couple",
+      "head": "00000000000000000000000000000000000000f5",
+      "kind": "linux-default",
+      "state": "green",
+      "since": 1795086800,
+      "detail": "",
+      "run": "https://invented.example/runs/linux-default/86800",
+      "at": 1795086800
+    }
+  ],
+  "lint": [
+    {
+      "repository": "stack/couple",
+      "head": "00000000000000000000000000000000000000f5",
+      "tool": "swift-linter",
+      "measured": true,
+      "findings": 3,
+      "notes": 1,
+      "run": "https://invented.example/runs/linux/172800",
+      "at": 1795172800
+    },
+    {
+      "repository": "stack/couple",
+      "head": "00000000000000000000000000000000000000f5",
+      "tool": "swift-format",
+      "measured": true,
+      "findings": 0,
+      "notes": 0,
+      "run": "https://invented.example/runs/linux/172800",
+      "at": 1795172800
+    },
+    {
+      "repository": "stack/couple",
+      "head": "00000000000000000000000000000000000000f5",
+      "tool": "swiftlint",
+      "measured": false,
+      "findings": 0,
+      "notes": 0,
+      "run": "https://invented.example/runs/linux/172800",
+      "at": 1795172800
+    }
+  ],
+  "placement": {
+    "repository": "stack/couple",
+    "visibility": "public",
+    "archived": false,
+    "description": null,
+    "statement": {
+      "class": "composition",
+      "governs": null,
+      "readme": null,
+      "vendor": null,
+      "clash": "Couple by another maker",
+      "platforms": [
+        "apple",
+        "linux"
+      ],
+      "embeddedTarget": null,
+      "upstream": null,
+      "matches": null,
+      "baseline": null,
+      "ci": null,
+      "role": null,
+      "latest": null,
+      "organization": "stack",
+      "layer": null,
+      "proof": null,
+      "differences": null,
+      "tagged": null,
+      "exceptions": [
+        {
+          "kind": "windows",
+          "issue": {
+            "repository": "stack/couple",
+            "number": 3
+          },
+          "who": "Ada",
+          "at": 1795000010
+        }
+      ],
+      "former": []
+    },
+    "depth": 1,
+    "id": null
+  },
+  "exceptions": [
+    {
+      "source": "unlinked parts",
+      "package": "stack/couple",
+      "detail": "Couple: 2 parts share no type: Couple, used by Orchard; Couple.Side, no type to trace its users",
+      "verdict": {
+        "report": "unlinked parts",
+        "key": "stack/couple Couple",
+        "judgement": "exception",
+        "issue": {
+          "repository": "stack/couple",
+          "number": 3
+        },
+        "who": "Ada",
+        "reason": "Until the split."
+      }
+    }
+  ],
+  "heights": [
+    {
+      "package": "stack/couple",
+      "height": 1
+    }
+  ],
+  "levels": [
+    {
+      "run": 6,
+      "at": 1795003600,
+      "rule": "general body",
+      "findings": 0,
+      "exceptions": 0
+    },
+    {
+      "run": 6,
+      "at": 1795003600,
+      "rule": "unlinked parts",
+      "findings": 1,
+      "exceptions": 0
+    },
+    {
+      "run": 6,
+      "at": 1795003600,
+      "rule": "body copy",
+      "findings": 1,
+      "exceptions": 0
+    }
+  ]
+}

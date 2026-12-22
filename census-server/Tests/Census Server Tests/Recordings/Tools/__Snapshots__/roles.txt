@@ -1,0 +1,102 @@
+{}
+answered
+[
+  {
+    "holder": "stack/couple",
+    "class": "composition",
+    "description": "Couple, invented.",
+    "stated": null,
+    "others": []
+  },
+  {
+    "holder": "stack/flame",
+    "class": "standard",
+    "description": null,
+    "stated": null,
+    "others": []
+  },
+  {
+    "holder": "stack/lamp",
+    "class": "composition",
+    "description": null,
+    "stated": null,
+    "others": []
+  },
+  {
+    "holder": "stack/pair",
+    "class": "atom",
+    "description": "Pair, invented.",
+    "stated": "pairs",
+    "others": [
+      {
+        "repository": "acme/hidden-ledger",
+        "path": {
+          "components": [
+            "Pair"
+          ]
+        },
+        "kind": "struct"
+      },
+      {
+        "repository": "acme/orchard",
+        "path": {
+          "components": [
+            "Pair"
+          ]
+        },
+        "kind": "struct"
+      }
+    ]
+  }
+]
+{
+  "as-of": {
+    "run": {
+      "id": 6,
+      "name": "fleet",
+      "at": 1795003600
+    },
+    "facts": []
+  }
+}
+
+{"role":"pair"}
+answered
+[
+  {
+    "holder": "stack/pair",
+    "class": "atom",
+    "description": "Pair, invented.",
+    "stated": "pairs",
+    "others": [
+      {
+        "repository": "acme/hidden-ledger",
+        "path": {
+          "components": [
+            "Pair"
+          ]
+        },
+        "kind": "struct"
+      },
+      {
+        "repository": "acme/orchard",
+        "path": {
+          "components": [
+            "Pair"
+          ]
+        },
+        "kind": "struct"
+      }
+    ]
+  }
+]
+{
+  "as-of": {
+    "run": {
+      "id": 6,
+      "name": "fleet",
+      "at": 1795003600
+    },
+    "facts": []
+  }
+}

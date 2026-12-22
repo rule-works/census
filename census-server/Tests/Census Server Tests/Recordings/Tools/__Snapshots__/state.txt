@@ -1,0 +1,11 @@
+{"repositories":[{"repository":"stack/lamp","class":"composition","role":"light","platforms":["linux"]},{"repository":"stack/wick","class":"atom","visibility":"public"}]}
+answered
+{
+  "stated": 2
+}
+
+{"repositories":[{"repository":"stack/lamp","class":"lamp"}]}
+refused
+{
+  "error": "placement(\"stack/lamp states a class this census does not know\")"
+}

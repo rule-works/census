@@ -159,7 +159,7 @@ let package = Package(
                 .product(name: "Compiler", package: "compiler"),
                 .product(name: "Compiler Symbol Graph", package: "compiler-symbol-graph"),
             ],
-            exclude: ["__Snapshots__"]
+            exclude: ["__Snapshots__", "Recordings"]
         ),
     ],
     swiftLanguageModes: [.v6]

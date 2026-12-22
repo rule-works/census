@@ -1,0 +1,156 @@
+/repositories/lint
+200
+Content-Type: text/html; charset=utf-8
+Cache-Control: public, max-age=60, stale-while-revalidate=300
+Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
+
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lint · census</title>
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
+</head>
+<body>
+<div class="site-shell" id="site-shell">
+<nav class="site-side" id="site-side" aria-label="Menu">
+<div class="site-brand">
+<a class="site-mark" href="/packages">
+<span class="site-word">census</span>
+</a>
+<button class="site-icon" type="button" data-site-side aria-label="Hide or show the sidebar" aria-controls="site-side" aria-expanded="true" aria-keyshortcuts="Meta+Shift+S Control+Shift+S">
+<svg stroke-linejoin="round" aria-hidden="true" stroke-linecap="round" stroke-width="2" stroke="currentColor" fill="none" viewBox="0 0 24 24" height="20" width="20">
+<rect rx="3" height="16" width="18" y="4" x="3">
+</rect>
+<path d="M9 4v16">
+</path>
+</svg>
+<span class="site-tip" aria-hidden="true">Hide or show the sidebar<kbd>⇧⌘S</kbd>
+</span>
+</button>
+</div>
+<div class="site-rows">
+</div>
+</nav>
+<button class="site-scrim" type="button" tabindex="-1" data-site-shut aria-label="Close the menu">
+</button>
+<div class="site-page">
+<header class="site-bar">
+<button class="site-icon site-burger" type="button" data-site-side aria-label="Menu" aria-controls="site-side" aria-expanded="false">
+<svg stroke-linejoin="round" aria-hidden="true" stroke-linecap="round" stroke-width="2" stroke="currentColor" fill="none" viewBox="0 0 24 24" height="20" width="20">
+<rect rx="3" height="16" width="18" y="4" x="3">
+</rect>
+<path d="M9 4v16">
+</path>
+</svg>
+</button>
+<a class="site-mark" href="/packages">census</a>
+</header>
+<main class="site-main site-wide">
+<nav class="site-chips">
+<a aria-current="page" href="/packages">Packages</a>
+<a href="/packages/status">Status</a>
+<a href="/repositories">work list</a>
+<a href="/repositories/findings">Findings</a>
+<a href="/repositories/thinning">Thinning</a>
+<a href="/repositories/roles">Roles</a>
+<a href="/repositories/namesakes">Namesakes</a>
+<a href="/repositories/shapes">Shapes</a>
+<a href="/repositories/locks">Locks</a>
+<a href="/repositories/loosenings">Loosened tests</a>
+<a href="/repositories/runs">Runs</a>
+<a href="/repositories/checks">Checks</a>
+<a href="/repositories/lint">Lint</a>
+<a href="/repositories/lint.json">JSON</a>
+</nav>
+<h1>Lint</h1>
+<p>7 findings and 1 notes in 6 counts; 1 not measured.</p>
+<table class="site-table">
+<thead>
+<tr>
+<th scope="col">Repository</th>
+<th scope="col">Tool</th>
+<th scope="col">Findings</th>
+<th scope="col">Notes</th>
+<th scope="col">Head</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-head="Repository">
+<a href="/repositories/stack/couple">stack/couple</a>
+</td>
+<td data-head="Tool">swift-linter</td>
+<td data-head="Findings">3</td>
+<td data-head="Notes">1</td>
+<td data-head="Head">00000000000000000000000000000000000000f5</td>
+</tr>
+<tr>
+<td data-head="Repository">
+<a href="/repositories/stack/couple">stack/couple</a>
+</td>
+<td data-head="Tool">swift-format</td>
+<td data-head="Findings">0</td>
+<td data-head="Notes">0</td>
+<td data-head="Head">00000000000000000000000000000000000000f5</td>
+</tr>
+<tr>
+<td data-head="Repository">
+<a href="/repositories/stack/couple">stack/couple</a>
+</td>
+<td data-head="Tool">swiftlint</td>
+<td data-head="Findings">not measured</td>
+<td data-head="Notes">0</td>
+<td data-head="Head">00000000000000000000000000000000000000f5</td>
+</tr>
+<tr>
+<td data-head="Repository">
+<a href="/repositories/stack/lantern">stack/lantern</a>
+</td>
+<td data-head="Tool">swift-linter</td>
+<td data-head="Findings">4</td>
+<td data-head="Notes">0</td>
+<td data-head="Head">00000000000000000000000000000000000000f5</td>
+</tr>
+<tr>
+<td data-head="Repository">
+<a href="/repositories/stack/pair">stack/pair</a>
+</td>
+<td data-head="Tool">swift-linter</td>
+<td data-head="Findings">0</td>
+<td data-head="Notes">0</td>
+<td data-head="Head">00000000000000000000000000000000000000f5</td>
+</tr>
+<tr>
+<td data-head="Repository">
+<a href="/repositories/stack/pair">stack/pair</a>
+</td>
+<td data-head="Tool">swift-format</td>
+<td data-head="Findings">0</td>
+<td data-head="Notes">0</td>
+<td data-head="Head">00000000000000000000000000000000000000f5</td>
+</tr>
+<tr>
+<td data-head="Repository">
+<a href="/repositories/stack/pair">stack/pair</a>
+</td>
+<td data-head="Tool">swiftlint</td>
+<td data-head="Findings">0</td>
+<td data-head="Notes">0</td>
+<td data-head="Head">00000000000000000000000000000000000000f5</td>
+</tr>
+</tbody>
+</table>
+<footer>
+<p>As of run 6, 2026-11-18 12:06 UTC.</p>
+</footer>
+</main>
+<footer class="site-footer site-wide">
+</footer>
+</div>
+</div>
+</body>
+</html>

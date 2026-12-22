@@ -1,0 +1,78 @@
+/repositories/lint.json
+200
+Content-Type: application/json
+Cache-Control: public, max-age=60, stale-while-revalidate=300
+Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
+
+[
+  {
+    "repository": "stack/couple",
+    "head": "00000000000000000000000000000000000000f5",
+    "tool": "swift-linter",
+    "measured": true,
+    "findings": 3,
+    "notes": 1,
+    "run": "https://invented.example/runs/linux/172800",
+    "at": 1795172800
+  },
+  {
+    "repository": "stack/couple",
+    "head": "00000000000000000000000000000000000000f5",
+    "tool": "swift-format",
+    "measured": true,
+    "findings": 0,
+    "notes": 0,
+    "run": "https://invented.example/runs/linux/172800",
+    "at": 1795172800
+  },
+  {
+    "repository": "stack/couple",
+    "head": "00000000000000000000000000000000000000f5",
+    "tool": "swiftlint",
+    "measured": false,
+    "findings": 0,
+    "notes": 0,
+    "run": "https://invented.example/runs/linux/172800",
+    "at": 1795172800
+  },
+  {
+    "repository": "stack/lantern",
+    "head": "00000000000000000000000000000000000000f5",
+    "tool": "swift-linter",
+    "measured": true,
+    "findings": 4,
+    "notes": 0,
+    "run": "https://invented.example/runs/macos/259200",
+    "at": 1795259200
+  },
+  {
+    "repository": "stack/pair",
+    "head": "00000000000000000000000000000000000000f5",
+    "tool": "swift-linter",
+    "measured": true,
+    "findings": 0,
+    "notes": 0,
+    "run": "https://invented.example/runs/linux/172800",
+    "at": 1795172800
+  },
+  {
+    "repository": "stack/pair",
+    "head": "00000000000000000000000000000000000000f5",
+    "tool": "swift-format",
+    "measured": true,
+    "findings": 0,
+    "notes": 0,
+    "run": "https://invented.example/runs/linux/172800",
+    "at": 1795172800
+  },
+  {
+    "repository": "stack/pair",
+    "head": "00000000000000000000000000000000000000f5",
+    "tool": "swiftlint",
+    "measured": true,
+    "findings": 0,
+    "notes": 0,
+    "run": "https://invented.example/runs/linux/172800",
+    "at": 1795172800
+  }
+]

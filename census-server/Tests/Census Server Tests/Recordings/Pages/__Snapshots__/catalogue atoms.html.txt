@@ -1,0 +1,137 @@
+/packages?class=atom&organization=stack&platform=linux
+200
+Content-Type: text/html; charset=utf-8
+Cache-Control: public, max-age=60, stale-while-revalidate=300
+Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
+
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Packages · census</title>
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
+</head>
+<body>
+<div class="site-shell" id="site-shell">
+<nav class="site-side" id="site-side" aria-label="Menu">
+<div class="site-brand">
+<a class="site-mark" href="/packages">
+<span class="site-word">census</span>
+</a>
+<button class="site-icon" type="button" data-site-side aria-label="Hide or show the sidebar" aria-controls="site-side" aria-expanded="true" aria-keyshortcuts="Meta+Shift+S Control+Shift+S">
+<svg stroke-linejoin="round" aria-hidden="true" stroke-linecap="round" stroke-width="2" stroke="currentColor" fill="none" viewBox="0 0 24 24" height="20" width="20">
+<rect rx="3" height="16" width="18" y="4" x="3">
+</rect>
+<path d="M9 4v16">
+</path>
+</svg>
+<span class="site-tip" aria-hidden="true">Hide or show the sidebar<kbd>⇧⌘S</kbd>
+</span>
+</button>
+</div>
+<div class="site-rows">
+</div>
+</nav>
+<button class="site-scrim" type="button" tabindex="-1" data-site-shut aria-label="Close the menu">
+</button>
+<div class="site-page">
+<header class="site-bar">
+<button class="site-icon site-burger" type="button" data-site-side aria-label="Menu" aria-controls="site-side" aria-expanded="false">
+<svg stroke-linejoin="round" aria-hidden="true" stroke-linecap="round" stroke-width="2" stroke="currentColor" fill="none" viewBox="0 0 24 24" height="20" width="20">
+<rect rx="3" height="16" width="18" y="4" x="3">
+</rect>
+<path d="M9 4v16">
+</path>
+</svg>
+</button>
+<a class="site-mark" href="/packages">census</a>
+</header>
+<main class="site-main site-wide">
+<h1>Packages</h1>
+<form method="get" action="/packages">
+<input value="stack" type="hidden" name="organization">
+<input class="site-field" aria-label="Find a package by name, description or product" placeholder="Find a package by name, description or product" value type="search" name="name"> <button class="site-action" type="submit">Find</button>
+</form>
+<p class="site-soft">
+<a href="/packages">All</a>
+<span> · <a href="/packages?class=atom">Atoms</a>
+</span>
+<span> · <a href="/packages?class=standard">Standards</a>
+</span>
+<span> · <a href="/packages?class=composition">Compositions</a>
+</span>
+<span> · <strong>stack</strong>
+</span>
+</p>
+<section>
+<h2>stack</h2>
+<table class="site-table">
+<thead>
+<tr>
+<th scope="col">Package</th>
+<th scope="col">What it is</th>
+<th scope="col">Library and version</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-head="Package">
+<a href="/packages/stack/couple">couple</a>
+</td>
+<td data-head="What it is">
+</td>
+<td data-head="Library and version">
+</td>
+</tr>
+<tr>
+<td data-head="Package">
+<a href="/packages/stack/flame">flame</a>
+</td>
+<td data-head="What it is">
+</td>
+<td data-head="Library and version">
+</td>
+</tr>
+<tr>
+<td data-head="Package">
+<a href="/packages/stack/lamp">lamp</a>
+</td>
+<td data-head="What it is">
+</td>
+<td data-head="Library and version">
+</td>
+</tr>
+<tr>
+<td data-head="Package">
+<a href="https://github.com/stack/lantern">lantern</a>
+</td>
+<td data-head="What it is">
+</td>
+<td data-head="Library and version">https://github.com/elsewhere/lantern 1.4.2</td>
+</tr>
+<tr>
+<td data-head="Package">
+<a href="/packages/stack/pair">pair</a>
+</td>
+<td data-head="What it is">Two values as one.</td>
+<td data-head="Library and version">
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<p class="site-soft">
+<a href="/packages/status">How the packages stand</a>: their number by class, their depth and their checks.</p>
+<footer>
+<p>As of run 6, 2026-11-18 12:06 UTC.</p>
+</footer>
+</main>
+<footer class="site-footer site-wide">
+</footer>
+</div>
+</div>
+</body>
+</html>

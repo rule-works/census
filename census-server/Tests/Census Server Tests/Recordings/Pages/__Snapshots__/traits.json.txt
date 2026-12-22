@@ -1,0 +1,59 @@
+/repositories/traits.json?repository=stack/lamp
+200
+Content-Type: application/json
+Cache-Control: public, max-age=60, stale-while-revalidate=300
+Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
+
+[
+  {
+    "package": "stack/lamp",
+    "dependency": {
+      "package": "stack/lamp",
+      "identity": "flame",
+      "kind": "url",
+      "location": "",
+      "requirement": "branch main",
+      "traits": [
+        "Kit",
+        "Spare"
+      ],
+      "conditions": []
+    },
+    "from": "stack/flame",
+    "named": [
+      "Kit",
+      "Spare"
+    ],
+    "required": [
+      {
+        "product": "Flame Kit",
+        "target": "Flame Kit",
+        "traits": [
+          "Kit"
+        ],
+        "isNamed": true
+      }
+    ],
+    "unneeded": []
+  },
+  {
+    "package": "stack/lamp",
+    "dependency": {
+      "package": "stack/lamp",
+      "identity": "pair",
+      "kind": "url",
+      "location": "",
+      "requirement": "branch main",
+      "traits": [
+        "default"
+      ],
+      "conditions": []
+    },
+    "from": "stack/pair",
+    "named": [
+      "default"
+    ],
+    "required": [],
+    "unneeded": []
+  }
+]

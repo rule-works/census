@@ -528,7 +528,7 @@ invented fleets in one organization. The leaf's tests, and how to run the
 laws on PostgreSQL, are in `census-server/README.md`. Fixtures are invented: never copy a name from a real run into
 this repository.
 
-What census answers is held by recorded answers in `census-server/Tests/Census Server Tests/__Snapshots__`: `Tools`
+What census answers is held by recorded answers in `census-server/Tests/Census Server Tests/Recordings`: `Tools`
 (every reading tool as a signed-in person sees it, one accepted and one refused call of each writing tool, and the
 list of tools), `Pages` (every page and its JSON copy as the public sees it, without styles and scripts) and
 `Commands` (every reading command with its output and exit code, and the help of every command). They are asked of one
