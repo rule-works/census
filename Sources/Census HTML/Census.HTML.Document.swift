@@ -17,6 +17,7 @@
             let current: Swift.String
             let tabs: Swift.Bool
             let content: Content
+            let age: Census.Age?
 
             public init(
                 title: Swift.String,
@@ -25,6 +26,7 @@
                 words: Census.Words = .english,
                 current: Swift.String? = nil,
                 tabs: Swift.Bool = true,
+                age: Census.Age? = nil,
                 content: Content
             ) {
                 self.title = title
@@ -34,6 +36,7 @@
                 self.current = current ?? Census.Pages.address(catalogue: nil)
                 self.tabs = tabs
                 self.content = content
+                self.age = age
             }
         }
     }
@@ -80,6 +83,9 @@
                     }
                     HTML.h1 { title }
                     content
+                    if let age {
+                        Census.HTML.Age(age, words: words)
+                    }
                 }
             }
         }

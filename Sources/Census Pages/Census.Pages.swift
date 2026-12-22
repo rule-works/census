@@ -453,6 +453,18 @@
                     return held
                 }
             )
+            self.dating = { question throws(Census.Absence) in
+                let hidden = try await Self.hidden(on: database, showing: visibilities)
+                let shown = Census.Age.Question(
+                    run: question.run,
+                    repository: question.repository.flatMap { Self.hides(hidden, $0) ? nil : $0 }
+                )
+                do throws(ISO.`9075`.Error) {
+                    return try await Census.Store(database).age(shown)
+                } catch {
+                    throw .unreadable
+                }
+            }
         }
     }
 

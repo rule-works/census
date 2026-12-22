@@ -111,6 +111,10 @@
             try await Self.lint(self, repository: repository, tool: tool)
         }
 
+        public func age(_ question: Census.Age.Question) async throws(ISO.`9075`.Error) -> Census.Age {
+            try await Self.read(self, Census.Query.Dating(question: question))
+        }
+
         public func record(_ interface: Census.Interface) async throws(ISO.`9075`.Error) -> Cardinal {
             try await Self.record(self, interface)
         }

@@ -22,7 +22,12 @@
                     census holds facts about a fleet of Swift packages and asks the fleet rules of them. \
                     census_worklist is what there is to do, package by package, and for one repository also its latest \
                     checks and lint counts; census_findings what each rule finds; census_runs the runs stored. Every \
-                    answer of these is the latest run unless a run number is given. census_checks is the latest check \
+                    answer of these is the latest run unless a run number is given. Every answer of a reading tool also says how \
+                    old it is, in a second text block and, where the answer is an object, as its member as-of: the run \
+                    it comes from with its time, and, for one repository, the commit and time of its interface, its \
+                    lint counts and its checks; an answer older than the head you work on does not hold that head. \
+                    census_declarations gives with each match the commit and time of the interface it was found in. \
+                    census_checks is the latest check \
                     of each repository on each kind of build (green, red, excepted, empty: nothing to judge, or \
                     offplatform: the package is not for that platform), with a lint check for each repository once at zero lint \
                     findings at a head: red with its findings named when a tool finds anything at its head, else green; \
@@ -84,7 +89,7 @@
         }
 
         public static func tools(_ pages: Census.Pages) -> [ModelContextProtocol.Server.Tool] {
-            ModelContextProtocol.Server.Tool.tools(of: pages, descriptions: descriptions).map { following(renames: $0, in: pages) }
+            ModelContextProtocol.Server.Tool.tools(of: pages, descriptions: descriptions).map { following(renames: dating($0, in: pages), in: pages) }
         }
 
         public static func tools(_ pages: Census.Pages, writing: Census.Writing) -> [ModelContextProtocol.Server.Tool] {
@@ -92,7 +97,34 @@
         }
 
         public static func placement(_ pages: Census.Pages) -> ModelContextProtocol.Server.Tool {
-            following(renames: ModelContextProtocol.Server.Tool(Census.Pages.Placement.self, of: pages, at: .root, descriptions: descriptions), in: pages)
+            following(renames: dating(ModelContextProtocol.Server.Tool(Census.Pages.Placement.self, of: pages, at: .root, descriptions: descriptions), in: pages), in: pages)
+        }
+
+        static func dating(_ tool: ModelContextProtocol.Server.Tool, in pages: Census.Pages) -> ModelContextProtocol.Server.Tool {
+            var tool = tool
+            let call = tool.call
+            tool.call = { given in
+                var result = await call(given)
+                let question = Census.Age.Question(
+                    run: Swift.Int(given["run"]).map { Census.Run.ID($0) },
+                    repository: (text(given["repository"]) ?? text(given["atom"])).map { Census.Repository.ID($0) }
+                )
+                guard !result.isError, let age = await pages.age(question) else { return result }
+                let stated: (Swift.String, JSON) = ("as-of", age.json)
+                if result.structuredContent != nil, case .text(let body)? = result.content.first {
+                    do {
+                        if let members = try JSON.parse(body).object {
+                            let value = JSON.object(members.map { ($0.key, $0.value) } + [stated])
+                            result.structuredContent = ModelContextProtocol.Tool.Call.Result(value: value).structuredContent
+                        }
+                    } catch {
+                        return result
+                    }
+                }
+                result.content.append(.text(JSON.object([stated]).serialize()))
+                return result
+            }
+            return tool
         }
 
         static func following(renames tool: ModelContextProtocol.Server.Tool, in pages: Census.Pages) -> ModelContextProtocol.Server.Tool {

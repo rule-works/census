@@ -1012,7 +1012,17 @@
                 ]
             }
             func match(_ repository: Census.Repository.ID, _ symbol: Census.Interface.Symbol, _ stated: Census.Repository.Class?, _ depth: Cardinal?) -> Census.Interface.Match {
-                .init(repository: repository, module: symbol.module, kind: symbol.kind, name: symbol.name, declaration: symbol.declaration, class: stated, depth: depth)
+                .init(
+                    repository: repository,
+                    module: symbol.module,
+                    kind: symbol.kind,
+                    name: symbol.name,
+                    declaration: symbol.declaration,
+                    class: stated,
+                    depth: depth,
+                    head: .invented(0xa),
+                    at: .init(secondsSinceUnixEpoch: 1_795_000_000)
+                )
             }
             let (rate, http, secret, free) = (interfaces[0].symbols, interfaces[1].symbols, interfaces[2].symbols, interfaces[3].symbols)
             let expected: [Census.Interface.Matches] = [

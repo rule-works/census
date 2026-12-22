@@ -230,6 +230,8 @@ extension Census.Words {
         interfaceOfTitle: { "Interface of \($0)" },
         declarationsHoldingTitle: { "Declarations that hold \($0)" },
         lintOfTitle: { "Lint of \($0)" },
+        asOfRun: { "As of run \($0), \($1)." },
+        factAsOf: { "\($0) at commit \($1), \($2)." },
         lintRuleTitle: { "Lint rule \($0)" },
         lintRulesOfTitle: { "Lint rules of \($0)" },
         locksOfTitle: { "Locks of \($0)" },

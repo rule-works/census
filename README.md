@@ -127,6 +127,12 @@ tools `census_worklist`, `census_findings`, `census_runs`, `census_checks` and `
 `{"checks": [...]}` or `{"lint": [...]}`, each row as the command prints it. A server composes them with the store it
 opens.
 
+Every answer says how old it is (`Census.Age`): the run it comes from with its time (the latest, unless a run is named),
+and for one repository the commit and time of its interface, its lint counts and its checks. A tool gives it as a second
+text block `{"as-of": …}`, also as the member `as-of` where the answer is an object; a page and its JSON copy in the
+header `Census-As-Of`, and a page at its foot. Each declaration found also gives the `head` and `at` of the interface it
+was found in: an answer older than the head you work on does not hold that head.
+
 `/repositories/burden?repository=<owner>/<name>` (the tool `census_burden`) is what a library makes its users resolve
 and not build, from the run's manifests as SwiftPM resolves them. Per dependency of the library: its targets that take
 it, the products that reach those targets, and the traits behind which every one takes it (none: unconditional). Per

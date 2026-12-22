@@ -2,8 +2,10 @@
     public import Cardinal
     public import Census
     public import SQL
+    import Git
     import SQL_Macros
     public import Tagged
+    public import Time
 
     extension Census.Interface.Match {
         @Selection
@@ -15,6 +17,8 @@
             public let declaration: String
             public let `class`: String?
             public let depth: Int?
+            public let head: String?
+            public let at: Time.Instant?
         }
     }
 
@@ -27,7 +31,9 @@
                 name: record.name,
                 declaration: record.declaration,
                 class: record.class.flatMap(Census.Repository.Class.init(rawValue:)),
-                depth: record.depth.flatMap { UInt(exactly: $0) }.map(Cardinal.init)
+                depth: record.depth.flatMap { UInt(exactly: $0) }.map(Cardinal.init),
+                head: record.head.flatMap(Git.Object.ID.init(rawValue:)),
+                at: record.at
             )
         }
     }
@@ -65,11 +71,12 @@
             let placed = symbols.join(left: Census.Catalogue.Record.all) { s, c in
                 c.run.eq(run.underlying) && c.repository.lower().eq(s.repository)
             }
+            let dated = placed.join(left: Census.Interface.Record.all) { s, _, i in i.repository.eq(s.repository) }
             return
-                placed
-                .order { s, c in (c.depth ?? Self.unplaced, s.repository, s.ordinal) }
-                .limit { _, _ in Swift.Int(clamping: limit) }
-                .select { s, c in
+                dated
+                .order { s, c, _ in (c.depth ?? Self.unplaced, s.repository, s.ordinal) }
+                .limit { _, _, _ in Swift.Int(clamping: limit) }
+                .select { s, c, i in
                     let repository: some SQL::SQL.Query.Expression<Swift.String> = c.repository ?? s.repository
                     return Columns(
                         repository: repository,
@@ -78,7 +85,9 @@
                         name: s.name,
                         declaration: s.declaration,
                         class: c.class,
-                        depth: c.depth
+                        depth: c.depth,
+                        head: i.head,
+                        at: i.at
                     )
                 }
         }

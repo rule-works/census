@@ -238,6 +238,8 @@ extension Census {
         public let interfaceOfTitle: @Sendable (Swift.String) -> Swift.String
         public let declarationsHoldingTitle: @Sendable (Swift.String) -> Swift.String
         public let lintOfTitle: @Sendable (Swift.String) -> Swift.String
+        public let asOfRun: @Sendable (Swift.String, Swift.String) -> Swift.String
+        public let factAsOf: @Sendable (Swift.String, Swift.String, Swift.String) -> Swift.String
         public let lintRuleTitle: @Sendable (Swift.String) -> Swift.String
         public let lintRulesOfTitle: @Sendable (Swift.String) -> Swift.String
         public let locksOfTitle: @Sendable (Swift.String) -> Swift.String
@@ -493,6 +495,8 @@ extension Census {
             interfaceOfTitle: @escaping @Sendable (Swift.String) -> Swift.String,
             declarationsHoldingTitle: @escaping @Sendable (Swift.String) -> Swift.String,
             lintOfTitle: @escaping @Sendable (Swift.String) -> Swift.String,
+            asOfRun: @escaping @Sendable (Swift.String, Swift.String) -> Swift.String,
+            factAsOf: @escaping @Sendable (Swift.String, Swift.String, Swift.String) -> Swift.String,
             lintRuleTitle: @escaping @Sendable (Swift.String) -> Swift.String,
             lintRulesOfTitle: @escaping @Sendable (Swift.String) -> Swift.String,
             locksOfTitle: @escaping @Sendable (Swift.String) -> Swift.String,
@@ -737,6 +741,8 @@ extension Census {
             self.interfaceOfTitle = interfaceOfTitle
             self.declarationsHoldingTitle = declarationsHoldingTitle
             self.lintOfTitle = lintOfTitle
+            self.asOfRun = asOfRun
+            self.factAsOf = factAsOf
             self.lintRuleTitle = lintRuleTitle
             self.lintRulesOfTitle = lintRulesOfTitle
             self.locksOfTitle = locksOfTitle

@@ -9,6 +9,17 @@ extension Census {
     // UNFROZEN: A witness of the pages; gains a field for each new page.
     @Interface(inputConformances: ["Swift.Equatable", "Swift.Sendable", "JSON.Coded"], inputAttributes: "@Coded")
     public struct Pages: Pages.Interface, Sendable {
+        public var dating: (@Sendable (Census.Age.Question) async throws(Census.Absence) -> Census.Age)? = nil
+
+        public func age(_ question: Census.Age.Question) async -> Census.Age? {
+            guard let dating else { return nil }
+            do {
+                return try await dating(question)
+            } catch {
+                return nil
+            }
+        }
+
         public protocol Interface {
             func worklist(
                 run: Census.Run.ID?,

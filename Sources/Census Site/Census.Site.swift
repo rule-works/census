@@ -56,6 +56,7 @@
         ) async -> Answer {
             let setting = setting ?? Census.HTML.setting(words)
             let json = asked.form == .json
+            let age = await pages.age(asked.call.dated)
             let eliminate = Census.Pages.Call.Eliminator<Answer>(
                 worklist: { application in
                     let worklist = try await application.run(on: pages)
@@ -63,6 +64,7 @@
                         if json { return Self.copy(worklist.json) }
                         return Self.page(
                             in: setting,
+                            age: age,
                             words: words,
                             title: words.workList,
                             copy: asked.copy,
@@ -76,6 +78,7 @@
                     let comparison = placement?.statement.baseline == nil ? nil : try await pages.comparison(repository: repository)
                     return Self.page(
                         in: setting,
+                        age: age,
                         words: words,
                         title: words.workListOfTitle(repository.underlying),
                         copy: asked.copy,
@@ -87,6 +90,7 @@
                     if json { return Self.copy(findings.json) }
                     return Self.page(
                         in: setting,
+                        age: age,
                         words: words,
                         title: application.input.rule.map { words.findingsOfTitle("\($0)") } ?? words.findings,
                         copy: asked.copy,
@@ -96,7 +100,7 @@
                 runs: { application in
                     let runs = try await application.run(on: pages)
                     if json { return Self.copy(runs.json) }
-                    return Self.page(in: setting, words: words, title: words.runs, copy: asked.copy, content: Census.HTML.Runs(runs, words: words))
+                    return Self.page(in: setting, age: age, words: words, title: words.runs, copy: asked.copy, content: Census.HTML.Runs(runs, words: words))
                 },
                 checks: { application in
                     let checks = try await application.run(on: pages)
@@ -104,6 +108,7 @@
                     if json { return Self.copy(checks.json) }
                     return Self.page(
                         in: setting,
+                        age: age,
                         words: words,
                         title: input.repository.map { words.checksOfTitle($0.underlying) } ?? words.checks,
                         copy: asked.copy,
@@ -116,6 +121,7 @@
                     if json { return Self.copy(lint.json) }
                     return Self.page(
                         in: setting,
+                        age: age,
                         words: words,
                         title: input.repository.map { words.lintOfTitle($0.underlying) } ?? words.lint,
                         copy: asked.copy,
@@ -128,6 +134,7 @@
                     if json { return Self.copy(rules.json) }
                     return Self.page(
                         in: setting,
+                        age: age,
                         words: words,
                         title: input.rule.map { words.lintRuleTitle($0) } ?? input.repository.map { words.lintRulesOfTitle($0.underlying) } ?? words.lintRules,
                         copy: asked.copy,
@@ -140,6 +147,7 @@
                     if json { return Self.copy(sweeps.json) }
                     return Self.page(
                         in: setting,
+                        age: age,
                         words: words,
                         title: input.sweep.map { words.sweepTitle("\($0.underlying)") } ?? words.sweeps,
                         copy: asked.copy,
@@ -155,6 +163,7 @@
                     if json { return Self.copy(harness.json) }
                     return Self.page(
                         in: setting,
+                        age: age,
                         words: words,
                         title: input.repository.map { words.harnessOfTitle($0.underlying) } ?? words.harness,
                         copy: asked.copy,
@@ -167,6 +176,7 @@
                     if json { return Self.copy(loosenings.json) }
                     return Self.page(
                         in: setting,
+                        age: age,
                         words: words,
                         title: input.repository.map { words.loosenedTestsOfTitle($0.underlying) } ?? words.loosenedTests,
                         copy: asked.copy,
@@ -182,6 +192,7 @@
                     if json { return Self.copy(traits.json) }
                     return Self.page(
                         in: setting,
+                        age: age,
                         words: words,
                         title: words.traitsOfTitle(input.repository.underlying),
                         copy: asked.copy,
@@ -194,6 +205,7 @@
                     if json { return Self.copy(burdens.json) }
                     return Self.page(
                         in: setting,
+                        age: age,
                         words: words,
                         title: input.repository.map { words.burdenOfTitle($0.underlying) } ?? words.burden,
                         copy: asked.copy,
@@ -206,6 +218,7 @@
                     if json { return Self.copy(allocations.json) }
                     return Self.page(
                         in: setting,
+                        age: age,
                         words: words,
                         title: input.repository.map { words.allocationCountsOfTitle($0.underlying) } ?? words.allocationCounts,
                         copy: asked.copy,
@@ -218,6 +231,7 @@
                     if json { return Self.copy(ready.json) }
                     return Self.page(
                         in: setting,
+                        age: age,
                         words: words,
                         title: input.repository.map { words.readinessOfTitle($0.underlying) } ?? words.readiness,
                         copy: asked.copy,
@@ -230,6 +244,7 @@
                     if json { return Self.copy(results.json) }
                     return Self.page(
                         in: setting,
+                        age: age,
                         words: words,
                         title: words.resultsOfTitle(input.repository.underlying),
                         copy: asked.copy,
@@ -242,6 +257,7 @@
                     if json { return Self.copy(days.json) }
                     return Self.page(
                         in: setting,
+                        age: age,
                         words: words,
                         title: words.daysOfTitle(input.repository.underlying),
                         copy: asked.copy,
@@ -261,6 +277,7 @@
                         let whole = try await pages.catalogue(stated: nil, name: nil)
                         return Self.page(
                             in: setting,
+                            age: age,
                             words: words,
                             title: words.packages,
                             copy: Census.Pages.Page.catalogue(nil, input.name, .init(organization: organization)).copy,
@@ -281,6 +298,7 @@
                     let whole = input.stated == nil && input.name == nil ? catalogue : try await pages.catalogue(stated: nil, name: nil)
                     return Self.page(
                         in: setting,
+                        age: age,
                         words: words,
                         title: words.packages,
                         copy: asked.copy,
@@ -305,6 +323,7 @@
                     let placement = try await Census.Pages.placed(entry.repository, in: pages)
                     return Self.page(
                         in: setting,
+                        age: age,
                         words: words,
                         title: entry.name,
                         copy: Census.Pages.Page.entry(entry.repository).copy,
@@ -318,6 +337,7 @@
                     let catalogue = try await pages.catalogue(stated: nil, name: nil)
                     return Self.page(
                         in: setting,
+                        age: age,
                         words: words,
                         title: words.status,
                         copy: asked.copy,
@@ -331,6 +351,7 @@
                     if json { return Self.copy(JSON(placement: placement)) }
                     return Self.page(
                         in: setting,
+                        age: age,
                         words: words,
                         title: input.owner.map { words.placementOfTitle($0.underlying) } ?? words.placement,
                         copy: asked.copy,
@@ -343,6 +364,7 @@
                     if json { return Self.copy(thinning.json) }
                     return Self.page(
                         in: setting,
+                        age: age,
                         words: words,
                         title: input.repository.map { words.thinningOfTitle($0.underlying) } ?? words.thinning,
                         copy: asked.copy,
@@ -355,6 +377,7 @@
                     if json { return Self.copy(shapes.json) }
                     return Self.page(
                         in: setting,
+                        age: age,
                         words: words,
                         title: input.repository.map { words.shapesOfTitle($0.underlying) } ?? words.shapes,
                         copy: asked.copy,
@@ -367,6 +390,7 @@
                     if json { return Self.copy(locks.json) }
                     return Self.page(
                         in: setting,
+                        age: age,
                         words: words,
                         title: input.repository.map { words.locksOfTitle($0.underlying) } ?? words.locks,
                         copy: asked.copy,
@@ -379,6 +403,7 @@
                     if json { return Self.copy(namesakes.json) }
                     return Self.page(
                         in: setting,
+                        age: age,
                         words: words,
                         title: input.atom.map { words.namesakesOfTitle($0.underlying) } ?? words.namesakes,
                         copy: asked.copy,
@@ -391,6 +416,7 @@
                     if json { return Self.copy(settled.json) }
                     return Self.page(
                         in: setting,
+                        age: age,
                         words: words,
                         title: input.repository.map { words.settledTypesOfTitle($0.underlying) } ?? words.settledTypes,
                         copy: asked.copy,
@@ -403,6 +429,7 @@
                     if json { return Self.copy(JSON(roles: roles)) }
                     return Self.page(
                         in: setting,
+                        age: age,
                         words: words,
                         title: input.role.map { words.rolesForTitle($0) } ?? words.roles,
                         copy: asked.copy,
@@ -414,6 +441,7 @@
                     if json { return Self.copy(interface.json) }
                     return Self.page(
                         in: setting,
+                        age: age,
                         words: words,
                         title: words.interfaceOfTitle(interface.repository.underlying),
                         copy: Census.Pages.Page.interface(interface.repository).copy,
@@ -425,6 +453,7 @@
                     if json { return Self.copy(matches.json) }
                     return Self.page(
                         in: setting,
+                        age: age,
                         words: words,
                         title: words.declarationsHoldingTitle(matches.words.joined(separator: " ")),
                         copy: asked.copy,
@@ -436,6 +465,7 @@
                     if json { return Self.copy(held.json) }
                     return Self.page(
                         in: setting,
+                        age: age,
                         words: words,
                         title: words.coverageOfTitle(held.repository.underlying),
                         copy: Census.Pages.Page.coverage(held.repository).copy,
@@ -447,6 +477,7 @@
                     if json { return Self.copy(held.json) }
                     return Self.page(
                         in: setting,
+                        age: age,
                         words: words,
                         title: words.conformancesOfTitle(held.repository.underlying),
                         copy: Census.Pages.Page.conformances(held.repository).copy,
@@ -458,6 +489,7 @@
                     if json { return Self.copy(held.json) }
                     return Self.page(
                         in: setting,
+                        age: age,
                         words: words,
                         title: words.comparisonOfTitle(held.repository.underlying),
                         copy: Census.Pages.Page.comparison(held.repository).copy,
@@ -469,6 +501,7 @@
                     if json { return Self.copy(held.json) }
                     return Self.page(
                         in: setting,
+                        age: age,
                         words: words,
                         title: words.unusedPublicNamesOfTitle(held.repository.underlying),
                         copy: Census.Pages.Page.unused(held.repository).copy,
@@ -477,7 +510,7 @@
                 }
             )
             do {
-                return try await eliminate(asked.call)
+                return Self.dating(try await eliminate(asked.call), by: age)
             } catch Census.Absence.notFound {
                 return Self.refusal(.notFound, "not held by the census", json: json)
             } catch {
@@ -501,8 +534,18 @@
             answer(.ok, type: "application/json", bytes: [Byte](utf8: json.serialize()))
         }
 
+        static func dating(_ answer: Answer, by age: Census.Age?) -> Answer {
+            guard answer.status == .ok, let age else { return answer }
+            var headers = answer.headers
+            headers.append(
+                IETF.RFC.`9110`.Field(name: .init(unchecked: "Census-As-Of"), value: IETF.RFC.`9110`.Field.Value(unchecked: age.json.serialize()))
+            )
+            return Answer(status: answer.status, headers: headers, content: answer.content)
+        }
+
         static func page(
             in setting: HTML.Site.Setting,
+            age: Census.Age? = nil,
             words: Census.Words,
             title: Swift.String,
             copy: Swift.String,
@@ -510,7 +553,7 @@
             tabs: Swift.Bool = true,
             content: some HTML.View & Sendable
         ) -> Answer {
-            let document = Census.HTML.Document(title: title, copy: copy, setting: setting, words: words, current: current, tabs: tabs, content: content)
+            let document = Census.HTML.Document(title: title, copy: copy, setting: setting, words: words, current: current, tabs: tabs, age: age, content: content)
             let bytes = Swift.Array(ContiguousArray<Byte>(document, configuration: nil))
             guard case .member = setting.frame.sidebar.person else { return answer(.ok, type: "text/html; charset=utf-8", bytes: bytes) }
             return answer(.ok, type: "text/html; charset=utf-8", bytes: bytes, storing: "no-store")
