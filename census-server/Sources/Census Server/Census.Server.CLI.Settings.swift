@@ -25,6 +25,8 @@ extension Census.Server.CLI {
         public var apply: Swift.Bool
         /// The organizations whose protection is one ruleset of the organization.
         public var organizations: [Swift.String]
+        /// Where census's inventory states each repository's class; the site's when empty.
+        public var inventory: Swift.String
 
         public init(
             work: Swift.String = "work",
@@ -34,8 +36,10 @@ extension Census.Server.CLI {
             only: [Swift.String] = [],
             also: [Swift.String] = [],
             apply: Swift.Bool = false,
-            organizations: [Swift.String] = []
+            organizations: [Swift.String] = [],
+            inventory: Swift.String = ""
         ) {
+            self.inventory = inventory
             self.also = also
             self.apply = apply
             self.organizations = organizations
@@ -59,8 +63,10 @@ extension Census.Server.CLI.Settings {
                 owner --also names, it asks GitHub, at the owner its line names (--owner for \
                 a line that names none), four questions any reader of a public repository may ask: \
                 rules/branches/main, rulesets?includes_parents=true, private-vulnerability-reporting and the \
-                repository itself, and reads the repository's .github/workflows/ci.yml at its head from raw.githubusercontent.com and \
-                compares it with the standard one. The token is the owner's own, SETTINGS_TOKEN_RULE_CODES for rule-codes, or \
+                repository itself. Of a repository that holds a root Package.swift and whose class in --inventory is a \
+                library or control, or is not stated, it reads .github/workflows/ci.yml at its head from \
+                raw.githubusercontent.com and compares it with the standard one, which may pass inputs to the shared \
+                workflow and add jobs of its own. The token is the owner's own, SETTINGS_TOKEN_RULE_CODES for rule-codes, or \
                 else GH_TOKEN, or else what gh auth token prints. It writes one line for \
                 each repository to <work>/settings-1.jsonl, the lines census record reads as the check settings: \
                 green when all that is known is set, red with what is not, notrun when GitHub did not answer. GitHub \
@@ -101,6 +107,7 @@ extension Census.Server.CLI.Settings {
                 placeholder: "organization",
                 help: .init(abstract: "With --apply, protect this organization with rulesets of its own, not one on each repository; repeatable.")
             )
+            Command::Command.Option(\.inventory, name: .long(.literal("inventory")), placeholder: "url", help: .init(abstract: "Where census's inventory states each repository's class; <CENSUS_SITE>/repositories/placement.json when not given."))
         }
     }
 
@@ -127,13 +134,17 @@ extension Census.Server.CLI.Settings {
             }
             let names = Self.chosen(Swift.Array(heads.values), only: only, slice: slice, of: slices)
             let http = HTTP.Client.network(limit: 33_554_432, timeout: .seconds(60))
+            if inventory.isEmpty { inventory = Census.Server.CLI.site("repositories/placement.json") }
+            let classes = Self.classes(try await Census.Server.Placement.held(from: inventory, http: http))
             var applying = apply ? Census.Server.Settings.Apply(organizations: organizations) : nil
             var lines = ""
             var counts: [Swift.String: Swift.Int] = [:]
             for head in names {
                 let github = try client(head.owner)
                 let line = await Self.line(of: head, applying: &applying, github: github) { sha in
-                    await Self.workflow(owner: head.owner, name: head.name, sha: sha, http: http)
+                    await Self.workflow(class: classes[head.repository.lowercased()]) { path in
+                        await Self.file(path, owner: head.owner, name: head.name, sha: sha, http: http)
+                    }
                 }
                 counts[Swift.String(line["state"]), default: 0] += 1
                 lines += line.serialize() + "\n"
@@ -233,17 +244,48 @@ extension Census.Server.CLI.Settings {
         )
     }
 
-    /// How the `ci.yml` of `owner`/`name` at `sha` (else at main) stands against the standard one, read from
-    /// raw.githubusercontent.com, which a reader of a public repository may ask; nil when it did not answer.
-    static func workflow(owner: Swift.String, name: Swift.String, sha: Swift.String, http: HTTP.Client) async -> Census.Server.Settings.Workflow? {
-        let address = "https://raw.githubusercontent.com/\(owner)/\(name)/\(sha.isEmpty ? "main" : sha)/.github/workflows/ci.yml"
-        guard let resource = try? IETF.RFC.`3986`.URI(address) else { return nil }
+    /// A file of a repository as raw.githubusercontent.com answers it.
+    enum File: Swift.Sendable, Swift.Equatable {
+        case holds(Swift.String)
+        case absent
+        case unanswered
+    }
+
+    /// The class of each repository the inventory states one for, by its `owner/name` in lower case.
+    static func classes(_ placements: [Census.Placement]) -> [Swift.String: Census.Repository.Class] {
+        Swift.Dictionary(
+            placements.compactMap { placement in placement.class.map { ("\(placement.repository)".lowercased(), $0) } },
+            uniquingKeysWith: { first, _ in first }
+        )
+    }
+
+    /// How the `ci.yml` of a repository of class `stated` (nil when none is stated) stands against the standard one,
+    /// `file` reading a path of it. It is asked only of a repository that holds a root `Package.swift` and whose class
+    /// is integrated or not stated; nil when it is not asked, or when GitHub did not answer.
+    static func workflow(
+        class stated: Census.Repository.Class?,
+        file: (Swift.String) async -> File
+    ) async -> Census.Server.Settings.Workflow? {
+        if let stated, !Census.Repository.Class.integrated.contains(stated) { return nil }
+        guard case .holds = await file("Package.swift") else { return nil }
+        switch await file(".github/workflows/ci.yml") {
+        case .holds(let text): return Census.Server.Settings.workflow(of: text)
+        case .absent: return Census.Server.Settings.workflow(of: nil)
+        case .unanswered: return nil
+        }
+    }
+
+    /// The file `path` of `owner`/`name` at `sha` (else at main), read from raw.githubusercontent.com, which a reader
+    /// of a public repository may ask.
+    static func file(_ path: Swift.String, owner: Swift.String, name: Swift.String, sha: Swift.String, http: HTTP.Client) async -> File {
+        let address = "https://raw.githubusercontent.com/\(owner)/\(name)/\(sha.isEmpty ? "main" : sha)/\(path)"
+        guard let resource = try? IETF.RFC.`3986`.URI(address) else { return .unanswered }
         var headers = IETF.RFC.`9110`.Message.Headers()
-        guard (try? headers.append(.init(name: "User-Agent", value: "census"))) != nil else { return nil }
+        guard (try? headers.append(.init(name: "User-Agent", value: "census"))) != nil else { return .unanswered }
         let message = IETF.RFC.`9110`.Message.Request<[Byte]>(method: .get, target: .resource(resource), headers: headers, content: nil)
-        guard let response = try? await http.send(message) else { return nil }
-        if response.status.code == 404 { return Census.Server.Settings.workflow(of: nil) }
-        guard response.status.isSuccessful else { return nil }
-        return Census.Server.Settings.workflow(of: Swift.String(decoding: (response.content ?? []).map(\.underlying), as: Swift.UTF8.self))
+        guard let response = try? await http.send(message) else { return .unanswered }
+        if response.status.code == 404 { return .absent }
+        guard response.status.isSuccessful else { return .unanswered }
+        return .holds(Swift.String(decoding: (response.content ?? []).map(\.underlying), as: Swift.UTF8.self))
     }
 }
