@@ -24,6 +24,14 @@ jobs:
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
 
+      - name: Pull the Swift image
+        run: |
+          for attempt in 1 2 3 4 5 6; do
+            docker pull public.ecr.aws/docker/library/swift:6.4-noble && exit 0
+            sleep $((attempt * 30))
+          done
+          exit 1
+
       - name: Resolve the dependency heads
         run: |
           docker run --rm -v "$PWD:/census" -w /census -v "$RUNNER_TEMP/swiftpm:/root/.cache/org.swift.swiftpm" \
@@ -49,6 +57,8 @@ jobs:
   # 6.4.4 then walks every path of the graph to describe the conflict, which never ends. That walk was the hang of
   # the runs that reached the time limit before 16 December 2026: `swift test` printed nothing for 54 to 57 minutes.
   # The images come from the ECR mirror of Docker's official images: Docker Hub refused the runners' pulls (16 December 2026).
+  # The mirror also refuses a pull now and then (toomanyrequests, 22 December 2026), so each job pulls the Swift image
+  # in a step of its own that tries again.
   # The postgres images are named by digest, so the image a run tests against changes only with this file.
   laws:
     name: laws / linux / postgres ${{ matrix.postgres }}
@@ -88,6 +98,14 @@ jobs:
       - name: Take the resolved dependencies
         run: tar -xf "$RUNNER_TEMP/dependencies.tar"
 
+      - name: Pull the Swift image
+        run: |
+          for attempt in 1 2 3 4 5 6; do
+            docker pull public.ecr.aws/docker/library/swift:6.4-noble && exit 0
+            sleep $((attempt * 30))
+          done
+          exit 1
+
       - name: swift test, in census-server
         run: |
           docker run --rm --network host -v "$PWD:/census" -w /census/census-server \
@@ -112,6 +130,14 @@ jobs:
 
       - name: Take the resolved dependencies
         run: tar -xf "$RUNNER_TEMP/dependencies.tar"
+
+      - name: Pull the Swift image
+        run: |
+          for attempt in 1 2 3 4 5 6; do
+            docker pull public.ecr.aws/docker/library/swift:6.4-noble && exit 0
+            sleep $((attempt * 30))
+          done
+          exit 1
 
       - name: swift test --enable-all-traits
         run: |
