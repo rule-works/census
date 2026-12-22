@@ -4,6 +4,19 @@ import Tagged
 
 extension Array where Element == Census.Body {
     public init(general facts: Census.Revision.Facts, resolved: [Census.Reference.Resolved], uses: Census.Body.Uses) {
+        self = Self.found(general: facts, resolved: resolved).map { found in
+            let highest = Census.Body.Uses.highest(of: found.named, in: uses)
+            let body = found.body
+            return .init(package: body.package, target: body.target, owner: body.owner, member: body.member, highest: highest)
+        }
+    }
+}
+
+extension Array where Element == Census.Body {
+    static func found(
+        general facts: Census.Revision.Facts,
+        resolved: [Census.Reference.Resolved]
+    ) -> [(body: Census.Body, member: Census.Member, named: Set<Census.Package.ID>)] {
         let own = Set(facts.packages.map(\.id))
         let tests = Set(facts.targets.filter { $0.kind == .test }.map { Census.Revision.Exposed(package: $0.package, target: $0.name) })
         let declared = Set(facts.declarations.map(\.path.description))
@@ -19,7 +32,7 @@ extension Array where Element == Census.Body {
                 named[body, default: []].insert(reference.declaring.package)
             }
         }
-        var bodies: [Census.Body] = []
+        var bodies: [(body: Census.Body, member: Census.Member, named: Set<Census.Package.ID>)] = []
         var seen: Set<Census.Body> = []
         for member in facts.members where member.hasLogic {
             guard !tests.contains(.init(package: member.package, target: member.target)) else { continue }
@@ -28,10 +41,9 @@ extension Array where Element == Census.Body {
             if !member.isStatic, Self.isDeclared(member.owner, in: declared) { continue }
             if Self.isNamed(member.name, for: identifier) { continue }
             if member.isInExtension, Self.binds(member, in: facts.extensions, to: declared) { continue }
-            let highest = Census.Body.Uses.highest(of: named[body] ?? [], in: uses)
-            bodies.append(.init(package: body.package, target: body.target, owner: body.owner, member: body.member, highest: highest))
+            bodies.append((body, member, named[body] ?? []))
         }
-        self = bodies
+        return bodies
     }
 }
 
