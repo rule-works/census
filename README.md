@@ -275,8 +275,11 @@ derived of it is held: its findings, catalogue, heights and levels, for the newe
 is answered of the newest run alone and has no answer of an earlier one.
 
 **A bound in bytes.** A server gives `Census.Refresh` its room (`within:`): a bound in bytes and how to measure what the
-database holds. From the bound on, every document is answered with status 507 and nothing is written, so what shares
-the disk with census can still write; from three quarters of it, each document logs the size. The page of the sweeps
+database holds. From the bound on, every document is answered with status 507 and nothing of it is written, so what
+shares the disk with census can still write. The first such document starts what makes room, at most once an hour:
+census removes what it no longer holds (`Census.Query.Cleaning`), and the server gives the disk space back
+(`reclaim:`), since a deleted row leaves its file as large as it was. A document sent again after that is stored. While
+the size cannot be measured, documents are answered with 503. From three quarters of the bound, each logs the size. The page of the sweeps
 shows the bound and the size, and its JSON copy also the bytes, rows and dead rows of each table.
 
 **A month of history.** Checks, lint counts, loosenings, check requests and the plans of sweeps are held for 30 days

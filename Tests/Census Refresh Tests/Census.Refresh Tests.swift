@@ -717,7 +717,7 @@
             let refresh = Census.Refresh(
                 database: database,
                 source: Self.source(),
-                within: .init(bound: 100, used: { Cardinal(used) }),
+                within: .init(bound: 100, used: { Cardinal(used) }, reclaim: {}),
                 clock: ContinuousClock(),
                 now: { .init(secondsSinceUnixEpoch: 1_800_000_000) },
                 say: { _ in }
@@ -726,6 +726,54 @@
             #expect(await refresh.answer(signed, readers: "secret")?.status == status)
             let held = try await Census.Sweep.Plan.running(since: .init(secondsSinceUnixEpoch: 0), in: database)
             #expect(held.isEmpty == (status != .created))
+        }
+
+        final class Space: Sendable {
+            let used = Mutex<Swift.UInt>(100)
+            let reclaims = Mutex(0)
+        }
+
+        @Test func `a database at its bound makes room, once an hour, and then takes the same document`() async throws {
+            let database = try SQLite.Database()
+            try await Census.Store(database).install()
+            let space = Space()
+            let room = Census.Refresh.Room(bound: 100) {
+                Cardinal(space.used.withLock { $0 })
+            } reclaim: {
+                space.reclaims.withLock { $0 += 1 }
+                space.used.withLock { $0 = 10 }
+            }
+            let refresh = Census.Refresh(
+                database: database,
+                source: Self.source(),
+                within: room,
+                clock: ContinuousClock(),
+                now: { .init(secondsSinceUnixEpoch: 1_800_000_000) },
+                say: { _ in }
+            )
+            let signed = try Self.posting(Self.plan(["absorption"]), to: Census.Refresh.Hook.plans, signedWith: "secret")
+            #expect(await refresh.answer(signed, readers: "secret")?.status == .init(507))
+            await refresh.reclaiming?.value
+            #expect(await refresh.answer(signed, readers: "secret")?.status == .created)
+            space.used.withLock { $0 = 100 }
+            #expect(await refresh.answer(signed, readers: "secret")?.status == .init(507))
+            await refresh.reclaiming?.value
+            #expect(space.reclaims.withLock { $0 } == 1)
+        }
+
+        @Test func `a database whose size is not known takes nothing`() async throws {
+            let database = try SQLite.Database()
+            try await Census.Store(database).install()
+            let refresh = Census.Refresh(
+                database: database,
+                source: Self.source(),
+                within: .init(bound: 100, used: { nil }, reclaim: {}),
+                clock: ContinuousClock(),
+                now: { .init(secondsSinceUnixEpoch: 1_800_000_000) },
+                say: { _ in }
+            )
+            let signed = try Self.posting(Self.plan(["absorption"]), to: Census.Refresh.Hook.plans, signedWith: "secret")
+            #expect(await refresh.answer(signed, readers: "secret")?.status == .serviceUnavailable)
         }
 
         @Test func `the plans hook keeps a signed plan, and refuses a wrong signature`() async throws {
