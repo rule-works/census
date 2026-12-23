@@ -10,6 +10,7 @@ extension Census.Member {
         public let from: Census.Declaration.Path
         public let member: String
         public let name: String
+        public let type: String
         public let file: Path
         public var count: Cardinal
 
@@ -19,6 +20,7 @@ extension Census.Member {
             from: Census.Declaration.Path = [],
             member: String = "",
             name: String,
+            type: String = "",
             file: Path,
             count: Cardinal = 1
         ) {
@@ -27,6 +29,7 @@ extension Census.Member {
             self.from = from
             self.member = member
             self.name = name
+            self.type = type
             self.file = file
             self.count = count
         }

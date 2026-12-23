@@ -10,14 +10,28 @@ import Testing
 @Suite struct `Census.Parts Tests` {
     static let package: Census.Package.ID = "invented/swift-alpha"
 
-    static func parts(_ declarations: [Census.Declaration]) throws -> [[String]] {
+    static func member(_ owner: Census.Declaration.Path, _ name: String, _ kind: Census.Member.Kind) -> Census.Member {
+        .init(package: Self.package, target: "Alpha", owner: owner, kind: kind, name: name, file: "Sources/Alpha/Alpha.swift")
+    }
+
+    static func call(from: Census.Declaration.Path, _ name: String, type: String) -> Census.Member.Call {
+        .init(package: Self.package, target: "Alpha", from: from, name: name, type: type, file: "Sources/Alpha/Alpha.swift")
+    }
+
+    static func parts(
+        _ declarations: [Census.Declaration],
+        _ members: [Census.Member] = [],
+        _ calls: [Census.Member.Call] = []
+    ) throws -> [[String]] {
         let slug = GitHub.Repository.Slug(owner: "invented", name: "swift-alpha")
         let commit = try #require(Git.Object.ID(rawValue: Swift.String(repeating: "0", count: 40)))
         let facts = Census.Revision.Facts(
             revision: .init(repository: .init(id: .init(slug.description), origin: slug, organization: "invented"), commit: commit),
             products: [.init(package: Self.package, name: "Alpha", targets: ["Alpha"])],
             targets: [.init(package: Self.package, name: "Alpha", path: "Sources/Alpha")],
-            declarations: declarations
+            declarations: declarations,
+            members: members,
+            calls: calls
         )
         let outside = Census.Reference.Resolved(
             package: Self.package,
@@ -53,5 +67,57 @@ import Testing
             Self.declaration(["A"], .typealias, of: "Alpha"),
         ]
         #expect(try Self.parts(declarations) == [])
+    }
+
+    @Test func `the namespace of the other parts is no part of its own when it has a member`() throws {
+        let declarations = [
+            Self.declaration(["Alpha"], .struct),
+            Self.declaration(["Alpha", "Wire"], .struct),
+        ]
+        let members = [Self.member(["Alpha"], "init()", .`init`), Self.member(["Alpha", "Wire"], "size", .var)]
+        #expect(try Self.parts(declarations, members) == [])
+    }
+
+    @Test func `a namespace beside an extension of a type from elsewhere is no part of its own`() throws {
+        let declarations = [Self.declaration(["Alpha"], .struct), Self.declaration(["Alpha", "Wire"], .struct)]
+        let members = [Self.member(["Alpha"], "init()", .`init`), Self.member(["Array"], "framed()", .func)]
+        let calls = [Self.call(from: ["Alpha", "Wire"], "framed()", type: "")]
+        #expect(try Self.parts(declarations, members, calls) == [])
+    }
+
+    @Test func `a type beside only an extension of a type from elsewhere is still a part`() throws {
+        let declarations = [Self.declaration(["Alpha"], .struct)]
+        let members = [Self.member(["Alpha"], "init()", .`init`), Self.member(["Array"], "framed()", .func)]
+        #expect(try Self.parts(declarations, members) == [["Alpha"], ["extension Array"]])
+    }
+
+    @Test func `two concepts under one namespace are still found`() throws {
+        let declarations = [
+            Self.declaration(["Alpha"], .struct),
+            Self.declaration(["Alpha", "Wire"], .struct),
+            Self.declaration(["Alpha", "Store"], .struct),
+        ]
+        let members = [Self.member(["Alpha"], "init()", .`init`)]
+        #expect(try Self.parts(declarations, members) == [["Alpha.Store"], ["Alpha.Wire"]])
+    }
+
+    @Test(arguments: [
+        ("Fields", false), ("Outside.Fields", false), ("Other", true), ("", true), ("Elsewhere.Fields", false),
+    ])
+    func `an initializer without a label is called only where the call names its type`(written: String, apart: Bool) throws {
+        let declarations = [Self.declaration(["Alpha"], .enum)]
+        let members = [Self.member(["Fields"], "init(_:)", .`init`)]
+        let calls = [Self.call(from: ["Alpha"], "init(_:)", type: written)]
+        #expect(try Self.parts(declarations, members, calls) == (apart ? [["Alpha"], ["extension Fields"]] : []))
+    }
+
+    @Test func `a member added to a type of another target of the package is called by its name alone`() throws {
+        let declarations = [
+            Self.declaration(["Command"], .struct),
+            Census.Declaration(package: Self.package, target: "Server", path: ["Web"], kind: .struct, file: "Sources/Server/Web.swift"),
+        ]
+        let members = [Self.member(["Web"], "network", .var)]
+        #expect(try Self.parts(declarations, members, [Self.call(from: ["Command"], "network", type: "")]) == [])
+        #expect(try Self.parts(declarations, members) == [["Command"], ["extension Web"]])
     }
 }

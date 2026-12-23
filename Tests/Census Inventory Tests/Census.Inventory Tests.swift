@@ -67,7 +67,7 @@
                 #"[{"package":"invented/swift-alpha","target":"Alpha Tests","owner":"Alpha.Holder","name":"state","type":"Mutex","reason":"read from a synchronous callback","file":"Tests/Alpha Tests/Holder.swift","line":4}]"#,
             .memberUses: #"[{"package":"invented/swift-alpha","target":"Alpha","name":"beta(_:)","count":2}]"#,
             .memberCalls:
-                #"[{"package":"invented/swift-alpha","target":"Alpha","from":"Alpha","member":"gamma()","name":"beta(_:)","file":"Sources/Alpha/Alpha.swift","count":2}]"#,
+                #"[{"package":"invented/swift-alpha","target":"Alpha","from":"Alpha","member":"gamma()","name":"beta(_:)","type":"","file":"Sources/Alpha/Alpha.swift","count":2}]"#,
             .references: #"[{"package":"invented/swift-alpha","target":"Alpha","from":"Alpha","member":"beta(_:)","written":"Alpha.Beta","position":"return","generic_parameter":false,"count":1}]"#,
             .resolvedReferences:
                 #"[{"package":"invented/swift-alpha","target":"Alpha","from":"Alpha","member":"","position":"return","type_path":"Alpha.Beta","type_target":"Alpha Beta","type_package":"invented/swift-alpha-beta","ambiguous":false,"count":1}]"#,

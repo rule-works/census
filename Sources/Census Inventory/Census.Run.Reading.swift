@@ -240,6 +240,7 @@
                         from: try row.declared("from"),
                         member: try row.string("member"),
                         name: try row.string("name"),
+                        type: try row.string("type"),
                         file: try row.path("file"),
                         count: try row.cardinal("count")
                     )

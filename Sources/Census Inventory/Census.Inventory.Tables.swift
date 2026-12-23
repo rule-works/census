@@ -354,6 +354,7 @@
                             ("from", .text(call.from.description)),
                             ("member", .text(call.member)),
                             ("name", .text(call.name)),
+                            ("type", .text(call.type)),
                             ("file", .text(call.file.string)),
                         ], call.count
                     )

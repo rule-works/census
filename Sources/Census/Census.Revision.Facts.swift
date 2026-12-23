@@ -79,7 +79,7 @@ extension Census.Revision {
 }
 
 extension Census.Revision.Facts {
-    public static let version: Version = 21
+    public static let version: Version = 22
 
     public typealias Version = Tagged<Census.Revision.Facts, Int>
 }

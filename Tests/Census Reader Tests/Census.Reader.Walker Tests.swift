@@ -302,6 +302,25 @@
         }
 
         @Test
+        func `a call keeps the type it names as written`() {
+            let facts = Self.facts(
+                """
+                struct Sender {
+                    func send(_ x: Int) {
+                        _ = Data(x)
+                        _ = Foundation.Date(x)
+                        _ = Fields<Int>.init(x)
+                        _ = .init(x)
+                        _ = [Byte](x)
+                    }
+                }
+                """
+            )
+            let types = facts.calls.filter { $0.name == "init(_:)" }.map(\.type)
+            #expect(Set(types) == ["Data", "Foundation.Date", "Fields", ""])
+        }
+
+        @Test
         func `a type records whether it is frozen, whether it stays unfrozen, and its layout`() {
             let facts = Self.facts(
                 """
