@@ -325,18 +325,19 @@
     extension Census.Refresh {
         public func interfaced(_ bytes: [Swift.UInt8]) async throws(Census.Refresh.Failure) -> Cardinal {
             let interface: Census.Interface
+            let tag: Swift.String?
             do throws(Census.Inventory.Error) {
-                interface = try Census.Interface(parsing: bytes)
+                (interface, tag) = try Census.Interface.read(bytes)
             } catch {
                 throw .document("\(error)")
             }
             let written: Cardinal
             do throws(ISO.`9075`.Error) {
-                written = try await Self.record(interface, on: database)
+                written = try await Self.record(interface, as: tag, on: database)
             } catch {
                 throw .database("\(error)")
             }
-            say("census: the interface of \(interface.repository.underlying) at \(interface.head) wrote \(written) symbols")
+            say("census: the interface of \(interface.repository.underlying) at \(interface.head)\(tag.map { ", the tag \($0)," } ?? "") wrote \(written) symbols")
             return written
         }
     }
@@ -667,9 +668,11 @@
 
         static func record<Database: ISO.`9075`.Database>(
             _ interface: Census.Interface,
+            as tag: Swift.String?,
             on database: Database
         ) async throws(ISO.`9075`.Error) -> Cardinal {
-            try await Census.Store(database).record(interface)
+            guard let tag else { return try await Census.Store(database).record(interface) }
+            return try await Census.Store(database).record(interface, as: tag)
         }
 
         static func record<Database: ISO.`9075`.Database>(

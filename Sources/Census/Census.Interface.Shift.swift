@@ -9,8 +9,9 @@ extension Census.Interface {
 }
 
 extension Census.Interface {
-    public func shifts(since earlier: Self) -> [Shift] {
-        let held = earlier.entries
+    public func shifts(since earlier: Self) -> [Shift] { shifts(since: earlier.entries) }
+
+    public func shifts(since held: [Entry]) -> [Shift] {
         let isManifestRead = held.contains { $0.module == Entry.manifest }
         var counts: [Entry: Int] = [:]
         for entry in held { counts[entry, default: 0] -= 1 }

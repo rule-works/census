@@ -1052,6 +1052,56 @@
     }
 
     extension Census.Laws {
+        public static func tagged<Database: ISO.`9075`.Database>(
+            on database: Database
+        ) async throws(ISO.`9075`.Error) -> [Violation] {
+            let repository: Census.Repository.ID = "stack/Box"
+            func read(_ head: UInt, on day: Swift.Int64, _ symbols: [Census.Interface.Symbol], platform: Swift.String = "linux") -> Census.Interface {
+                .init(
+                    repository: repository,
+                    head: .invented(head),
+                    platform: platform,
+                    run: "https://invented.example/runs/\(day)",
+                    at: .init(secondsSinceUnixEpoch: 1_795_000_000 + day * 86_400),
+                    symbols: symbols
+                )
+            }
+            let box = Census.Interface.Symbol(module: "Box", kind: "struct", name: "Box", declaration: "struct Box<Value>", conformances: ["Swift.Sendable"])
+            let map = Census.Interface.Symbol(module: "Box", kind: "method", name: "Box.map()", declaration: "func map() -> Box")
+            let size = Census.Interface.Symbol(module: "Box", kind: "property", name: "Box.size", declaration: "var size: Int { get }")
+            let steps: [(interface: Census.Interface, tag: Swift.String?)] = [
+                (read(0xa, on: 0, [box]), nil), (read(0xb, on: 1, [box, map]), nil), (read(0xc, on: 2, [box, map], platform: "macos"), "0.0.9"),
+                (read(0xc, on: 3, [box, map]), "0.1.0"), (read(0xd, on: 30, [box, size]), nil), (read(0xe, on: 60, [box, map, size]), nil),
+                (read(0xe, on: 61, [box, map, size]), "0.2.0"), (read(0xf, on: 4, [box]), "0.1.1"),
+            ]
+            let found = try await database.withRollback { connection throws(ISO.`9075`.Error) -> [[Swift.String]] in
+                var found: [[Swift.String]] = []
+                for step in steps {
+                    if let tag = step.tag {
+                        _ = try Census.Query.Tagging(step.interface, as: tag).run(connection)
+                    } else {
+                        _ = try Census.Query.Interfacing(step.interface).run(connection)
+                    }
+                    let tag = try Census.Query.Readiness(of: ["Stack/box"]).run(connection).first?.tag
+                    let changes = try Census.Query.Shifting(repository: "Stack/box").run(connection) ?? []
+                    found.append([tag.map { "\($0.name) at \($0.head)" } ?? "no tag"] + changes.map(\.description))
+                }
+                return found
+            }
+            let first = "0.1.0 at \(Git.Object.ID.invented(0xc))"
+            let second = "0.2.0 at \(Git.Object.ID.invented(0xe))"
+            let new = "property Box.size of Box is new"
+            let expected = [
+                ["no tag"], ["no tag", "method Box.map() of Box is new"], ["no tag", "method Box.map() of Box is new"],
+                [first], [first, "method Box.map() of Box is gone", new], [first, new], [second], [second],
+            ]
+            let law =
+                "a repository with a version tag read on the platform of its interface is compared with that tag, however long ago it was read; a later tag takes its place and an earlier one read before it does not"
+            return found == expected ? [] : [.init(law: law, expected: "\(expected)", actual: "\(found)")]
+        }
+    }
+
+    extension Census.Laws {
         public static func matches<Database: ISO.`9075`.Database>(
             on database: Database
         ) async throws(ISO.`9075`.Error) -> [Violation] {

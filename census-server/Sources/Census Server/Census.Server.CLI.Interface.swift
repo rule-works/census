@@ -16,13 +16,15 @@ extension Census.Server.CLI {
         public var run: Swift.String
         public var platform: Swift.String
         public var out: Swift.String
+        public var tag: Swift.String
         public var checkout: Swift.String
 
-        public init(repository: Swift.String = "", run: Swift.String = "", platform: Swift.String = "", out: Swift.String = "", checkout: Swift.String = "") {
+        public init(repository: Swift.String = "", run: Swift.String = "", platform: Swift.String = "", out: Swift.String = "", tag: Swift.String = "", checkout: Swift.String = "") {
             self.repository = repository
             self.run = run
             self.platform = platform
             self.out = out
+            self.tag = tag
             self.checkout = checkout
         }
     }
@@ -37,7 +39,7 @@ extension Census.Server.CLI.Interface {
                 Runs swift package dump-symbol-graph in the checkout, with every trait and else with none, and writes \
                 one record for census post --kind interface: the repository, the head of the checkout, the platform, \
                 the run, the time it started, and per module of the package every public symbol the files of its own target declare, \
-                with its kind, its name, its declaration and its conformances; also the platforms and the tools version of its manifest. Copyable, Escapable and \
+                with its kind, its name, its declaration and its conformances; also the platforms and the tools version of its manifest. With --tag the record is the interface at that version tag, which census keeps beside the one of the head and compares each head with. Copyable, Escapable and \
                 SendableMetatype are left out: a type has them by default, or by another conformance it states. The record goes to --out, else to standard output; one \
                 line goes to standard error: how many symbols in how many modules.
                 """
@@ -50,6 +52,7 @@ extension Census.Server.CLI.Interface {
             Command::Command.Option(\.run, name: .long(.literal("run")), placeholder: "address", help: .init(abstract: "The address of the run that reads it."))
             Command::Command.Option(\.platform, name: .long(.literal("platform")), placeholder: "name", help: .init(abstract: "The platform it is read on, such as linux."))
             Command::Command.Option(\.out, name: .long(.literal("out")), placeholder: "file", help: .init(abstract: "Where the record goes; standard output when not given."))
+            Command::Command.Option(\.tag, name: .long(.literal("tag")), placeholder: "version", help: .init(abstract: "The version tag the checkout is at; census compares every later head with it."))
             Command::Command.Positional(\.checkout, name: "checkout", placeholder: "directory", help: .init(abstract: "The checkout, at the head it states."))
         }
     }
@@ -82,6 +85,7 @@ extension Census.Server.CLI.Interface {
                 platform: platform,
                 run: run,
                 started: Census.Server.CLI.Record.text(started),
+                tag: tag,
                 directories: Self.directories(in: manifest),
                 platforms: (manifest["platforms"].array ?? []).map { (Swift.String($0["name"]), Swift.String($0["version"])) },
                 tools: Swift.String(manifest["tools_version"])
@@ -109,6 +113,7 @@ extension Census.Server.CLI.Interface {
         platform: Swift.String,
         run: Swift.String,
         started: Swift.String,
+        tag: Swift.String = "",
         directories: [Swift.String: Swift.String] = [:],
         platforms: [(name: Swift.String, version: Swift.String)] = [],
         tools: Swift.String = ""
@@ -139,7 +144,8 @@ extension Census.Server.CLI.Interface {
                 )
             }
         }
-        return .object([
+        let tagged: [(Swift.String, JSON)] = tag.isEmpty ? [] : [("tag", .string(tag))]
+        return .object(tagged + [
             ("repository", .string(repository)),
             ("sha", .string(head)),
             ("platform", .string(platform)),

@@ -51,7 +51,8 @@ answered
       }
     ],
     "exceptions": [],
-    "changes": null
+    "changes": null,
+    "tag": null
   },
   {
     "repository": "acme/orchard",
@@ -127,7 +128,8 @@ answered
       }
     ],
     "exceptions": [],
-    "changes": null
+    "changes": null,
+    "tag": null
   },
   {
     "repository": "stack/couple",
@@ -193,7 +195,8 @@ answered
         "state": "open"
       }
     ],
-    "changes": null
+    "changes": null,
+    "tag": null
   },
   {
     "repository": "stack/flame",
@@ -269,7 +272,8 @@ answered
       }
     ],
     "exceptions": [],
-    "changes": null
+    "changes": null,
+    "tag": null
   },
   {
     "repository": "stack/lamp",
@@ -345,7 +349,8 @@ answered
       }
     ],
     "exceptions": [],
-    "changes": null
+    "changes": null,
+    "tag": null
   },
   {
     "repository": "stack/lantern",
@@ -415,7 +420,8 @@ answered
       }
     ],
     "exceptions": [],
-    "changes": null
+    "changes": null,
+    "tag": null
   },
   {
     "repository": "stack/pair",
@@ -443,7 +449,8 @@ answered
       }
     ],
     "exceptions": [],
-    "changes": null
+    "changes": null,
+    "tag": null
   }
 ]
 {
@@ -486,7 +493,8 @@ answered
       }
     ],
     "exceptions": [],
-    "changes": []
+    "changes": [],
+    "tag": null
   }
 ]
 {
@@ -696,7 +704,8 @@ answered
         "state": "open"
       }
     ],
-    "changes": null
+    "changes": null,
+    "tag": null
   }
 ]
 {

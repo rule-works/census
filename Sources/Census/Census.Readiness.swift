@@ -16,6 +16,7 @@ extension Census {
         public let reasons: [Reason]
         public let exceptions: [Census.Exception.Held]
         public var changes: [Census.Interface.Change]?
+        public var tag: Census.Interface.Tag?
 
         init(
             repository: Census.Repository.ID,
@@ -23,7 +24,8 @@ extension Census {
             missing: [String],
             reasons: [Reason],
             exceptions: [Census.Exception.Held],
-            changes: [Census.Interface.Change]? = nil
+            changes: [Census.Interface.Change]? = nil,
+            tag: Census.Interface.Tag? = nil
         ) {
             self.repository = repository
             self.head = head
@@ -31,6 +33,7 @@ extension Census {
             self.reasons = reasons
             self.exceptions = exceptions
             self.changes = changes
+            self.tag = tag
         }
 
         public init(repository: Census.Repository.ID, head: Git.Object.ID?, reasons: [Reason] = [], exceptions: [Census.Exception.Held] = []) {

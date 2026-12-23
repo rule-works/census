@@ -195,6 +195,18 @@ column interfaceSymbols 004 kind text NOT NULL
 column interfaceSymbols 005 name text NOT NULL
 column interfaceSymbols 006 declaration text NOT NULL
 column interfaceSymbols 007 conformances text NOT NULL
+column interfaceTagEntries 001 repository text NOT NULL
+column interfaceTagEntries 002 ordinal integer NOT NULL
+column interfaceTagEntries 003 module text NOT NULL
+column interfaceTagEntries 004 kind text NOT NULL
+column interfaceTagEntries 005 name text NOT NULL
+column interfaceTagEntries 006 declaration text NOT NULL
+column interfaceTags 001 repository text NOT NULL
+column interfaceTags 002 tag text NOT NULL
+column interfaceTags 003 head text NOT NULL
+column interfaceTags 004 platform text NOT NULL
+column interfaceTags 005 run text NOT NULL
+column interfaceTags 006 at timestamp with time zone NOT NULL
 column interfaces 001 repository text NOT NULL
 column interfaces 002 head text NOT NULL
 column interfaces 003 platform text NOT NULL
@@ -677,6 +689,8 @@ index hopCountsRepository CREATE INDEX "hopCountsRepository" ON public."hopCount
 index importsPackage CREATE INDEX "importsPackage" ON public.imports USING btree (revision, package, target)
 index interfaceShiftsAt CREATE INDEX "interfaceShiftsAt" ON public."interfaceShifts" USING btree (repository, at)
 index interfaceSymbolsKey CREATE UNIQUE INDEX "interfaceSymbolsKey" ON public."interfaceSymbols" USING btree (repository, ordinal)
+index interfaceTagEntriesKey CREATE UNIQUE INDEX "interfaceTagEntriesKey" ON public."interfaceTagEntries" USING btree (repository, ordinal)
+index interfaceTagsKey CREATE UNIQUE INDEX "interfaceTagsKey" ON public."interfaceTags" USING btree (repository)
 index interfacesKey CREATE UNIQUE INDEX "interfacesKey" ON public.interfaces USING btree (repository)
 index issues_pkey CREATE UNIQUE INDEX issues_pkey ON public.issues USING btree (issue)
 index layouts_pkey CREATE UNIQUE INDEX layouts_pkey ON public.layouts USING btree (repository, package, path, requirements)

@@ -198,6 +198,7 @@
             try await Census.Store(database).install()
             #expect(try await Census.Laws.roles(on: database) == [])
             #expect(try await Census.Laws.interface(on: database) == [])
+            #expect(try await Census.Laws.tagged(on: database) == [])
             #expect(try await Census.Laws.matches(on: database) == [])
             #expect(try await Census.Laws.reports(on: database) == [])
             let roles: [Census.Role] = [

@@ -8,6 +8,10 @@
 
     extension Census.Interface {
         public init(parsing bytes: [Swift.UInt8]) throws(Census.Inventory.Error) {
+            self = try Self.read(bytes).interface
+        }
+
+        public static func read(_ bytes: [Swift.UInt8]) throws(Census.Inventory.Error) -> (interface: Self, tag: Swift.String?) {
             let record: JSON
             do throws(JSON.Error) {
                 record = try JSON.parse(Swift.String(decoding: bytes, as: Swift.UTF8.self))
@@ -51,7 +55,8 @@
             }
             let tools = Swift.String(record["tools"])
             let required = tools.isEmpty ? [] : [Census.Interface.Symbol(module: Entry.manifest, kind: Entry.tools, name: "swift-tools-version", declaration: tools)]
-            self.init(
+            let tag = Swift.String(record["tag"])
+            let interface = Self(
                 repository: .init(repository),
                 head: head,
                 platform: Swift.String(record["platform"]),
@@ -59,6 +64,7 @@
                 at: at,
                 symbols: symbols + platforms + required
             )
+            return (interface, tag.isEmpty ? nil : tag)
         }
     }
 #endif

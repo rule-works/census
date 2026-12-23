@@ -49,4 +49,21 @@ import Testing
         #expect(interface.symbols.map(\.conformances) == [["Swift.Sendable where Value: Sendable"], [], [], []])
         #expect(interface.modules == ["Box", "Package.swift"])
     }
+
+    @Test func `a record names the version tag it was read at, and one of a head names none`() throws {
+        func record(_ tag: Swift.String) throws -> (interface: Census.Interface, tag: Swift.String?) {
+            let record = Census.Server.CLI.Interface.record(
+                [],
+                repository: "stack/box",
+                head: Swift.String(repeating: "a", count: 40),
+                platform: "linux",
+                run: "https://invented.example/runs/1",
+                started: "2026-01-02T04:05:06Z",
+                tag: tag
+            )
+            return try Census.Interface.read(Array(record.serialize().utf8))
+        }
+        #expect(try record("0.1.0").tag == "0.1.0")
+        #expect(try record("").tag == nil)
+    }
 }

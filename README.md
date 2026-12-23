@@ -242,6 +242,12 @@ is missing as an exception without an open issue. `census_status` counts those a
 each exception with its issue. A record that names a private repository is stored like any other; the public pages leave it
 out.
 
+The readiness of one repository names what changed in its public interface, each change breaking or not
+(`Census.Interface.Change`). `census interface` reads the interface of a checkout. With `--tag` the record is the
+baseline: census keeps one per repository and compares each later head with it, whenever it was read. A later reading
+of a tag takes its place. While no tag is held, the readings of the last 14 days are compared. `tag` in the readiness
+names the baseline, and is null without one.
+
 `Census Refresh` keeps a server's census fresh, and reads no repository itself: reading needs git, a Swift
 toolchain and far more processor than serving does, so a reader on another machine does it. The server answers what
 it holds (`Census.Refresh.held()`: its reader's version, the owners it reads and the head of each repository in its latest run), and

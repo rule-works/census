@@ -391,10 +391,10 @@
             await #expect(throws: Census.Refresh.Failure.self) { try await refresh.harnessed(Array(#"{"run": "r"}"#.utf8)) }
         }
 
-        static func interface(_ repository: String) -> [UInt8] {
+        static func interface(_ repository: String, tag: String? = nil) -> [UInt8] {
             Array(
                 #"""
-                {"repository": "\#(repository)", "sha": "000000000000000000000000000000000000000a", "platform": "linux",
+                {\#(tag.map { "\"tag\": \"\($0)\", " } ?? "")"repository": "\#(repository)", "sha": "000000000000000000000000000000000000000a", "platform": "linux",
                  "run": "https://invented.example/runs/3", "started": "2026-01-02T04:05:06Z",
                  "modules": [{"module": "Alpha", "symbols": [
                    {"kind": "struct", "name": "Alpha", "declaration": "struct Alpha", "conformances": ["Swift.Sendable"]},
@@ -413,6 +413,10 @@
             #expect(interface.symbols.map(\.conformances) == [["Swift.Sendable"], []])
             #expect(interface.platform == "linux")
             #expect(try await refresh.interfaced(Self.interface("stack/private")) == 2)
+            #expect(try await refresh.interfaced(Self.interface("stack/alpha", tag: "0.1.0")) == 2)
+            let readiness = try await Census.Store(database).readiness(of: ["stack/alpha", "stack/private"])
+            #expect(readiness.map(\.tag?.name) == ["0.1.0", nil])
+            #expect(try await Census.Store(database).changes(of: "stack/alpha") == [])
             await #expect(throws: Census.Refresh.Failure.self) { try await refresh.interfaced(Array(#"{"repository": "stack/alpha"}"#.utf8)) }
         }
 

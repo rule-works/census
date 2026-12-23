@@ -131,6 +131,10 @@
             try await Self.write(self, Census.Query.Interfacing(interface))
         }
 
+        public func record(_ interface: Census.Interface, as tag: Swift.String) async throws(ISO.`9075`.Error) -> Cardinal {
+            try await Self.write(self, Census.Query.Tagging(interface, as: tag))
+        }
+
         public func interface(repository: Census.Repository.ID) async throws(ISO.`9075`.Error) -> Census.Interface? {
             try await Self.read(self, Census.Query.Interface(repository: repository))
         }

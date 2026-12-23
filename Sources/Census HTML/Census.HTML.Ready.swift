@@ -18,11 +18,12 @@
                     Swift.String(ready.count(where: \.isReady)) + " of " + Swift.String(ready.count)
                     + " repositories are ready: at the head the census read last, their lint finds nothing, every platform check and allocations pass, and validate is green. A check passes when it is green, empty or off platform, or excepted while an exception whose issue is open excepts it."
                 let changes = ready.count == 1 ? ready[0].changes : nil
+                let since = ready.first?.tag.map { "since the tag " + $0.name } ?? "in the last 14 days"
                 breaking = (changes ?? []).filter(\.isBreaking).map(\.description)
                 interface = changes.map { changes in
                     let count = changes.count(where: \.isBreaking)
                     let broken = count == 0 ? "no breaking changes" : count == 1 ? "1 breaking change" : Swift.String(count) + " breaking changes"
-                    return "The public interface in the last 14 days: " + broken + " and " + Swift.String(changes.count - count) + " others."
+                    return "The public interface " + since + ": " + broken + " and " + Swift.String(changes.count - count) + " others."
                 }
                 table = Table(
                     heads: [words.repositoryLabel, words.ready, words.head, words.missing, words.exceptions],

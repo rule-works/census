@@ -67,10 +67,16 @@
             if let run = try Census.Query.Latest().run(connection) {
                 unpackaged = Swift.Set(try Census.Revision.Record.unpackaged(in: run).fetch.all(connection, maximum: Census.Bound.fleet))
             }
+            var tags: [Swift.String: Census.Interface.Tag] = [:]
+            try repositories.forEach(maximum: SQL::SQL.Batch.maximum) { chunk throws(ISO.`9075`.Error) in
+                for held in try Census.Interface.Tag.Record.all.of(Swift.Array(chunk)).compared().fetch.all(connection, maximum: Census.Bound.fleet) {
+                    tags[held.repository] = Git.Object.ID(rawValue: held.head).map { .init(name: held.tag, head: $0) }
+                }
+            }
             return repositories.map { repository in
                 let key = repository.underlying.lowercased()
                 if unpackaged.contains(key) { return Census.Readiness(repository: repository, head: heads[key]) }
-                return Census.Readiness(
+                var readiness = Census.Readiness(
                     repository: repository,
                     head: heads[key],
                     checks: checks[key] ?? [],
@@ -81,6 +87,8 @@
                     risen: risen[key] ?? [],
                     cycles: cycles
                 )
+                readiness.tag = tags[key]
+                return readiness
             }
         }
     }

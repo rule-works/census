@@ -225,6 +225,7 @@
                                 exceptions: readiness.exceptions
                             )
                             shown.changes = changes
+                            shown.tag = readiness.tag
                             return shown
                         }
                     )

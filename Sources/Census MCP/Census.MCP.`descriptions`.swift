@@ -69,7 +69,7 @@
             describe(
                 Census.Pages.Ready.self,
                 [repository],
-                "Whether each repository is ready for its tag at the head the census read last, what is missing (lint findings, platform checks, validate and allocations; an excepted check without an exception whose issue is open), and its exceptions with their issues. For one repository also changes: what changed in its public interface and in the platforms and tools version of its manifest over the 14 days before its interface was read last, each with whether it breaks a user; empty when nothing did, null when its interface was never read. A new requirement of a protocol counts as an addition."
+                "Whether each repository is ready for its tag at the head the census read last, what is missing (lint findings, platform checks, validate and allocations; an excepted check without an exception whose issue is open), and its exceptions with their issues. For one repository also changes: what changed in its public interface and in the platforms and tools version of its manifest since tag, its latest version tag, or, while tag is null, over the 14 days before its interface was read last, each with whether it breaks a user; empty when nothing did, null when its interface was never read. A new requirement of a protocol counts as an addition."
             ),
             describe(
                 Census.Pages.Harness.self,
