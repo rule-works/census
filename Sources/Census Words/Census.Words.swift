@@ -271,5 +271,12 @@ extension Census {
         public let unusedPublicNamesOfTitle: @Sendable (Swift.String) -> Swift.String
         public let workListOfTitle: @Sendable (Swift.String) -> Swift.String
         public let statusItems: @Sendable (Swift.String) -> Swift.String
+        public let example: Swift.String
+        public let sort: Swift.String
+        public let swapItIn: Swift.String
+        public let swapHolds: @Sendable (Swift.String) -> Swift.String
+        public let replaces: @Sendable (Swift.String) -> Swift.String
+        public let usedByCount: @Sendable (Swift.Int) -> Swift.String
+        public let seeAll: @Sendable (Swift.Int) -> Swift.String
     }
 }
