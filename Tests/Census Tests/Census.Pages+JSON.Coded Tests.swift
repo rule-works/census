@@ -22,7 +22,7 @@ import Time
             at: .init(secondsSinceUnixEpoch: 7)
         )
         #expect(try Self.roundTrip(check) == check)
-        let readiness = Census.Readiness(repository: "invented/alpha", head: Self.head, missing: ["linux not green"])
+        let readiness = Census.Readiness(repository: "invented/alpha", head: Self.head, reasons: [.init(.red, of: .linux, text: "red")])
         #expect(try Self.roundTrip(readiness) == readiness)
         let worklist = Census.Worklist(items: [
             .init(source: .rule(Census.Rule.allCases[0]), package: "invented/alpha", detail: "a rule"),

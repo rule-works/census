@@ -13,13 +13,19 @@ extension Census {
         public let repository: Census.Repository.ID
         public let head: Git.Object.ID?
         public let missing: [String]
+        public let reasons: [Reason]
         public let exceptions: [Census.Exception.Held]
 
-        public init(repository: Census.Repository.ID, head: Git.Object.ID?, missing: [String], exceptions: [Census.Exception.Held] = []) {
+        init(repository: Census.Repository.ID, head: Git.Object.ID?, missing: [String], reasons: [Reason], exceptions: [Census.Exception.Held]) {
             self.repository = repository
             self.head = head
             self.missing = missing
+            self.reasons = reasons
             self.exceptions = exceptions
+        }
+
+        public init(repository: Census.Repository.ID, head: Git.Object.ID?, reasons: [Reason] = [], exceptions: [Census.Exception.Held] = []) {
+            self.init(repository: repository, head: head, missing: reasons.map(\.description), reasons: reasons, exceptions: exceptions)
         }
 
         public var isReady: Bool { head != nil && missing.isEmpty }
@@ -41,16 +47,16 @@ extension Census.Readiness {
         let key = repository.underlying.lowercased()
         let exceptions = exceptions.filter { $0.repository.underlying.lowercased() == key }
         guard let head else {
-            self.init(repository: repository, head: nil, missing: ["no head read"], exceptions: exceptions)
+            self.init(repository: repository, head: nil, reasons: [.headless], exceptions: exceptions)
             return
         }
-        var missing: [String] = []
+        var reasons: [Reason] = []
         let measured = lint.filter { $0.head == head && $0.measured }
         for tool in Census.Lint.Tool.allCases where !measured.contains(where: { $0.tool == tool }) {
-            missing.append("lint: \(tool) not measured")
+            reasons.append(.unmeasured(tool))
         }
         if measured.contains(where: { $0.findings > 0 }) {
-            missing.append("lint: \(zeroed ? "red, " : "")\(Census.Lint.named(measured))")
+            reasons.append(.init(.red, of: .lint, text: "\(zeroed ? "red, " : "")\(Census.Lint.named(measured))"))
         }
         var states: [Census.Check.Kind: Census.Check.State] = [:]
         for check in checks.sorted(by: { $0.at.seconds < $1.at.seconds }) where check.head == head {
@@ -62,18 +68,18 @@ extension Census.Readiness {
         states.merge(latest) { atHead, _ in atHead }
         for kind in Census.Check.Kind.allCases where kind.isGate {
             guard let state = states[kind] else {
-                missing.append("\(kind): no check")
+                reasons.append(.unchecked(kind))
                 continue
             }
-            if let reason = Census.Check.State.refusal(of: state, kind: kind, repository: repository, exceptions: exceptions) {
-                missing.append("\(kind): \(reason)")
+            if let text = Census.Check.State.refusal(of: state, kind: kind, repository: repository, exceptions: exceptions) {
+                reasons.append(.init(state, of: kind, text: text))
             }
         }
-        missing += risen.map { "\($0.rule): red, \($0.detail)" }
+        reasons += risen.map { .init(kind: .rule($0.rule), state: .red, text: "red, \($0.detail)") }
         for finding in cycles where finding.cycle.contains(where: { $0.underlying.lowercased() == key }) {
-            missing.append("\(finding.rule.rawValue): \(finding.detail)")
+            reasons.append(.init(kind: .rule(finding.rule), state: .red, text: finding.detail))
         }
-        self.init(repository: repository, head: head, missing: missing, exceptions: exceptions)
+        self.init(repository: repository, head: head, reasons: reasons, exceptions: exceptions)
     }
 }
 

@@ -21,6 +21,63 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
       "allocations: no check",
       "validate: no check"
     ],
+    "reasons": [
+      {
+        "kind": "lint",
+        "state": "unmeasured",
+        "text": "swift-linter not measured"
+      },
+      {
+        "kind": "lint",
+        "state": "unmeasured",
+        "text": "swift-format not measured"
+      },
+      {
+        "kind": "lint",
+        "state": "unmeasured",
+        "text": "swiftlint not measured"
+      },
+      {
+        "kind": "linux",
+        "state": "missing",
+        "text": "no check"
+      },
+      {
+        "kind": "macos",
+        "state": "missing",
+        "text": "no check"
+      },
+      {
+        "kind": "windows",
+        "state": "missing",
+        "text": "no check"
+      },
+      {
+        "kind": "embedded",
+        "state": "missing",
+        "text": "no check"
+      },
+      {
+        "kind": "linux-release",
+        "state": "missing",
+        "text": "no check"
+      },
+      {
+        "kind": "linux-default",
+        "state": "missing",
+        "text": "no check"
+      },
+      {
+        "kind": "allocations",
+        "state": "missing",
+        "text": "no check"
+      },
+      {
+        "kind": "validate",
+        "state": "missing",
+        "text": "no check"
+      }
+    ],
     "exceptions": []
   },
   {
@@ -34,6 +91,43 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
       "linux-release: no check",
       "allocations: no check",
       "validate: no check"
+    ],
+    "reasons": [
+      {
+        "kind": "lint",
+        "state": "unmeasured",
+        "text": "swiftlint not measured"
+      },
+      {
+        "kind": "lint",
+        "state": "red",
+        "text": "3 findings (swift-linter 3)"
+      },
+      {
+        "kind": "linux",
+        "state": "red",
+        "text": "red"
+      },
+      {
+        "kind": "macos",
+        "state": "red",
+        "text": "red"
+      },
+      {
+        "kind": "linux-release",
+        "state": "missing",
+        "text": "no check"
+      },
+      {
+        "kind": "allocations",
+        "state": "missing",
+        "text": "no check"
+      },
+      {
+        "kind": "validate",
+        "state": "missing",
+        "text": "no check"
+      }
     ],
     "exceptions": [
       {
@@ -67,6 +161,63 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
       "allocations: no check",
       "validate: no check"
     ],
+    "reasons": [
+      {
+        "kind": "lint",
+        "state": "unmeasured",
+        "text": "swift-linter not measured"
+      },
+      {
+        "kind": "lint",
+        "state": "unmeasured",
+        "text": "swift-format not measured"
+      },
+      {
+        "kind": "lint",
+        "state": "unmeasured",
+        "text": "swiftlint not measured"
+      },
+      {
+        "kind": "linux",
+        "state": "missing",
+        "text": "no check"
+      },
+      {
+        "kind": "macos",
+        "state": "missing",
+        "text": "no check"
+      },
+      {
+        "kind": "windows",
+        "state": "missing",
+        "text": "no check"
+      },
+      {
+        "kind": "embedded",
+        "state": "missing",
+        "text": "no check"
+      },
+      {
+        "kind": "linux-release",
+        "state": "missing",
+        "text": "no check"
+      },
+      {
+        "kind": "linux-default",
+        "state": "missing",
+        "text": "no check"
+      },
+      {
+        "kind": "allocations",
+        "state": "missing",
+        "text": "no check"
+      },
+      {
+        "kind": "validate",
+        "state": "missing",
+        "text": "no check"
+      }
+    ],
     "exceptions": []
   },
   {
@@ -85,6 +236,63 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
       "allocations: no check",
       "validate: no check"
     ],
+    "reasons": [
+      {
+        "kind": "lint",
+        "state": "unmeasured",
+        "text": "swift-linter not measured"
+      },
+      {
+        "kind": "lint",
+        "state": "unmeasured",
+        "text": "swift-format not measured"
+      },
+      {
+        "kind": "lint",
+        "state": "unmeasured",
+        "text": "swiftlint not measured"
+      },
+      {
+        "kind": "linux",
+        "state": "missing",
+        "text": "no check"
+      },
+      {
+        "kind": "macos",
+        "state": "missing",
+        "text": "no check"
+      },
+      {
+        "kind": "windows",
+        "state": "missing",
+        "text": "no check"
+      },
+      {
+        "kind": "embedded",
+        "state": "missing",
+        "text": "no check"
+      },
+      {
+        "kind": "linux-release",
+        "state": "missing",
+        "text": "no check"
+      },
+      {
+        "kind": "linux-default",
+        "state": "missing",
+        "text": "no check"
+      },
+      {
+        "kind": "allocations",
+        "state": "missing",
+        "text": "no check"
+      },
+      {
+        "kind": "validate",
+        "state": "missing",
+        "text": "no check"
+      }
+    ],
     "exceptions": []
   },
   {
@@ -102,6 +310,58 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
       "allocations: no check",
       "validate: no check"
     ],
+    "reasons": [
+      {
+        "kind": "lint",
+        "state": "unmeasured",
+        "text": "swift-format not measured"
+      },
+      {
+        "kind": "lint",
+        "state": "unmeasured",
+        "text": "swiftlint not measured"
+      },
+      {
+        "kind": "lint",
+        "state": "red",
+        "text": "4 findings (swift-linter 4)"
+      },
+      {
+        "kind": "linux",
+        "state": "missing",
+        "text": "no check"
+      },
+      {
+        "kind": "windows",
+        "state": "missing",
+        "text": "no check"
+      },
+      {
+        "kind": "embedded",
+        "state": "missing",
+        "text": "no check"
+      },
+      {
+        "kind": "linux-release",
+        "state": "missing",
+        "text": "no check"
+      },
+      {
+        "kind": "linux-default",
+        "state": "missing",
+        "text": "no check"
+      },
+      {
+        "kind": "allocations",
+        "state": "missing",
+        "text": "no check"
+      },
+      {
+        "kind": "validate",
+        "state": "missing",
+        "text": "no check"
+      }
+    ],
     "exceptions": []
   },
   {
@@ -111,6 +371,23 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
       "windows: notbuilt",
       "allocations: red",
       "body copy: red, Pair: Pair.copied() has the same body as stack/couple Couple: Couple.copied()"
+    ],
+    "reasons": [
+      {
+        "kind": "windows",
+        "state": "unmeasured",
+        "text": "notbuilt"
+      },
+      {
+        "kind": "allocations",
+        "state": "red",
+        "text": "red"
+      },
+      {
+        "kind": "body copy",
+        "state": "red",
+        "text": "red, Pair: Pair.copied() has the same body as stack/couple Couple: Couple.copied()"
+      }
     ],
     "exceptions": []
   }
