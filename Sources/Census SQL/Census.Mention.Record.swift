@@ -33,4 +33,16 @@
             Self.where { $0.revision.in(revisions) }.delete()
         }
     }
+
+    extension Census.Mention.Record {
+        public var fact: Census.Mention? {
+            guard let file = Census.Stored.path(file) else { return nil }
+            let read = lines.split(separator: ",").compactMap { Swift.Int($0).flatMap(Census.Stored.line) }
+            return .init(package: .init(package), target: .init(target), file: file, name: name, lines: read)
+        }
+
+        public static func of(_ revision: Int) -> SQL::SQL.Where<Self> {
+            Self.where { $0.revision.eq(revision) }
+        }
+    }
 #endif

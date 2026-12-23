@@ -32,6 +32,33 @@
         }
 
         @Test
+        func `every declaration and member, at any access level, holds its first and last line`() {
+            let facts = Self.facts(
+                """
+                struct Sample {
+                    private func run(
+                        _ count: Int
+                    ) -> Int {
+                        count
+                    }
+                    @usableFromInline
+                    var held: Int {
+                        1
+                    }
+                }
+                extension Sample {
+                    fileprivate enum Choice {
+                        case one
+                    }
+                }
+                """
+            )
+            #expect(facts.declarations.map { "\($0.path) \($0.line.underlying)-\($0.lastLine.underlying)" } == ["Sample 1-11", "Sample.Choice 13-15"])
+            #expect(facts.members.map { "\($0.name) \($0.line.underlying)-\($0.lastLine.underlying)" } == ["run(_:) 2-6", "held 7-10", "one 14-14"])
+            #expect(facts.extensions.map { "\($0.line.underlying)-\($0.lastLine.underlying)" } == ["12-16"])
+        }
+
+        @Test
         func `a file wholly inside an if is gated by the first condition's names, not the negated ones, and reads every condition`() {
             let gated = Self.facts(
                 """

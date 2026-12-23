@@ -26,4 +26,14 @@
             Self.where { $0.revision.in(revisions) }.delete()
         }
     }
+
+    extension Census.Failure.Record {
+        public var fact: Census.Failure? {
+            .init(package: .init(package), reason: reason)
+        }
+
+        public static func of(_ revision: Int) -> SQL::SQL.Where<Self> {
+            Self.where { $0.revision.eq(revision) }
+        }
+    }
 #endif

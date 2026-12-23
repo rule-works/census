@@ -109,6 +109,19 @@ column declarations 011 shape text NOT NULL DEFAULT ''::text
 column declarations 012 isFrozen boolean NOT NULL DEFAULT false
 column declarations 013 staysUnfrozen boolean NOT NULL DEFAULT false
 column declarations 014 layout text NOT NULL DEFAULT ''::text
+column extensions 001 revision integer NOT NULL
+column extensions 002 package text NOT NULL
+column extensions 003 target text NOT NULL
+column extensions 004 extended text NOT NULL
+column extensions 005 module text NOT NULL
+column extensions 006 conformances text NOT NULL
+column extensions 007 requirements text NOT NULL
+column extensions 008 surface integer NOT NULL
+column extensions 009 nested integer NOT NULL
+column extensions 010 condition text NOT NULL
+column extensions 011 file text NOT NULL
+column extensions 012 line integer NOT NULL
+column extensions 013 lastLine integer NOT NULL
 column failures 001 revision integer NOT NULL
 column failures 002 package text NOT NULL
 column failures 003 reason text NOT NULL
@@ -243,6 +256,49 @@ column loosenings 006 test text NOT NULL
 column loosenings 007 named boolean NOT NULL
 column loosenings 008 run text NOT NULL
 column loosenings 009 at timestamp with time zone NOT NULL
+column memberCalls 001 revision integer NOT NULL
+column memberCalls 002 package text NOT NULL
+column memberCalls 003 target text NOT NULL
+column memberCalls 004 from text NOT NULL
+column memberCalls 005 member text NOT NULL
+column memberCalls 006 name text NOT NULL
+column memberCalls 007 file text NOT NULL
+column memberCalls 008 count integer NOT NULL
+column memberUses 001 revision integer NOT NULL
+column memberUses 002 package text NOT NULL
+column memberUses 003 target text NOT NULL
+column memberUses 004 name text NOT NULL
+column memberUses 005 count integer NOT NULL
+column members 001 revision integer NOT NULL
+column members 002 package text NOT NULL
+column members 003 target text NOT NULL
+column members 004 owner text NOT NULL
+column members 005 isInExtension boolean NOT NULL
+column members 006 kind text NOT NULL
+column members 007 name text NOT NULL
+column members 008 access text NOT NULL
+column members 009 isStatic boolean NOT NULL
+column members 010 isMutating boolean NOT NULL
+column members 011 isAsync boolean NOT NULL
+column members 012 thrown text NOT NULL
+column members 013 generics text NOT NULL
+column members 014 parameters text NOT NULL
+column members 015 names text NOT NULL
+column members 016 defaults text NOT NULL
+column members 017 result text NOT NULL
+column members 018 isStored boolean NOT NULL
+column members 019 hasLogic boolean NOT NULL
+column members 020 digest text NOT NULL
+column members 021 condition text NOT NULL
+column members 022 file text NOT NULL
+column members 023 line integer NOT NULL
+column members 024 lastLine integer NOT NULL
+column mentions 001 revision integer NOT NULL
+column mentions 002 package text NOT NULL
+column mentions 003 target text NOT NULL
+column mentions 004 file text NOT NULL
+column mentions 005 name text NOT NULL
+column mentions 006 lines text NOT NULL
 column packageDependencies 001 revision integer NOT NULL
 column packageDependencies 002 package text NOT NULL
 column packageDependencies 003 identity text NOT NULL
@@ -339,6 +395,17 @@ column repositoryRevisions 008 head text NOT NULL
 column repositoryRevisions 009 reader integer NOT NULL
 column repositoryRevisions 010 dirty boolean NOT NULL
 column repositoryRevisions 011 description text
+column resolvedReferences 001 revision integer NOT NULL
+column resolvedReferences 002 package text NOT NULL
+column resolvedReferences 003 target text NOT NULL
+column resolvedReferences 004 from text NOT NULL
+column resolvedReferences 005 member text NOT NULL
+column resolvedReferences 006 position text NOT NULL
+column resolvedReferences 007 type text NOT NULL
+column resolvedReferences 008 declaringPackage text NOT NULL
+column resolvedReferences 009 declaringTarget text NOT NULL
+column resolvedReferences 010 isAmbiguous boolean NOT NULL
+column resolvedReferences 011 count integer NOT NULL
 column resultDays 001 repository text NOT NULL
 column resultDays 002 kind text NOT NULL
 column resultDays 003 day integer NOT NULL
@@ -452,6 +519,18 @@ column targets 009 exposed boolean NOT NULL
 column targets 010 members integer NOT NULL
 column targets 011 gates text NOT NULL DEFAULT '[]'::text
 column targets 012 reads text NOT NULL DEFAULT '[]'::text
+column testBodies 001 repository text NOT NULL
+column testBodies 002 file text NOT NULL
+column testBodies 003 line integer NOT NULL
+column testBodies 004 name text NOT NULL
+column testBodies 005 digest text NOT NULL
+column testCounts 001 repository text NOT NULL
+column testCounts 002 head text NOT NULL
+column testCounts 003 rule text NOT NULL
+column testCounts 004 findings integer NOT NULL
+column testCounts 005 platform text NOT NULL
+column testCounts 006 run text NOT NULL
+column testCounts 007 at timestamp with time zone NOT NULL
 column timedMeasures 001 repository text NOT NULL
 column timedMeasures 002 head text NOT NULL
 column timedMeasures 003 platform text NOT NULL
@@ -460,6 +539,16 @@ column timedMeasures 005 metric text NOT NULL
 column timedMeasures 006 value bigint NOT NULL
 column timedMeasures 007 run text NOT NULL
 column timedMeasures 008 at timestamp with time zone NOT NULL
+column typeReferences 001 revision integer NOT NULL
+column typeReferences 002 package text NOT NULL
+column typeReferences 003 target text NOT NULL
+column typeReferences 004 from text NOT NULL
+column typeReferences 005 member text NOT NULL
+column typeReferences 006 module text NOT NULL
+column typeReferences 007 chain text NOT NULL
+column typeReferences 008 position text NOT NULL
+column typeReferences 009 isGeneric boolean NOT NULL
+column typeReferences 010 count integer NOT NULL
 column unused 001 repository text NOT NULL
 column unused 002 head text NOT NULL
 column unused 003 platform text NOT NULL
@@ -482,16 +571,41 @@ column verdicts 006 at timestamp with time zone NOT NULL
 column verdicts 007 destination text
 column verdicts 008 issue text
 column verdicts 009 who text
+column writtenDeclarations 001 revision integer NOT NULL
+column writtenDeclarations 002 package text NOT NULL
+column writtenDeclarations 003 target text NOT NULL
+column writtenDeclarations 004 path text NOT NULL
+column writtenDeclarations 005 kind text NOT NULL
+column writtenDeclarations 006 access text NOT NULL
+column writtenDeclarations 007 generics text NOT NULL
+column writtenDeclarations 008 associated text NOT NULL
+column writtenDeclarations 009 cases integer
+column writtenDeclarations 010 stored integer NOT NULL
+column writtenDeclarations 011 inherits text NOT NULL
+column writtenDeclarations 012 aliased text NOT NULL
+column writtenDeclarations 013 isInExtension boolean NOT NULL
+column writtenDeclarations 014 isFrozen boolean NOT NULL
+column writtenDeclarations 015 staysUnfrozen boolean NOT NULL
+column writtenDeclarations 016 requirements text NOT NULL
+column writtenDeclarations 017 module text NOT NULL
+column writtenDeclarations 018 condition text NOT NULL
+column writtenDeclarations 019 file text NOT NULL
+column writtenDeclarations 020 line integer NOT NULL
+column writtenDeclarations 021 lastLine integer NOT NULL
 constraint bodyDigests bodyDigests_revision_fkey FOREIGN KEY (revision) REFERENCES "repositoryRevisions"(id) ON DELETE CASCADE
 constraint bodyPassages bodyPassages_revision_fkey FOREIGN KEY (revision) REFERENCES "repositoryRevisions"(id) ON DELETE CASCADE
 constraint checkRequests checkRequests_pkey PRIMARY KEY (repository, head, kind)
 constraint declarations declarations_revision_fkey1 FOREIGN KEY (revision) REFERENCES "repositoryRevisions"(id) ON DELETE CASCADE
+constraint extensions extensions_revision_fkey FOREIGN KEY (revision) REFERENCES "repositoryRevisions"(id) ON DELETE CASCADE
 constraint failures failures_revision_fkey FOREIGN KEY (revision) REFERENCES "repositoryRevisions"(id) ON DELETE CASCADE
 constraint generalBodies generalBodies_revision_fkey FOREIGN KEY (revision) REFERENCES "repositoryRevisions"(id) ON DELETE CASCADE
 constraint imports imports_revision_fkey FOREIGN KEY (revision) REFERENCES "repositoryRevisions"(id) ON DELETE CASCADE
 constraint issues issues_pkey PRIMARY KEY (issue)
 constraint layouts layouts_pkey PRIMARY KEY (repository, package, path, requirements)
 constraint locks locks_revision_fkey FOREIGN KEY (revision) REFERENCES "repositoryRevisions"(id) ON DELETE CASCADE
+constraint memberCalls memberCalls_revision_fkey FOREIGN KEY (revision) REFERENCES "repositoryRevisions"(id) ON DELETE CASCADE
+constraint memberUses memberUses_revision_fkey FOREIGN KEY (revision) REFERENCES "repositoryRevisions"(id) ON DELETE CASCADE
+constraint members members_revision_fkey FOREIGN KEY (revision) REFERENCES "repositoryRevisions"(id) ON DELETE CASCADE
 constraint packageDependencies packageDependencies_revision_fkey FOREIGN KEY (revision) REFERENCES "repositoryRevisions"(id) ON DELETE CASCADE
 constraint packageTraits packageTraits_revision_fkey FOREIGN KEY (revision) REFERENCES "repositoryRevisions"(id) ON DELETE CASCADE
 constraint packages packages_pkey PRIMARY KEY (revision, package)
@@ -499,6 +613,7 @@ constraint packages packages_revision_fkey FOREIGN KEY (revision) REFERENCES "re
 constraint partedTargets partedTargets_revision_fkey FOREIGN KEY (revision) REFERENCES "repositoryRevisions"(id) ON DELETE CASCADE
 constraint products products_revision_fkey FOREIGN KEY (revision) REFERENCES "repositoryRevisions"(id) ON DELETE CASCADE
 constraint repositoryRevisions repositoryRevisions_pkey PRIMARY KEY (id)
+constraint resolvedReferences resolvedReferences_revision_fkey FOREIGN KEY (revision) REFERENCES "repositoryRevisions"(id) ON DELETE CASCADE
 constraint runCatalogue runCatalogue_pkey PRIMARY KEY (run, repository)
 constraint runCatalogue runCatalogue_run_fkey FOREIGN KEY (run) REFERENCES runs(id) ON DELETE CASCADE
 constraint runDerived runDerived_pkey PRIMARY KEY (run)
@@ -517,6 +632,9 @@ constraint sweepPlanRepositories sweepPlanRepositories_pkey PRIMARY KEY (run, "p
 constraint sweepPlans sweepPlans_pkey PRIMARY KEY (run)
 constraint targetDependencies targetDependencies_revision_fkey FOREIGN KEY (revision) REFERENCES "repositoryRevisions"(id) ON DELETE CASCADE
 constraint targets targets_revision_fkey1 FOREIGN KEY (revision) REFERENCES "repositoryRevisions"(id) ON DELETE CASCADE
+constraint testCounts testCounts_pkey PRIMARY KEY (repository, head, rule)
+constraint typeReferences typeReferences_revision_fkey FOREIGN KEY (revision) REFERENCES "repositoryRevisions"(id) ON DELETE CASCADE
+constraint writtenDeclarations writtenDeclarations_revision_fkey FOREIGN KEY (revision) REFERENCES "repositoryRevisions"(id) ON DELETE CASCADE
 index allocationCountsRepository CREATE INDEX "allocationCountsRepository" ON public."allocationCounts" USING btree (repository)
 index allocationGrowthRepository CREATE INDEX "allocationGrowthRepository" ON public."allocationGrowth" USING btree (repository)
 index allocationUncountedRepository CREATE INDEX "allocationUncountedRepository" ON public."allocationUncounted" USING btree (repository)
@@ -533,6 +651,7 @@ index conformancesKey CREATE UNIQUE INDEX "conformancesKey" ON public.conformanc
 index coverageFunctionsKey CREATE UNIQUE INDEX "coverageFunctionsKey" ON public."coverageFunctions" USING btree (repository, ordinal)
 index coveragesKey CREATE UNIQUE INDEX "coveragesKey" ON public.coverages USING btree (repository)
 index declarationsTarget CREATE INDEX "declarationsTarget" ON public.declarations USING btree (revision, package, target)
+index extensionsRevision CREATE INDEX "extensionsRevision" ON public.extensions USING btree (revision)
 index failuresPackage CREATE INDEX "failuresPackage" ON public.failures USING btree (revision, package)
 index generalBodiesRevision CREATE INDEX "generalBodiesRevision" ON public."generalBodies" USING btree (revision)
 index harnessResultsKey CREATE UNIQUE INDEX "harnessResultsKey" ON public."harnessResults" USING btree (repository, tool)
@@ -553,6 +672,11 @@ index lintTotalsSweep CREATE INDEX "lintTotalsSweep" ON public."lintTotals" USIN
 index locksRevision CREATE INDEX "locksRevision" ON public.locks USING btree (revision)
 index looseningsAt CREATE INDEX "looseningsAt" ON public.loosenings USING btree (at)
 index looseningsKey CREATE UNIQUE INDEX "looseningsKey" ON public.loosenings USING btree (repository, commit, file, line, kind)
+index memberCallsRevision CREATE INDEX "memberCallsRevision" ON public."memberCalls" USING btree (revision)
+index memberUsesRevision CREATE INDEX "memberUsesRevision" ON public."memberUses" USING btree (revision)
+index membersRevision CREATE INDEX "membersRevision" ON public.members USING btree (revision)
+index mentionsName CREATE INDEX "mentionsName" ON public.mentions USING btree (name, revision)
+index mentionsRevision CREATE INDEX "mentionsRevision" ON public.mentions USING btree (revision)
 index packageDependenciesKey CREATE UNIQUE INDEX "packageDependenciesKey" ON public."packageDependencies" USING btree (revision, package, identity)
 index packageDependenciesRepository CREATE INDEX "packageDependenciesRepository" ON public."packageDependencies" USING btree (repository)
 index packageTraitsKey CREATE UNIQUE INDEX "packageTraitsKey" ON public."packageTraits" USING btree (revision, package, name)
@@ -563,6 +687,7 @@ index placementsKey CREATE UNIQUE INDEX "placementsKey" ON public.placements USI
 index productsKey CREATE UNIQUE INDEX "productsKey" ON public.products USING btree (revision, package, name)
 index repositoryRevisionsClean CREATE UNIQUE INDEX "repositoryRevisionsClean" ON public."repositoryRevisions" USING btree (repository, head, reader) WHERE (NOT dirty)
 index repositoryRevisions_pkey CREATE UNIQUE INDEX "repositoryRevisions_pkey" ON public."repositoryRevisions" USING btree (id)
+index resolvedReferencesRevision CREATE INDEX "resolvedReferencesRevision" ON public."resolvedReferences" USING btree (revision)
 index resultDaysDay CREATE INDEX "resultDaysDay" ON public."resultDays" USING btree (kind, day)
 index resultDaysKey CREATE UNIQUE INDEX "resultDaysKey" ON public."resultDays" USING btree (repository, kind, day)
 index resultsKey CREATE UNIQUE INDEX "resultsKey" ON public.results USING btree (repository, sweep)
@@ -589,6 +714,12 @@ index sweepsKind CREATE INDEX "sweepsKind" ON public.sweeps USING btree (kind, a
 index sweepsRun CREATE UNIQUE INDEX "sweepsRun" ON public.sweeps USING btree (run)
 index targetDependenciesPackage CREATE INDEX "targetDependenciesPackage" ON public."targetDependencies" USING btree (revision, package, target)
 index targetsKey CREATE UNIQUE INDEX "targetsKey" ON public.targets USING btree (revision, package, name)
+index testBodiesDigest CREATE INDEX "testBodiesDigest" ON public."testBodies" USING btree (digest, repository)
+index testBodiesRepository CREATE INDEX "testBodiesRepository" ON public."testBodies" USING btree (repository)
+index testCountsAt CREATE INDEX "testCountsAt" ON public."testCounts" USING btree (repository, at)
+index testCounts_pkey CREATE UNIQUE INDEX "testCounts_pkey" ON public."testCounts" USING btree (repository, head, rule)
 index timedMeasuresKey CREATE UNIQUE INDEX "timedMeasuresKey" ON public."timedMeasures" USING btree (repository, head, platform, metric, suite)
+index typeReferencesRevision CREATE INDEX "typeReferencesRevision" ON public."typeReferences" USING btree (revision)
 index unusedKey CREATE UNIQUE INDEX "unusedKey" ON public.unused USING btree (repository)
 index unusedSymbolsKey CREATE UNIQUE INDEX "unusedSymbolsKey" ON public."unusedSymbols" USING btree (repository, ordinal)
+index writtenDeclarationsRevision CREATE INDEX "writtenDeclarationsRevision" ON public."writtenDeclarations" USING btree (revision)

@@ -377,6 +377,12 @@
                     guard let held else { throw .notFound }
                     return held
                 },
+                tests: { input throws(Census.Absence) in
+                    let hidden = try await Self.hidden(on: database, showing: visibilities, asking: input.repository)
+                    let store = Census.Store(database)
+                    guard let held = try await Self.stored(try await store.tests(repository: input.repository, hiding: Swift.Array(hidden))) else { throw .notFound }
+                    return held
+                },
                 comparison: { input throws(Census.Absence) in
                     _ = try await Self.hidden(on: database, showing: visibilities, asking: input.repository)
                     let held = try await Self.stored(try await Census.Store(database).comparison(repository: input.repository))

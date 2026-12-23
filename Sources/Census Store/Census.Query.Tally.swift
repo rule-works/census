@@ -23,7 +23,14 @@
                 traits: try Census.Trait.Record.fetch.count(connection),
                 requirements: try Census.Requirement.Record.fetch.count(connection),
                 imports: try Census.Import.Record.fetch.count(connection),
-                failures: try Census.Failure.Record.fetch.count(connection)
+                failures: try Census.Failure.Record.fetch.count(connection),
+                written: try Census.Declaration.Written.fetch.count(connection),
+                members: try Census.Member.Record.fetch.count(connection),
+                extensions: try Census.Extension.Record.fetch.count(connection),
+                uses: try Census.Member.Use.Record.fetch.count(connection),
+                calls: try Census.Member.Call.Record.fetch.count(connection),
+                references: try Census.Reference.Record.fetch.count(connection),
+                resolved: try Census.Reference.Resolved.Record.fetch.count(connection)
             )
         }
     }

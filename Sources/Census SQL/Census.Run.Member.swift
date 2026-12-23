@@ -32,6 +32,10 @@
     }
 
     extension Census.Run.Member {
+        public static func of(_ run: Census.Run.ID, revision: Int) -> SQL::SQL.Where<Self> {
+            Self.where { $0.run.eq(run.underlying) && $0.revision.eq(revision) }
+        }
+
         public static func of(_ run: Census.Run.ID) -> SQL::SQL.Where<Self> {
             Self.where { $0.run.eq(run.underlying) }
         }

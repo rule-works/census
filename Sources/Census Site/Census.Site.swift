@@ -379,6 +379,9 @@
                         content: Census.HTML.Conformances(held, words: words)
                     )
                 },
+                tests: { application in
+                    Self.copy(try await application.run(on: pages).json)
+                },
                 comparison: { application in
                     let held = try await application.run(on: pages)
                     return shown(

@@ -63,13 +63,18 @@
 
         public static let usage = IETF.RFC.`9110`.MediaType(type: .application, subtype: .init(__unchecked: (), rawValue: "vnd.census.unused+json"))
 
+        public static let tests = Route.tests.target
+
+        public static let testing = IETF.RFC.`9110`.MediaType(type: .application, subtype: .init(__unchecked: (), rawValue: "vnd.census.tests+json"))
+
         public static func limit(_ type: IETF.RFC.`9110`.MediaType?) -> Cardinal? {
-            if type?.type == reading.type && type?.subtype == reading.subtype { return Cardinal(32 << 20 as UInt) }
+            if type?.type == reading.type && type?.subtype == reading.subtype { return Cardinal(64 << 20 as UInt) }
             if type?.type == sweep.type && type?.subtype == sweep.subtype { return Cardinal(32 << 20 as UInt) }
             if type?.type == interface.type && type?.subtype == interface.subtype { return Cardinal(32 << 20 as UInt) }
             if type?.type == coverage.type && type?.subtype == coverage.subtype { return Cardinal(32 << 20 as UInt) }
             if type?.type == conformance.type && type?.subtype == conformance.subtype { return Cardinal(32 << 20 as UInt) }
             if type?.type == usage.type && type?.subtype == usage.subtype { return Cardinal(32 << 20 as UInt) }
+            if type?.type == testing.type && type?.subtype == testing.subtype { return Cardinal(32 << 20 as UInt) }
             if type?.type == plan.type && type?.subtype == plan.subtype { return Cardinal(8 << 20 as UInt) }
             if type?.type == harness.type && type?.subtype == harness.subtype { return Cardinal(8 << 20 as UInt) }
             if type?.type == placement.type && type?.subtype == placement.subtype { return Cardinal(8 << 20 as UInt) }

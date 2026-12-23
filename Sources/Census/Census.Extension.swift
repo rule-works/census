@@ -17,6 +17,7 @@ extension Census {
         public let condition: String
         public let file: Path
         public let line: Text.Line.Number
+        public let lastLine: Text.Line.Number
 
         public init(
             package: Census.Package.ID,
@@ -29,7 +30,8 @@ extension Census {
             nested: Cardinal = 0,
             condition: String = "",
             file: Path,
-            line: Text.Line.Number = 1
+            line: Text.Line.Number = 1,
+            lastLine: Text.Line.Number? = nil
         ) {
             self.package = package
             self.target = target
@@ -42,6 +44,7 @@ extension Census {
             self.condition = condition
             self.file = file
             self.line = line
+            self.lastLine = lastLine ?? line
         }
     }
 }

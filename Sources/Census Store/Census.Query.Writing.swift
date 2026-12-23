@@ -62,6 +62,15 @@
             var passages: [Census.Passage.Record] = []
             var mentions: [Census.Mention.Record] = []
             var tracked: [Census.Query.Tracking.Revision] = []
+            var written: [Census.Declaration.Written] = []
+            var membered: [Census.Member.Record] = []
+            var extensions: [Census.Extension.Record] = []
+            var uses: [Census.Member.Use.Record] = []
+            var calls: [Census.Member.Call.Record] = []
+            var references: [Census.Reference.Record] = []
+            var resolved: [Census.Reference.Resolved.Record] = []
+            var referred: [Census.Package.ID: [Census.Reference.Resolved]] = [:]
+            for reference in reading.resolved { referred[reference.package, default: []].append(reference) }
             var seen: Set<Int> = []
             for facts in reading.revisions {
                 let key = Key(facts.revision)
@@ -132,6 +141,13 @@
                 passages += facts.passages.map { .init($0, revision: revision) }
                 mentions += facts.mentions.map { .init($0, revision: revision) }
                 failures += facts.failures.map { .init($0, revision: revision, repository: facts.revision.repository.id) }
+                written += facts.declarations.map { .init($0, revision: revision) }
+                membered += facts.members.map { .init($0, revision: revision) }
+                extensions += facts.extensions.map { .init($0, revision: revision) }
+                uses += [Census.Member.Use](counted: facts.uses).map { .init($0, revision: revision) }
+                calls += [Census.Member.Call](counted: facts.calls).map { .init($0, revision: revision) }
+                references += [Census.Reference](counted: facts.references).map { .init($0, revision: revision) }
+                resolved += [Census.Reference.Resolved](counted: facts.packages.flatMap { referred[$0.id] ?? [] }).map { .init($0, revision: revision) }
             }
 
             try Census.Query.Proceeding().run(connection)
@@ -158,6 +174,13 @@
             try Census.Query.Storing(copies).run(connection)
             try Census.Query.Storing(passages).run(connection)
             try Census.Query.Storing(mentions).run(connection)
+            try Census.Query.Storing(written).run(connection)
+            try Census.Query.Storing(membered).run(connection)
+            try Census.Query.Storing(extensions).run(connection)
+            try Census.Query.Storing(uses).run(connection)
+            try Census.Query.Storing(calls).run(connection)
+            try Census.Query.Storing(references).run(connection)
+            try Census.Query.Storing(resolved).run(connection)
             try Census.Query.Tracking(tracked, at: run.at).run(connection)
             return .init(run: run.id, stored: Cardinal(UInt(revisions.count)), known: Cardinal(UInt(already)))
         }

@@ -8,6 +8,7 @@
         public struct Work: Swift.Sendable {
             public var platform: Swift.String
             public var probe: Swift.Bool
+            public var baseline: Swift.Bool
             public var narrow: Swift.Bool
             public var partial: Swift.Bool
             public var run: Swift.String
@@ -37,6 +38,7 @@
             public init(
                 platform: Swift.String,
                 probe: Swift.Bool = false,
+                baseline: Swift.Bool = false,
                 narrow: Swift.Bool = false,
                 partial: Swift.Bool = false,
                 run: Swift.String,
@@ -65,6 +67,7 @@
             ) {
                 self.platform = platform
                 self.probe = probe
+                self.baseline = baseline
                 self.narrow = narrow
                 self.partial = partial
                 self.run = run
@@ -101,6 +104,8 @@
 
         public var scope: Swift.String { .init(scope: self) }
 
+        public var apart: Swift.Bool { probe || baseline }
+
         public var tested: [Swift.String] { .init(tested: self) }
 
         public var lost: [JSON] { .init(lost: self) }
@@ -125,11 +130,11 @@
 
     extension Swift.String {
         init(kind work: Census.Sweep.Work) {
-            self = work.probe ? "\(work.platform)-probe" : work.platform
+            self = work.apart ? "\(work.platform)-\(work.scope)" : work.platform
         }
 
         public init(scope work: Census.Sweep.Work) {
-            self = work.probe ? "probe" : work.narrow ? "narrow" : "whole"
+            self = work.baseline ? "baseline" : work.probe ? "probe" : work.narrow ? "narrow" : "whole"
         }
     }
 

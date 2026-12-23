@@ -79,7 +79,7 @@ extension Census.Revision {
 }
 
 extension Census.Revision.Facts {
-    public static let version: Version = 20
+    public static let version: Version = 21
 
     public typealias Version = Tagged<Census.Revision.Facts, Int>
 }
@@ -107,18 +107,5 @@ extension Set where Element == Census.Revision.Exposed {
             pending += edges[next] ?? []
         }
         self = reached
-    }
-}
-
-extension Census.Revision.Facts {
-    public static func stored(of facts: Self) -> Self {
-        var stored = facts
-        stored.declarations.removeAll { $0.access != .public }
-        stored.members.removeAll { $0.access != .public }
-        stored.extensions = []
-        stored.uses = []
-        stored.calls = []
-        stored.references = []
-        return stored
     }
 }

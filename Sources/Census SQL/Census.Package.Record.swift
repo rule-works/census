@@ -31,4 +31,15 @@
             Self.where { $0.revision.in(revisions) }.delete()
         }
     }
+
+    extension Census.Package.Record {
+        public var fact: Census.Package? {
+            guard let tools = Version.Tools(parsing: tools) else { return nil }
+            return .init(id: .init(package), name: .init(name), isNested: isNested, tools: tools)
+        }
+
+        public static func of(_ revision: Int) -> SQL::SQL.Where<Self> {
+            Self.where { $0.revision.eq(revision) }
+        }
+    }
 #endif

@@ -38,4 +38,23 @@
             Self.where { $0.revision.in(revisions) }.delete()
         }
     }
+
+    extension Census.Dependency.Record {
+        public var fact: Census.Dependency? {
+            guard let kind = Census.Dependency.Kind(rawValue: kind) else { return nil }
+            return .init(
+                package: .init(package),
+                identity: .init(identity),
+                kind: kind,
+                location: location,
+                requirement: requirement,
+                traits: Census.Stored.strings(traits),
+                conditions: Census.Stored.strings(conditions)
+            )
+        }
+
+        public static func of(_ revision: Int) -> SQL::SQL.Where<Self> {
+            Self.where { $0.revision.eq(revision) }
+        }
+    }
 #endif

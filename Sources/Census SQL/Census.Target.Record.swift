@@ -75,4 +75,29 @@
             regular(target) && target.exposed
         }
     }
+
+    extension Census.Target.Record {
+        public var fact: Census.Target? {
+            guard let kind = Package::Package.Manifest.Target.Kind(rawValue: kind) else { return nil }
+            var at: Path::Path?
+            if let path {
+                guard let read = Census.Stored.path(path) else { return nil }
+                at = read
+            }
+            return .init(
+                package: .init(package),
+                name: .init(name),
+                kind: kind,
+                path: at,
+                files: Census.Stored.count(files),
+                lines: Census.Stored.count(lines),
+                gates: Census.Stored.strings(gates),
+                reads: Census.Stored.strings(reads)
+            )
+        }
+
+        public static func of(_ revision: Int) -> SQL::SQL.Where<Self> {
+            Self.where { $0.revision.eq(revision) }
+        }
+    }
 #endif

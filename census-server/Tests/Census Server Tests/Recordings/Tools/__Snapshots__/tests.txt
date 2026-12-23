@@ -1,0 +1,395 @@
+{"repository":"stack/pair"}
+answered
+{
+  "repository": "stack/pair",
+  "heads": [
+    {
+      "head": "00000000000000000000000000000000000000f5",
+      "platform": "linux",
+      "run": "https://invented.example/runs/linux/86400",
+      "at": 1795086400,
+      "counts": [
+        {
+          "rule": "J1",
+          "findings": 2
+        },
+        {
+          "rule": "J2",
+          "findings": 1
+        },
+        {
+          "rule": "J3",
+          "findings": 0
+        }
+      ]
+    }
+  ],
+  "copies": [],
+  "unread": []
+}
+{
+  "as-of": {
+    "run": {
+      "id": 6,
+      "name": "fleet",
+      "at": 1795003600
+    },
+    "facts": [
+      {
+        "repository": "stack/pair",
+        "source": "interface",
+        "tool": null,
+        "kind": null,
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086400
+      },
+      {
+        "repository": "stack/pair",
+        "source": "lint",
+        "tool": "swift-linter",
+        "kind": null,
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795172800
+      },
+      {
+        "repository": "stack/pair",
+        "source": "lint",
+        "tool": "swift-format",
+        "kind": null,
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795172800
+      },
+      {
+        "repository": "stack/pair",
+        "source": "lint",
+        "tool": "swiftlint",
+        "kind": null,
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795172800
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "linux",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086400
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "macos",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086500
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "windows",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086600
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "embedded",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086700
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "linux-release",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086900
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "linux-default",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086800
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "allocations",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086900
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "validate",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086900
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "hops",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086900
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "hidden",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086900
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "readme",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086900
+      },
+      {
+        "repository": "stack/pair",
+        "source": "check",
+        "tool": null,
+        "kind": "lint",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795172800
+      }
+    ]
+  }
+}
+
+{"repository":"stack/couple"}
+answered
+{
+  "repository": "stack/couple",
+  "heads": [
+    {
+      "head": "00000000000000000000000000000000000000f6",
+      "platform": "linux",
+      "run": "https://invented.example/runs/linux/172800",
+      "at": 1795172800,
+      "counts": [
+        {
+          "rule": "J1",
+          "findings": 1
+        },
+        {
+          "rule": "J2",
+          "findings": 1
+        },
+        {
+          "rule": "J3",
+          "findings": 0
+        }
+      ]
+    },
+    {
+      "head": "00000000000000000000000000000000000000f5",
+      "platform": "linux",
+      "run": "https://invented.example/runs/linux/86400",
+      "at": 1795086400,
+      "counts": [
+        {
+          "rule": "J1",
+          "findings": 3
+        },
+        {
+          "rule": "J2",
+          "findings": 1
+        },
+        {
+          "rule": "J3",
+          "findings": 0
+        }
+      ]
+    }
+  ],
+  "copies": [
+    {
+      "test": {
+        "repository": "stack/couple",
+        "name": "a couple swaps",
+        "file": "Tests/Invented Tests/Invented Tests.swift",
+        "line": 12
+      },
+      "below": [
+        {
+          "repository": "stack/pair",
+          "name": "a pair swaps",
+          "file": "Tests/Invented Tests/Invented Tests.swift",
+          "line": 9
+        }
+      ]
+    }
+  ],
+  "unread": []
+}
+{
+  "as-of": {
+    "run": {
+      "id": 6,
+      "name": "fleet",
+      "at": 1795003600
+    },
+    "facts": [
+      {
+        "repository": "stack/couple",
+        "source": "lint",
+        "tool": "swift-linter",
+        "kind": null,
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795172800
+      },
+      {
+        "repository": "stack/couple",
+        "source": "lint",
+        "tool": "swift-format",
+        "kind": null,
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795172800
+      },
+      {
+        "repository": "stack/couple",
+        "source": "lint",
+        "tool": "swiftlint",
+        "kind": null,
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795172800
+      },
+      {
+        "repository": "stack/couple",
+        "source": "check",
+        "tool": null,
+        "kind": "linux",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795172800
+      },
+      {
+        "repository": "stack/couple",
+        "source": "check",
+        "tool": null,
+        "kind": "macos",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086500
+      },
+      {
+        "repository": "stack/couple",
+        "source": "check",
+        "tool": null,
+        "kind": "windows",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086600
+      },
+      {
+        "repository": "stack/couple",
+        "source": "check",
+        "tool": null,
+        "kind": "embedded",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086700
+      },
+      {
+        "repository": "stack/couple",
+        "source": "check",
+        "tool": null,
+        "kind": "linux-default",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795086800
+      }
+    ]
+  }
+}
+
+{"repository":"acme/orchard"}
+answered
+{
+  "repository": "acme/orchard",
+  "heads": [
+    {
+      "head": "00000000000000000000000000000000000000f5",
+      "platform": "linux",
+      "run": "https://invented.example/runs/linux/86400",
+      "at": 1795086400,
+      "counts": [
+        {
+          "rule": "J1",
+          "findings": 0
+        },
+        {
+          "rule": "J2",
+          "findings": 1
+        },
+        {
+          "rule": "J3",
+          "findings": 0
+        }
+      ]
+    }
+  ],
+  "copies": [
+    {
+      "test": {
+        "repository": "acme/orchard",
+        "name": "an orchard swaps",
+        "file": "Tests/Invented Tests/Invented Tests.swift",
+        "line": 7
+      },
+      "below": [
+        {
+          "repository": "stack/couple",
+          "name": "a couple swaps",
+          "file": "Tests/Invented Tests/Invented Tests.swift",
+          "line": 12
+        },
+        {
+          "repository": "stack/pair",
+          "name": "a pair swaps",
+          "file": "Tests/Invented Tests/Invented Tests.swift",
+          "line": 9
+        }
+      ]
+    },
+    {
+      "test": {
+        "repository": "acme/orchard",
+        "name": "an orchard entry",
+        "file": "Tests/Invented Tests/Invented Tests.swift",
+        "line": 19
+      },
+      "below": [
+        {
+          "repository": "acme/hidden-ledger",
+          "name": "a hidden entry",
+          "file": "Tests/Invented Tests/Invented Tests.swift",
+          "line": 5
+        }
+      ]
+    }
+  ],
+  "unread": []
+}
+{
+  "as-of": {
+    "run": {
+      "id": 6,
+      "name": "fleet",
+      "at": 1795003600
+    },
+    "facts": []
+  }
+}
+
+{"repository":"stack/nowhere"}
+refused
+{
+  "error": "not held by the census"
+}

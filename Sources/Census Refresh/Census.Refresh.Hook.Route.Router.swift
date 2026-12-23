@@ -54,6 +54,10 @@
                 HTTP.Segments("hooks/census/unused")
                 HTTP.Segment.End()
             }
+            Optic.Case.Coder(Census.Refresh.Hook.Route.prisms.tests, absent: .mismatch) {
+                HTTP.Segments("hooks/census/tests")
+                HTTP.Segment.End()
+            }
         }
     }
 

@@ -122,6 +122,20 @@ TABLE "declarations"
   "isFrozen" BOOL NOT NULL
   "staysUnfrozen" BOOL NOT NULL
   "layout" TEXT NOT NULL
+TABLE "extensions"
+  "revision" INT NOT NULL
+  "package" TEXT NOT NULL
+  "target" TEXT NOT NULL
+  "extended" TEXT NOT NULL
+  "module" TEXT NOT NULL
+  "conformances" TEXT NOT NULL
+  "requirements" TEXT NOT NULL
+  "surface" INT NOT NULL
+  "nested" INT NOT NULL
+  "condition" TEXT NOT NULL
+  "file" TEXT NOT NULL
+  "line" INT NOT NULL
+  "lastLine" INT NOT NULL
 TABLE "failures"
   "revision" INT NOT NULL
   "package" TEXT NOT NULL
@@ -273,6 +287,46 @@ TABLE "loosenings"
   "named" BOOL NOT NULL
   "run" TEXT NOT NULL
   "at" TIMESTAMP NOT NULL
+TABLE "memberCalls"
+  "revision" INT NOT NULL
+  "package" TEXT NOT NULL
+  "target" TEXT NOT NULL
+  "from" TEXT NOT NULL
+  "member" TEXT NOT NULL
+  "name" TEXT NOT NULL
+  "file" TEXT NOT NULL
+  "count" INT NOT NULL
+TABLE "memberUses"
+  "revision" INT NOT NULL
+  "package" TEXT NOT NULL
+  "target" TEXT NOT NULL
+  "name" TEXT NOT NULL
+  "count" INT NOT NULL
+TABLE "members"
+  "revision" INT NOT NULL
+  "package" TEXT NOT NULL
+  "target" TEXT NOT NULL
+  "owner" TEXT NOT NULL
+  "isInExtension" BOOL NOT NULL
+  "kind" TEXT NOT NULL
+  "name" TEXT NOT NULL
+  "access" TEXT NOT NULL
+  "isStatic" BOOL NOT NULL
+  "isMutating" BOOL NOT NULL
+  "isAsync" BOOL NOT NULL
+  "thrown" TEXT NOT NULL
+  "generics" TEXT NOT NULL
+  "parameters" TEXT NOT NULL
+  "names" TEXT NOT NULL
+  "defaults" TEXT NOT NULL
+  "result" TEXT NOT NULL
+  "isStored" BOOL NOT NULL
+  "hasLogic" BOOL NOT NULL
+  "digest" TEXT NOT NULL
+  "condition" TEXT NOT NULL
+  "file" TEXT NOT NULL
+  "line" INT NOT NULL
+  "lastLine" INT NOT NULL
 TABLE "mentions"
   "revision" INT NOT NULL
   "package" TEXT NOT NULL
@@ -384,6 +438,18 @@ TABLE "repositoryRevisions"
   "reader" INT NOT NULL
   "dirty" BOOL NOT NULL
   "description" TEXT
+TABLE "resolvedReferences"
+  "revision" INT NOT NULL
+  "package" TEXT NOT NULL
+  "target" TEXT NOT NULL
+  "from" TEXT NOT NULL
+  "member" TEXT NOT NULL
+  "position" TEXT NOT NULL
+  "type" TEXT NOT NULL
+  "declaringPackage" TEXT NOT NULL
+  "declaringTarget" TEXT NOT NULL
+  "isAmbiguous" BOOL NOT NULL
+  "count" INT NOT NULL
 TABLE "resultDays"
   "repository" TEXT NOT NULL
   "kind" TEXT NOT NULL
@@ -516,6 +582,20 @@ TABLE "targets"
   "members" INT NOT NULL
   "gates" TEXT NOT NULL
   "reads" TEXT NOT NULL
+TABLE "testBodies"
+  "repository" TEXT NOT NULL
+  "file" TEXT NOT NULL
+  "line" INT NOT NULL
+  "name" TEXT NOT NULL
+  "digest" TEXT NOT NULL
+TABLE "testCounts"
+  "repository" TEXT NOT NULL
+  "head" TEXT NOT NULL
+  "rule" TEXT NOT NULL
+  "findings" INT NOT NULL
+  "platform" TEXT NOT NULL
+  "run" TEXT NOT NULL
+  "at" TIMESTAMP NOT NULL
 TABLE "timedMeasures"
   "repository" TEXT NOT NULL
   "head" TEXT NOT NULL
@@ -525,6 +605,17 @@ TABLE "timedMeasures"
   "value" INT NOT NULL
   "run" TEXT NOT NULL
   "at" TIMESTAMP NOT NULL
+TABLE "typeReferences"
+  "revision" INT NOT NULL
+  "package" TEXT NOT NULL
+  "target" TEXT NOT NULL
+  "from" TEXT NOT NULL
+  "member" TEXT NOT NULL
+  "module" TEXT NOT NULL
+  "chain" TEXT NOT NULL
+  "position" TEXT NOT NULL
+  "isGeneric" BOOL NOT NULL
+  "count" INT NOT NULL
 TABLE "unused"
   "repository" TEXT NOT NULL
   "head" TEXT NOT NULL
@@ -550,3 +641,25 @@ TABLE "verdicts"
   "destination" TEXT
   "issue" TEXT
   "who" TEXT
+TABLE "writtenDeclarations"
+  "revision" INT NOT NULL
+  "package" TEXT NOT NULL
+  "target" TEXT NOT NULL
+  "path" TEXT NOT NULL
+  "kind" TEXT NOT NULL
+  "access" TEXT NOT NULL
+  "generics" TEXT NOT NULL
+  "associated" TEXT NOT NULL
+  "cases" INT
+  "stored" INT NOT NULL
+  "inherits" TEXT NOT NULL
+  "aliased" TEXT NOT NULL
+  "isInExtension" BOOL NOT NULL
+  "isFrozen" BOOL NOT NULL
+  "staysUnfrozen" BOOL NOT NULL
+  "requirements" TEXT NOT NULL
+  "module" TEXT NOT NULL
+  "condition" TEXT NOT NULL
+  "file" TEXT NOT NULL
+  "line" INT NOT NULL
+  "lastLine" INT NOT NULL

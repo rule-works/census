@@ -11,24 +11,49 @@
             [
                 #sql(
                     """
-                    CREATE TABLE "allocationGrowth" (
+                    CREATE TABLE "testCounts" (
                         "repository" TEXT NOT NULL,
                         "head" TEXT NOT NULL,
-                        "target" TEXT NOT NULL,
-                        "call" TEXT NOT NULL,
-                        "reason" TEXT NOT NULL,
-                        "size" BIGINT NOT NULL,
-                        "calls" BIGINT NOT NULL,
-                        "bytes" BIGINT NOT NULL,
-                        "doubledCalls" BIGINT NOT NULL,
-                        "twiceBytes" BIGINT NOT NULL,
+                        "rule" TEXT NOT NULL,
+                        "findings" INTEGER NOT NULL,
+                        "platform" TEXT NOT NULL,
                         "run" TEXT NOT NULL,
-                        "at" TIMESTAMP WITH TIME ZONE NOT NULL
+                        "at" TIMESTAMP WITH TIME ZONE NOT NULL,
+                        PRIMARY KEY ("repository", "head", "rule")
                     )
                     """,
                     as: Void.self
                 ),
-                #sql(#"CREATE INDEX "allocationGrowthRepository" ON "allocationGrowth" ("repository")"#, as: Void.self),
+                #sql(
+                    """
+                    CREATE INDEX "testCountsAt" ON "testCounts" ("repository", "at")
+                    """,
+                    as: Void.self
+                ),
+                #sql(
+                    """
+                    CREATE TABLE "testBodies" (
+                        "repository" TEXT NOT NULL,
+                        "file" TEXT NOT NULL,
+                        "line" INTEGER NOT NULL,
+                        "name" TEXT NOT NULL,
+                        "digest" TEXT NOT NULL
+                    )
+                    """,
+                    as: Void.self
+                ),
+                #sql(
+                    """
+                    CREATE INDEX "testBodiesRepository" ON "testBodies" ("repository")
+                    """,
+                    as: Void.self
+                ),
+                #sql(
+                    """
+                    CREATE INDEX "testBodiesDigest" ON "testBodies" ("digest", "repository")
+                    """,
+                    as: Void.self
+                ),
             ]
         }
     }

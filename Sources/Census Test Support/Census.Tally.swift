@@ -13,6 +13,16 @@
             var requirements = 0
             var imports = 0
             var failures = 0
+            var written = 0
+            var members = 0
+            var extensions = 0
+            var uses = 0
+            var calls = 0
+            var references = 0
+            var resolved = 0
+            let referred = [Census.Reference.Resolved](counted: reading.resolved).reduce(into: [:]) { counts, reference in
+                counts[reference.package, default: 0] += 1
+            }
             for facts in reading.revisions {
                 packages += facts.packages.count
                 dependencies += facts.dependencies.count
@@ -23,6 +33,13 @@
                 requirements += facts.requirements.count
                 imports += facts.imports.count
                 failures += facts.failures.count
+                written += facts.declarations.count
+                members += facts.members.count
+                extensions += facts.extensions.count
+                uses += [Census.Member.Use](counted: facts.uses).count
+                calls += [Census.Member.Call](counted: facts.calls).count
+                references += [Census.Reference](counted: facts.references).count
+                resolved += facts.packages.reduce(0) { $0 + (referred[$1.id] ?? 0) }
             }
             self.init(
                 revisions: Cardinal(UInt(reading.revisions.count)),
@@ -34,7 +51,14 @@
                 traits: Cardinal(UInt(traits)),
                 requirements: Cardinal(UInt(requirements)),
                 imports: Cardinal(UInt(imports)),
-                failures: Cardinal(UInt(failures))
+                failures: Cardinal(UInt(failures)),
+                written: Cardinal(UInt(written)),
+                members: Cardinal(UInt(members)),
+                extensions: Cardinal(UInt(extensions)),
+                uses: Cardinal(UInt(uses)),
+                calls: Cardinal(UInt(calls)),
+                references: Cardinal(UInt(references)),
+                resolved: Cardinal(UInt(resolved))
             )
         }
     }

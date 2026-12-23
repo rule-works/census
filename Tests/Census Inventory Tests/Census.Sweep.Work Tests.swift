@@ -8,11 +8,12 @@
     import Testing
 
     @Suite(.timeLimit(.minutes(1))) struct `Census.Sweep.Work Tests` {
-        static func work(probe: Bool = false, partial: Bool = false) throws -> Census.Sweep.Work {
+        static func work(probe: Bool = false, baseline: Bool = false, partial: Bool = false) throws -> Census.Sweep.Work {
             func json(_ text: String) throws -> JSON { try JSON.parse(text) }
             return .init(
                 platform: "linux",
                 probe: probe,
+                baseline: baseline,
                 partial: partial,
                 run: "https://invented.example/runs/7",
                 started: "2026-01-02T03:00:00Z",
@@ -188,6 +189,11 @@
             let probe = JSON(state: held, after: try Self.work(probe: true), record: "f")
             #expect(probe.serialize() == held.serialize())
             #expect(try Self.work(probe: true).kind == "linux-probe")
+            let baseline = try Self.work(baseline: true)
+            #expect(JSON(state: held, after: baseline, record: "f").serialize() == held.serialize())
+            #expect(baseline.kind == "linux-baseline")
+            #expect(String(JSON(record: baseline)["scope"]) == "baseline")
+            #expect(String(JSON(record: baseline)["platform"]) == "linux")
         }
 
         @Test func `the record says its scope and the repositories it tested, and a narrow sweep keeps every head it read`() throws {

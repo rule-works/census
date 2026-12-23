@@ -72,13 +72,30 @@
     }
 
     extension Census.Run.Reading {
-        public static func parts(of reading: Self, holding count: Cardinal) -> [Self] {
+        public static func parts(of reading: Self, holding count: Cardinal, facts limit: Cardinal = 60_000) -> [Self] {
             let size = Swift.max(Swift.Int(clamping: count), 1)
-            return Swift.stride(from: 0, to: reading.revisions.count, by: size).map { start in
+            var resolved: [Census.Package.ID: [Census.Reference.Resolved]] = [:]
+            for reference in reading.resolved { resolved[reference.package, default: []].append(reference) }
+            var parts: [[Census.Revision.Facts]] = []
+            var held = 0
+            for facts in reading.revisions {
+                let weight =
+                    facts.declarations.count + facts.members.count + facts.extensions.count + facts.uses.count + facts.calls.count
+                    + facts.references.count + facts.mentions.count + facts.packages.reduce(0) { $0 + (resolved[$1.id]?.count ?? 0) }
+                if let last = parts.last, last.count < size, held + weight <= Swift.Int(clamping: limit) {
+                    parts[parts.count - 1].append(facts)
+                    held += weight
+                } else {
+                    parts.append([facts])
+                    held = weight
+                }
+            }
+            return parts.map { revisions in
                 Self(
                     name: reading.name,
                     at: reading.at,
-                    revisions: reading.revisions[start..<Swift.min(start + size, reading.revisions.count)].map(Census.Revision.Facts.stored(of:)),
+                    revisions: revisions,
+                    resolved: revisions.flatMap(\.packages).flatMap { resolved[$0.id] ?? [] },
                     apart: reading.apart
                 )
             }
