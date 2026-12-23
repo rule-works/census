@@ -54,9 +54,9 @@ extension Census.Part.Placement {
         let isExtension = key.hasPrefix("extension ")
         let path = Census.Declaration.Path(dotted: isExtension ? key.dropFirst("extension ".count) : key[...])
         if isExtension { return placement.peer[path] }
-        for length in path.components.indices.dropFirst().reversed() {
+        for length in stride(from: path.components.count, to: 0, by: -1) {
             let enclosing = Census.Declaration.Path(Swift.Array(path.components.prefix(length)))
-            if placement.extended.contains(enclosing), !placement.declared.contains(enclosing) { return placement.peer[enclosing] }
+            if placement.extended.contains(enclosing), !placement.types.contains(enclosing.description) { return placement.peer[enclosing] }
         }
         return nil
     }

@@ -25,6 +25,9 @@
                 let file = Path.invented("Sources/Parts/Parts.swift")
                 var facts = library(.atom, words, products: ["Parts"], targets: [target], types: [])
                 facts.declarations = types.map { .init(package: package(words), target: target, path: $0, kind: .struct, file: file) }
+                facts.declarations += extensions.filter { $0.peer == words }.map {
+                    .init(package: package(words), target: "Peer", path: $0.type, kind: .enum, file: file)
+                }
                 facts.members = (types + extensions.map(\.type)).map { owner in
                     .init(package: package(words), target: target, owner: owner, kind: .var, name: "value", file: file)
                 }
@@ -57,7 +60,7 @@
                 made(
                     "http-router",
                     ["HTTP.Query.Form", "HTTP.Body.Form"],
-                    extending: [("HTTP.Query", "http"), ("HTTP.Body", "http")]
+                    extending: [("HTTP.Query", "http-router"), ("HTTP.Body", "http-router")]
                 ),
             ]
             let wrong: [Census.Revision.Facts] = [
@@ -65,6 +68,7 @@
                 made("kiwi", ["Kiwi", "Kiwi.Wire"], needing: [("Kiwi.Wire", "socket")]),
                 made("lime", [], extending: [("Text", "text"), ("Time", "time")]),
                 made("mango", ["Mango"], extending: [("Text", "text")]),
+                made("olive", [], extending: [("Pit.Stone", "olive"), ("Time", "time")]),
             ]
             let store = Census.Store(database)
             _ = try await store.ingest(
@@ -74,11 +78,11 @@
             )
             _ = try await store.derive()
             let found = try await Census.Rules(database).findings(of: [.unlinkedParts]).map(\.package).sorted { $0.underlying < $1.underlying }
-            let expected = ["kiwi", "lime", "mango", "quince"].map { package($0) }
+            let expected = ["kiwi", "lime", "mango", "olive", "quince"].map { package($0) }
             guard found != expected else { return [] }
             let law = """
-                a kind of the library's root type that needs nothing more, and glue to one peer, stand in no part apart; two concepts, \
-                a kind with its own dependency and glue to two peers do
+                a kind of the library's root type that needs nothing more, and glue over one package's types, stand in no part apart; two concepts, \
+                a kind with its own dependency and glue over two packages do
                 """
             return [.init(law: law, expected: "\(expected)", actual: "\(found)")]
         }
