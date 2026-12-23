@@ -20,6 +20,7 @@
                 summary =
                     Swift.String(sweeps.sweeps.count) + " sweeps, the newest first. The database holds "
                     + (sweeps.database.map { Swift.String(Swift.Int(clamping: $0)) + " bytes." } ?? "an unknown number of bytes.")
+                    + (sweeps.bound.map { " Census writes nothing from " + Swift.String(Swift.Int(clamping: $0)) + " bytes on." } ?? "")
                 func seconds(_ value: Swift.Int64?) -> Swift.String { value.map { Swift.String($0) } ?? "" }
                 table = Table(
                     heads: [

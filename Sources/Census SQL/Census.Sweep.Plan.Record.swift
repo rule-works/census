@@ -19,3 +19,11 @@
         }
     }
 #endif
+
+#if SQL
+    extension Census.Sweep.Plan.Record {
+        public static func removal(before horizon: Time.Instant) -> SQL::SQL.DeleteOf<Self> {
+            Self.where { $0.started.lt(horizon) }.delete()
+        }
+    }
+#endif

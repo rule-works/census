@@ -2,6 +2,7 @@
     public import Census
     public import HTML
     import HTML_CSS
+    import HTML_Site
     import Product_Macro
 
     extension Census.HTML {

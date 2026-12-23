@@ -94,7 +94,11 @@
         public static var orphans: some SQL::SQL.Statement<Int> {
             Self.where { revision in
                 let held: some SQL::SQL.Query.Expression<Bool> = Census.Run.Member.where { $0.revision.eq(revision.id) }.exists()
-                return !held && !Census.Placement.Record.all.based(revision.repository.lower(), at: revision.head).exists()
+                let read: some SQL::SQL.Query.Expression<Bool> = Self.all.as(Census.Revision.Other.self)
+                    .where { $0.repository.lower().eq(revision.repository.lower()) && $0.head.eq(revision.head) && $0.id > revision.id }
+                    .exists()
+                let based: some SQL::SQL.Query.Expression<Bool> = Census.Placement.Record.all.based(revision.repository.lower(), at: revision.head).exists()
+                return !held && (read || !based)
             }
             .select { $0.id }
         }

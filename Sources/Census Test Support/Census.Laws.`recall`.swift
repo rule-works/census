@@ -51,7 +51,7 @@
             later.revisions = [.init(revision: dirtied, packages: read.packages)]
             later.resolved = []
             _ = try await store.ingest(later)
-            try await store.prune(keeping: 1, holding: 0)
+            try await store.prune(keeping: 1)
             expect("pruning removes the facts of a revision with it", try await store.tally(), Census.Tally(later))
             return violations
         }

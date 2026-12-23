@@ -5,6 +5,7 @@
     import Census_Routing
     public import HTML
     import HTML_CSS
+    import HTML_Site
 
     extension Census.HTML {
         public struct Status: Sendable {

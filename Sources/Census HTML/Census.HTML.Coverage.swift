@@ -6,6 +6,7 @@
     public import HTML
     import Path
     import HTML_CSS
+    import HTML_Site
     import Tagged
 
     extension Census.HTML {

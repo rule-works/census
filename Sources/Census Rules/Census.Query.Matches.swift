@@ -25,7 +25,7 @@
             guard !words.isEmpty else { return Census.Interface.Matches(words: [], matches: [], left: 0) }
             let symbols = Census.Interface.Symbol.Record.all.holding(words).shown(hiding: hidden)
             let total = try symbols.fetch.count(connection)
-            let run = try Census.Query.Shown().run(connection) ?? Census.Run.ID(0)
+            let run = try Census.Query.Latest().run(connection) ?? Census.Run.ID(0)
             let matches = try Census.Interface.Match.Record.matching(symbols, in: run, limit: limit)
                 .fetch.all(connection, maximum: Census.Bound.run)
                 .map(Census.Interface.Match.init)

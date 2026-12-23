@@ -9,6 +9,7 @@
     import Census_Pages
     import Census_Refresh
     import Census_Routing
+    import Census_Rules
     import Census_Site
     import Census_Store
     import Census_Test_Support
@@ -783,17 +784,17 @@
             try await store.install()
             let whole = Census.Run.Reading.unsound
             let first = try await store.ingest(whole)
+            let before = Set(try await store.repositories(in: first.run).map(\.underlying))
+            let shown = try await `Census.Site Tests`.pages(database).worklist(run: first.run, repository: nil)
             let one = try #require(whole.revisions.first)
             let reading = Census.Run.Reading(name: "one", at: whole.at, revisions: [one])
-            let second = try await store.ingest(reading, carrying: nil)
+            let second = try await store.ingest(carrying: reading)
             #expect(second.stored == 0)
-            let before = Set(try await store.repositories(in: first.run).map(\.underlying))
             let after = Set(try await store.repositories(in: second.run).map(\.underlying))
             #expect(after == before)
-            #expect(
-                try await `Census.Site Tests`.pages(database).worklist(run: second.run, repository: nil)
-                    == `Census.Site Tests`.pages(database).worklist(run: first.run, repository: nil)
-            )
+            #expect(try await `Census.Site Tests`.pages(database).worklist(run: second.run, repository: nil) == shown)
+            #expect(try await store.repositories(in: first.run).isEmpty)
+            #expect(try await Census.Rules(database).findings(in: first.run) == Census.Rules(database).findings(in: second.run))
         }
 
         @Test func `a repository the fleet no longer holds is not carried`() async throws {
@@ -806,7 +807,7 @@
             let all = Set(try await store.repositories(in: first.run).map(\.underlying))
             let gone = try #require(all.first { $0 != one.revision.repository.id.underlying })
             let fleet = Set(all.filter { $0 != gone }.map { Census.Repository.ID($0) })
-            let second = try await store.ingest(Census.Run.Reading(name: "one", at: whole.at, revisions: [one]), carrying: nil, within: fleet)
+            let second = try await store.ingest(carrying: Census.Run.Reading(name: "one", at: whole.at, revisions: [one]), within: fleet)
             #expect(Set(try await store.repositories(in: second.run).map(\.underlying)) == all.subtracting([gone]))
         }
     }
