@@ -64,7 +64,7 @@
             _ repository: Swift.String,
             on connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable
         ) throws(ISO.`9075`.Error) -> [Swift.String: Census.Repository.ID] {
-            guard let run = try Census.Query.Shown().run(connection) else { return [:] }
+            guard let run = try Census.Query.Latest().run(connection) else { return [:] }
             var names: [Swift.Int: Swift.String] = [:]
             for (revision, name) in try Census.Run.Member.owned(in: run).fetch.all(connection, maximum: Census.Bound.source) { names[revision] = name }
             var takes: [Swift.Int: [Swift.Int]] = [:]

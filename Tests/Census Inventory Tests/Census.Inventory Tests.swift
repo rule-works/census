@@ -273,7 +273,7 @@
             #expect(
                 try await store.tally()
                     == .init(
-                        revisions: 6,
+                        revisions: 5,
                         packages: 3,
                         dependencies: 1,
                         products: 2,

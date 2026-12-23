@@ -103,3 +103,24 @@
         }
     }
 #endif
+
+#if SQL
+    extension Census.Lint.Record {
+        public static func removal(before horizon: Time.Instant) -> SQL::SQL.DeleteOf<Self> {
+            Self.where { count in
+                let later: some SQL::SQL.Query.Expression<Bool> = Self.all.as(Census.Lint.Later.self)
+                    .where { $0.repository.eq(count.repository) && $0.tool.eq(count.tool) && $0.at.gt(count.at) }
+                    .exists()
+                let clean = Self.all.as(Census.Lint.Later.self)
+                    .where { $0.repository.eq(count.repository) && $0.measured && $0.findings.eq(0) }
+                    .group { $0.head }
+                    .having { $0.tool.count().eq(Census.Lint.Tool.allCases.count) }
+                    .order { ($0.at.max().desc(), $0.head) }
+                    .limit(1)
+                    .select { $0.head }
+                return count.at.lt(horizon) && later && !count.head.in(clean)
+            }
+            .delete()
+        }
+    }
+#endif

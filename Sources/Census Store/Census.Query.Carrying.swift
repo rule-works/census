@@ -10,18 +10,15 @@
     extension Census.Query {
         public struct Carrying: Sendable {
             public let reading: Census.Run.Reading
-            public let carried: Census.Run.ID?
             public let fleet: Swift.Set<Census.Repository.ID>?
             public let deriving: Swift.Bool
 
             public init(
                 _ reading: Census.Run.Reading,
-                carrying carried: Census.Run.ID?,
                 within fleet: Swift.Set<Census.Repository.ID>? = nil,
                 deriving: Swift.Bool = true
             ) {
                 self.reading = reading
-                self.carried = carried
                 self.fleet = fleet
                 self.deriving = deriving
             }
@@ -30,8 +27,7 @@
 
     extension Census.Query.Carrying: SQL::SQL.Transaction {
         public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> Census.Run.Ingestion {
-            let latest = try Census.Run.Record.latest.fetch.one(connection).flatMap { $0 }
-            let carried = self.carried?.underlying ?? latest
+            let carried = try Census.Run.Record.latest.fetch.one(connection).flatMap { $0 }
             let ingestion = try Census.Query.Writing(reading, into: nil).run(connection)
             guard let carried else {
                 try Census.Query.Proceeding().run(connection)
@@ -49,6 +45,7 @@
                 let leaving = try Census.Run.Member.owned(in: ingestion.run, leaving: staying).fetch.all(connection, maximum: Census.Bound.run)
                 try Census.Query.Leaving(ingestion.run, repositories: leaving).run(connection)
             }
+            try Census.Query.Superseding(by: ingestion.run).run(connection)
             try Census.Query.Proceeding().run(connection)
             if deriving { try Census.Query.Deriving(run: ingestion.run).run(connection) }
             let held = try Census.Run.Member.of(ingestion.run).fetch.count(connection)

@@ -116,7 +116,7 @@
             for gap in report.gaps { print("fill \(size): \(gap)") }
 
             var outcomes: [String: Outcome] = [:]
-            let pages = Census.Pages(database, showing: `Recordings Tests`.everyone, measuring: { 4_096 }, now: { Census.Laws.Instance.now })
+            let pages = Census.Pages(database, showing: `Recordings Tests`.everyone, measuring: { .init(bytes: 4_096, bound: 8_192, tables: [.init(name: "mentions", bytes: 2_048, rows: 8, dead: 1)]) }, now: { Census.Laws.Instance.now })
             let server = Census.MCP.server(pages, version: "0")
             for (name, arguments) in Self.tools {
                 let request = "tool census_\(name) \(arguments)"
@@ -126,7 +126,7 @@
                     return (answer.utf8.count, Self.refusal(of: answer))
                 }
             }
-            let site = Census.Site(pages: Census.Pages(database, measuring: { 4_096 }, now: { Census.Laws.Instance.now }))
+            let site = Census.Site(pages: Census.Pages(database, measuring: { .init(bytes: 4_096, bound: 8_192, tables: [.init(name: "mentions", bytes: 2_048, rows: 8, dead: 1)]) }, now: { Census.Laws.Instance.now }))
             for address in Self.addresses {
                 let request = "GET \(address)"
                 outcomes[request] = await Self.counted(request, size: size) {

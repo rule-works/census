@@ -482,6 +482,7 @@ let package = Package(
                 .target(name: "Census Pages"),
                 .target(name: "Census Refresh"),
                 .target(name: "Census Routing"),
+                .target(name: "Census Rules"),
                 .target(name: "Census Site"),
                 .target(name: "Census Store"),
                 .target(name: "Census Test Support"),

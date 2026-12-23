@@ -9,5 +9,6 @@
     extension Census.Store.Kept {
         public static var sweeps: Cardinal { 10 }
         public static var summaries: Int64 { 90 }
+        public static var history: Int64 { 30 }
     }
 #endif
