@@ -4,16 +4,14 @@
     import Census_SQL
     import Git
     public import ISO_9075_Call_Level_Interface
+    import Product_Macro
     public import SQL
     import Tagged
 
     extension Census.Query {
+        @Memberwise
         public struct Dating: Sendable {
             public let question: Census.Age.Question
-
-            public init(question: Census.Age.Question) {
-                self.question = question
-            }
         }
     }
 

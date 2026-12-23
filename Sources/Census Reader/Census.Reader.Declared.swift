@@ -1,17 +1,14 @@
 #if Reader
     public import Census
+    import Product_Macro
     internal import SwiftParser
     internal import SwiftSyntax
 
     extension Census.Reader {
+        @Memberwise
         public struct Declared: Hashable, Sendable {
             public let line: Swift.UInt
             public let name: Swift.String
-
-            public init(line: Swift.UInt, name: Swift.String) {
-                self.line = line
-                self.name = name
-            }
         }
     }
 

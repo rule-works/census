@@ -2,22 +2,17 @@ public import JSON
 import JSON_Macros
 import JSON_Tagged
 import JSON_Time
+import Product_Macro
 public import Time
 
 extension Census.Sweep {
     @Coded
+    @Memberwise
     public struct Plan: Hashable, Sendable {
         public let kind: Census.Check.Kind
         public let run: String
         public let started: Time.Instant
         public let parts: [Part]
-
-        public init(kind: Census.Check.Kind, run: String, started: Time.Instant, parts: [Part]) {
-            self.kind = kind
-            self.run = run
-            self.started = started
-            self.parts = parts
-        }
     }
 }
 

@@ -1,9 +1,11 @@
 public import Cardinal
 public import JSON
 import JSON_Macros
+import Product_Macro
 
 extension Census.Hidden {
     @Coded
+    @Memberwise
     public struct Sources: Hashable, Sendable {
         public let taskLocal: Cardinal
         public let global: Cardinal
@@ -13,26 +15,6 @@ extension Census.Hidden {
         public let files: Cardinal
         public let network: Cardinal
         public let processes: Cardinal
-
-        public init(
-            taskLocal: Cardinal,
-            global: Cardinal,
-            clock: Cardinal,
-            random: Cardinal,
-            environment: Cardinal,
-            files: Cardinal,
-            network: Cardinal,
-            processes: Cardinal
-        ) {
-            self.taskLocal = taskLocal
-            self.global = global
-            self.clock = clock
-            self.random = random
-            self.environment = environment
-            self.files = files
-            self.network = network
-            self.processes = processes
-        }
     }
 }
 

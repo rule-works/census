@@ -5,11 +5,13 @@ public import JSON
 import JSON_Macros
 import JSON_Tagged
 import JSON_Time
+import Product_Macro
 public import Time
 
 extension Census {
     // UNFROZEN: A record of fields still being designed.
     @Coded
+    @Memberwise
     public struct Conformances: Hashable, Sendable {
         public let repository: Census.Repository.ID
         public let head: Git.Object.ID
@@ -19,26 +21,6 @@ extension Census {
         public let state: Census.Check.State
         public let types: Cardinal
         public let answers: [Answer]
-
-        public init(
-            repository: Census.Repository.ID,
-            head: Git.Object.ID,
-            platform: String,
-            run: String,
-            at: Time.Instant,
-            state: Census.Check.State,
-            types: Cardinal,
-            answers: [Answer]
-        ) {
-            self.repository = repository
-            self.head = head
-            self.platform = platform
-            self.run = run
-            self.at = at
-            self.state = state
-            self.types = types
-            self.answers = answers
-        }
     }
 }
 

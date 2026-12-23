@@ -1,9 +1,11 @@
 public import Cardinal
 public import Git
+import Product_Macro
 public import Time
 
 extension Census {
     // UNFROZEN: A record of fields still being designed.
+    @Memberwise
     public struct Testing: Hashable, Sendable {
         public let repository: Census.Repository.ID
         public let head: Git.Object.ID
@@ -12,23 +14,5 @@ extension Census {
         public let at: Time.Instant
         public let counts: [Count]
         public let bodies: [Body]
-
-        public init(
-            repository: Census.Repository.ID,
-            head: Git.Object.ID,
-            platform: String,
-            run: String,
-            at: Time.Instant,
-            counts: [Count],
-            bodies: [Body]
-        ) {
-            self.repository = repository
-            self.head = head
-            self.platform = platform
-            self.run = run
-            self.at = at
-            self.counts = counts
-            self.bodies = bodies
-        }
     }
 }

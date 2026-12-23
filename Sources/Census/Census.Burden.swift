@@ -1,20 +1,16 @@
 public import JSON
 import JSON_Macros
 import JSON_Tagged
+import Product_Macro
 public import Tagged
 
 extension Census {
     @Coded
+    @Memberwise
     public struct Burden: Hashable, Sendable {
         public let package: Census.Package.ID
         public let dependencies: [Dependency]
         public let users: [User]
-
-        public init(package: Census.Package.ID, dependencies: [Dependency], users: [User]) {
-            self.package = package
-            self.dependencies = dependencies
-            self.users = users
-        }
     }
 }
 

@@ -2,10 +2,12 @@ public import Cardinal
 public import JSON
 import JSON_Macros
 import JSON_Tagged
+import Product_Macro
 public import Tagged
 
 extension Census.Result {
     @Coded
+    @Memberwise
     public struct Day: Hashable, Sendable {
         public let repository: Census.Repository.ID
         public let kind: Census.Check.Kind
@@ -15,26 +17,6 @@ extension Census.Result {
         public let red: Cardinal
         public let median: Cardinal?
         public let longest: Cardinal?
-
-        public init(
-            repository: Census.Repository.ID,
-            kind: Census.Check.Kind,
-            day: Number,
-            sweeps: Cardinal,
-            green: Cardinal,
-            red: Cardinal,
-            median: Cardinal?,
-            longest: Cardinal?
-        ) {
-            self.repository = repository
-            self.kind = kind
-            self.day = day
-            self.sweeps = sweeps
-            self.green = green
-            self.red = red
-            self.median = median
-            self.longest = longest
-        }
     }
 }
 

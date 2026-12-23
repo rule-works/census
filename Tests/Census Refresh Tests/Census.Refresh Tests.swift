@@ -370,6 +370,12 @@
             )
         }
 
+        @Test func `a harness record names its tool and its run`() throws {
+            let harness = try Census.Harness(parsing: Self.harness("alpha", verdict: "kept"), organization: "stack")
+            #expect(harness.tool == "fix")
+            #expect(harness.run == "https://invented.example/runs/2")
+        }
+
         @Test func `a harness record keeps the latest result of each repository and tool`() async throws {
             let database = try SQLite.Database()
             try await Census.Store(database).install()

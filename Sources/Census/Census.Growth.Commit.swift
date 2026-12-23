@@ -1,19 +1,14 @@
 public import Git
 import GitHub
+import Product_Macro
 
 extension Census.Growth {
+    @Memberwise
     public struct Commit: Hashable, Sendable {
         public let id: Git.Object.ID
         public let parents: [Git.Object.ID]
         public let targets: Set<String>
         public let issues: [Issue]
-
-        public init(id: Git.Object.ID, parents: [Git.Object.ID], targets: Set<String>, issues: [Issue]) {
-            self.id = id
-            self.parents = parents
-            self.targets = targets
-            self.issues = issues
-        }
     }
 }
 

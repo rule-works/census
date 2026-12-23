@@ -1,18 +1,14 @@
 public import JSON
 import JSON_Macros
+import Product_Macro
 
 extension Census.Readiness {
     @Coded
+    @Memberwise
     public struct Reason: Hashable, Sendable {
         public let kind: Kind
         public let state: State
         public let text: String
-
-        public init(kind: Kind, state: State, text: String) {
-            self.kind = kind
-            self.state = state
-            self.text = text
-        }
     }
 }
 

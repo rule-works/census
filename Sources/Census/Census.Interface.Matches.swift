@@ -1,19 +1,15 @@
 public import Cardinal
 public import JSON
 import JSON_Macros
+import Product_Macro
 
 extension Census.Interface {
     @Coded
+    @Memberwise
     public struct Matches: Hashable, Sendable {
         public let words: [String]
         public let matches: [Match]
         public let left: Cardinal
-
-        public init(words: [String], matches: [Match], left: Cardinal) {
-            self.words = words
-            self.matches = matches
-            self.left = left
-        }
     }
 }
 

@@ -2,18 +2,15 @@ public import Cardinal
 public import JSON
 import JSON_Macros
 import JSON_Tagged
+import Product_Macro
 public import Tagged
 
 extension Census {
     @Coded
+    @Memberwise
     public struct Height: Hashable, Sendable {
         public let package: Census.Package.ID
         public let height: Cardinal
-
-        public init(package: Census.Package.ID, height: Cardinal) {
-            self.package = package
-            self.height = height
-        }
     }
 }
 

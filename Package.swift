@@ -58,6 +58,7 @@ let package = Package(
         .package(url: "https://github.com/swiftlang/swift-syntax.git", "604.0.0"..<"605.0.0"),
         .package(url: "https://github.com/rule-codes/package", branch: "main"),
         .package(url: "https://github.com/rule-codes/path", branch: "main"),
+        .package(url: "https://github.com/rule-codes/product", branch: "main", traits: ["Macro"]),
         .package(url: "https://github.com/rule-codes/tagged", branch: "main"),
         .package(url: "https://github.com/rule-codes/time", branch: "main"),
         .package(url: "https://github.com/rule-codes/text", branch: "main"),
@@ -102,6 +103,7 @@ let package = Package(
                 .product(name: "JSON Text", package: "json"),
                 .product(name: "JSON Version", package: "json"),
                 .product(name: "Git JSON", package: "git"),
+                .product(name: "Product Macro", package: "product"),
             ]
         ),
         .target(
@@ -122,6 +124,7 @@ let package = Package(
                 .product(name: "Version", package: "version"),
                 .product(name: "Git", package: "git"),
                 .product(name: "Time", package: "time"),
+                .product(name: "Product Macro", package: "product"),
             ]
         ),
         .target(
@@ -152,6 +155,7 @@ let package = Package(
                 .product(name: "Git", package: "git"),
                 .product(name: "Tagged", package: "tagged"),
                 .product(name: "Time", package: "time"),
+                .product(name: "Product Macro", package: "product"),
             ]
         ),
         .target(
@@ -164,6 +168,7 @@ let package = Package(
                 .product(name: "Standard Library Extensions", package: "standard-library-extensions"),
                 .product(name: "ISO 9075 Call-Level Interface", package: "iso-9075"),
                 .product(name: "Tagged", package: "tagged"),
+                .product(name: "Product Macro", package: "product"),
             ]
         ),
         .target(
@@ -207,6 +212,7 @@ let package = Package(
                 .product(name: "SwiftParser", package: "swift-syntax", condition: .when(traits: ["Reader"])),
                 .product(name: "SwiftSyntax", package: "swift-syntax", condition: .when(traits: ["Reader"])),
                 .product(name: "Time", package: "time", condition: .when(traits: ["Reader"])),
+                .product(name: "Product Macro", package: "product", condition: .when(traits: ["Reader"])),
             ]
         ),
         .target(
@@ -345,6 +351,7 @@ let package = Package(
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110", condition: .when(traits: ["Refresh"])),
                 .product(name: "Tagged", package: "tagged", condition: .when(traits: ["Refresh"])),
                 .product(name: "Time", package: "time", condition: .when(traits: ["Refresh"])),
+                .product(name: "Product Macro", package: "product", condition: .when(traits: ["Refresh"])),
             ]
         ),
         .target(

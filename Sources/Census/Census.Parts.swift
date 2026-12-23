@@ -1,17 +1,13 @@
 public import Package
+import Product_Macro
 public import Tagged
 
 extension Census {
+    @Memberwise
     public struct Parts: Hashable, Sendable {
         public let package: Census.Package.ID
         public let target: Package::Package.Target.Name
         public let parts: [Census.Part]
-
-        public init(package: Census.Package.ID, target: Package::Package.Target.Name, parts: [Census.Part]) {
-            self.package = package
-            self.target = target
-            self.parts = parts
-        }
     }
 }
 

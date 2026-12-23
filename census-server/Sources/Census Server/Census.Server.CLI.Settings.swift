@@ -9,6 +9,7 @@ import IETF_RFC_3986
 import IETF_RFC_9110
 public import JSON
 import Path
+import Product_Macro
 
 extension Census.Server.CLI {
     /// `census settings`: the check settings of one slice of a sweep's repositories, read back from GitHub, and with
@@ -160,16 +161,11 @@ extension Census.Server.CLI.Settings {
 
 extension Census.Server.CLI.Settings {
     /// A repository `heads.json` names: its owner, its name and its head.
+    @Memberwise
     public struct Head: Swift.Sendable, Swift.Equatable {
         public var owner: Swift.String
         public var name: Swift.String
         public var sha: Swift.String
-
-        public init(owner: Swift.String, name: Swift.String, sha: Swift.String) {
-            self.owner = owner
-            self.name = name
-            self.sha = sha
-        }
 
         /// The repository as `owner/name`.
         public var repository: Swift.String { "\(owner)/\(name)" }

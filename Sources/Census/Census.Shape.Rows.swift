@@ -1,14 +1,11 @@
+import Product_Macro
 public import Tagged
 
 extension Census.Shape {
+    @Memberwise
     public struct Rows: Hashable, Sendable {
         public let rows: [Row]
         public let unread: [Census.Repository.ID]
-
-        public init(rows: [Row], unread: [Census.Repository.ID]) {
-            self.rows = rows
-            self.unread = unread
-        }
     }
 }
 

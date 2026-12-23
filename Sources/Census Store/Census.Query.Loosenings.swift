@@ -4,18 +4,15 @@
     public import Census_Rules
     import Census_SQL
     public import ISO_9075_Call_Level_Interface
+    import Product_Macro
     public import SQL
     import Tagged
 
     extension Census.Query {
+        @Memberwise
         public struct Loosenings: Sendable {
             public let repository: Census.Repository.ID?
             public let limit: Cardinal
-
-            public init(repository: Census.Repository.ID?, limit: Cardinal) {
-                self.repository = repository
-                self.limit = limit
-            }
         }
     }
 

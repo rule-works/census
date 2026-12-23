@@ -1,17 +1,14 @@
 public import JSON
 import JSON_Macros
 import JSON_Tagged
+import Product_Macro
 
 extension Census {
     @Coded
+    @Memberwise
     public struct Findings: Hashable, Sendable {
         public let findings: [Census.Finding]
         public let rules: [Census.Rule.Reading]
-
-        public init(findings: [Census.Finding], rules: [Census.Rule.Reading]) {
-            self.findings = findings
-            self.rules = rules
-        }
     }
 }
 

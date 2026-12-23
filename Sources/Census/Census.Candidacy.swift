@@ -1,21 +1,16 @@
 import Cardinal
 public import Git
+import Product_Macro
 public import Tagged
 import Time
 
 extension Census {
+    @Memberwise
     public struct Candidacy: Hashable, Sendable {
         public let repository: Census.Repository.ID
         public let head: Git.Object.ID?
         public let stale: [Census.Check.Kind]
         public let refused: [String]
-
-        public init(repository: Census.Repository.ID, head: Git.Object.ID?, stale: [Census.Check.Kind], refused: [String]) {
-            self.repository = repository
-            self.head = head
-            self.stale = stale
-            self.refused = refused
-        }
     }
 }
 
