@@ -156,3 +156,12 @@
         }
     }
 #endif
+
+#if SQL
+    extension Census.Revision.Record {
+        public static func members(of run: Census.Run.ID) -> some SQL::SQL.Statement<(Int, String, String?, Int)> {
+            Self.join(Census.Run.Member.all) { $0.id.eq($1.revision) && $1.run.eq(run.underlying) }
+                .select { revision, _ in (revision.id, revision.repository, revision.class, revision.reader) }
+        }
+    }
+#endif

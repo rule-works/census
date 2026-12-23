@@ -385,6 +385,22 @@ the newest sweeps, the heads of the newest run and the newest run itself, are na
 | `private dependency` | a package of a public repository, root or nested, not a test fixture, that declares a dependency on a repository that is not public, also when only its tests take it | the dependency's repository |
 | `frozen layout change` | a `@frozen` struct or enum whose layout differs from the layout census held when it was frozen | the path, then the layout it was frozen with and the layout it has now |
 | `unconditioned trait dependency` | a package and a trait of it where a dependency is taken only by targets the trait gates (its sources, or a target that ships in no product and is taken only under the trait), and some source or test target takes it without `condition: .when(traits:)` for the trait (I7). A report: it gates nothing yet | the trait, then each such dependency with the targets that take it without the condition |
+| `forwarded declaration` | a public function or value whose whole body is one call, with only its own values as arguments, to one public declaration of a lower package, and that exactly one other package uses | what it passes on to and its one user |
+| `relayed dependency` | a dependency whose package gives the consumer nothing of its own: what the consumer names is declared by one package below it | the dependency and the package below |
+| `single user` | a declaration that exactly one other package uses and its own package does not | the declaration and the user |
+| `unreached declaration` | a declaration that no other package uses, their tests included, and its own package uses only in its tests or not at all | the declaration |
+
+**The use graph** (`Census.Usage`, the last four rules) only counts: no run stores its findings, none stands in the
+work list, so none turns a repository red or makes a job, and `census findings --rule "single user"` computes them
+when asked. The server's pages say they are not read there: the four load every use of a run, about a minute over 675
+repositories in a debug build, which storing a sweep cannot wait for. Each finding carries its move as data (`Census.Finding.Move`): the declaration, its file and line, what replaces
+it, the users to change, and a level, `warning` in a standard or an atom and `error` elsewhere. A use is read by name
+and can only be overcounted on purpose: a member counts as used by every target that writes its base name and can see
+it. Nothing is said about a type alias, a nested type that may be an associated type's witness,
+a witness or a requirement of a protocol, a name a result builder, a property wrapper or a
+macro writes, an initializer, a subscript, a stored property, an operator or a case. A repository a current reader has
+not read, or whose manifest does not evaluate, makes no finding about itself or about what it takes. A fork, a
+repository of `rule-forks` and one that is not public count as users and are never named.
 
 - **An edge.** A package takes a library when a regular target of it, not `… Test Support`, takes a product of that
   library. It is gated when every such target dependency names a trait, ungated otherwise. What only tests take is no

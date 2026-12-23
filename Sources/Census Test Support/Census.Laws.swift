@@ -81,7 +81,7 @@
             expect("a rule with no input reads nothing", readings.last, .init(rule: .staleFork, read: 0))
             let without = try await rules.reading(of: [.duplicatePath], hiding: [Census.Laws.slug("gamma").description.lowercased()])
             expect("a hidden repository is not counted", without.first?.unread, [])
-            for rule in Census.Rule.allCases {
+            for rule in Census.Rule.listed {
                 expect(
                     "a rule finds only its own findings: \(rule.rawValue)",
                     try await rules.findings(of: [rule]),

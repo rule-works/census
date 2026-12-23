@@ -8,6 +8,8 @@
         final class Visitor: SyntaxVisitor {
             var facts = Census.Reader.Facts()
             var uses: [Swift.String: Swift.Int] = [:]
+            var quoted: Swift.Set<Swift.String> = []
+            var bare: Swift.Set<Swift.String> = []
             let location: Census.Reader.Walker.Location
             private var bound = Census.Reader.Walker.Bound()
             var scopes: [Scope] = []
@@ -26,6 +28,10 @@
 
             var moduleSelector: Swift.String {
                 scopes.last { $0.kind != .generics }?.moduleSelector ?? ""
+            }
+
+            var implies: Swift.Bool {
+                scopes.contains { $0.kind == .extension }
             }
 
             var requirements: Swift.String {
@@ -294,6 +300,11 @@
                 return .visitChildren
             }
 
+            override func visit(_ node: KeyPathPropertyComponentSyntax) -> SyntaxVisitorContinueKind {
+                use(Self.strip(node.declName.baseName.text))
+                return .visitChildren
+            }
+
             override func visit(_ node: ImportDeclSyntax) -> SyntaxVisitorContinueKind {
                 var components = node.path.map { Self.strip($0.name.text) }
                 if node.importKindSpecifier != nil, components.count > 1 { components.removeLast() }
@@ -336,7 +347,9 @@
                 }
                 let name = Self.strip(node.baseName.text)
                 if !Self.called(Syntax(node)) {
+                    if implies, name != "self", name != "super" { use(Self.projected(name)) }
                     call(Self.projected(name), at: Syntax(node))
+                    bare.insert(Self.projected(name))
                     value(name, at: node)
                 }
                 guard Self.capitalised(name) else { return .visitChildren }
@@ -499,7 +512,8 @@
                         condition: Self.condition(Syntax(node)),
                         file: location.file,
                         line: line(declaration),
-                        lastLine: lastLine(last)
+                        lastLine: lastLine(last),
+                        passes: signature.passes
                     )
                 )
             }
@@ -548,6 +562,8 @@
 
             override func visit(_ node: StringSegmentSyntax) -> SyntaxVisitorContinueKind {
                 facts.qualified += Census.Reader.Qualified.written(in: node.content.text)
+                let words = node.content.text.split { !($0.isLetter || $0.isNumber || $0 == "_") }
+                for word in words where word.first?.isLowercase == true { quoted.insert(Swift.String(word)) }
                 return .visitChildren
             }
 

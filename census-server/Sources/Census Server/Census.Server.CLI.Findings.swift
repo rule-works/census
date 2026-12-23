@@ -51,7 +51,7 @@ extension Census.Server.CLI.Findings {
                 \.rules,
                 name: .long(.literal("rule")),
                 placeholder: "rule",
-                help: .init(abstract: "A rule to ask, by its name, such as \"duplicate path\"; repeatable; every rule unless given."),
+                help: .init(abstract: "A rule to ask, by its name, such as \"duplicate path\"; repeatable; every rule but those of the use graph unless given."),
                 transform: { text throws(Command::Command.Error) in
                     guard let rule = Census.Rule(rawValue: text) else {
                         throw .validationFailed(reason: "\(text) is no rule")
@@ -69,7 +69,7 @@ extension Census.Server.CLI.Findings {
 
     public mutating func run() async throws(Command::Command.Error) {
         do throws(Census.Server.Error) {
-            let asked = rules.isEmpty ? Census.Rule.allCases : rules
+            let asked = rules.isEmpty ? Census.Rule.listed : rules
             let session = try await Census.Server.CLI.session(database)
             let findings: [Census.Finding]
             let read: [Census.Rule.Reading]

@@ -353,6 +353,7 @@ TABLE "members"
   "lastLine" INT NOT NULL
   "isWrittenOut" BOOL NOT NULL
   "isLiteral" BOOL NOT NULL
+  "passes" TEXT NOT NULL
 TABLE "mentions"
   "revision" INT NOT NULL
   "package" TEXT NOT NULL
@@ -524,6 +525,7 @@ TABLE "runFindings"
   "detail" TEXT NOT NULL
   "remedy" TEXT
   "remedyNamed" TEXT
+  "move" TEXT
 TABLE "runHeights"
   "run" INT NOT NULL
   "package" TEXT NOT NULL

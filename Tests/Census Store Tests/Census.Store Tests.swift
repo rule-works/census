@@ -30,6 +30,10 @@
             #expect(try await Census.Laws.retaining(on: try SQLite.Database()) == [])
         }
 
+        @Test func `the rules of the use graph find their right cases and leave the wrong ones, on SQLite`() async throws {
+            #expect(try await Census.Laws.usage(on: try SQLite.Database()) == [])
+        }
+
         @Test func `a fork's baseline stands beside its current head`() async throws {
             #expect(try await Census.Laws.comparison(on: try SQLite.Database()) == [])
         }
