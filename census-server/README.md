@@ -6,7 +6,7 @@ the command are in the root's README, one folder up; this one says what is the l
 
 It names its root as `.package(name: "census", path: "..")`, so one commit is one build, and takes
 rule-codes/postgresql with its `Socket` trait, rule-codes/sqlite, rule-codes/github with `HTTPClient` and
-rule-codes/http-client with `AsyncHTTPClient` (the network transport that lists the control organization's repositories), process,
+rule-codes/http-client with `Socket` (the network transport that lists the control organization's repositories), process,
 arguments and console.
 
 | Target | Holds |
