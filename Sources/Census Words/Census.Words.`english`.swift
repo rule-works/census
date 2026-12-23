@@ -264,6 +264,13 @@ extension Census.Words {
         traitsOfTitle: { "Traits of \($0)" },
         unusedPublicNamesOfTitle: { "Unused public names of \($0)" },
         workListOfTitle: { "Work list of \($0)" },
-        statusItems: { ": \($0) items." }
+        statusItems: { ": \($0) items." },
+        example: "In your code",
+        sort: "Sort by",
+        swapItIn: "Swap it in",
+        swapHolds: { "This package is a fork that replaces \($0). Its modules keep their names, so in most projects this line of Package.swift is all that changes." },
+        replaces: { "replaces \($0)" },
+        usedByCount: { "used by \($0)" },
+        seeAll: { "See all \($0)" }
     )
 }
