@@ -43,7 +43,7 @@
                 database: Database,
                 source: Source,
                 keeping kept: Cardinal = 100,
-                holding revisions: Cardinal = 2_000,
+                holding revisions: Cardinal = 800,
                 deadline: Swift.Duration = .seconds(25),
                 settling: Swift.Duration = .seconds(30),
                 clock: some Clock<Swift.Duration>,

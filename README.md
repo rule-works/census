@@ -265,9 +265,9 @@ documents (`Census.Inventory.Document`, the JSON tables in one object with the r
 repositories each, fewer where their sources hold many facts, so that each is stored in time. So a missed push, a reader that failed and a server that holds nothing yet are mended by the next
 start, and once every document is stored nothing differs. A document of another reader's version, of a repository
 outside the organization, or read with uncommitted changes is refused whole.
-After each run it keeps the latest runs, at most 100 (`keeping:`) and no more than together hold 2,000 revisions
+After each run it keeps the latest runs, at most 100 (`keeping:`) and no more than together hold 800 revisions
 (`holding:`), and removes the rest with every revision no kept run holds (`Census.Store.prune(keeping:holding:)`).
-The latest run is always kept. So the server's database holds the facts of at most 2,000 revisions and the members
+The latest run is always kept. So the server's database holds the facts of at most 800 revisions and the members
 of at most 100 runs. A command on the Mac keeps every run.
 
 What a sweep leaves is kept small by statements the database runs whole. After a sweep is recorded,
@@ -493,6 +493,9 @@ them so the tables can be written out whole.
 The schema and the rules keep to what SQLite and PostgreSQL both do. One thing in the schema is in both engines and
 not in ISO 9075: the unique index on a clean revision's repository, head and reader is partial (`WHERE NOT "dirty"`).
 Text is compared byte for byte, never by `LIKE`, whose case rules differ between the two.
+Schema version 62 makes the seven tables of version 52 anew and empty, which gives their disk space back at once: on
+23 December 2026 three readings of the fleet filled the server's disk. No product reads them yet. A revision stored
+before version 62 has no rows in them until the reader version rises and its repository is read again.
 `Sources/Census Schema/Migrations.lock` holds each version's SHA-256: a test refuses a locked version that changed,
 and one the lock does not name. The first version, "Census 59", makes the whole schema at once: an empty database
 gets every table and index from it, and a database that never reached Census 59 cannot be opened. The schema
