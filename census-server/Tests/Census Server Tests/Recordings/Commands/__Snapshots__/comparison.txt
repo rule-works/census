@@ -25,7 +25,7 @@ exited(code: 0)
 {"metric":"targets","platform":null,"suite":"","before":null,"after":1,"head":"00000000000000000000000000000000000000f5"}
 {"metric":"types","platform":null,"suite":"","before":null,"after":1,"head":"00000000000000000000000000000000000000f5"}
 {"metric":"dependencies","platform":null,"suite":"","before":null,"after":0,"head":"00000000000000000000000000000000000000f5"}
-{"metric":"findings","platform":null,"suite":"swift-linter","before":9,"after":9,"head":"00000000000000000000000000000000000000f5"}
+{"metric":"findings","platform":null,"suite":"swift-linter","before":9,"after":4,"head":"00000000000000000000000000000000000000f5"}
 {"metric":"wall","platform":"macos","suite":"parse","before":9,"after":4,"head":"00000000000000000000000000000000000000f5"}
 {"metric":"score","platform":"macos","suite":"answers","before":9,"after":4,"head":"00000000000000000000000000000000000000f5"}
 --- standard error

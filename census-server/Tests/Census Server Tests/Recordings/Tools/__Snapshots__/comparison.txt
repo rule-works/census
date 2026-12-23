@@ -81,7 +81,7 @@ answered
       "platform": null,
       "suite": "swift-linter",
       "before": 9,
-      "after": 9,
+      "after": 4,
       "head": "00000000000000000000000000000000000000f5"
     },
     {
