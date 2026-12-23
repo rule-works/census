@@ -22,7 +22,7 @@
                 return facts
             }
             func classes() async throws(ISO.`9075`.Error) -> [String] {
-                let graph = try await database.read { connection throws(ISO.`9075`.Error) in
+                let graph = try await database.read { connection throws(ISO.`9075`.Error) -> Census.Graph in
                     guard let run = try Census.Query.Latest().run(connection) else { return Census.Graph(nodes: [], edges: [], candidates: []) }
                     return try Census.Query.Graph(of: run).run(connection)
                 }

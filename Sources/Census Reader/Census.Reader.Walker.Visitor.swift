@@ -646,9 +646,8 @@
         }
 
         static func isTypeDeclaration(_ declaration: DeclSyntax) -> Swift.Bool {
-            declaration.is(StructDeclSyntax.self) || declaration.is(EnumDeclSyntax.self)
-                || declaration.is(ClassDeclSyntax.self) || declaration.is(ActorDeclSyntax.self)
-                || declaration.is(ProtocolDeclSyntax.self) || declaration.is(TypeAliasDeclSyntax.self)
+            declaration.asProtocol((any DeclGroupSyntax).self) != nil && declaration.asProtocol((any NamedDeclSyntax).self) != nil
+                || declaration.is(TypeAliasDeclSyntax.self)
         }
 
         static func members(_ block: MemberBlockSyntax) -> [DeclSyntax] {
