@@ -176,13 +176,13 @@
             try await state("stack/held", .init(class: .standard))
             _ = try await store.ingest(reading("current", [facts(after, targets: 1, types: 2, dependencies: [slug("held")])]))
             let outside: [GitHub.Repository.Slug] = [.init(owner: "outside", name: "one"), .init(owner: "outside", name: "two")]
-            _ = try await store.ingest(reading("baseline", [facts(before, targets: 3, types: 5, dependencies: outside)]), carrying: nil)
+            _ = try await store.ingest(carrying: reading("baseline", [facts(before, targets: 3, types: 5, dependencies: outside)]))
             expect("a reading of the baseline joins no run", try await store.heads()[fork], after.description)
             let structure: [Census.Measure.Metric] = [.files, .targets, .types, .dependencies]
             let expected = ["files  3 1", "targets  3 1", "types  5 2", "dependencies  2 0"]
             expect("the structure is compared", rows(try await store.comparison(repository: fork), structure), expected)
             expect("the comparison names the current head", try await store.comparison(repository: fork)?.head, after)
-            try await store.prune(keeping: 1, holding: 0)
+            try await store.prune(keeping: 1)
             expect("pruning keeps the reading of a baseline", rows(try await store.comparison(repository: fork), structure), expected)
 
             let whole = try await store.comparison(repository: fork)

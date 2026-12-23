@@ -253,7 +253,7 @@ names the baseline, and is null without one.
 toolchain and far more processor than serving does, so a reader on another machine does it. The server answers what
 it holds (`Census.Refresh.held()`: its reader's version, the owners it reads and the head of each repository in its latest run), and
 stores the documents a reader sends (`received(_:)`) as a run that carries every other repository of the latest run
-over (`Census.Store.ingest(_:carrying:)`), so nothing is read twice. The documents of one reading are one run: a
+over (`Census.Store.ingest(carrying:within:)`), so nothing is read twice. The documents of one reading are one run: a
 document that names the reading of the latest run joins it (`Census.Store.ingest(_:joining:)`), and a document sent
 again changes nothing. The server stores one document at a time. A document not stored within 25 seconds
 (`deadline:`) of its arrival is answered with a failure, and its store is cancelled: it ends after the statement that
@@ -266,10 +266,22 @@ documents (`Census.Inventory.Document`, the JSON tables in one object with the r
 repositories each, fewer where their sources hold many facts, so that each is stored in time. So a missed push, a reader that failed and a server that holds nothing yet are mended by the next
 start, and once every document is stored nothing differs. A document of another reader's version, of a repository
 outside the organization, or read with uncommitted changes is refused whole.
-After each run it keeps the latest runs, at most 100 (`keeping:`) and no more than together hold 800 revisions
-(`holding:`), and removes the rest with every revision no kept run holds (`Census.Store.prune(keeping:holding:)`).
-The latest run is always kept. So the server's database holds the facts of at most 800 revisions and the members
-of at most 100 runs. A command on the Mac keeps every run.
+**One copy of the facts.** The store holds the facts of the newest run's revisions and of each stated baseline, and of
+nothing else (`Census.Query.Superseding`): a repository read again, at a new head or by a new reader version, takes the
+place of its earlier reading in the same transaction. So the size follows the size of the fleet, never the number of
+pushes or of reader versions, and reading the whole fleet again adds no second copy. Of an earlier run only what was
+derived of it is held: its findings, catalogue, heights and levels, for the newest 30 runs (`keeping:`,
+`Census.Store.prune(keeping:)`). A question that needs facts (traits, burden, thinning, shapes, locks, namesakes, roles)
+is answered of the newest run alone and has no answer of an earlier one.
+
+**A bound in bytes.** A server gives `Census.Refresh` its room (`within:`): a bound in bytes and how to measure what the
+database holds. From the bound on, every document is answered with status 507 and nothing is written, so what shares
+the disk with census can still write; from three quarters of it, each document logs the size. The page of the sweeps
+shows the bound and the size, and its JSON copy also the bytes, rows and dead rows of each table.
+
+**A month of history.** Checks, lint counts, loosenings, check requests and the plans of sweeps are held for 30 days
+(`Census.Query.Expiring`, after each sweep). Beyond that a repository keeps the newest check and the newest verdict of
+each kind, the newest count of each lint tool, and the counts of the newest head at which every tool found nothing.
 
 What a sweep leaves is kept small by statements the database runs whole. After a sweep is recorded,
 `Census.Query.Retaining` removes, with one statement per table, the results that a newer kept sweep supersedes (ranked
@@ -286,11 +298,11 @@ the newest sweeps, the heads of the newest run and the newest run itself, are na
   writes nothing and only adds the revision to the new run. A dirty revision (uncommitted changes when read) is not
   its commit's: the store keeps it anew each time, and the command refuses it.
 - **A run is the revisions read together**, one per repository. Every rule is asked of one run, the latest unless
-  another is named, so an earlier run keeps its answer.
+  another is named. An earlier run keeps the answers that were derived of it, not its facts.
 - **Nothing cross-package is stored.** A finding `(rule, package, detail)` is an answer computed per run, never a row
   of a table: a row of the rule's one statement, or, for `package cycle`, `kind package` and `lower namespace`, what `Census.Graph`, a
   pure function, makes of the rows of its statements. A new rule over the facts stored needs no migration and
-  answers over every run already stored.
+  answers over the newest run already stored.
   Two rules are judged when a reading is assembled, where its full facts are (`Census.Run.Reading(judging:)`):
   `general body` and `unlinked parts` read members and resolved references, which are too large to send or to store. So
   a revision's facts carry what the two find (the tables `general_bodies` and `parts`), a document keeps that when it
@@ -474,7 +486,7 @@ Schema version 11 adds `placements`: one row per repository, unique by owner (lo
 visibility, whether it is archived, and its class; it names no run, so pruning leaves it.
 Schema version 3 adds `checks` and `lint`, what the sweeps found, unique by repository, head and kind (or tool), and
 indexed on repository, kind (or tool) and `at` for the latest of each. They name no revision or run: pruning leaves
-them, and they are never pruned. Version 2: `repositoryRevisions`, `runs`, `runMembers`, and per revision `packages`, `packageDependencies`,
+them, and `Census.Query.Expiring` holds them for a month. Version 2: `repositoryRevisions`, `runs`, `runMembers`, and per revision `packages`, `packageDependencies`,
 `packageTraits`, `products`, `targets`, `targetDependencies`, `imports`, `declarations` (the tables' `types`, the
 public ones alone), `failures`. A target holds how many public members it declares (its column `members`),
 which the glue rule asks. A
@@ -490,16 +502,16 @@ package and name (identity).
 
 `Census.Revision.Facts.version` is the reader version, 23 since a member says whether its body only writes a value out and whether it is a `let` of a literal. A clean revision is one repository at one head read by one
 version, so bump it in the commit that changes a fact, how one is read, or a column derived at ingest: the next run
-reads every repository again, and earlier runs keep the revisions they read.
+reads every repository again, and each new reading takes the place of the old one.
 Unresolved references are a run's and are not stored (the written references they come from are); a reading carries
 them so the tables can be written out whole.
 
 The schema and the rules keep to what SQLite and PostgreSQL both do. One thing in the schema is in both engines and
 not in ISO 9075: the unique index on a clean revision's repository, head and reader is partial (`WHERE NOT "dirty"`).
 Text is compared byte for byte, never by `LIKE`, whose case rules differ between the two.
-Schema version 62 makes the seven tables of version 52 anew and empty, which gives their disk space back at once: on
-23 December 2026 three readings of the fleet filled the server's disk. No product reads them yet. A revision stored
-before version 62 has no rows in them until the reader version rises and its repository is read again.
+Schema versions 65 and 66 leave the store the one copy it holds from then on. Each writes a table of facts anew with
+the rows that stay, which gives the disk space of the others back at once; an earlier run without derived answers goes.
+Version 62 had emptied the seven tables of version 52 after three readings of the fleet filled the server's disk.
 `Sources/Census Schema/Migrations.lock` holds each version's SHA-256: a test refuses a locked version that changed,
 and one the lock does not name. The first version, "Census 59", makes the whole schema at once: an empty database
 gets every table and index from it, and a database that never reached Census 59 cannot be opened. The schema

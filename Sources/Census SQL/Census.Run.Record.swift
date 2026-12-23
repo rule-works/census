@@ -26,8 +26,8 @@
             Self.order(by: \.id)
         }
 
-        public static var newest: some SQL::SQL.Statement<Int> {
-            Self.order { $0.id.desc() }.select { $0.id }
+        public static func oldest(ofNewest count: Cardinal) -> some SQL::SQL.Statement<Int> {
+            Self.order { $0.id.desc() }.limit(1).offset(Swift.max(1, Int(clamping: count)) - 1).select { $0.id }
         }
 
         public static func identified(_ id: Census.Run.ID) -> SQL::SQL.Where<Self> {
@@ -36,6 +36,14 @@
 
         public static func removal(before oldest: Census.Run.ID) -> SQL::SQL.DeleteOf<Self> {
             Self.where { $0.id < oldest.underlying }.delete()
+        }
+
+        public static func removal(underivedBefore newest: Census.Run.ID) -> SQL::SQL.DeleteOf<Self> {
+            Self.where { run in
+                let derived: some SQL::SQL.Query.Expression<Bool> = Census.Run.Derived.where { $0.run.eq(run.id) }.exists()
+                return run.id < newest.underlying && !derived
+            }
+            .delete()
         }
     }
 #endif

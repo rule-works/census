@@ -98,3 +98,18 @@
         }
     }
 #endif
+
+#if SQL
+    extension Census.Check.Record {
+        public static func removal(before horizon: Time.Instant) -> SQL::SQL.DeleteOf<Self> {
+            let verdicts = Census.Check.State.allCases.filter(\.isVerdict).map(\.description)
+            return Self.where { check in
+                let judged: some SQL::SQL.Query.Expression<Bool> = Self.all.as(Census.Check.Later.self)
+                    .where { $0.repository.eq(check.repository) && $0.kind.eq(check.kind) && $0.state.in(verdicts) && $0.at.gt(check.at) }
+                    .exists()
+                return check.at.lt(horizon) && judged
+            }
+            .delete()
+        }
+    }
+#endif

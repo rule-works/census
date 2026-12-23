@@ -29,7 +29,7 @@
         static func derived(settling: Swift.Duration) async throws -> (SQLite.Database, Census.Refresh, Derivations) {
             let database = try SQLite.Database()
             try await Census.Store(database).install()
-            _ = try await Census.Refresh.store(`Census.Refresh Tests`.fleet, joining: .latest, within: nil, keeping: 100, holding: 2_000, on: database)
+            _ = try await Census.Refresh.store(`Census.Refresh Tests`.fleet, joining: .latest, within: nil, keeping: 100, on: database)
             _ = try await Census.Store(database).place(listing(described: "First."))
             _ = try await Census.Store(database).derive()
             let derivations = Derivations()
@@ -123,7 +123,7 @@
         @Test func `a reader is shown the latest derived run while a newer run waits to be derived`() async throws {
             let (database, _, _) = try await Self.derived(settling: .zero)
             let derived = try #require(try await database.read { connection in try Census.Query.Latest().run(connection) })
-            _ = try await Census.Refresh.store(`Census.Refresh Tests`.fleet, joining: .never, within: nil, keeping: 100, holding: 2_000, on: database)
+            _ = try await Census.Refresh.store(`Census.Refresh Tests`.fleet, joining: .never, within: nil, keeping: 100, on: database)
             let waiting = try #require(try await database.read { connection in try Census.Query.Latest().run(connection) })
             #expect(waiting != derived)
             #expect(try await database.read { connection in try Census.Query.Shown().run(connection) } == derived)
@@ -132,7 +132,7 @@
 
         @Test func `a reader is shown the latest run's derived rows while a changed placement waits to be derived`() async throws {
             let (database, refresh, _) = try await Self.derived(settling: .seconds(30))
-            _ = try await Census.Refresh.store(`Census.Refresh Tests`.fleet, joining: .never, within: nil, keeping: 100, holding: 2_000, on: database)
+            _ = try await Census.Refresh.store(`Census.Refresh Tests`.fleet, joining: .never, within: nil, keeping: 100, on: database)
             _ = try await Census.Store(database).derive()
             let latest = try #require(try await database.read { connection in try Census.Query.Latest().run(connection) })
             let before = try await Census.Rules(database).catalogue(in: latest)

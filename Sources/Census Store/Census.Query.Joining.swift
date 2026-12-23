@@ -30,9 +30,10 @@
                 let ingestion = try Census.Query.Writing(reading, into: run).run(connection)
                 try Census.Query.Proceeding().run(connection)
                 try Census.Run.Derived.removal(of: run).execute(connection)
+                try Census.Query.Superseding(by: run).run(connection)
                 return ingestion
             }
-            return try Census.Query.Carrying(reading, carrying: nil, within: fleet, deriving: false).run(connection)
+            return try Census.Query.Carrying(reading, within: fleet, deriving: false).run(connection)
         }
     }
 #endif
