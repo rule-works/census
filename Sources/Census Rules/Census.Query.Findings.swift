@@ -41,7 +41,7 @@
             let lower = if isCopying { try Census.Query.Taken(of: run).lower(connection) } else { Census.Passage.Lower.none }
             let remedies =
                 if isCopying {
-                    try Census.Query.Remedying(of: run, holding: copied.map(\.copy.package) + passages.map(\.passage.package), over: lower)
+                    try Census.Query.Remedying(of: run, copies: copied, passages: passages, over: lower)
                         .run(connection)
                 } else {
                     Census.Finding.Remedies.none
