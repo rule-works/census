@@ -42,6 +42,12 @@
             #expect(try await Census.Laws.linked(on: database) == [])
         }
 
+        @Test func `a kind of the root and glue to one peer are no parts apart`() async throws {
+            let database = try SQLite.Database()
+            try await Census.Store(database).install()
+            #expect(try await Census.Laws.placed(on: database) == [])
+        }
+
         @Test func `no run, no findings`() async throws {
             let database = try SQLite.Database()
             try await Census.Store(database).install()

@@ -103,14 +103,19 @@ import Testing
         #expect(try Self.parts(declarations, members) == [["Secret"], ["Secret.Token"]])
     }
 
-    @Test func `two concepts under one namespace are still found`() throws {
+    @Test func `two kinds of the root that need nothing more are no parts apart`() throws {
         let declarations = [
             Self.declaration(["Alpha"], .struct),
             Self.declaration(["Alpha", "Wire"], .struct),
             Self.declaration(["Alpha", "Store"], .struct),
         ]
         let members = [Self.member(["Alpha"], "init()", .`init`)]
-        #expect(try Self.parts(declarations, members) == [["Alpha.Store"], ["Alpha.Wire"]])
+        #expect(try Self.parts(declarations, members) == [])
+    }
+
+    @Test func `two concepts with root types of their own are still found`() throws {
+        let declarations = [Self.declaration(["Wire"], .struct), Self.declaration(["Store"], .struct)]
+        #expect(try Self.parts(declarations) == [["Store"], ["Wire"]])
     }
 
     @Test(arguments: [(["_held"], false), (["_other"], true), (["Alpha"], false), ([], true)] as [(Set<String>, Bool)])

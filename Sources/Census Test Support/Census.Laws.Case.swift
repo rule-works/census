@@ -571,6 +571,7 @@
             }
             let resolved: [Census.Reference.Resolved] = [
                 named("Plum.Pit", "weight", "Plum.Stem", in: "plum"),
+                named("Plum.Pit", "weight", "Stone", in: "quarry"),
                 named("Plum.Skin", "color()", "Kernel", in: "kernel"),
                 named([], "peel()", "Plum.Skin", in: "plum"),
                 named("Kernel", "plum()", "Kernel", in: "kernel"),
