@@ -12,7 +12,7 @@
 
     extension Census.Query.Opened: SQL::SQL.Transaction {
         public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> Swift.Set<Swift.String> {
-            Swift.Set(try Census.Exception.Issue.Record.opened.fetch.all(connection))
+            Swift.Set(try Census.Exception.Issue.Record.opened.fetch.all(connection, maximum: Census.Bound.fleet))
         }
     }
 #endif

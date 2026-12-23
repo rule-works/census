@@ -29,7 +29,7 @@
                 let repositories = chunk.map { $0.repository.id.underlying.lowercased() }
                 let heads = chunk.map(\.commit.description)
                 apart.formUnion(
-                    try Census.Revision.Record.apart(of: repositories, read: heads, in: Census.Run.ID(latest)).fetch.all(connection)
+                    try Census.Revision.Record.apart(of: repositories, read: heads, in: Census.Run.ID(latest)).fetch.all(connection, maximum: Census.Bound.fleet)
                 )
             }
             return apart

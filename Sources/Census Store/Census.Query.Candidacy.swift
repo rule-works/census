@@ -39,14 +39,14 @@
                 try Census.Query.Proceeding().run(connection)
                 let named = chunk.map(\.name)
                 let headed = chunk.map(\.head)
-                let latest = try Census.Check.Record.verdicts(of: named).fetch.all(connection)
-                let rows = try latest + Census.Check.Record.of(heads: headed).fetch.all(connection)
+                let latest = try Census.Check.Record.verdicts(of: named).fetch.all(connection, maximum: Census.Bound.fleet)
+                let rows = try latest + Census.Check.Record.of(heads: headed).fetch.all(connection, maximum: Census.Bound.fleet)
                 var seen: Swift.Set<Swift.String> = []
                 for row in rows where seen.insert("\(row.repository)\u{0}\(row.head)\u{0}\(row.kind)").inserted {
                     guard let check = try? row.value() else { continue }
                     checks[check.repository.underlying.lowercased(), default: []].append(check)
                 }
-                for count in try Census.Lint.Record.of(heads: headed).fetch.all(connection).compactMap(Census.read) {
+                for count in try Census.Lint.Record.of(heads: headed).fetch.all(connection, maximum: Census.Bound.fleet).compactMap(Census.read) {
                     lint[count.repository.underlying.lowercased(), default: []].append(count)
                 }
             }

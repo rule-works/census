@@ -38,7 +38,7 @@
             let total = try asked.fetch.count(connection)
             let newest = try asked.newest().fetch.one(connection)
             let kept = try Census.Lint.Sites.Kept.statement(repository: key, tool: tool?.rawValue, rule: rule)
-                .fetch.all(connection)
+                .fetch.all(connection, maximum: Census.Bound.run)
                 .compactMap(Census.read)
             let shown = Swift.Int(clamping: after) + sites.count
             return Census.Lint.Sites(

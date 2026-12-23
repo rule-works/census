@@ -21,7 +21,7 @@
             let first = try Census.Interface.Record.of(key).fetch.one(connection)
             guard let held = first, let head = Git.Object.ID(rawValue: held.head) else { return nil }
             let symbols = try Census.Interface.Symbol.Record.of(key)
-                .fetch.all(connection)
+                .fetch.all(connection, maximum: Census.Bound.source)
                 .map(Census.Interface.Symbol.init)
             return Census.Interface(repository: repository, head: head, platform: held.platform, run: held.run, at: held.at, symbols: symbols)
         }

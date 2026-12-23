@@ -20,11 +20,11 @@
         public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> [Census.Lint.Count] {
             let rows: [Census.Lint.Count.Record] =
                 if let repository {
-                    try Census.Lint.Count.Record.of(repository: repository.underlying.lowercased()).fetch.all(connection)
+                    try Census.Lint.Count.Record.of(repository: repository.underlying.lowercased()).fetch.all(connection, maximum: Census.Bound.fleet)
                 } else if let rule {
-                    try Census.Lint.Count.Record.of(rule: rule).fetch.all(connection)
+                    try Census.Lint.Count.Record.of(rule: rule).fetch.all(connection, maximum: Census.Bound.fleet)
                 } else {
-                    try Census.Lint.Count.Record.fetch.all(connection)
+                    try Census.Lint.Count.Record.fetch.all(connection, maximum: Census.Bound.fleet)
                 }
             return
                 rows

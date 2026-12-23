@@ -24,7 +24,7 @@
             let named = Swift.Array(Swift.Set(sweep.lint.map { $0.repository.underlying.lowercased() }))
             let sited = Swift.Set(sweep.sited.map { $0.underlying.lowercased() })
             var replaced: Swift.Set<Swift.String> = []
-            for (repository, tool) in try Census.Lint.Record.replaced(in: named, run: sweep.run, at: sweep.at).fetch.all(connection) {
+            for (repository, tool) in try Census.Lint.Record.replaced(in: named, run: sweep.run, at: sweep.at).fetch.all(connection, maximum: Census.Bound.fleet) {
                 replaced.insert("\(repository)\u{0}\(tool)")
             }
             for tool in Census.Lint.Tool.allCases {

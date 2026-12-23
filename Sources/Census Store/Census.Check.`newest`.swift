@@ -13,14 +13,14 @@
             on connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable
         ) throws(ISO.`9075`.Error) -> [Self] {
             let (kind, state) = (asked.kind, asked.state)
-            let rows = try Census.Check.Record.latest(asked).fetch.all(connection)
+            let rows = try Census.Check.Record.latest(asked).fetch.all(connection, maximum: Census.Bound.fleet)
             var latest: [Swift.String: Census.Check] = [:]
             for check in rows.compactMap({ row in try? row.value() }) {
                 latest["\(check.repository.underlying)\u{0}\(check.kind.rawValue)"] = check
             }
             if kind == nil || kind == .lint {
                 var standing: [Swift.String: [Census.Lint]] = [:]
-                for count in try Census.Lint.Record.standing(repository: asked.repository).fetch.all(connection).compactMap(Census.read) {
+                for count in try Census.Lint.Record.standing(repository: asked.repository).fetch.all(connection, maximum: Census.Bound.fleet).compactMap(Census.read) {
                     standing[count.repository.underlying, default: []].append(count)
                 }
                 for (name, counts) in standing {

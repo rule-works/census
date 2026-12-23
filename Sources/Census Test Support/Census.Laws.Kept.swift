@@ -76,17 +76,17 @@
                 let (expected, actual) = try await database.write { connection throws(ISO.`9075`.Error) -> (Kept, Kept) in
                     let expected = Self.retained(
                         newest: newest,
-                        sweeps: try Census.Sweep.Record.all.fetch.all(connection),
-                        results: try Census.Result.Record.all.fetch.all(connection),
-                        jobs: try Census.Sweep.Job.Record.all.fetch.all(connection).map(\.sweep),
-                        totals: try Census.Lint.Total.Record.all.fetch.all(connection).map(\.sweep)
+                        sweeps: try Census.Sweep.Record.all.fetch.all(connection, maximum: Census.Bound.run),
+                        results: try Census.Result.Record.all.fetch.all(connection, maximum: Census.Bound.run),
+                        jobs: try Census.Sweep.Job.Record.all.fetch.all(connection, maximum: Census.Bound.run).map(\.sweep),
+                        totals: try Census.Lint.Total.Record.all.fetch.all(connection, maximum: Census.Bound.run).map(\.sweep)
                     )
                     try Census.Query.Retaining(newest: Cardinal(UInt(newest))).run(connection)
                     let actual = Kept(
                         results: try Census.Result.Record.keys
-                            .fetch.all(connection).map { "\($0.0) \($0.1)" },
-                        jobs: try Census.Sweep.Job.Record.sweeps.fetch.all(connection),
-                        totals: try Census.Lint.Total.Record.sweeps.fetch.all(connection)
+                            .fetch.all(connection, maximum: Census.Bound.run).map { "\($0.0) \($0.1)" },
+                        jobs: try Census.Sweep.Job.Record.sweeps.fetch.all(connection, maximum: Census.Bound.run),
+                        totals: try Census.Lint.Total.Record.sweeps.fetch.all(connection, maximum: Census.Bound.run)
                     )
                     return (expected, actual)
                 }

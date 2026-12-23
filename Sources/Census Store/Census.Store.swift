@@ -118,7 +118,7 @@
             try await database.read { connection throws(ISO.`9075`.Error) -> [Census.Measure] in
                 try Census.Measure.Record.all.of(repository, metric: .compile).current()
                     .order { ($0.platform, $0.suite) }
-                    .fetch.all(connection)
+                    .fetch.all(connection, maximum: Census.Bound.fleet)
                     .compactMap(Census.read)
             }
         }
@@ -271,7 +271,7 @@
                     (named, nameKey) = (parts[0], parts[1])
                 }
                 return try Census.Placement.Record.of(owner: named, name: nameKey)
-                    .fetch.all(connection)
+                    .fetch.all(connection, maximum: Census.Bound.fleet)
                     .compactMap(Census.Placement.init)
             }
         }
@@ -281,7 +281,7 @@
             return try await database.read { connection throws(ISO.`9075`.Error) -> [Census.Placement] in
                 try Census.Placement.Record.where { $0.visibility.neq(visible) }
                     .order { ($0.owner, $0.name) }
-                    .fetch.all(connection)
+                    .fetch.all(connection, maximum: Census.Bound.fleet)
                     .compactMap(Census.Placement.init)
             }
         }

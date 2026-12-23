@@ -35,7 +35,7 @@
                     let asked = Census.Measure.Record.all.of(Swift.Array(chunk), platform: platform, metrics: metrics)
                     let held = based ? asked.at(Swift.Set(own.map(\.head)).sorted()) : asked.current()
                     try Census.Query.Proceeding().run(connection)
-                    let later = Swift.Set(try held.later(than: at).group { $0.repository }.select { $0.repository }.fetch.all(connection))
+                    let later = Swift.Set(try held.later(than: at).group { $0.repository }.select { $0.repository }.fetch.all(connection, maximum: Census.Bound.fleet))
                     var fresh: [Swift.String: Census.Measure.Record] = [:]
                     for row in own where !later.contains(row.repository) {
                         fresh["\(row.repository)\u{0}\(row.metric)\u{0}\(row.suite)"] = row

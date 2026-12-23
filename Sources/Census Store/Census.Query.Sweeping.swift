@@ -92,7 +92,7 @@
                 if day == Census.Result.Day.day(latest.seconds) { try Census.Query.Summarizing(header.kind, day: day).run(connection) }
             }
             if linted {
-                let totals = try Census.Lint.Total.Summed.all.fetch.all(connection).compactMap(Census.Lint.Total.init)
+                let totals = try Census.Lint.Total.Summed.all.fetch.all(connection, maximum: Census.Bound.run).compactMap(Census.Lint.Total.init)
                 try Census.Query.Storing(totals.map { Census.Lint.Total.Record($0, sweep: id) }).run(connection)
             }
             try Census.Query.Expiring(before: newest, summaries: summaries).run(connection)

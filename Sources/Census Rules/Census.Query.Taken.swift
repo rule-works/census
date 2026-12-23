@@ -19,12 +19,12 @@
         func run(
             _ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable
         ) throws(ISO.`9075`.Error) -> (packages: Swift.Set<Swift.String>, out: [Swift.String: Swift.Set<Swift.String>]) {
-            let packages = Swift.Set(try Census.Height.packages(of: run).fetch.all(connection))
+            let packages = Swift.Set(try Census.Height.packages(of: run).fetch.all(connection, maximum: Census.Bound.run))
             var out: [Swift.String: Swift.Set<Swift.String>] = [:]
-            for taken in try Census.Height.remote(in: run).fetch.all(connection) {
+            for taken in try Census.Height.remote(in: run).fetch.all(connection, maximum: Census.Bound.run) {
                 out[taken.source, default: []].insert(taken.target)
             }
-            for taken in try Census.Height.beside(in: run).fetch.all(connection) {
+            for taken in try Census.Height.beside(in: run).fetch.all(connection, maximum: Census.Bound.run) {
                 guard let target = Self.package(at: taken.target, among: packages) else { continue }
                 out[taken.source, default: []].insert(target)
             }

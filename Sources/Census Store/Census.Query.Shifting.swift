@@ -25,7 +25,7 @@
             let net = try Census.Interface.Shift.Record.all.of(repository)
                 .since(held.at.advanced(by: .seconds(-Self.period)))
                 .net()
-                .fetch.all(connection)
+                .fetch.all(connection, maximum: Census.Bound.source)
             return Census.Interface.Change.all(in: net.map(Census.Interface.Shift.init))
         }
     }

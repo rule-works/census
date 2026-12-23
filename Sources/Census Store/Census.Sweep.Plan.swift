@@ -48,10 +48,10 @@
             let repositories = Census.Sweep.Plan.Part.Repository.where { $0.run.in(runs) }
             let read = try await database.read { connection throws(ISO.`9075`.Error) in
                 (
-                    plans: try planned.fetch.all(connection),
-                    swept: try swept.fetch.all(connection),
-                    parts: try parts.fetch.all(connection),
-                    repositories: try repositories.fetch.all(connection)
+                    plans: try planned.fetch.all(connection, maximum: Census.Bound.run),
+                    swept: try swept.fetch.all(connection, maximum: Census.Bound.run),
+                    parts: try parts.fetch.all(connection, maximum: Census.Bound.run),
+                    repositories: try repositories.fetch.all(connection, maximum: Census.Bound.run)
                 )
             }
             return Self.assembled(plans: read.plans, swept: Swift.Set(read.swept), parts: read.parts, repositories: read.repositories)

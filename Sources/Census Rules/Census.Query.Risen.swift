@@ -20,11 +20,11 @@
     extension Census.Query.Risen: SQL::SQL.Transaction {
         public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> [Census.Finding] {
             guard let run = try Census.Query.Latest().run(connection) else { return [] }
-            let stored = try Census.Finding.Stored.of(run, rules: Census.Rule.ratchets).fetch.all(connection).compactMap(Census.Finding.init)
+            let stored = try Census.Finding.Stored.of(run, rules: Census.Rule.ratchets).fetch.all(connection, maximum: Census.Bound.run).compactMap(Census.Finding.init)
             guard !stored.isEmpty else { return [] }
             var zeros: Swift.Set<Census.Rule.Zero> = []
             try repositories.map { $0.underlying.lowercased() }.forEach(maximum: SQL::SQL.Batch.maximum) { chunk throws(ISO.`9075`.Error) in
-                zeros.formUnion(try Census.Rule.Zero.of(Swift.Array(chunk)).fetch.all(connection))
+                zeros.formUnion(try Census.Rule.Zero.of(Swift.Array(chunk)).fetch.all(connection, maximum: Census.Bound.run))
             }
             let judged = try Census.Query.Judged(stored).run(connection)
             return Census.Rule.ordered(

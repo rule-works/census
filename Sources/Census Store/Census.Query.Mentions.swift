@@ -36,10 +36,10 @@
             let nothing = Census.Mention.Report(module: module, name: name, declaring: [], uses: [], left: 0, unread: [])
             guard let run = try Census.Query.Shown().run(connection) else { return nothing }
             let targets = [module, module.replacing("_", with: " "), module.replacing("_", with: "-")]
-            let declaring = try Census.Mention.Record.declaring(targets, in: run).fetch.all(connection)
+            let declaring = try Census.Mention.Record.declaring(targets, in: run).fetch.all(connection, maximum: Census.Bound.source)
             guard !declaring.isEmpty else { return nothing }
             var dependents: [Swift.Int: [Swift.Int]] = [:]
-            for (source, target) in try Census.Mention.Record.dependencies(in: run).fetch.all(connection) {
+            for (source, target) in try Census.Mention.Record.dependencies(in: run).fetch.all(connection, maximum: Census.Bound.source) {
                 dependents[target, default: []].append(source)
             }
             var seen = Swift.Set(declaring.map(\.0))
@@ -50,7 +50,7 @@
             let asked = Census.Mention.Record.writing(name, in: seen.sorted(), hiding: hidden)
             let total = try asked.fetch.count(connection)
             let uses = try Census.Mention.Record.uses(of: asked, limit: limit, after: after)
-                .fetch.all(connection)
+                .fetch.all(connection, maximum: Census.Bound.source)
                 .map { repository, package, target, file, lines in
                     Census.Mention.Use(
                         repository: .init(repository),
@@ -70,7 +70,7 @@
                 declaring: listed(declaring.map(\.1)),
                 uses: uses,
                 left: Cardinal(Swift.UInt(Swift.max(0, Swift.Int(clamping: total) - shown))),
-                unread: listed(try Census.Mention.Record.unread(in: run).fetch.all(connection))
+                unread: listed(try Census.Mention.Record.unread(in: run).fetch.all(connection, maximum: Census.Bound.source))
             )
         }
     }

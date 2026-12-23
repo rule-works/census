@@ -39,14 +39,14 @@
                 return ingestion
             }
             try Census.Query.Proceeding().run(connection)
-            let joining = try Census.Run.Member.carried(from: Census.Run.ID(carried), into: ingestion.run).fetch.all(connection)
+            let joining = try Census.Run.Member.carried(from: Census.Run.ID(carried), into: ingestion.run).fetch.all(connection, maximum: Census.Bound.run)
             try Census.Query.Storing(joining.map { Census.Run.Member(run: ingestion.run, carrying: $0) }).run(connection)
             if let fleet {
                 let kept = Swift.Set(fleet.map { $0.underlying.lowercased() })
                 let read = Swift.Set(reading.revisions.map { $0.revision.repository.id.underlying.lowercased() })
                 try Census.Query.Proceeding().run(connection)
                 let staying = Swift.Array(read.union(kept))
-                let leaving = try Census.Run.Member.owned(in: ingestion.run, leaving: staying).fetch.all(connection)
+                let leaving = try Census.Run.Member.owned(in: ingestion.run, leaving: staying).fetch.all(connection, maximum: Census.Bound.run)
                 try Census.Query.Leaving(ingestion.run, repositories: leaving).run(connection)
             }
             try Census.Query.Proceeding().run(connection)

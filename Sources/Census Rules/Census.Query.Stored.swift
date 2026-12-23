@@ -19,7 +19,7 @@
 
     extension Census.Query.Stored: SQL::SQL.Transaction {
         public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> [Census.Finding] {
-            let stored = try Census.Finding.Stored.of(run).fetch.all(connection).compactMap(Census.Finding.init)
+            let stored = try Census.Finding.Stored.of(run).fetch.all(connection, maximum: Census.Bound.run).compactMap(Census.Finding.init)
             var byRule: [Census.Rule: [Census.Finding]] = [:]
             for finding in stored { byRule[finding.rule, default: []].append(finding) }
             var result: [Census.Finding] = []

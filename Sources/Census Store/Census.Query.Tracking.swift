@@ -24,7 +24,7 @@
             for revision in revisions {
                 try Census.Query.Proceeding().run(connection)
                 var held: [Swift.String: Census.Declaration.Layout] = [:]
-                for row in try Census.Declaration.Layout.of(revision.repository.underlying).fetch.all(connection) {
+                for row in try Census.Declaration.Layout.of(revision.repository.underlying).fetch.all(connection, maximum: Census.Bound.source) {
                     held[Census.Query.Tracking.key(row)] = row
                 }
                 var kept: [Swift.String: Census.Declaration.Layout] = [:]

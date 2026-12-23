@@ -17,8 +17,8 @@
 
     extension Census.Query.Locks: SQL::SQL.Transaction {
         public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> Census.Lock.Report {
-            let locks = try Census.Lock.statement(of: run).fetch.all(connection).compactMap(Census.Lock.Entry.init)
-            let unread = try Census.Shape.unread(of: run).fetch.all(connection).map { Census.Repository.ID($0.repository) }
+            let locks = try Census.Lock.statement(of: run).fetch.all(connection, maximum: Census.Bound.run).compactMap(Census.Lock.Entry.init)
+            let unread = try Census.Shape.unread(of: run).fetch.all(connection, maximum: Census.Bound.run).map { Census.Repository.ID($0.repository) }
             return Census.Lock.Report(locks: locks, unread: unread)
         }
     }

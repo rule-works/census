@@ -12,7 +12,7 @@
 
     extension Census.Query.Verdicts: SQL::SQL.Transaction {
         public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> [Census.Verdict] {
-            try Census.Verdict.Record.fetch.all(connection).compactMap(Census.Verdict.init)
+            try Census.Verdict.Record.fetch.all(connection, maximum: Census.Bound.fleet).compactMap(Census.Verdict.init)
         }
     }
 #endif
