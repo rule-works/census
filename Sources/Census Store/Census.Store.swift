@@ -434,6 +434,17 @@
             try await Self.read(self, Census.Query.Conformances(repository: repository))
         }
 
+        public func record(_ testing: Census.Testing) async throws(ISO.`9075`.Error) -> Cardinal {
+            try await Self.write(self, Census.Query.Testing(testing))
+        }
+
+        public func tests(
+            repository: Census.Repository.ID,
+            hiding hidden: [Census.Repository.ID] = []
+        ) async throws(ISO.`9075`.Error) -> Census.Testing.Report? {
+            try await Self.read(self, Census.Query.Tested(repository: repository, hiding: hidden))
+        }
+
         public func record(_ unused: Census.Unused) async throws(ISO.`9075`.Error) -> Cardinal {
             try await Self.write(self, Census.Query.Unusing(unused))
         }

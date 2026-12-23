@@ -19,6 +19,7 @@
             case coverages
             case conformances
             case unused
+            case tests
         }
     }
 

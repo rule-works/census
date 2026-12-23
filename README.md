@@ -442,7 +442,7 @@ database the caller opened.
 
 ## What is stored
 
-Schema version 53 adds, per revision, everything the reader sees of the revision's code, so that a question about
+Schema version 54 adds, per revision, everything the reader sees of the revision's code, so that a question about
 code no other package can reach is answered from the store: `writtenDeclarations` (every declaration, at every access
 level), `members`, `extensions`, `memberUses`, `memberCalls`, `typeReferences` and `resolvedReferences`. Each
 declaration, member and extension holds its first and last line. A use, call or reference that occurs more than once

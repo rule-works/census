@@ -215,6 +215,7 @@ extension `Recordings Tests` {
             page = next
         }
         texts["sites.json.txt"] = await shown("/repositories/sites.json?repository=stack%2Fcouple")
+        texts["tests.json.txt"] = await shown("/packages/acme/orchard/tests.json")
         var refused: [String] = []
         for address in Self.refused { refused.append(await shown(address)) }
         texts["refused.txt"] = refused.joined(separator: "\n")
