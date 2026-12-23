@@ -1,24 +1,17 @@
 #if Store
     import Tagged
     public import Census
-    public import Census_Rules
+    import Census_Rules
     import Census_SQL
     import Git
     public import ISO_9075_Call_Level_Interface
-    public import SQL
+    import SQL
 
-    extension Census.Query {
-        public struct Checks: Sendable {
-            public let asked: Census.Pages.Checks.Input
-
-            public init(_ asked: Census.Pages.Checks.Input) {
-                self.asked = asked
-            }
-        }
-    }
-
-    extension Census.Query.Checks: SQL::SQL.Transaction {
-        public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> [Census.Check] {
+    extension Census.Check {
+        public static func newest(
+            _ asked: Census.Pages.Checks.Input,
+            on connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable
+        ) throws(ISO.`9075`.Error) -> [Self] {
             let (kind, state) = (asked.kind, asked.state)
             let rows = try Census.Check.Record.latest(asked).fetch.all(connection)
             var latest: [Swift.String: Census.Check] = [:]
