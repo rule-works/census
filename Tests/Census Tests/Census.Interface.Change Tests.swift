@@ -56,6 +56,13 @@ import Time
         #expect(changes.last?.before == "func f(_ a: String)" && changes.last?.after == "func f(_ a: Bool)")
     }
 
+    @Test func `a type that is frozen or no longer frozen breaks no caller, and a type that changes otherwise does`() {
+        let frozen = Self.symbol("enum", "Side", "@frozen enum Side")
+        #expect(Self.changes(from: [Self.side], to: [frozen]).map(\.isBreaking) == [false])
+        #expect(Self.changes(from: [frozen], to: [Self.side]).map(\.isBreaking) == [false])
+        #expect(Self.changes(from: [Self.side], to: [Self.symbol("enum", "Side", "@frozen enum Side<Value>")]).map(\.isBreaking) == [true])
+    }
+
     static let raises: [(String?, String?, Bool)] = [
         ("macos 15.0", "macos 26.0", true), ("macos 26.0", "macos 15.0", false), (nil, "macos 26.0", true), ("macos 26.0", nil, false),
     ]

@@ -56,8 +56,14 @@ extension Census.Interface.Change {
             return true
 
         default:
-            return before != nil
+            guard let before else { return false }
+            return after.map { called($0) != called(before) } ?? true
         }
+    }
+
+    static func called(_ declaration: String) -> String {
+        let frozen = "@frozen "
+        return declaration.hasPrefix(frozen) ? String(declaration.dropFirst(frozen.count)) : declaration
     }
 
     static func numbers(in version: String) -> [Int] { version.split { !$0.isNumber }.compactMap { Int($0) } }
