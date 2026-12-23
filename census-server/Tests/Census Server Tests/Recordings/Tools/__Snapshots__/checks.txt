@@ -714,5 +714,5 @@ answered
 {"kind":"no kind"}
 refused
 {
-  "error": "invalid arguments: at kind, byte 17: Type mismatch: expected Kind, got no kind"
+  "error": "invalid arguments: at kind, byte 17: Type mismatch: expected one of [linux, macos, windows, embedded, linux-release, linux-default, allocations, validate, hops, hidden, interface, coverage, conformances, settings, readme, ios, tvos, watchos, visionos, lint, growth], got \"no kind\""
 }

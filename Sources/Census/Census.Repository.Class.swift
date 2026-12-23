@@ -37,4 +37,6 @@ extension Census.Repository.Class: LosslessStringConvertible {
     }
 }
 
-extension Census.Repository.Class: JSON.Coded {}
+extension Census.Repository.Class: JSON.Coded {
+    public static var coder: JSON.Choice<Self> { JSON.Choice() }
+}

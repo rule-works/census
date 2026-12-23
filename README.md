@@ -205,9 +205,10 @@ listing under the same name keeps it too. `census_state` with `formerly` moves w
 the new one, also when a listing placed the new name first; what the new name's row states wins. A listing or a
 `census_state` that finds a held row this version cannot read (a class, layer or kind of check it does not know) writes
 nothing and names the row. What is stated of a repository is written by `Census.Store.state(_:placing:at:)`, which a
-server mounts as the tool `census_state` (`Census.MCP.state(_:)`) for those who may write it.
-`Census.MCP.tools(_:writing:)` is every tool for such a client: the reads, `census_state` and `census_verdict`, the
-writes as `Census.Writing`, which `Census Refresh` makes over a database.
+server mounts as the tool `census_state` for those who may write it. `Census.Statements` is the contract of the writes,
+which `Census Refresh` answers over a database. `Census.MCP.tools(_:)` derives the tools of either contract: the reads
+from `Census.Pages`, and `census_state` and `census_verdict` from `Census.Statements`. In a row of `census_state`, a
+field left out keeps its value and one stated as null, or as an empty text, clears it (`JSON.Change`).
 
     census place --out placement.json                          # then: census post --kind placement placement.json
     census place --public --owners rule-codes --out placement.json

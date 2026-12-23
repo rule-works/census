@@ -3,6 +3,7 @@ import Census
 import Census_API
 import Census_MCP
 import Census_Pages
+import Census_Refresh
 import Census_Routing
 import Census_Site
 import Census_Store
@@ -125,24 +126,8 @@ extension `Recordings Tests` {
     static func answers<Database: ISO.`9075`.Database>(on database: Database) async throws -> [String: String] {
         let pages = Census.Pages(database, showing: Self.everyone, measuring: { 4_096 }, now: { Instance.now })
         let plain = Census.MCP.server(pages, version: "0")
-        let store = Census.Store(database)
-        let writing = Census.Writing(
-            state: { changes, placing, renames throws(Census.Writing.Fault) in
-                do throws(ISO.`9075`.Error) {
-                    return try await store.state(changes, placing: placing, renaming: renames, at: Instance.now).map { Int(clamping: $0) }
-                } catch {
-                    throw .failed("\(error)")
-                }
-            },
-            judge: { verdicts throws(Census.Writing.Fault) in
-                do throws(ISO.`9075`.Error) {
-                    return Int(clamping: try await store.judge(verdicts, at: Instance.now))
-                } catch {
-                    throw .failed("\(error)")
-                }
-            }
-        )
-        let server = ModelContextProtocol.Server(name: "census", version: "0", instructions: plain.instructions, tools: Census.MCP.tools(pages, writing: writing))
+        let statements = Census.Statements(database, now: { Instance.now }, say: { _ in })
+        let server = ModelContextProtocol.Server(name: "census", version: "0", instructions: plain.instructions, tools: Census.MCP.tools(pages) + Census.MCP.tools(statements))
         func ask(_ method: String, _ parameters: String) async throws -> JSON {
             let line = #"{"jsonrpc":"2.0","id":1,"method":"\#(method)","params":\#(parameters)}"#
             return try JSON.parse(try #require(await server.respond(to: line)))

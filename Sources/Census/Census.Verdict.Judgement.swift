@@ -25,4 +25,12 @@ extension Census.Verdict.Judgement: CustomStringConvertible {
     public var description: String { rawValue }
 }
 
-extension Census.Verdict.Judgement: JSON.Coded {}
+extension Census.Verdict.Judgement: LosslessStringConvertible {
+    public init?(_ description: String) {
+        self.init(rawValue: description)
+    }
+}
+
+extension Census.Verdict.Judgement: JSON.Coded {
+    public static var coder: JSON.Choice<Self> { JSON.Choice() }
+}

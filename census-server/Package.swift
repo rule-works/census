@@ -128,6 +128,7 @@ let package = Package(
                 .product(name: "Census API", package: "census"),
                 .product(name: "Census MCP", package: "census"),
                 .product(name: "Census Pages", package: "census"),
+                .product(name: "Census Refresh", package: "census"),
                 .product(name: "Census Routing", package: "census"),
                 .product(name: "Census Site", package: "census"),
                 .product(name: "Model Context Protocol Server", package: "model-context-protocol"),

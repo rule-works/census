@@ -7,7 +7,7 @@ answered
 {"repositories":[{"repository":"stack/lamp","class":"lamp"}]}
 refused
 {
-  "error": "placement(\"stack/lamp states a class this census does not know\")"
+  "error": "invalid arguments: at repositories[0].class, byte 58: Type mismatch: expected one of [atom, standard, composition, extensions, control, fork, pre-institute, product, instance, host, house, film, statute, statute-composition, none], got \"lamp\""
 }
 
 {"repository":"stack/wick"}
@@ -695,7 +695,7 @@ answered
 {}
 refused
 {
-  "error": "repositories names none"
+  "error": "invalid arguments: at byte 2: Missing required key: 'repositories'"
 }
 
 {"repositories":[]}
@@ -707,13 +707,13 @@ refused
 {"repositories":[{"repository":"stack/pair"},{"repository":"pair"}]}
 refused
 {
-  "error": "repository 1 is no owner/name"
+  "error": "invalid arguments: at repositories[1].repository, byte 65: Type mismatch: expected owner/name, got \"pair\""
 }
 
 {"repositories":[{"repository":"stack/pair","formerly":"pair"}]}
 refused
 {
-  "error": "formerly of repository 0 is no owner/name"
+  "error": "invalid arguments: at repositories[0].formerly, byte 61: Type mismatch: expected owner/name, got \"pair\""
 }
 
 {"repositories":[{"repository":"stack/nowhere","class":"atom"}]}
