@@ -91,7 +91,7 @@
             let own = await site.answer(request)
             #expect(Self.text(own).contains("<a class=\"site-mark\" href=\"/packages\">census</a>"))
             #expect(Self.text(own).contains("<main class=\"site-main site-wide\">"))
-            #expect(own?.headers[.cacheControl].first?.rawValue == "public, max-age=60, stale-while-revalidate=300")
+            #expect(own?.headers[.cacheControl].first?.text == "public, max-age=60, stale-while-revalidate=300")
             var setting = HTML.Site.Setting(mark: .init("example", to: "/"), labels: Census.HTML.setting.frame.sidebar.labels)
             setting.frame.sidebar.rows = [.init(.init("Packages", to: "/packages"), glyph: HTML.Site.Glyph.side)]
             let guest = await site.answer(request, in: setting)
@@ -99,11 +99,11 @@
             #expect(Self.text(guest).contains("<a class=\"site-row site-on\" aria-current=\"page\" href=\"/packages\">"))
             #expect(Self.text(guest).contains("<nav class=\"site-chips\"><a aria-current=\"page\" href=\"/packages\">Packages</a>"))
             #expect(Self.text(guest).contains("<title>Work list · example</title>"))
-            #expect(guest?.headers[.cacheControl].first?.rawValue == "public, max-age=60, stale-while-revalidate=300")
+            #expect(guest?.headers[.cacheControl].first?.text == "public, max-age=60, stale-while-revalidate=300")
             setting.frame.sidebar.person = .member(.init(name: "Ada", account: .init("Account", to: "/account"), exit: .init("Sign out", action: "/sign-out")))
             let member = await site.answer(request, in: setting)
             #expect(Self.text(member).contains("<b>Ada</b>"))
-            #expect(member?.headers[.cacheControl].first?.rawValue == "no-store")
+            #expect(member?.headers[.cacheControl].first?.text == "no-store")
         }
 
         @Test func `a library's page says what it is, as stored with its revision, and what is said of its licence; its copy what it is`() async throws {
