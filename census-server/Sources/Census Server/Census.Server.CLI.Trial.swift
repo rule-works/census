@@ -5,25 +5,19 @@ public import Command
 import File_System
 import JSON
 import Path
+import Product_Macro
 import Tagged
 import Time
 
 extension Census.Server.CLI {
     /// `census trial`: `general body` over the libraries of a directory of checkouts, stored nowhere.
+    @Memberwise
     public struct Trial: Swift.Sendable, Command::Command.`Protocol` {
-        public var root: Swift.String
-        public var classes: Swift.String
-        public var out: Swift.String
-        public var scratch: Swift.String
-        public var jobs: Swift.Int
-
-        public init(root: Swift.String = "", classes: Swift.String = "", out: Swift.String = "", scratch: Swift.String = "", jobs: Swift.Int = 4) {
-            self.root = root
-            self.classes = classes
-            self.out = out
-            self.scratch = scratch
-            self.jobs = jobs
-        }
+        public var root: Swift.String = ""
+        public var classes: Swift.String = ""
+        public var out: Swift.String = ""
+        public var scratch: Swift.String = ""
+        public var jobs: Swift.Int = 4
     }
 }
 

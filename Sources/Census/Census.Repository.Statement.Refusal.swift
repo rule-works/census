@@ -1,14 +1,11 @@
-extension Census.Repository.Statement {
-    public struct Refusal: Swift.Error, Hashable, Sendable {
-        public let unplaced: [String]
-        public let unreadable: [String]
-        public let open: [String]
+import Product_Macro
 
-        public init(unplaced: [String] = [], unreadable: [String] = [], open: [String] = []) {
-            self.unplaced = unplaced
-            self.unreadable = unreadable
-            self.open = open
-        }
+extension Census.Repository.Statement {
+    @Memberwise
+    public struct Refusal: Swift.Error, Hashable, Sendable {
+        @Default([]) public let unplaced: [String]
+        @Default([]) public let unreadable: [String]
+        @Default([]) public let open: [String]
     }
 }
 

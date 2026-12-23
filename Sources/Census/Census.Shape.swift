@@ -1,22 +1,17 @@
 public import JSON
 import JSON_Macros
 import JSON_Tagged
+import Product_Macro
 public import Tagged
 
 extension Census {
     @Coded
+    @Memberwise
     public struct Shape: Hashable, Sendable {
         public let kind: Census.Declaration.Kind
         public let text: String
         public let types: [Bearer]
-        public let verdict: Census.Verdict?
-
-        public init(kind: Census.Declaration.Kind, text: String, types: [Bearer], verdict: Census.Verdict? = nil) {
-            self.verdict = verdict
-            self.kind = kind
-            self.text = text
-            self.types = types
-        }
+        @Default(nil) public let verdict: Census.Verdict?
     }
 }
 

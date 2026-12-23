@@ -3,35 +3,19 @@ public import Census
 import Census_Reader
 public import Command
 import JSON
+import Product_Macro
 
 extension Census.Server.CLI {
     /// `census fetch`: a cache of plain shallow clones brought to the pushed heads of a roster.
+    @Memberwise
     public struct Fetch: Swift.Sendable, Command::Command.`Protocol` {
-        public var cache: Swift.String
-        public var control: Swift.String
-        public var accounts: [Swift.String]
-        public var roster: Swift.String
-        public var repositories: [Swift.String]
-        public var remote: Swift.String
-        public var jobs: Swift.Int
-
-        public init(
-            cache: Swift.String = "",
-            control: Swift.String = "",
-            accounts: [Swift.String] = [],
-            roster: Swift.String = "",
-            repositories: [Swift.String] = [],
-            remote: Swift.String = "https://github.com/",
-            jobs: Swift.Int = 4
-        ) {
-            self.cache = cache
-            self.control = control
-            self.accounts = accounts
-            self.roster = roster
-            self.repositories = repositories
-            self.remote = remote
-            self.jobs = jobs
-        }
+        public var cache: Swift.String = ""
+        public var control: Swift.String = ""
+        public var accounts: [Swift.String] = []
+        public var roster: Swift.String = ""
+        public var repositories: [Swift.String] = []
+        public var remote: Swift.String = "https://github.com/"
+        public var jobs: Swift.Int = 4
     }
 }
 

@@ -3,29 +3,17 @@ import Git_JSON
 public import JSON
 import JSON_Macros
 import JSON_Tagged
+import Product_Macro
 
 extension Census {
     @Coded
+    @Memberwise
     public struct Comparison: Hashable, Sendable {
         public let repository: Census.Repository.ID
         public let baseline: Git.Object.ID
-        public let head: Git.Object.ID?
-        public let builds: [Build]
-        public let measures: [Row]
-
-        public init(
-            repository: Census.Repository.ID,
-            baseline: Git.Object.ID,
-            head: Git.Object.ID? = nil,
-            builds: [Build] = [],
-            measures: [Row] = []
-        ) {
-            self.repository = repository
-            self.baseline = baseline
-            self.head = head
-            self.builds = builds
-            self.measures = measures
-        }
+        @Default(nil) public let head: Git.Object.ID?
+        @Default([]) public let builds: [Build]
+        @Default([]) public let measures: [Row]
     }
 }
 

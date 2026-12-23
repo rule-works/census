@@ -4,32 +4,18 @@ import Git_JSON
 public import JSON
 import JSON_Macros
 import JSON_Tagged
+import Product_Macro
 
 extension Census.Comparison {
     @Coded
+    @Memberwise
     public struct Row: Hashable, Sendable {
         public let metric: Census.Measure.Metric
-        public let platform: Census.Check.Kind?
-        public let suite: String
-        public let before: Cardinal?
-        public let after: Cardinal?
-        public let head: Git.Object.ID?
-
-        public init(
-            metric: Census.Measure.Metric,
-            platform: Census.Check.Kind? = nil,
-            suite: String = "",
-            before: Cardinal? = nil,
-            after: Cardinal? = nil,
-            head: Git.Object.ID? = nil
-        ) {
-            self.metric = metric
-            self.platform = platform
-            self.suite = suite
-            self.before = before
-            self.after = after
-            self.head = head
-        }
+        @Default(nil) public let platform: Census.Check.Kind?
+        @Default("") public let suite: String
+        @Default(nil) public let before: Cardinal?
+        @Default(nil) public let after: Cardinal?
+        @Default(nil) public let head: Git.Object.ID?
     }
 }
 

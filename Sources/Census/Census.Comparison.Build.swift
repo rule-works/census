@@ -1,18 +1,14 @@
 public import JSON
 import JSON_Macros
+import Product_Macro
 
 extension Census.Comparison {
     @Coded
+    @Memberwise
     public struct Build: Hashable, Sendable {
         public let platform: Census.Check.Kind
-        public let before: Census.Result?
-        public let after: Census.Result?
-
-        public init(platform: Census.Check.Kind, before: Census.Result? = nil, after: Census.Result? = nil) {
-            self.platform = platform
-            self.before = before
-            self.after = after
-        }
+        @Default(nil) public let before: Census.Result?
+        @Default(nil) public let after: Census.Result?
     }
 }
 

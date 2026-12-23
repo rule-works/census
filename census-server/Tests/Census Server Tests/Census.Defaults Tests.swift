@@ -70,6 +70,7 @@ import Testing
         #expect(value.platform.isEmpty)
         #expect(value.out.isEmpty)
         #expect(value.checkout.isEmpty)
+        #expect(value.tag.isEmpty)
     }
 
     @Test func `Census.Server.CLI.Kinds states its defaults`() {
@@ -135,6 +136,8 @@ import Testing
         #expect(value.out.isEmpty)
         #expect(value.checkout.isEmpty)
         #expect(value.lines.isEmpty)
+        #expect(value.memory == nil)
+        #expect(value.atOnce == nil)
     }
 
     @Test func `Census.Server.CLI.Roles states its defaults`() {

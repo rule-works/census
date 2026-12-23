@@ -1,18 +1,16 @@
 #if Store
     public import Census
     public import ISO_9075_Call_Level_Interface
+    import Product_Macro
     public import SQL
     public import Tagged
     public import Census_Rules
     import Census_SQL
 
     extension Census.Query {
+        @Memberwise
         public struct Allocations: Sendable {
-            public let repository: Census.Repository.ID?
-
-            public init(repository: Census.Repository.ID? = nil) {
-                self.repository = repository
-            }
+            @Default(nil) public let repository: Census.Repository.ID?
         }
     }
 

@@ -1,22 +1,17 @@
 public import JSON
 import JSON_Macros
 import JSON_Tagged
+import Product_Macro
 public import Tagged
 
 extension Census {
     @Coded(nulls: .omitted)
+    @Memberwise
     public struct Finding: Hashable, Sendable {
         public let rule: Census.Rule
         public let package: Census.Package.ID
         public let detail: String
-        public var verdict: Census.Verdict?
-
-        public init(rule: Census.Rule, package: Census.Package.ID, detail: String, verdict: Census.Verdict? = nil) {
-            self.rule = rule
-            self.package = package
-            self.detail = detail
-            self.verdict = verdict
-        }
+        public var verdict: Census.Verdict? = nil
     }
 }
 

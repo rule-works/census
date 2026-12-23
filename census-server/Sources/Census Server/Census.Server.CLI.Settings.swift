@@ -14,42 +14,21 @@ import Product_Macro
 extension Census.Server.CLI {
     /// `census settings`: the check settings of one slice of a sweep's repositories, read back from GitHub, and with
     /// `--apply` set there first.
+    @Memberwise
     public struct Settings: Swift.Sendable, Command::Command.`Protocol` {
-        public var work: Swift.String
-        public var owner: Swift.String
-        public var slice: Swift.Int
-        public var slices: Swift.Int
-        public var only: [Swift.String]
+        public var work: Swift.String = "work"
+        public var owner: Swift.String = ""
+        public var slice: Swift.Int = 0
+        public var slices: Swift.Int = 1
+        public var only: [Swift.String] = []
         /// The owners whose public repositories are read too, though heads.json does not hold them.
-        public var also: [Swift.String]
+        public var also: [Swift.String] = []
         /// Whether what a repository lacks is set.
-        public var apply: Swift.Bool
+        public var apply: Swift.Bool = false
         /// The organizations whose protection is one ruleset of the organization.
-        public var organizations: [Swift.String]
+        public var organizations: [Swift.String] = []
         /// Where census's inventory states each repository's class; the site's when empty.
-        public var inventory: Swift.String
-
-        public init(
-            work: Swift.String = "work",
-            owner: Swift.String = "",
-            slice: Swift.Int = 0,
-            slices: Swift.Int = 1,
-            only: [Swift.String] = [],
-            also: [Swift.String] = [],
-            apply: Swift.Bool = false,
-            organizations: [Swift.String] = [],
-            inventory: Swift.String = ""
-        ) {
-            self.inventory = inventory
-            self.also = also
-            self.apply = apply
-            self.organizations = organizations
-            self.work = work
-            self.owner = owner
-            self.slice = slice
-            self.slices = slices
-            self.only = only
-        }
+        public var inventory: Swift.String = ""
     }
 }
 

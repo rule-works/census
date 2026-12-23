@@ -1,16 +1,13 @@
 public import Cardinal
 public import Census
+import Product_Macro
 public import SQL
 
 extension Census.Server {
+    @Memberwise
     public struct Statements: Swift.Sendable, Swift.Hashable {
-        public var time: Swift.Duration
-        public var rows: Cardinal
-
-        public init(time: Swift.Duration = .seconds(1), rows: Cardinal = 10_000) {
-            self.time = time
-            self.rows = rows
-        }
+        public var time: Swift.Duration = .seconds(1)
+        public var rows: Cardinal = 10_000
     }
 }
 

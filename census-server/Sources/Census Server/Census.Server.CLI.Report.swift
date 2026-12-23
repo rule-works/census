@@ -3,42 +3,22 @@ import Census_Inventory
 public import Command
 import Git
 public import JSON
+import Product_Macro
 import Tagged
 import Time
 
 extension Census.Server.CLI {
+    @Memberwise
     public struct Report: Swift.Sendable, Command::Command.`Protocol` {
-        public var kind: Swift.String
-        public var repository: Swift.String
-        public var run: Swift.String
-        public var platform: Swift.String
-        public var out: Swift.String
-        public var checkout: Swift.String
-        public var lines: Swift.String
-        public var memory: Swift.Int?
-        public var atOnce: Swift.Int?
-
-        public init(
-            kind: Swift.String = "",
-            repository: Swift.String = "",
-            run: Swift.String = "",
-            platform: Swift.String = "",
-            out: Swift.String = "",
-            checkout: Swift.String = "",
-            lines: Swift.String = "",
-            memory: Swift.Int? = nil,
-            atOnce: Swift.Int? = nil
-        ) {
-            self.kind = kind
-            self.repository = repository
-            self.run = run
-            self.platform = platform
-            self.out = out
-            self.checkout = checkout
-            self.lines = lines
-            self.memory = memory
-            self.atOnce = atOnce
-        }
+        public var kind: Swift.String = ""
+        public var repository: Swift.String = ""
+        public var run: Swift.String = ""
+        public var platform: Swift.String = ""
+        public var out: Swift.String = ""
+        public var checkout: Swift.String = ""
+        public var lines: Swift.String = ""
+        public var memory: Swift.Int? = nil
+        public var atOnce: Swift.Int? = nil
     }
 }
 

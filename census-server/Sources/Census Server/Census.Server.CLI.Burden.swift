@@ -2,17 +2,14 @@ public import Census
 import Census_Inventory
 public import Command
 import JSON
+import Product_Macro
 import Tagged
 
 extension Census.Server.CLI {
+    @Memberwise
     public struct Burden: Swift.Sendable, Command::Command.`Protocol` {
-        public var database: Swift.String
-        public var run: Swift.Int
-
-        public init(database: Swift.String = "", run: Swift.Int = 0) {
-            self.database = database
-            self.run = run
-        }
+        public var database: Swift.String = ""
+        public var run: Swift.Int = 0
     }
 }
 

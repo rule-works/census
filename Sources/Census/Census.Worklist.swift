@@ -1,40 +1,22 @@
 public import JSON
 import JSON_Macros
 import JSON_Tagged
+import Product_Macro
 public import Tagged
 
 extension Census {
     // UNFROZEN: The work list of the fleet or of one repository; gains a field for each new part of a repository's standing.
     @Coded(nulls: .omitted)
+    @Memberwise
     public struct Worklist: Hashable, Sendable {
         public let items: [Item]
-        public var checks: [Census.Check]?
-        public var lint: [Census.Lint]?
-        public var placement: Census.Placement?
-        public var exceptions: [Item]?
-        public var heights: [Census.Height]?
-        public var levels: [Census.Finding.Level]?
-        public var compiled: [Census.Measure]?
-
-        public init(
-            items: [Item],
-            checks: [Census.Check]? = nil,
-            lint: [Census.Lint]? = nil,
-            placement: Census.Placement? = nil,
-            exceptions: [Item]? = nil,
-            heights: [Census.Height]? = nil,
-            levels: [Census.Finding.Level]? = nil,
-            compiled: [Census.Measure]? = nil
-        ) {
-            self.items = items
-            self.checks = checks
-            self.lint = lint
-            self.placement = placement
-            self.exceptions = exceptions
-            self.heights = heights
-            self.levels = levels
-            self.compiled = compiled
-        }
+        public var checks: [Census.Check]? = nil
+        public var lint: [Census.Lint]? = nil
+        public var placement: Census.Placement? = nil
+        public var exceptions: [Item]? = nil
+        public var heights: [Census.Height]? = nil
+        public var levels: [Census.Finding.Level]? = nil
+        public var compiled: [Census.Measure]? = nil
     }
 }
 

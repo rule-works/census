@@ -1,21 +1,16 @@
 public import Cardinal
 public import JSON
 import JSON_Macros
+import Product_Macro
 
 extension Census {
     @Coded
+    @Memberwise
     public struct Status: Hashable, Sendable {
         public let packages: Cardinal
         public let platforms: [Platform]
-        public let exceptions: [Census.Exception.Held]
+        @Default([]) public let exceptions: [Census.Exception.Held]
         public let work: Cardinal
-
-        public init(packages: Cardinal, platforms: [Platform], exceptions: [Census.Exception.Held] = [], work: Cardinal) {
-            self.packages = packages
-            self.platforms = platforms
-            self.exceptions = exceptions
-            self.work = work
-        }
     }
 }
 

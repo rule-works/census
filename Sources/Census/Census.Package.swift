@@ -3,23 +3,18 @@ import JSON_Macros
 import JSON_Tagged
 import JSON_Version
 public import Package
+import Product_Macro
 public import Tagged
 public import Version
 
 extension Census {
     @Coded
+    @Memberwise
     public struct Package: Hashable, Sendable {
         public let id: ID
         public let name: Package::Package.Name
-        public let isNested: Bool
+        @Default(false) public let isNested: Bool
         public let tools: Version.Tools
-
-        public init(id: ID, name: Package::Package.Name, isNested: Bool = false, tools: Version.Tools) {
-            self.id = id
-            self.name = name
-            self.isNested = isNested
-            self.tools = tools
-        }
     }
 }
 

@@ -1,12 +1,10 @@
+import Product_Macro
+
 extension Census {
+    @Memberwise
     public struct Judged: Hashable, Sendable {
         public var findings: [Census.Finding]
-        public var exceptions: [Census.Finding]
-
-        public init(findings: [Census.Finding], exceptions: [Census.Finding] = []) {
-            self.findings = findings
-            self.exceptions = exceptions
-        }
+        public var exceptions: [Census.Finding] = []
     }
 }
 

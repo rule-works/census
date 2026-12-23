@@ -14,49 +14,25 @@ import Kernel
 import Operation
 import Operation_Walk
 import Path
+import Product_Macro
 import Tagged
 import Thread
 import Time
 
 extension Census.Server.CLI {
+    @Memberwise
     public struct Record: Swift.Sendable, Command::Command.`Protocol` {
-        public var platform: Swift.String
-        public var work: Swift.String
-        public var sweeps: Swift.String
-        public var run: Swift.String
-        public var started: Swift.String
-        public var rule: Swift.String
-        public var lintID: Swift.String
-        public var probe: Swift.Bool
-        public var baseline: Swift.Bool
-        public var narrow: Swift.Bool
-        public var partial: Swift.Bool
-
-        public init(
-            platform: Swift.String = "",
-            work: Swift.String = "",
-            sweeps: Swift.String = "",
-            run: Swift.String = "",
-            started: Swift.String = "",
-            rule: Swift.String = "",
-            lintID: Swift.String = "",
-            probe: Swift.Bool = false,
-            baseline: Swift.Bool = false,
-            narrow: Swift.Bool = false,
-            partial: Swift.Bool = false
-        ) {
-            self.platform = platform
-            self.work = work
-            self.sweeps = sweeps
-            self.run = run
-            self.started = started
-            self.rule = rule
-            self.lintID = lintID
-            self.probe = probe
-            self.baseline = baseline
-            self.narrow = narrow
-            self.partial = partial
-        }
+        public var platform: Swift.String = ""
+        public var work: Swift.String = ""
+        public var sweeps: Swift.String = ""
+        public var run: Swift.String = ""
+        public var started: Swift.String = ""
+        public var rule: Swift.String = ""
+        public var lintID: Swift.String = ""
+        public var probe: Swift.Bool = false
+        public var baseline: Swift.Bool = false
+        public var narrow: Swift.Bool = false
+        public var partial: Swift.Bool = false
     }
 }
 

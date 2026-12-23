@@ -6,16 +6,11 @@ import Product_Macro
 
 extension Census.Rule {
     @Coded
+    @Memberwise
     public struct Reading: Hashable, Sendable {
         public let rule: Census.Rule
         public let read: Cardinal
-        public let unread: [Unread]
-
-        public init(rule: Census.Rule, read: Cardinal, unread: [Unread] = []) {
-            self.rule = rule
-            self.read = read
-            self.unread = unread
-        }
+        @Default([]) public let unread: [Unread]
     }
 }
 

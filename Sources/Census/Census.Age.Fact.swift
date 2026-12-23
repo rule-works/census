@@ -4,33 +4,19 @@ public import JSON
 import JSON_Macros
 import JSON_Tagged
 import JSON_Time
+import Product_Macro
 public import Time
 
 extension Census.Age {
     @Coded
+    @Memberwise
     public struct Fact: Hashable, Sendable {
         public let repository: Census.Repository.ID
         public let source: Source
-        public let tool: Census.Lint.Tool?
-        public let kind: Census.Check.Kind?
+        @Default(nil) public let tool: Census.Lint.Tool?
+        @Default(nil) public let kind: Census.Check.Kind?
         public let head: Git.Object.ID
         public let at: Time.Instant
-
-        public init(
-            repository: Census.Repository.ID,
-            source: Source,
-            tool: Census.Lint.Tool? = nil,
-            kind: Census.Check.Kind? = nil,
-            head: Git.Object.ID,
-            at: Time.Instant
-        ) {
-            self.repository = repository
-            self.source = source
-            self.tool = tool
-            self.kind = kind
-            self.head = head
-            self.at = at
-        }
     }
 }
 

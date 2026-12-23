@@ -1,33 +1,19 @@
 public import JSON
 import JSON_Macros
 import JSON_Tagged
+import Product_Macro
 public import Tagged
 
 extension Census {
     @Coded
+    @Memberwise
     public struct Namesake: Hashable, Sendable {
         public let atom: Census.Repository.ID
         public let repository: Census.Repository.ID
         public let path: Census.Declaration.Path
         public let kind: Census.Declaration.Kind
-        public let sharesShape: Bool
-        public let verdict: Census.Verdict?
-
-        public init(
-            atom: Census.Repository.ID,
-            repository: Census.Repository.ID,
-            path: Census.Declaration.Path,
-            kind: Census.Declaration.Kind,
-            sharesShape: Bool = false,
-            verdict: Census.Verdict? = nil
-        ) {
-            self.verdict = verdict
-            self.sharesShape = sharesShape
-            self.atom = atom
-            self.repository = repository
-            self.path = path
-            self.kind = kind
-        }
+        @Default(false) public let sharesShape: Bool
+        @Default(nil) public let verdict: Census.Verdict?
     }
 }
 

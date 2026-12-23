@@ -188,6 +188,7 @@ let package = Package(
                 .product(name: "Version", package: "version"),
                 .product(name: "Time", package: "time"),
                 .product(name: "IETF RFC 3339", package: "ietf-rfc-3339"),
+                .product(name: "Product Macro", package: "product"),
             ]
         ),
         .target(
@@ -245,6 +246,7 @@ let package = Package(
                 .product(name: "Optic Case Macro", package: "optic"),
                 .product(name: "Operation", package: "operation"),
                 .product(name: "Tagged", package: "tagged"),
+                .product(name: "Product Macro", package: "product"),
             ]
         ),
         .target(
@@ -261,6 +263,7 @@ let package = Package(
                 .product(name: "HTTP Router Interface", package: "http-router"),
                 .product(name: "Coder", package: "coder"),
                 .product(name: "Optic", package: "optic"),
+                .product(name: "Product Macro", package: "product"),
             ]
         ),
         .target(
@@ -286,6 +289,7 @@ let package = Package(
                 .product(name: "Path", package: "path"),
                 .product(name: "Tagged", package: "tagged"),
                 .product(name: "Time", package: "time"),
+                .product(name: "Product Macro", package: "product"),
             ]
         ),
         .target(

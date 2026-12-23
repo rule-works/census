@@ -2,18 +2,14 @@
     public import Census
     public import HTML
     import HTML_CSS
+    import Product_Macro
 
     extension Census.HTML {
+        @Memberwise
         public struct Table: Swift.Sendable {
             let heads: [Swift.String]
             let rows: [Row]
-            let numbers: Swift.Set<Swift.Int>
-
-            init(heads: [Swift.String], rows: [Row], numbers: Swift.Set<Swift.Int> = []) {
-                self.heads = heads
-                self.rows = rows
-                self.numbers = numbers
-            }
+            @Default([]) let numbers: Swift.Set<Swift.Int>
         }
     }
 

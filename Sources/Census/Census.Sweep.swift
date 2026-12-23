@@ -1,85 +1,35 @@
 public import Git
+import Product_Macro
 import Tagged
 public import Time
 
 extension Census {
+    @Memberwise
     public struct Sweep: Hashable, Sendable {
         public let kind: Census.Check.Kind
         public let run: String
-        public let started: Time.Instant?
+        @Default(nil) public let started: Time.Instant?
         public let at: Time.Instant
-        public let partial: Bool
-        public let rule: String
-        public let swift: String
-        public let image: String
-        public let jobs: [Job]
+        @Default(false) public let partial: Bool
+        @Default("") public let rule: String
+        @Default("") public let swift: String
+        @Default("") public let image: String
+        @Default([]) public let jobs: [Job]
         public let results: [Census.Result]
         public let lint: [Census.Lint]
-        public let rules: [Census.Lint.Count]
-        public let sites: [Census.Lint.Site]
-        public let sited: [Census.Repository.ID]
-        public let gates: [Census.Check]
-        public let counts: [Census.Allocation.Count]
-        public let uncounted: [Census.Allocation.Uncounted]
-        public let hops: [Census.Hop.Count]
-        public let hidden: [Census.Hidden.Count]
-        public let entries: [Census.Hidden.Entry]
-        public let loosenings: [Census.Loosening]
-        public let measures: [Census.Measure]
-        public let growth: [Census.Allocation.Growth]
-        public let unsized: [Census.Allocation.Uncounted]
-
-        public init(
-            kind: Census.Check.Kind,
-            run: String,
-            started: Time.Instant? = nil,
-            at: Time.Instant,
-            partial: Bool = false,
-            rule: String = "",
-            swift: String = "",
-            image: String = "",
-            jobs: [Job] = [],
-            results: [Census.Result],
-            lint: [Census.Lint],
-            rules: [Census.Lint.Count] = [],
-            sites: [Census.Lint.Site] = [],
-            sited: [Census.Repository.ID] = [],
-            gates: [Census.Check] = [],
-            counts: [Census.Allocation.Count] = [],
-            uncounted: [Census.Allocation.Uncounted] = [],
-            hops: [Census.Hop.Count] = [],
-            hidden: [Census.Hidden.Count] = [],
-            entries: [Census.Hidden.Entry] = [],
-            loosenings: [Census.Loosening] = [],
-            measures: [Census.Measure] = [],
-            growth: [Census.Allocation.Growth] = [],
-            unsized: [Census.Allocation.Uncounted] = []
-        ) {
-            self.kind = kind
-            self.run = run
-            self.started = started
-            self.at = at
-            self.partial = partial
-            self.rule = rule
-            self.swift = swift
-            self.image = image
-            self.jobs = jobs
-            self.results = results
-            self.lint = lint
-            self.rules = rules
-            self.sites = sites
-            self.sited = sited
-            self.gates = gates
-            self.counts = counts
-            self.uncounted = uncounted
-            self.hops = hops
-            self.hidden = hidden
-            self.entries = entries
-            self.loosenings = loosenings
-            self.measures = measures
-            self.growth = growth
-            self.unsized = unsized
-        }
+        @Default([]) public let rules: [Census.Lint.Count]
+        @Default([]) public let sites: [Census.Lint.Site]
+        @Default([]) public let sited: [Census.Repository.ID]
+        @Default([]) public let gates: [Census.Check]
+        @Default([]) public let counts: [Census.Allocation.Count]
+        @Default([]) public let uncounted: [Census.Allocation.Uncounted]
+        @Default([]) public let hops: [Census.Hop.Count]
+        @Default([]) public let hidden: [Census.Hidden.Count]
+        @Default([]) public let entries: [Census.Hidden.Entry]
+        @Default([]) public let loosenings: [Census.Loosening]
+        @Default([]) public let measures: [Census.Measure]
+        @Default([]) public let growth: [Census.Allocation.Growth]
+        @Default([]) public let unsized: [Census.Allocation.Uncounted]
     }
 }
 

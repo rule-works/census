@@ -36,6 +36,8 @@ import Version
         #expect(value.entries.isEmpty)
         #expect(value.growth.isEmpty)
         #expect(value.unsized.isEmpty)
+        #expect(value.requests.isEmpty)
+        #expect(value.unmade.isEmpty)
     }
 
     @Test func `Census.Body states its defaults`() {

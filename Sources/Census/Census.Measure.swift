@@ -5,39 +5,21 @@ public import JSON
 import JSON_Macros
 import JSON_Tagged
 import JSON_Time
+import Product_Macro
 public import Time
 
 extension Census {
     @Coded
+    @Memberwise
     public struct Measure: Hashable, Sendable {
         public let repository: Census.Repository.ID
         public let head: Git.Object.ID
-        public let platform: Census.Check.Kind?
+        @Default(nil) public let platform: Census.Check.Kind?
         public let suite: String
         public let metric: Metric
         public let value: Cardinal
         public let run: String
         public let at: Time.Instant
-
-        public init(
-            repository: Census.Repository.ID,
-            head: Git.Object.ID,
-            platform: Census.Check.Kind? = nil,
-            suite: String,
-            metric: Metric,
-            value: Cardinal,
-            run: String,
-            at: Time.Instant
-        ) {
-            self.repository = repository
-            self.head = head
-            self.platform = platform
-            self.suite = suite
-            self.metric = metric
-            self.value = value
-            self.run = run
-            self.at = at
-        }
     }
 }
 

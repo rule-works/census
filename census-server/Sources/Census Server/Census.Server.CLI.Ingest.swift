@@ -5,54 +5,26 @@ import Census_Reader
 public import Command
 import File_System
 import JSON
+import Product_Macro
 import Time
 
 extension Census.Server.CLI {
     /// `census ingest`: one reading of a fleet, stored as one run.
+    @Memberwise
     public struct Ingest: Swift.Sendable, Command::Command.`Protocol` {
-        public var database: Swift.String
-        public var cache: Swift.String
-        public var root: Swift.String
-        public var tables: Swift.String
-        public var control: Swift.String
-        public var accounts: [Swift.String]
-        public var roster: Swift.String
-        public var repositories: [Swift.String]
-        public var remote: Swift.String
-        public var exclude: [Swift.String]
-        public var name: Swift.String
-        public var scratch: Swift.String
-        public var jobs: Swift.Int
-
-        public init(
-            database: Swift.String = "",
-            cache: Swift.String = "",
-            root: Swift.String = "",
-            tables: Swift.String = "",
-            control: Swift.String = "",
-            accounts: [Swift.String] = [],
-            roster: Swift.String = "",
-            repositories: [Swift.String] = [],
-            remote: Swift.String = "https://github.com/",
-            exclude: [Swift.String] = [],
-            name: Swift.String = "",
-            scratch: Swift.String = "",
-            jobs: Swift.Int = 4
-        ) {
-            self.database = database
-            self.cache = cache
-            self.root = root
-            self.tables = tables
-            self.control = control
-            self.accounts = accounts
-            self.roster = roster
-            self.repositories = repositories
-            self.remote = remote
-            self.exclude = exclude
-            self.name = name
-            self.scratch = scratch
-            self.jobs = jobs
-        }
+        public var database: Swift.String = ""
+        public var cache: Swift.String = ""
+        public var root: Swift.String = ""
+        public var tables: Swift.String = ""
+        public var control: Swift.String = ""
+        public var accounts: [Swift.String] = []
+        public var roster: Swift.String = ""
+        public var repositories: [Swift.String] = []
+        public var remote: Swift.String = "https://github.com/"
+        public var exclude: [Swift.String] = []
+        public var name: Swift.String = ""
+        public var scratch: Swift.String = ""
+        public var jobs: Swift.Int = 4
     }
 }
 

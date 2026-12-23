@@ -2,15 +2,13 @@ public import Census
 import Census_Inventory
 public import Command
 import JSON
+import Product_Macro
 
 extension Census.Server.CLI {
     /// `census tally`: print how many rows each table holds.
+    @Memberwise
     public struct Tally: Swift.Sendable, Command::Command.`Protocol` {
-        public var database: Swift.String
-
-        public init(database: Swift.String = "") {
-            self.database = database
-        }
+        public var database: Swift.String = ""
     }
 }
 

@@ -1,21 +1,15 @@
 import Cardinal
+import Product_Macro
 public import Tagged
 
 extension Census {
+    @Memberwise
     public struct Graph: Hashable, Sendable {
         public let nodes: [Node]
         public let edges: [Edge]
         public let candidates: [Candidate]
-        public let uses: [Use]
-        public let executions: [Edge]
-
-        public init(nodes: [Node], edges: [Edge], candidates: [Candidate], uses: [Use] = [], executions: [Edge] = []) {
-            self.uses = uses
-            self.executions = executions
-            self.nodes = nodes
-            self.edges = edges
-            self.candidates = candidates
-        }
+        @Default([]) public let uses: [Use]
+        @Default([]) public let executions: [Edge]
     }
 }
 

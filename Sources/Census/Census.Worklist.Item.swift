@@ -1,22 +1,17 @@
 public import JSON
 import JSON_Macros
 import JSON_Tagged
+import Product_Macro
 public import Tagged
 
 extension Census.Worklist {
     @Coded(nulls: .omitted)
+    @Memberwise
     public struct Item: Hashable, Sendable {
         public let source: Source
         public let package: Census.Package.ID
         public let detail: String
-        public let verdict: Census.Verdict?
-
-        public init(source: Source, package: Census.Package.ID, detail: String, verdict: Census.Verdict? = nil) {
-            self.source = source
-            self.package = package
-            self.detail = detail
-            self.verdict = verdict
-        }
+        @Default(nil) public let verdict: Census.Verdict?
     }
 }
 

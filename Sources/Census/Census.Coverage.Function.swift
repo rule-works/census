@@ -3,27 +3,20 @@ public import Git
 import Git_JSON
 public import JSON
 import JSON_Macros
+import Product_Macro
 public import Tagged
 
 extension Census.Coverage {
     // UNFROZEN: A record of fields still being designed.
     @Coded
+    @Memberwise
     public struct Function: Hashable, Sendable {
         public let target: String
         public let name: String
-        public let file: Git.Path?
-        public let line: Line
-        public let count: Cardinal
+        @Default(nil) public let file: Git.Path?
+        @Default(0) public let line: Line
+        @Default(0) public let count: Cardinal
         public let state: State
-
-        public init(target: String, name: String, file: Git.Path? = nil, line: Line = 0, count: Cardinal = 0, state: State) {
-            self.target = target
-            self.name = name
-            self.file = file
-            self.line = line
-            self.count = count
-            self.state = state
-        }
     }
 }
 

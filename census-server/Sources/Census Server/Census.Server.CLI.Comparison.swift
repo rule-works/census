@@ -3,17 +3,14 @@ import Census_Inventory
 public import Command
 import Git
 import JSON
+import Product_Macro
 import Tagged
 
 extension Census.Server.CLI {
+    @Memberwise
     public struct Comparison: Swift.Sendable, Command::Command.`Protocol` {
-        public var database: Swift.String
-        public var repository: Swift.String
-
-        public init(database: Swift.String = "", repository: Swift.String = "") {
-            self.database = database
-            self.repository = repository
-        }
+        public var database: Swift.String = ""
+        public var repository: Swift.String = ""
     }
 }
 
