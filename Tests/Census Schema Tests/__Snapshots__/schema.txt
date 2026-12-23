@@ -314,6 +314,8 @@ TABLE "members"
   "file" TEXT NOT NULL
   "line" INT NOT NULL
   "lastLine" INT NOT NULL
+  "isWrittenOut" BOOL NOT NULL
+  "isLiteral" BOOL NOT NULL
 TABLE "mentions"
   "revision" INT NOT NULL
   "package" TEXT NOT NULL

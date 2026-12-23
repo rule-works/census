@@ -724,5 +724,32 @@
             let alpha = facts.references.filter { $0.written.description == "Alpha" }.map { "\($0.from) \($0.position.rawValue)" }
             #expect(alpha == ["[Alpha] generic_argument", "[Alpha] body"])
         }
+
+        @Test
+        func `a body that only writes a value with words out, and a let of a literal, are told apart from logic`() {
+            let source = """
+                extension Server {
+                    public static let flags = "SERVER_FLAGS"
+                    static let pages = [1, 2]
+                    static let standard = Backoff(first: 1)
+                    static var allowance: Query { HTTP.Query.Field<Cardinal>.Optional("allowance") }
+                    static var configuration: Configuration { .init(name: "server", abstract: "Serve.") }
+                    static var statements: [Expression] { [#sql("DROP TABLE a", as: Void.self), #sql("DROP TABLE b", as: Void.self)] }
+                    static func moving(_ id: String) -> Expression { #sql("DELETE FROM a WHERE id = \\(bind: id)", as: Void.self) }
+                    static func shown(_ path: String) -> String { path.hasPrefix("/v2/") ? "/v2/…" : path }
+                    static func refused(_ error: Error) -> Response { Response(status: error == .bad ? .bad : .gone, header: "no-store") }
+                    static func said(_ text: String) -> Output { Output.error("server: \\(text)") }
+                    static func scratch(_ at: Int) -> String { "\\(Environment.read("TMPDIR") ?? "/tmp")/server-\\(at)" }
+                    static func empty() -> Response { Response(status: .gone) }
+                    static func bearer(_ request: Request) -> String? {
+                        guard let value = request.headers["Authorization"] else { return nil }
+                        return value
+                    }
+                }
+                """
+            let found = Self.facts(source).members
+            #expect(found.filter(\.isLiteral).map(\.name) == ["flags"])
+            #expect(found.filter(\.isWrittenOut).map(\.name) == ["allowance", "configuration", "statements", "moving(_:)", "said(_:)"])
+        }
     }
 #endif

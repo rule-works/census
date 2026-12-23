@@ -281,6 +281,8 @@ column members 021 condition text NOT NULL
 column members 022 file text NOT NULL
 column members 023 line integer NOT NULL
 column members 024 lastLine integer NOT NULL
+column members 025 isWrittenOut boolean NOT NULL DEFAULT false
+column members 026 isLiteral boolean NOT NULL DEFAULT false
 column mentions 001 revision integer NOT NULL
 column mentions 002 package text NOT NULL
 column mentions 003 target text NOT NULL

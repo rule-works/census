@@ -1,3 +1,4 @@
+import Cardinal
 import Package
 import Package_Manager_Model
 import Tagged
@@ -23,10 +24,16 @@ extension Array where Element == Census.Body {
         let identifier = Self.identifier(of: facts.revision.repository.id)
         var named: [Census.Body: Set<Census.Package.ID>] = [:]
         var owned: Set<Census.Body> = []
+        var constants = Self.constants(read: facts, declared: declared)
         for reference in resolved where own.contains(reference.package) && !reference.member.isEmpty {
             let body = Census.Body(package: reference.package, target: reference.target, owner: reference.from, member: reference.member)
             if own.contains(reference.declaring.package) {
                 guard reference.position != .thrown else { continue }
+                let name = Census.Body.Name(body: body, type: reference.type)
+                if reference.position == .body, let left = constants[name], left >= reference.count {
+                    constants[name] = left.subtract.saturating(reference.count)
+                    continue
+                }
                 owned.insert(body)
             } else {
                 named[body, default: []].insert(reference.declaring.package)
@@ -37,7 +44,7 @@ extension Array where Element == Census.Body {
         for member in facts.members where member.hasLogic {
             guard !tests.contains(.init(package: member.package, target: member.target)) else { continue }
             let body = Census.Body(package: member.package, target: member.target, owner: member.owner, member: member.name)
-            guard !owned.contains(body), seen.insert(body).inserted else { continue }
+            guard !member.isWrittenOut, !owned.contains(body), seen.insert(body).inserted else { continue }
             if !member.isStatic, Self.isDeclared(member.owner, in: declared) { continue }
             if Self.isNamed(member.name, for: identifier) { continue }
             if member.isInExtension, Self.binds(member, in: facts.extensions, to: declared) { continue }
@@ -75,5 +82,39 @@ extension Array where Element == Census.Body {
         guard !identifier.isEmpty, member.hasPrefix(identifier) else { return false }
         guard let next = member.dropFirst(identifier.count).first else { return true }
         return next.isUppercase || next == "("
+    }
+}
+
+extension Array where Element == Census.Body {
+    static func constants(read facts: Census.Revision.Facts, declared: Set<String>) -> [Census.Body.Name: Cardinal] {
+        var held: [String: Set<Census.Declaration.Path>] = [:]
+        let named = Self.suffixes(of: declared)
+        for member in facts.members where member.kind == .let && member.isStored && member.isStatic && !member.hasLogic {
+            guard !member.result.contains("["), !member.result.contains("<") else { continue }
+            let written = member.result.split { !($0.isLetter || $0.isNumber || $0 == "_" || $0 == ".") }.map(String.init)
+            guard member.isLiteral || !written.isEmpty && !written.contains(where: { $0 == "Self" || named.contains($0) }) else { continue }
+            held[member.name, default: []].insert(member.owner)
+        }
+        guard !held.isEmpty else { return [:] }
+        var read: [Census.Body.Name: Cardinal] = [:]
+        for call in facts.calls {
+            guard let owners = held[call.name] else { continue }
+            let body = Census.Body(package: call.package, target: call.target, owner: call.from, member: call.member)
+            for owner in owners { read[.init(body: body, type: owner), default: .zero] += call.count }
+        }
+        return read
+    }
+
+    static func suffixes(of declared: Set<String>) -> Set<String> {
+        var suffixes: Set<String> = []
+        for path in declared {
+            var rest = Substring(path)
+            suffixes.insert(path)
+            while let dot = rest.firstIndex(of: ".") {
+                rest = rest[rest.index(after: dot)...]
+                suffixes.insert(String(rest))
+            }
+        }
+        return suffixes
     }
 }

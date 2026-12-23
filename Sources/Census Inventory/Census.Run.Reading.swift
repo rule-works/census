@@ -212,6 +212,8 @@
                         result: try row.string("result"),
                         isStored: try row.bool("stored"),
                         hasLogic: try row.bool("logic"),
+                        isWrittenOut: try row.bool("written_out"),
+                        isLiteral: try row.bool("literal"),
                         digest: .init(try row.string("digest")),
                         condition: try row.string("condition"),
                         file: try row.path("file"),
