@@ -4,6 +4,7 @@
     internal import Census_Inventory
     internal import File_System
     internal import Git
+    internal import Git_Client
     internal import GitHub
     internal import Package_Manager
     internal import Package_Manager_Model

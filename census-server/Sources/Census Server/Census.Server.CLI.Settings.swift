@@ -1,6 +1,7 @@
 import Byte
 public import Census
 public import Command
+import Git
 import GitHub
 import HTTP
 import HTTP_Client
@@ -10,10 +11,11 @@ import IETF_RFC_9110
 public import JSON
 import Path
 import Product_Macro
+import Sweep
 
 extension Census.Server.CLI {
     /// `census settings`: the check settings of one slice of a sweep's repositories, read back from GitHub, and with
-    /// `--apply` set there first.
+    /// `--apply` private vulnerability reporting and secret scanning set there first.
     @Memberwise
     public struct Settings: Swift.Sendable, Command::Command.`Protocol` {
         public var work: Swift.String = "work"
@@ -25,7 +27,7 @@ extension Census.Server.CLI {
         public var also: [Swift.String] = []
         /// Whether what a repository lacks is set.
         public var apply: Swift.Bool = false
-        /// The organizations whose protection is one ruleset of the organization.
+        /// Accepted and not used: the sweep's workflow still passes it.
         public var organizations: [Swift.String] = []
         /// Where census's inventory states each repository's class; the site's when empty.
         public var inventory: Swift.String = ""
@@ -36,14 +38,15 @@ extension Census.Server.CLI.Settings {
     public static var configuration: Command::Command.Configuration {
         .init(
             name: "settings",
-            abstract: "Read from GitHub whether main and the tags are protected and private vulnerability reporting and secret scanning are on, and set them with --apply.",
+            abstract: "Read from GitHub whether main and the tags are protected and private vulnerability reporting and secret scanning are on, and set the last two with --apply.",
             discussion: """
                 --work holds heads.json, the sweep's repositories with their owners and heads. For each repository of \
                 one slice of it, or of those --only names (as name or owner/name), and of each public repository of an \
                 owner --also names, it asks GitHub, at the owner its line names (--owner for \
                 a line that names none), four questions any reader of a public repository may ask: \
-                rules/branches/main, rulesets?includes_parents=true, private-vulnerability-reporting and the \
-                repository itself. Of a repository that holds a root Package.swift and whose class in --inventory is a \
+                rules/branches/main, rulesets?includes_parents=true with each active ruleset of the tags, \
+                private-vulnerability-reporting and the repository itself. The tags are protected when one active \
+                ruleset covers every tag, forbids creation, update and deletion, and cannot be passed by the token. Of a repository that holds a root Package.swift and whose class in --inventory is a \
                 library or control, or is not stated, it reads .github/workflows/ci.yml at its head from \
                 raw.githubusercontent.com and compares it with the standard one, which may pass inputs to the shared \
                 workflow and add jobs of its own. The token is the owner's own, SETTINGS_TOKEN_RULE_CODES for rule-codes, or \
@@ -51,11 +54,10 @@ extension Census.Server.CLI.Settings {
                 each repository to <work>/settings-1.jsonl, the lines census record reads as the check settings: \
                 green when all that is known is set, red with what is not, notrun when GitHub did not answer. GitHub \
                 tells only a token with admin rights whether secret scanning is on; without it the line says that \
-                secret scanning is not known. Without --apply it sets nothing. With --apply it first sets what a \
-                repository lacks of these four, never a description or ci.yml, and then reads it back: main and the tags \
-                are protected by a ruleset of the organization for an owner --organization names, and by one on each \
-                repository elsewhere, as GitHub's free plan needs. A setting GitHub refuses is named in the detail, and \
-                the line is red. With --slices n the sorted names are read in n \
+                secret scanning is not known. Without --apply it sets nothing. With --apply it first turns on private \
+                vulnerability reporting and secret scanning where they are off, and then reads the repository back. It \
+                writes no ruleset: a protection that is missing is named and the line is red. A setting GitHub refuses \
+                is named in the detail too. With --slices n the sorted names are read in n \
                 slices and --slice says which, so that one run asks GitHub few enough questions for the token's \
                 hourly limit.
                 """
@@ -80,12 +82,12 @@ extension Census.Server.CLI.Settings {
                 placeholder: "owner",
                 help: .init(abstract: "Read the public repositories of this owner too, which heads.json does not hold; repeatable.")
             )
-            Command::Command.Flag(\.apply, name: .long(.literal("apply")), help: .init(abstract: "Set what a repository lacks before reading it back."))
+            Command::Command.Flag(\.apply, name: .long(.literal("apply")), help: .init(abstract: "Turn on private vulnerability reporting and secret scanning before reading a repository back."))
             Command::Command.Option.Many(
                 \.organizations,
                 name: .long(.literal("organization")),
                 placeholder: "organization",
-                help: .init(abstract: "With --apply, protect this organization with rulesets of its own, not one on each repository; repeatable.")
+                help: .init(abstract: "Does nothing; repeatable.")
             )
             Command::Command.Option(\.inventory, name: .long(.literal("inventory")), placeholder: "url", help: .init(abstract: "Where census's inventory states each repository's class; <CENSUS_SITE>/repositories/placement.json when not given."))
         }
@@ -116,19 +118,22 @@ extension Census.Server.CLI.Settings {
             let http = HTTP.Client.network(limit: 33_554_432, timeout: .seconds(60))
             if inventory.isEmpty { inventory = Census.Server.CLI.site("repositories/placement.json") }
             let classes = Self.classes(try await Census.Server.Placement.held(from: inventory, http: http))
-            var applying = apply ? Census.Server.Settings.Apply(organizations: organizations) : nil
             var lines = ""
             var counts: [Swift.String: Swift.Int] = [:]
             for head in names {
                 let github = try client(head.owner)
-                let line = await Self.line(of: head, applying: &applying, github: github) { sha in
+                let line = await Self.line(of: head, applying: apply, github: github) { sha in
                     await Self.workflow(class: classes[head.repository.lowercased()]) { path in
                         await Self.file(path, owner: head.owner, name: head.name, sha: sha, http: http)
                     }
                 }
-                counts[Swift.String(line["state"]), default: 0] += 1
-                lines += line.serialize() + "\n"
-                print("\(head.repository): settings \(Swift.String(line["state"])) (\(Swift.String(line["detail"])))")
+                guard let line else {
+                    print("\(head.repository): its commit is not known, so it has no line")
+                    continue
+                }
+                counts[line.check.state.rawValue, default: 0] += 1
+                lines += line.json.serialize() + "\n"
+                print("\(head.repository): settings \(line.check.state) (\(line.check.detail))")
             }
             try await Census.Server.CLI.Read.write(Swift.Array(lines.utf8), to: "\(directory.string)/settings-1.jsonl")
             print("settings of \(names.count) repositories: \(counts.keys.sorted().map { "\($0) \(counts[$0] ?? 0)" }.joined(separator: ", "))")
@@ -175,30 +180,32 @@ extension Census.Server.CLI.Settings {
     }
 
     /// The line of the repository `head` names, from what `github` answers; notrun when it does not. With `applying`,
-    /// what the repository lacks is set first and its settings are read again. A head without a commit is read at the
-    /// head of main. `workflow` says how its `ci.yml` stands at a commit.
+    /// private vulnerability reporting and secret scanning are turned on first and the settings are read again. A head without a commit is read at the
+    /// head of main; one whose commit stays unknown has no line. `workflow` says how its `ci.yml` stands at a commit.
     static func line(
         of head: Head,
-        applying: inout Census.Server.Settings.Apply?,
+        applying: Swift.Bool,
         github: GitHub.API,
         workflow: (Swift.String) async -> Census.Server.Settings.Workflow?
-    ) async -> JSON {
+    ) async -> Sweep::Sweep.Settings? {
+        var commit = Git.Object.ID(rawValue: head.sha)
         guard let repository = GitHub.Repository.Slug(head.repository) else {
-            return Census.Server.Settings.notrun(owner: head.owner, name: head.name, sha: head.sha, detail: "\(head.repository) is no repository")
+            return commit.map { Census.Server.Settings.notrun(owner: head.owner, name: head.name, sha: $0, detail: "\(head.repository) is no repository") }
         }
-        var sha = head.sha
         do throws(GitHub.Failure) {
-            if sha.isEmpty { sha = "\(try await github.branches.head(repository, name: "main").commit)" }
-            let file = await workflow(sha)
+            let sha: Git.Object.ID
+            if let commit { sha = commit } else { sha = try await github.branches.head(repository, name: "main").commit }
+            commit = sha
+            let file = await workflow(sha.description)
             var settings = try await Self.read(repository, workflow: file, github: github.repositories)
             var failures: [Swift.String] = []
-            if applying != nil, !settings.isSet {
-                failures = await applying?.set(settings, of: repository, github: github) ?? []
+            if applying, !settings.reporting || settings.scanning != true {
+                failures = await settings.set(of: repository, github: github.repositories)
                 settings = try await Self.read(repository, workflow: file, github: github.repositories)
             }
             return settings.line(owner: head.owner, name: head.name, sha: sha, failures: failures)
         } catch {
-            return Census.Server.Settings.notrun(owner: head.owner, name: head.name, sha: sha, detail: "GitHub did not answer about \(repository): \(error)")
+            return commit.map { Census.Server.Settings.notrun(owner: head.owner, name: head.name, sha: $0, detail: "GitHub did not answer about \(repository): \(error)") }
         }
     }
 
@@ -209,9 +216,13 @@ extension Census.Server.CLI.Settings {
         github: GitHub.Repositories
     ) async throws(GitHub.Failure) -> Census.Server.Settings {
         let metadata = try await github.metadata(repository)
+        var tags: [GitHub.Ruleset.Detail] = []
+        for held in try await github.rulesets(repository, parents: true).items where held.target == "tag" && held.enforcement == "active" {
+            tags.append(try await github.ruleset(repository, id: held.id))
+        }
         return Census.Server.Settings(
             rules: try await github.rules(repository, branch: "main").items,
-            rulesets: try await github.rulesets(repository, parents: true).items,
+            rulesets: tags,
             reporting: try await github.reporting(repository),
             security: metadata.security,
             description: metadata.description,

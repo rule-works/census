@@ -1,10 +1,12 @@
 #if Inventory
     import Census
     import Census_Inventory
+    import Git
     import GitHub
     import IETF_RFC_3339
     import JSON
     import Path
+    import Sweep
     import Testing
 
     @Suite(.timeLimit(.minutes(1))) struct `Census.Sweep.Work Tests` {
@@ -28,15 +30,13 @@
                     try json(#"{"owner": "stack", "name": "gamma", "sha": "000000000000000000000000000000000000000c"}"#),
                 ],
                 results: [
-                    try json(#"{"owner": "stack", "name": "beta", "sha": "000000000000000000000000000000000000000b", "state": "red", "detail": "its tests fail", "part": "linux-1"}"#),
-                    try json(
-                        #"{"owner": "stack", "name": "alpha", "sha": "000000000000000000000000000000000000000a", "state": "green", "detail": "", "part": "linux-1", "tests": 4, "test_seconds": 1}"#
-                    ),
+                    `Census.Sweep Tests`.result("beta", "b", .red, "its tests fail"),
+                    `Census.Sweep Tests`.result("alpha", "a", .green, tests: 4, testing: 1),
                 ],
-                timings: [try json(#"{"part": "linux-1", "build_seconds": 100, "rounds": 1, "test_seconds": 20}"#)],
+                timings: [.init(part: "linux-1", build: 100, rounds: 1, test: 20)],
                 toolchains: [
-                    try json(#"{"part": "linux-2", "swift": "", "image": ""}"#),
-                    try json(#"{"part": "linux-1", "swift": "Swift version 6.4.3", "image": "swift@sha256:00"}"#),
+                    .init(part: "linux-2", swift: "", image: ""),
+                    .init(part: "linux-1", swift: "Swift version 6.4.3", image: "swift@sha256:00"),
                 ],
                 jobs: [
                     .init(
@@ -57,10 +57,8 @@
                     ),
                 ],
                 lint: [
-                    try json(#"{"owner": "stack", "name": "beta", "sha": "000000000000000000000000000000000000000b", "measured": false, "detail": "not fetched"}"#),
-                    try json(
-                        #"{"owner": "stack", "name": "alpha", "sha": "000000000000000000000000000000000000000a", "measured": true, "package_status": 0, "findings": {"swift-format": 2, "swift-linter": 5, "swiftlint": 0}}"#
-                    ),
+                    .left(.init(name: "beta", owner: "stack", sha: `Census.Sweep Tests`.id("b"), detail: "not fetched")),
+                    `Census.Sweep Tests`.lint("alpha", "a", findings: ["swift-format": 2, "swift-linter": 5, "swiftlint": 0]),
                 ]
             )
         }
@@ -95,8 +93,10 @@
 
         @Test func `the record kept on the branch holds no sites, and the record posted holds them`() throws {
             var work = try Self.work()
-            let site = try JSON.parse(#"{"tool": "swift-linter", "rule": "forwarder", "severity": "warning", "file": "Sources/A.swift", "line": 1, "column": 1, "message": "m"}"#)
-            work.lint = work.lint.map { result in .object((result.object?.map { ($0.key, $0.value) } ?? []) + [("sites", .array([site]))]) }
+            let file = try #require(Git.Path(rawValue: "Sources/A.swift"))
+            guard case .read(var reading) = work.lint[1] else { return }
+            reading.sites = [.init(tool: "swift-linter", rule: "forwarder", severity: "warning", file: file, line: 1, column: 1, message: "m")]
+            work.lint = [.read(reading)]
             let posted = JSON(record: work)
             let kept = JSON(record: work.kept)
             #expect((posted["lint"]["results"].array ?? []).allSatisfy { $0["sites"].array?.count == 1 })
@@ -133,13 +133,16 @@
 
         @Test func `the record holds the interface, coverage, conformances and settings lines, each read as a check of its kind`() throws {
             var work = try Self.work()
-            func line(_ state: String, _ detail: String) throws -> JSON {
-                try JSON.parse(#"{"owner": "stack", "name": "alpha", "sha": "000000000000000000000000000000000000000a", "state": "\#(state)", "detail": "\#(detail)"}"#)
-            }
-            work.interface = [try line("green", "41 symbols")]
-            work.coverage = [try line("red", "3 of 40 functions never ran")]
-            work.conformances = [try line("excepted", "no public value type")]
-            work.settings = [try line("red", "tags not protected")]
+            let check = `Census.Sweep Tests`.check
+            work.interface = [check("alpha", "a", .green, "41 symbols")]
+            work.coverage = [check("alpha", "a", .red, "3 of 40 functions never ran")]
+            work.conformances = [check("alpha", "a", .excepted, "no public value type")]
+            work.settings = [
+                .init(
+                    check: check("alpha", "a", .red, "tags not protected"),
+                    standing: .init(main: true, tags: false, reporting: true, scanning: nil, described: true, ci: nil)
+                )
+            ]
             let record = JSON(record: work)
             #expect(record["settings"].array?.map { String($0["detail"]) } == ["tags not protected"])
             let sweep = try Census.Sweep(parsing: Array(record.serialize().utf8), organization: "stack")
@@ -151,16 +154,12 @@
         @Test func `the record holds each readme line, and the census reads it as a check of kind readme`() throws {
             var work = try Self.work()
             work.readme = [
-                try JSON.parse(
-                    #"{"owner": "stack", "name": "beta", "sha": "000000000000000000000000000000000000000b", "state": "red", "detail": "3 findings", "README-GENERATED": 2, "README-PROTOCOL-LAW": "not measured", "README-LAW-BULLET": 1}"#
-                ),
-                try JSON.parse(
-                    #"{"owner": "stack", "name": "alpha", "sha": "000000000000000000000000000000000000000a", "state": "green", "detail": "", "README-GENERATED": 0, "README-PROTOCOL-LAW": 0, "README-LAW-BULLET": 0}"#
-                ),
+                .init(check: `Census.Sweep Tests`.check("beta", "b", .red, "3 findings"), findings: .init(generated: 2, stale: 0, notice: 1)),
+                .init(check: `Census.Sweep Tests`.check("alpha", "a", .green), findings: .init(generated: 0, stale: 0, notice: 0)),
             ]
             let record = JSON(record: work)
             #expect(record["readme"].array?.map { String($0["name"]) } == ["alpha", "beta"])
-            #expect(String(record["readme"].array?.last?["README-PROTOCOL-LAW"] ?? .null) == "not measured")
+            #expect(Int(record["readme"].array?.last?["README-NOTICE"] ?? .null) == 1)
             let sweep = try Census.Sweep(parsing: Array(record.serialize().utf8), organization: "stack")
             #expect(sweep.gates.map(\.kind) == [.readme, .readme])
             #expect(sweep.gates.map(\.repository) == ["stack/alpha", "stack/beta"])
@@ -171,8 +170,12 @@
         @Test func `the state keeps the key of each hop count made, and the keys it held`() throws {
             var work = try Self.work()
             work.hops = [
-                try JSON.parse(#"{"owner": "stack", "name": "alpha", "sha": "a", "key": "Xcode 27.2 a 00", "state": "green", "functions": 1, "switches": 0, "spawns": 0, "unknown": 0, "neither": 1}"#),
-                try JSON.parse(#"{"owner": "stack", "name": "beta", "sha": "b", "key": "Xcode 27.2 b 00", "state": "notrun", "detail": "not built in release"}"#),
+                .init(
+                    check: `Census.Sweep Tests`.check("alpha", "a", .green),
+                    key: "Xcode 27.2 a 00",
+                    counts: .init(functions: 1, switches: 0, spawns: 0, unknown: 0, neither: 1)
+                ),
+                .init(check: `Census.Sweep Tests`.check("beta", "b", .notrun, "not built in release"), key: "Xcode 27.2 b 00"),
             ]
             let held = try JSON.parse(#"{"heads": {}, "green": {}, "hops": {"old": "Xcode 27.1 o 00"}}"#)
             let state = JSON(state: held, after: work, record: "f")
@@ -212,9 +215,9 @@
 
         @Test func `a result without an owner, or that no tested repository takes, is lost`() throws {
             var work = try Self.work()
-            work.results.append(try JSON.parse(#"{"owner": "other", "name": "alpha", "state": "green", "detail": "", "part": "linux-1"}"#))
-            work.results.append(try JSON.parse(#"{"name": "gamma", "state": "green", "detail": "", "part": "linux-2"}"#))
-            #expect(work.lost.map { "\(String($0["owner"]))/\(String($0["name"]))" } == ["/gamma", "other/alpha"])
+            work.results.append(`Census.Sweep Tests`.result("alpha", "a", .green, owner: "other"))
+            work.results.append(`Census.Sweep Tests`.result("gamma", "c", .green, owner: ""))
+            #expect(work.lost.map { "\($0.owner)/\($0.name)" } == ["/gamma", "other/alpha"])
             #expect(try Self.work().lost.isEmpty)
         }
     }

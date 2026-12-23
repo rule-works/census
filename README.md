@@ -465,7 +465,7 @@ names.
 | `Census Store` | the store | `Census.Store` over any ISO 9075 database: `install`, `ingest`, `runs`, `tally`, `record` (a sweep), `checks`, `lint` |
 | `Census Rules` | use case | `Census.Rules` over any ISO 9075 reader: `findings(of:in:)`, `kinds(in:)` |
 | `Census Reader` | adapter | `Census.Reader`: reads checkouts by syntax alone (git, `swift package dump-package`, swift-syntax) into a `Run.Reading`; `Census.Reader.Cache` and `Roster`: the clones of a roster at their pushed heads |
-| `Census Inventory` | adapter | the JSON tables as an export and import format, a sweep's record (`Census.Sweep(parsing:organization:)`), and `JSON(_:)`, the line a command prints for a finding, an item of the work list, a kind, a run, an ingestion, a tally, a check and a lint count |
+| `Census Inventory` | adapter | the JSON tables as an export and import format, a sweep's record (`Census.Sweep(parsing:organization:)`, over the type `Sweep.Record` of rule-codes/sweep, which `rule` writes its lines with; a record that lacks a key is refused with its name), and `JSON(_:)`, the line a command prints for a finding, an item of the work list, a kind, a run, an ingestion, a tally, a check and a lint count |
 | `Census Test Support` | fixtures and laws | `Run.Reading.sound`, `.unsound` and what the rules find in it, each in every `Census.Laws.Form`; `Census.Laws` for any database |
 | `Census Server`, in `census-server` | composition | `Census.Server.Database`, `Session`, `Source`, `Clock`, and the commands, `Census.Server.CLI` |
 | `census-server`, in `census-server` | executable | `main`, the product `census` |

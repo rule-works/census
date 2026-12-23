@@ -1,11 +1,12 @@
 #if Inventory
     public import Census
-    public import GitHub
+    import GitHub
     import IETF_RFC_3339
     public import JSON
     import Cardinal
     import Git
     public import Path
+    import Sweep
     import Tagged
     import Text
     import Time
@@ -131,103 +132,7 @@
 
     extension JSON {
         public init(record work: Census.Sweep.Work) {
-            let outcomes = work.outcomes
-            let jobs = work.jobs.map(JSON.init(job:))
-            let parts: [JSON] = (work.plan["parts"].array ?? []).map { part in
-                let id = Swift.String(part["id"])
-                var row: [(Swift.String, JSON)] = [
-                    ("id", part["id"]),
-                    ("tested", .number(part["tested"].array?.count ?? 0)),
-                    ("members", .number(part["members"].array?.count ?? 0)),
-                    ("files", part["files"]),
-                ]
-                if let timing = work.timings.first(where: { Swift.String($0["part"]) == id }) {
-                    row = Self.merged(row, timing.object?.map { ($0.key, $0.value) } ?? [])
-                }
-                let job = jobs.first { Swift.String($0["part"]) == id }
-                row = Self.merged(row, ["queued", "started", "completed", "conclusion"].map { ($0, job?[$0] ?? .null) })
-                return .object(row.filter { $0.0 != "part" })
-            }
-            var counts: [Swift.String: Swift.Int] = [:]
-            for outcome in outcomes { counts[Swift.String(outcome["state"]), default: 0] += 1 }
-            func first(_ key: Swift.String) -> Swift.String {
-                work.toolchains.lazy.map { Swift.String($0[key]) }.first { !$0.isEmpty } ?? ""
-            }
-            self = .object([
-                ("platform", .string(work.platform)),
-                ("run", .string(work.run)),
-                ("started", .string(work.started)),
-                ("finished", .string(work.finished)),
-                ("partial", .bool(work.partial)),
-                ("scope", .string(work.scope)),
-                ("tested", .array(work.tested.map(JSON.string))),
-                ("rule", .string(work.rule)),
-                ("swift", .string(first("swift"))),
-                ("image", .string(first("image"))),
-                ("jobs", .array(jobs)),
-                ("counts", .object(counts.keys.sorted().map { ($0, .number(counts[$0] ?? 0)) })),
-                ("heads", .object(work.heads.map { ("\(Swift.String($0["owner"]))/\(Swift.String($0["name"]))", $0["sha"]) })),
-                ("parts", .array(parts)),
-                ("results", .array(outcomes)),
-                ("lint", .init(lint: work.lint)),
-                ("allocations", .array(work.allocations.sorted { Swift.String($0["name"]) < Swift.String($1["name"]) })),
-                ("validate", .array(work.validate.sorted { Swift.String($0["name"]) < Swift.String($1["name"]) })),
-                ("hops", .array(work.hops.sorted { Swift.String($0["name"]) < Swift.String($1["name"]) })),
-                ("hidden", .array(work.hidden.sorted { Swift.String($0["name"]) < Swift.String($1["name"]) })),
-                ("readme", .array(work.readme.sorted { Swift.String($0["name"]) < Swift.String($1["name"]) })),
-                ("interface", .array(work.interface.sorted { Swift.String($0["name"]) < Swift.String($1["name"]) })),
-                ("coverage", .array(work.coverage.sorted { Swift.String($0["name"]) < Swift.String($1["name"]) })),
-                ("conformances", .array(work.conformances.sorted { Swift.String($0["name"]) < Swift.String($1["name"]) })),
-                ("settings", .array(work.settings.sorted { Swift.String($0["name"]) < Swift.String($1["name"]) })),
-                ("measures", .array(work.measures.sorted { Swift.String($0["name"]) < Swift.String($1["name"]) })),
-                (
-                    "expectations",
-                    .array(
-                        work.expectations.sorted {
-                            [Swift.String($0["name"]), Swift.String($0["commit"]), Swift.String($0["file"]), Swift.String($0["line"])]
-                                .lexicographicallyPrecedes([Swift.String($1["name"]), Swift.String($1["commit"]), Swift.String($1["file"]), Swift.String($1["line"])])
-                        }
-                    )
-                ),
-            ])
-        }
-
-        public init(job: GitHub.Workflow.Run.Job) {
-            self = .object([
-                ("name", .string(job.name)),
-                ("queued", job.queued.map { .string($0.description) } ?? .null),
-                ("started", job.started.map { .string($0.description) } ?? .null),
-                ("completed", job.completed.map { .string($0.description) } ?? .null),
-                ("conclusion", job.conclusion.map { .string(Self.word(of: $0)) } ?? .null),
-                ("runner", job.runner.map(JSON.string) ?? .null),
-                ("part", Self.part(of: job.name).map(JSON.string) ?? .null),
-            ])
-        }
-
-        static func word(of conclusion: GitHub.Workflow.Run.Job.Conclusion) -> Swift.String {
-            switch conclusion {
-            case .success: "success"
-            case .failure: "failure"
-            case .cancelled: "cancelled"
-            case .skipped: "skipped"
-            case .neutral: "neutral"
-            case .timedOut: "timed_out"
-            case .actionRequired: "action_required"
-            }
-        }
-
-        public init(lint results: [JSON]) {
-            var findings = 0
-            for result in results {
-                for (_, count) in result["findings"].object ?? [] { findings += Swift.Int(count) ?? 0 }
-            }
-            self = .object([
-                ("repositories", .number(results.count)),
-                ("measured", .number(results.count { Swift.Bool($0["measured"]) == true })),
-                ("findings", .number(findings)),
-                ("package_failed", .number(results.count { Swift.Int($0["package_status"]) != 0 })),
-                ("results", .array(results.sorted { Swift.String($0["name"]) < Swift.String($1["name"]) })),
-            ])
+            self = Sweep::Sweep.Record(work).json
         }
 
         public init(state: JSON, after work: Census.Sweep.Work, record file: Path::Path) {
@@ -247,25 +152,23 @@
             }
             members = Self.merged(members, [("record", .string(file.string))])
             let green: [(Swift.String, JSON)] = work.outcomes
-                .filter { Swift.String($0["state"]) == "green" }
-                .map { (Swift.String($0["name"]), .object([("sha", $0["sha"]), ("run", .string(work.run))])) }
+                .filter { $0.state == .green }
+                .map { ($0.name, .object([("sha", $0.sha?.json ?? .null), ("run", .string(work.run))])) }
             members = Self.merged(members, [("green", .object(Self.merged(Self.members(members, "green"), green)))])
             if !work.lint.isEmpty {
                 let reading = work.lintID.isEmpty ? work.rule : work.lintID
-                let linted: [(Swift.String, JSON)] = work.lint.map {
-                    (Swift.String($0["name"]), .string("\(Swift.String($0["sha"])) \(reading)"))
-                }
+                let linted: [(Swift.String, JSON)] = work.lint.map { ($0.name, .string("\($0.sha) \(reading)")) }
                 members = Self.merged(members, [("lint", .object(Self.merged(Self.members(members, "lint"), linted)))])
             }
             let counted: [(Swift.String, JSON)] = work.hops
-                .filter { Swift.String($0["state"]) == "green" && !Swift.String($0["key"]).isEmpty }
-                .map { (Swift.String($0["name"]), $0["key"]) }
+                .filter { $0.check.state == .green && !$0.key.isEmpty }
+                .map { ($0.check.name, .string($0.key)) }
             if !counted.isEmpty {
                 members = Self.merged(members, [("hops", .object(Self.merged(Self.members(members, "hops"), counted)))])
             }
             let read: [(Swift.String, JSON)] = work.hidden
-                .filter { Swift.String($0["state"]) == "green" && !Swift.String($0["key"]).isEmpty }
-                .map { (Swift.String($0["name"]), $0["key"]) }
+                .filter { $0.check.state == .green && !$0.key.isEmpty }
+                .map { ($0.check.name, .string($0.key)) }
             if !read.isEmpty {
                 members = Self.merged(members, [("hidden", .object(Self.merged(Self.members(members, "hidden"), read)))])
             }
@@ -286,13 +189,6 @@
 
         static func members(_ members: [(Swift.String, JSON)], _ key: Swift.String) -> [(Swift.String, JSON)] {
             members.first { $0.0 == key }?.1.object?.map { ($0.key, $0.value) } ?? []
-        }
-
-        static func part(of name: Swift.String) -> Swift.String? {
-            guard name.hasSuffix(")"), let open = name.lastIndex(of: "(") else { return nil }
-            let part = name[name.index(after: open)..<name.index(before: name.endIndex)]
-            guard !part.isEmpty, !part.contains(","), !part.contains("("), !part.contains(")") else { return nil }
-            return Swift.String(part)
         }
     }
 

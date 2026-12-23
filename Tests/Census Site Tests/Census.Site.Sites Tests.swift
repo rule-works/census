@@ -1,4 +1,5 @@
 #if Site && MCP && ISO_9075
+    import Cardinal
     import Census
     import Census_Inventory
     import Census_MCP
@@ -13,6 +14,7 @@
     import Model_Context_Protocol_Server
     import SQLite
     import SQLite_SQL
+    import Sweep
     import Testing
     import Time
 
@@ -30,16 +32,36 @@
                         complete: true
                     )
                 )
-                let lint = try JSON.parse(
-                    #"""
-                    {"owner": "stack", "name": "alpha", "sha": "00000000000000000000000000000000000000a1", "measured": true,
-                     "findings": {"swift-linter": 2, "swift-format": 0, "swiftlint": 0}, "unmeasured_tools": [],
-                     "rules": [{"tool": "swift-linter", "rule": "claimed path owner", "severity": "error", "findings": 2}],
-                     "sites": [
-                       {"tool": "swift-linter", "rule": "claimed path owner", "severity": "error", "file": "Sources/Alpha/Alpha.swift", "line": 7, "column": 3, "message": "the path is claimed"},
-                       {"tool": "swift-linter", "rule": "claimed path owner", "severity": "error", "file": "Sources/Alpha/Beta.swift", "line": 1, "column": 1, "message": "the path is claimed too"}
-                     ]}
-                    """#
+                func site(_ file: String, _ line: Cardinal, _ column: Cardinal, _ message: String) throws -> Sweep::Sweep.Lint.Site {
+                    .init(
+                        tool: "swift-linter",
+                        rule: "claimed path owner",
+                        severity: "error",
+                        file: try #require(Git.Path(rawValue: file)),
+                        line: line,
+                        column: column,
+                        message: message
+                    )
+                }
+                let lint = Sweep::Sweep.Lint.Reading(
+                    name: "alpha",
+                    owner: "stack",
+                    sha: .invented(161),
+                    measured: true,
+                    source: 1,
+                    findings: ["swift-linter": 2, "swift-format": 0, "swiftlint": 0],
+                    notes: [:],
+                    rules: [.init(tool: "swift-linter", rule: "claimed path owner", severity: "error", findings: 2)],
+                    tools: [],
+                    unmeasured: 0,
+                    reason: "",
+                    package: 0,
+                    first: "",
+                    seconds: 1,
+                    sites: [
+                        try site("Sources/Alpha/Alpha.swift", 7, 3, "the path is claimed"),
+                        try site("Sources/Alpha/Beta.swift", 1, 1, "the path is claimed too"),
+                    ]
                 )
                 let work = Census.Sweep.Work(
                     platform: "linux",
@@ -53,7 +75,7 @@
                     timings: [],
                     toolchains: [],
                     jobs: [],
-                    lint: [lint]
+                    lint: [.read(lint)]
                 )
                 let sweep = try Census.Sweep(parsing: Array(JSON(record: work).serialize().utf8), organization: "stack")
                 _ = try await store.record(sweep)
