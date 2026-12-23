@@ -5,6 +5,7 @@
     import Git
     public import HTML
     import HTML_CSS
+    import HTML_Site
     import Tagged
 
     extension Census.HTML {

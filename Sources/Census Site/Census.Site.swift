@@ -18,11 +18,11 @@
         // UNFROZEN: The site's settings; gains a field for each new setting.
         public struct Site: Swift.Sendable {
             public let pages: Census.Pages
-            public let setting: WHATWG.HTML.Site.Setting
+            public let setting: HTML::HTML.Site.Setting
             public let licence: Census.Catalogue.Licence?
             public let words: Census.Words
 
-            public init(pages: Census.Pages, setting: WHATWG.HTML.Site.Setting? = nil, licence: Census.Catalogue.Licence? = nil, words: Census.Words = .english) {
+            public init(pages: Census.Pages, setting: HTML::HTML.Site.Setting? = nil, licence: Census.Catalogue.Licence? = nil, words: Census.Words = .english) {
                 self.pages = pages
                 self.setting = setting ?? Census.HTML.setting(words)
                 self.words = words
