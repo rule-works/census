@@ -55,6 +55,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/test", branch: "main"),
         .package(url: "https://github.com/rule-codes/compiler", branch: "main"),
         .package(url: "https://github.com/rule-codes/compiler-symbol-graph", branch: "main"),
+        .package(url: "https://github.com/rule-codes/linux-kernel", branch: "main"),
     ],
     targets: [
         // The composition: it opens the store on the database a command names, runs the migrator, and wires the
@@ -138,6 +139,9 @@ let package = Package(
                 .product(name: "PostgreSQL", package: "postgresql"),
                 .product(name: "PostgreSQL SQL", package: "postgresql"),
                 .product(name: "PostgreSQL Test Support", package: "postgresql"),
+                .product(name: "PostgreSQL Fill", package: "postgresql"),
+                .product(name: "Linux Kernel", package: "linux-kernel", condition: .when(platforms: [.linux])),
+                .product(name: "Linux Kernel Memory Standard", package: "linux-kernel", condition: .when(platforms: [.linux])),
                 .product(name: "SQLite", package: "sqlite"),
                 .product(name: "SQLite SQL", package: "sqlite"),
                 .product(name: "Command", package: "command"),
