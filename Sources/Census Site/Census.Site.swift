@@ -7,7 +7,7 @@
     import Census_Routing
     import Census_Inventory
     import HTML
-    public import HTML_CSS
+    import HTML_CSS
     public import HTML_Site
     import JSON
     import Operation
