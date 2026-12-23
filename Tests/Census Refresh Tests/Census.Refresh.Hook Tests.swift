@@ -44,6 +44,7 @@
                 Census.Refresh.Hook.Route.allCases.map { $0.target?.reference } == [
                     "/hooks/census", "/hooks/census/sweeps", "/hooks/census/sweeps/plans", "/hooks/census/harness", "/hooks/census/placement",
                     "/hooks/census/interface", "/hooks/census/coverage", "/hooks/census/conformances", "/hooks/census/unused", "/hooks/census/tests",
+                    "/hooks/census/growth",
                 ]
             )
             #expect(!Census.Refresh.Hook.serves(try HTTP.Target("/hooks/census/")))

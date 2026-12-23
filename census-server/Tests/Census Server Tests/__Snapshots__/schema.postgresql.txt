@@ -495,6 +495,11 @@ column targetDependencies 005 name text NOT NULL
 column targetDependencies 006 provider text
 column targetDependencies 007 platforms text NOT NULL
 column targetDependencies 008 traits text NOT NULL
+column targetLines 001 repository text NOT NULL
+column targetLines 002 head text NOT NULL
+column targetLines 003 target text NOT NULL
+column targetLines 004 lines integer NOT NULL
+column targetLines 005 at timestamp with time zone NOT NULL
 column targets 001 revision integer NOT NULL
 column targets 002 package text NOT NULL
 column targets 003 name text NOT NULL
@@ -619,6 +624,7 @@ constraint sweepPlanParts sweepPlanParts_pkey PRIMARY KEY (run, "position")
 constraint sweepPlanRepositories sweepPlanRepositories_pkey PRIMARY KEY (run, "position", place)
 constraint sweepPlans sweepPlans_pkey PRIMARY KEY (run)
 constraint targetDependencies targetDependencies_revision_fkey FOREIGN KEY (revision) REFERENCES "repositoryRevisions"(id) ON DELETE CASCADE
+constraint targetLines targetLines_pkey PRIMARY KEY (repository, head, target)
 constraint targets targets_revision_fkey1 FOREIGN KEY (revision) REFERENCES "repositoryRevisions"(id) ON DELETE CASCADE
 constraint testCounts testCounts_pkey PRIMARY KEY (repository, head, rule)
 constraint typeReferences typeReferences_revision_fkey FOREIGN KEY (revision) REFERENCES "repositoryRevisions"(id) ON DELETE CASCADE
@@ -700,6 +706,8 @@ index sweepsID CREATE UNIQUE INDEX "sweepsID" ON public.sweeps USING btree (id)
 index sweepsKind CREATE INDEX "sweepsKind" ON public.sweeps USING btree (kind, at)
 index sweepsRun CREATE UNIQUE INDEX "sweepsRun" ON public.sweeps USING btree (run)
 index targetDependenciesPackage CREATE INDEX "targetDependenciesPackage" ON public."targetDependencies" USING btree (revision, package, target)
+index targetLinesAt CREATE INDEX "targetLinesAt" ON public."targetLines" USING btree (repository, at)
+index targetLines_pkey CREATE UNIQUE INDEX "targetLines_pkey" ON public."targetLines" USING btree (repository, head, target)
 index targetsKey CREATE UNIQUE INDEX "targetsKey" ON public.targets USING btree (revision, package, name)
 index testBodiesDigest CREATE INDEX "testBodiesDigest" ON public."testBodies" USING btree (digest, repository)
 index testBodiesRepository CREATE INDEX "testBodiesRepository" ON public."testBodies" USING btree (repository)

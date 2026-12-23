@@ -1,19 +1,19 @@
 census report --help
 exited(code: 0)
 --- standard output
-USAGE: census report [--kind <coverage|conformances|unused|tests>] [--repository <owner/name>] [--run <address>] [--platform <name>] [--out <file>] <directory> <file>
+USAGE: census report [--kind <coverage|conformances|unused|tests|growth>] [--repository <owner/name>] [--run <address>] [--platform <name>] [--out <file>] <directory> <file>
 
-OVERVIEW: Write the record of a rule codes coverage, conformances, unused or test --required run, from its --json lines.
+OVERVIEW: Write the record of a rule codes coverage, conformances, unused, growth or test --required run, from its --json lines.
 
 DISCUSSION:
-  Reads the lines that rule codes coverage, rule codes conformances, rule codes unused or, for tests, rule codes test --required printed with --json in the checkout, one JSON object each and the package's line last, and writes one record for census post --kind of the same name: the repository, the head of the checkout, the platform, the run, the time it started, and the lines as they were printed. A line that is no JSON object is left out. The record goes to --out, else to standard output; one line goes to standard error: how many lines it holds.
+  Reads the lines that rule codes coverage, rule codes conformances, rule codes unused, rule codes growth or, for tests, rule codes test --required printed with --json in the checkout, one JSON object each and the package's line last, and writes one record for census post --kind of the same name: the repository, the head of the checkout, the platform, the run, the time it started, and the lines as they were printed. A line that is no JSON object is left out. The record goes to --out, else to standard output; one line goes to standard error: how many lines it holds.
 
 ARGUMENTS:
   <directory>               The checkout the command ran in, at the head it states.
   <file>                    The --json lines the command printed.
 
 OPTIONS:
-  --kind <coverage|conformances|unused|tests>  The command that printed the lines.
+  --kind <coverage|conformances|unused|tests|growth>  The command that printed the lines.
   --repository <owner/name>  The repository the checkout is of.
   --run <address>           The address of the run that read it.
   --platform <name>         The platform it ran on, such as linux.

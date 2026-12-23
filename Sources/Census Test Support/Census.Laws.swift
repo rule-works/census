@@ -128,6 +128,7 @@
             violations += try await loosenings(of: store)
             violations += try await tests(of: store)
             violations += try await recall(of: store)
+            violations += try await grown(of: store, on: database)
             return violations
         }
 
