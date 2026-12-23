@@ -123,6 +123,12 @@
             #expect(try await Census.Laws.sites(on: try SQLite.Database()) == [])
         }
 
+        @Test func `a server's requests are held with their budget, apart from a library's calls, on SQLite`() async throws {
+            let database = try SQLite.Database()
+            try await Census.Store(database).install()
+            #expect(try await Census.Laws.requested(on: database) == [])
+        }
+
         @Test func `the sweep post's reads and the sites stay their size, on SQLite`() async throws {
             let database = try SQLite.Database()
             try await Census.Store(database).install()

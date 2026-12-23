@@ -19,6 +19,8 @@
             let entries: Table
             let growth: Table
             let unsized: Table
+            let requests: Table
+            let unmade: Table
 
             public init(_ allocations: Census.Allocations, words: Census.Words = .english) {
                 self.words = words
@@ -29,7 +31,9 @@
                     Swift.String(counts.count) + " calls counted: " + Swift.String(counts.count(where: \.held)) + " held, "
                     + Swift.String(counts.count { !$0.held }) + " over; " + Swift.String(uncounted.count)
                     + " declarations not counted. " + Swift.String(allocations.growth.count) + " calls measured at two sizes: "
-                    + Swift.String(superlinear) + " grow more than linearly."
+                    + Swift.String(superlinear) + " grow more than linearly. " + Swift.String(allocations.requests.count)
+                    + " requests measured at two sizes: " + Swift.String(allocations.requests.count { $0.grows == .superlinear })
+                    + " grow more than linearly, " + Swift.String(allocations.requests.count(where: \.exceeds)) + " over their budget."
                 var names: [Census.Repository.ID] = []
                 for name in counts.map(\.repository) + uncounted.map(\.repository) where !names.contains(name) { names.append(name) }
                 names.sort { $0.underlying.utf8.lexicographicallyPrecedes($1.underlying.utf8) }
@@ -48,18 +52,7 @@
                         )
                     }
                 )
-                var byReason: [(Census.Repository.ID, Swift.String, Swift.Int)] = []
-                for each in uncounted {
-                    if let index = byReason.firstIndex(where: { $0.0 == each.repository && $0.1 == each.reason }) {
-                        byReason[index].2 += 1
-                    } else {
-                        byReason.append((each.repository, each.reason, 1))
-                    }
-                }
-                reasons = Table(
-                    heads: [words.repositoryLabel, words.reason, words.declarations],
-                    rows: byReason.map { Row(cells: [$0.0.underlying, $0.1, Swift.String($0.2)], link: (0, Census.Pages.Page.counts($0.0).address)) }
-                )
+                reasons = Self.reasons(uncounted, words: words)
                 hops = Table(
                     heads: [words.repositoryLabel, words.functions, words.canChangeExecutor, words.startATask, words.unknown, words.neither, words.head],
                     rows: allocations.hops.map { count in
@@ -115,20 +108,22 @@
                         )
                     }
                 )
-                var unsizedByReason: [(Census.Repository.ID, Swift.String, Swift.Int)] = []
-                for each in allocations.unsized {
-                    if let index = unsizedByReason.firstIndex(where: { $0.0 == each.repository && $0.1 == each.reason }) {
-                        unsizedByReason[index].2 += 1
-                    } else {
-                        unsizedByReason.append((each.repository, each.reason, 1))
-                    }
-                }
-                unsized = Table(
-                    heads: [words.repositoryLabel, words.reason, words.declarations],
-                    rows: unsizedByReason.map {
-                        Row(cells: [$0.0.underlying, $0.1, Swift.String($0.2)], link: (0, Census.Pages.Page.counts($0.0).address))
+                unsized = Self.reasons(allocations.unsized, words: words)
+                requests = Table(
+                    heads: [words.repositoryLabel, words.target, words.request, words.grows, words.count, words.bytes, words.budget, words.state],
+                    rows: allocations.requests.map { measured in
+                        Row(
+                            cells: [
+                                measured.repository.underlying, measured.target, measured.call, measured.grows.description,
+                                Swift.String(Swift.Int(clamping: measured.small.calls)) + " → " + Swift.String(Swift.Int(clamping: measured.large.calls)),
+                                Swift.String(Swift.Int(clamping: measured.small.bytes)) + " → " + Swift.String(Swift.Int(clamping: measured.large.bytes)),
+                                measured.budget.map { Swift.String(Swift.Int(clamping: $0)) } ?? "", measured.exceeds ? "over" : "held",
+                            ],
+                            link: (0, Census.Pages.Page.counts(measured.repository).address)
+                        )
                     }
                 )
+                unmade = Self.reasons(allocations.unmade, words: words)
                 calls = Table(
                     heads: [words.repositoryLabel, words.target, words.call, words.count, words.expected, words.state],
                     rows: counts.map { count in
@@ -142,6 +137,23 @@
                     }
                 )
             }
+        }
+    }
+
+    extension Census.HTML.Counts {
+        static func reasons(_ left: [Census.Allocation.Uncounted], words: Census.Words) -> Census.HTML.Table {
+            var byReason: [(Census.Repository.ID, Swift.String, Swift.Int)] = []
+            for each in left {
+                if let index = byReason.firstIndex(where: { $0.0 == each.repository && $0.1 == each.reason }) {
+                    byReason[index].2 += 1
+                } else {
+                    byReason.append((each.repository, each.reason, 1))
+                }
+            }
+            return Census.HTML.Table(
+                heads: [words.repositoryLabel, words.reason, words.declarations],
+                rows: byReason.map { Census.HTML.Row(cells: [$0.0.underlying, $0.1, Swift.String($0.2)], link: (0, Census.Pages.Page.counts($0.0).address)) }
+            )
         }
     }
 
@@ -159,6 +171,13 @@
             if !unsized.rows.isEmpty {
                 HTML.h2 { words.notSizedByReason }
                 unsized
+            }
+            HTML.h2 { words.requests }
+            HTML.p { words.requestsNote }
+            requests
+            if !unmade.rows.isEmpty {
+                HTML.h2 { words.requestsNotMeasuredByReason }
+                unmade
             }
             HTML.h2 { words.hops }
             HTML.p { words.hopsNote }

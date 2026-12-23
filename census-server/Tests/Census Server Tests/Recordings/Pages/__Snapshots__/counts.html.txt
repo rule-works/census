@@ -67,7 +67,7 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
 <a href="/repositories/counts.json">JSON</a>
 </nav>
 <h1>Allocation counts</h1>
-<p>2 calls counted: 1 held, 1 over; 1 declarations not counted. 0 calls measured at two sizes: 0 grow more than linearly.</p>
+<p>2 calls counted: 1 held, 1 over; 1 declarations not counted. 0 calls measured at two sizes: 0 grow more than linearly. 0 requests measured at two sizes: 0 grow more than linearly, 0 over their budget.</p>
 <table class="site-table">
 <thead>
 <tr>
@@ -162,6 +162,24 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
 <tbody>
 </tbody>
 </table>
+<h2>Requests of a server</h2>
+<p>What each request a server answers allocated with n rows in each table and with 2n, in one run, over the whole process. The budget of one request is the memory the instance leaves free, divided by the number of requests that can run at once. A request is over when the bytes it allocated with 2n rows pass the budget; allocated bytes count memory given back during the request too, so they are an upper bound of what it holds. The requests over their budget come first, then those that grow more than linearly.</p>
+<table class="site-table">
+<thead>
+<tr>
+<th scope="col">Repository</th>
+<th scope="col">Target</th>
+<th scope="col">Request</th>
+<th scope="col">Grows</th>
+<th scope="col">Count</th>
+<th scope="col">Bytes</th>
+<th scope="col">Budget</th>
+<th scope="col">State</th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
 <h2>Hops</h2>
 <p>The Swift functions of each package's release build on macOS that can change executor, start a task, reach code the count cannot see, or do neither (rule codes hops).</p>
 <table class="site-table">
@@ -177,6 +195,17 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
 </tr>
 </thead>
 <tbody>
+<tr>
+<td data-head="Repository">
+<a href="/repositories/counts?repository=stack/pair">stack/pair</a>
+</td>
+<td data-head="Functions">10</td>
+<td data-head="Can change executor">4</td>
+<td data-head="Start a task">1</td>
+<td data-head="Unknown">2</td>
+<td data-head="Neither">3</td>
+<td data-head="Head">00000000000000000000000000000000000000f5</td>
+</tr>
 </tbody>
 </table>
 <h2>Hidden dependencies</h2>
@@ -201,6 +230,24 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
 </tr>
 </thead>
 <tbody>
+<tr>
+<td data-head="Repository">
+<a href="/repositories/counts?repository=stack/pair">stack/pair</a>
+</td>
+<td data-head="Functions">10</td>
+<td data-head="Hidden">2</td>
+<td data-head="Task local">1</td>
+<td data-head="Global">2</td>
+<td data-head="Clock">3</td>
+<td data-head="Random">4</td>
+<td data-head="Environment">5</td>
+<td data-head="Files">6</td>
+<td data-head="Network">7</td>
+<td data-head="Processes">8</td>
+<td data-head="Unknown">1</td>
+<td data-head="Clean">7</td>
+<td data-head="Head">00000000000000000000000000000000000000f5</td>
+</tr>
 </tbody>
 </table>
 <footer>

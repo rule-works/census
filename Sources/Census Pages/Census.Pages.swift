@@ -194,9 +194,17 @@
                     let shown = try await Self.shown(on: database, hiding: hidden)
                     do throws(ISO.`9075`.Error) {
                         let held = try await Census.Store(database).allocations(repository: input.repository)
+                        func shows(_ repository: Census.Repository.ID) -> Swift.Bool { shown.contains(repository.underlying.lowercased()) }
                         return Census.Allocations(
-                            counts: held.counts.filter { shown.contains($0.repository.underlying.lowercased()) },
-                            uncounted: held.uncounted.filter { shown.contains($0.repository.underlying.lowercased()) }
+                            counts: held.counts.filter { shows($0.repository) },
+                            uncounted: held.uncounted.filter { shows($0.repository) },
+                            hops: held.hops.filter { shows($0.repository) },
+                            hidden: held.hidden.filter { shows($0.repository) },
+                            entries: held.entries.filter { shows($0.repository) },
+                            growth: held.growth.filter { shows($0.repository) },
+                            unsized: held.unsized.filter { shows($0.repository) },
+                            requests: held.requests.filter { shows($0.repository) },
+                            unmade: held.unmade.filter { shows($0.repository) }
                         )
                     } catch {
                         throw .unreadable

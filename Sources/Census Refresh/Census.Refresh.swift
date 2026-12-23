@@ -400,6 +400,25 @@
     }
 
     extension Census.Refresh {
+        public func requested(_ bytes: [Swift.UInt8]) async throws(Census.Refresh.Failure) -> Cardinal {
+            let requests: Census.Requests
+            do throws(Census.Inventory.Error) {
+                requests = try Census.Requests(parsing: bytes)
+            } catch {
+                throw .document("\(error)")
+            }
+            let written: Cardinal
+            do throws(ISO.`9075`.Error) {
+                written = try await Self.record(requests, on: database)
+            } catch {
+                throw .database("\(error)")
+            }
+            say("census: the requests of \(requests.repository.underlying) at \(requests.head) wrote \(written) lines")
+            return written
+        }
+    }
+
+    extension Census.Refresh {
         public func grown(_ bytes: [Swift.UInt8]) async throws(Census.Refresh.Failure) -> Census.Check {
             let growth: Census.Growth
             do throws(Census.Inventory.Error) {
@@ -660,6 +679,13 @@
         }
 
         static func record<Database: ISO.`9075`.Database>(
+            _ requests: Census.Requests,
+            on database: Database
+        ) async throws(ISO.`9075`.Error) -> Cardinal {
+            try await Census.Store(database).record(requests)
+        }
+
+        static func record<Database: ISO.`9075`.Database>(
             _ report: Census.Unused,
             on database: Database
         ) async throws(ISO.`9075`.Error) -> Cardinal {
@@ -866,6 +892,10 @@
                 case .growth:
                     let check = try await self.grown(body)
                     return Self.json(.created, .object([("state", .string(check.state.rawValue))]))
+
+                case .requests:
+                    let written = try await self.requested(body)
+                    return Self.json(.created, .object([("requests", .number(Swift.Int(clamping: written)))]))
 
                 case .unused:
                     let written = try await self.unused(body)

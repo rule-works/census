@@ -21,6 +21,7 @@
             case unused
             case tests
             case growth
+            case requests
         }
     }
 

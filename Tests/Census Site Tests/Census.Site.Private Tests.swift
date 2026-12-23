@@ -222,6 +222,53 @@
                 #expect(held.first?.detail.hasPrefix("Hush Mint grew from 100 to 200 lines") == true)
             }
 
+            @Test func `the requests of a private repository's server are on no public page, copy or tool, and an open one's are`() async throws {
+                let database = try await Self.database()
+                let at = Time.Instant(secondsSinceUnixEpoch: 4_000)
+                for repository in [Self.open, Self.closed] {
+                    _ = try await Census.Store(database).record(
+                        Census.Requests(
+                            repository: repository,
+                            head: .invented(1),
+                            run: "https://invented.example/runs/6",
+                            at: at,
+                            budget: 100,
+                            measured: [
+                                .init(
+                                    repository: repository,
+                                    head: .invented(1),
+                                    target: repository == Self.closed ? "Hush Mint" : "Open Plain",
+                                    call: "GET /",
+                                    size: 1024,
+                                    small: .init(calls: 1, bytes: 1_000),
+                                    large: .init(calls: 1, bytes: 9_000),
+                                    budget: 100,
+                                    run: "https://invented.example/runs/6",
+                                    at: at
+                                )
+                            ],
+                            unmade: []
+                        )
+                    )
+                }
+                let pages = Census.Pages(database)
+                #expect(try await pages.counts(repository: nil).requests.map(\.repository) == [Self.open])
+                let site = Census.Site(pages: pages)
+                for address in Self.addresses(Self.open) + Self.addresses(Self.closed) {
+                    let answer = `Census.Site Tests`.text(await `Census.Site Tests`.get(address, from: site)).lowercased()
+                    #expect(!answer.contains(Self.name) && !answer.contains("hush mint"), "\(address)")
+                }
+                let page = `Census.Site Tests`.text(await `Census.Site Tests`.get(Census.Pages.Page.counts(Self.open).address, from: site))
+                #expect(page.contains("1 requests measured at two sizes: 1 grow more than linearly, 1 over their budget."))
+                let server = Census.MCP.server(pages, version: "invented")
+                for tool in server.tools {
+                    let result = String(describing: await tool.call(.object([]))).lowercased()
+                    #expect(!result.contains(Self.name) && !result.contains("hush mint"), "\(tool.definition.name)")
+                }
+                let signed = Census.Pages(database, showing: [.public, .private, .internal])
+                #expect(try await signed.counts(repository: Self.closed).requests.map(\.exceeds) == [true])
+            }
+
             @Test func `a sweep that ran in a private repository is on no public page`() async throws {
                 let database = try await Self.database()
                 let site = Census.Site(pages: Census.Pages(database))

@@ -11,6 +11,8 @@ extension Census {
         public let entries: [Census.Hidden.Entry]
         public let growth: [Census.Allocation.Growth]
         public let unsized: [Census.Allocation.Uncounted]
+        public let requests: [Census.Allocation.Growth]
+        public let unmade: [Census.Allocation.Uncounted]
 
         public init(
             counts: [Census.Allocation.Count],
@@ -19,7 +21,9 @@ extension Census {
             hidden: [Census.Hidden.Count] = [],
             entries: [Census.Hidden.Entry] = [],
             growth: [Census.Allocation.Growth] = [],
-            unsized: [Census.Allocation.Uncounted] = []
+            unsized: [Census.Allocation.Uncounted] = [],
+            requests: [Census.Allocation.Growth] = [],
+            unmade: [Census.Allocation.Uncounted] = []
         ) {
             self.counts = counts
             self.uncounted = uncounted
@@ -28,6 +32,8 @@ extension Census {
             self.entries = entries
             self.growth = growth
             self.unsized = unsized
+            self.requests = requests
+            self.unmade = unmade
         }
     }
 }

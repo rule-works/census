@@ -47,12 +47,15 @@
                 return false
             }
             let order = Census.Allocation.Growth.Class.allCases
-            let growth = growthRows.compactMap { Census.Allocation.Growth($0) }.sorted {
+            let measured = growthRows.compactMap { Census.Allocation.Growth($0) }.sorted {
+                if $0.exceeds != $1.exceeds { return $0.exceeds }
                 if $0.grows != $1.grows { return order.firstIndex(of: $0.grows) ?? 0 > order.firstIndex(of: $1.grows) ?? 0 }
                 return precedes([$0.repository.underlying, $0.target, $0.call], [$1.repository.underlying, $1.target, $1.call])
             }
-            let unsized = growthRows.compactMap { Census.Allocation.Uncounted(unsized: $0) }.sorted {
-                precedes([$0.repository.underlying, $0.target, $0.declaration], [$1.repository.underlying, $1.target, $1.declaration])
+            func left(_ rows: [Census.Allocation.Growth.Record]) -> [Census.Allocation.Uncounted] {
+                rows.compactMap { Census.Allocation.Uncounted(unsized: $0) }.sorted {
+                    precedes([$0.repository.underlying, $0.target, $0.declaration], [$1.repository.underlying, $1.target, $1.declaration])
+                }
             }
             return Census.Allocations(
                 counts: counts.sorted { precedes([$0.repository.underlying, $0.target, $0.call], [$1.repository.underlying, $1.target, $1.call]) },
@@ -66,8 +69,10 @@
                 entries: entryRows.compactMap(Census.read).sorted {
                     precedes([$0.lines.first ?? "", $0.function], [$1.lines.first ?? "", $1.function])
                 },
-                growth: growth,
-                unsized: unsized
+                growth: measured.filter { $0.budget == nil },
+                unsized: left(growthRows.filter { $0.budget == nil }),
+                requests: measured.filter { $0.budget != nil },
+                unmade: left(growthRows.filter { $0.budget != nil })
             )
         }
     }

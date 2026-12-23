@@ -354,6 +354,10 @@
             try await Self.write(self, Census.Query.Growing(growth))
         }
 
+        public func record(_ requests: Census.Requests) async throws(ISO.`9075`.Error) -> Cardinal {
+            try await Self.write(self, Census.Query.Requested(requests))
+        }
+
         public func tests(
             repository: Census.Repository.ID,
             hiding hidden: [Census.Repository.ID] = []

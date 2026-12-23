@@ -21,6 +21,7 @@ TABLE "allocationGrowth"
   "twiceBytes" INT NOT NULL
   "run" TEXT NOT NULL
   "at" TIMESTAMP NOT NULL
+  "budget" INT
 TABLE "allocationUncounted"
   "repository" TEXT NOT NULL
   "head" TEXT NOT NULL

@@ -19,6 +19,7 @@ column allocationGrowth 009 doubledCalls bigint NOT NULL
 column allocationGrowth 010 twiceBytes bigint NOT NULL
 column allocationGrowth 011 run text NOT NULL
 column allocationGrowth 012 at timestamp with time zone NOT NULL
+column allocationGrowth 013 budget bigint
 column allocationUncounted 001 repository text NOT NULL
 column allocationUncounted 002 head text NOT NULL
 column allocationUncounted 003 target text NOT NULL

@@ -558,6 +558,31 @@
             await #expect(throws: Census.Refresh.Failure.self) { try await Self.refresh(over: database).grown(Self.report("stack/alpha", cut)) }
         }
 
+        static let requests = """
+            {"target":"Alpha Server","growth":"GET /all","size":1024,"small":10,"large":40,"small bytes":60000,"large bytes":240000},
+            {"target":"Alpha Server","unmeasured":"tool write","reason":"it changes the store"},
+            {"memory":1000000,"requests at once":10}
+            """
+
+        @Test func `a record of a server's requests is kept with the budget of a request`() async throws {
+            let database = try SQLite.Database()
+            try await Census.Store(database).install()
+            #expect(try await Self.refresh(over: database).requested(Self.report("stack/alpha", Self.requests)) == 2)
+            let held = try await Census.Store(database).allocations(repository: "stack/alpha")
+            #expect(held.requests.map(\.budget) == [100_000])
+            #expect(held.requests.map(\.exceeds) == [true])
+            #expect(held.requests.map(\.grows) == [.superlinear])
+            #expect(held.unmade.map(\.declaration) == ["tool write"])
+        }
+
+        @Test(arguments: [(#""requests at once":10"#, #""requests at once":0"#), (#""memory":1000000,"#, ""), (#""large bytes":240000"#, #""other":1"#)])
+        func `a record of requests without a budget or a number is refused`(part: String, instead: String) async throws {
+            let database = try SQLite.Database()
+            try await Census.Store(database).install()
+            let cut = Self.requests.replacing(part, with: instead)
+            await #expect(throws: Census.Refresh.Failure.self) { try await Self.refresh(over: database).requested(Self.report("stack/alpha", cut)) }
+        }
+
         @Test func `an unused record is kept as the repository's unused names`() async throws {
             let database = try SQLite.Database()
             try await Census.Store(database).install()
