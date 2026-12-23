@@ -119,7 +119,7 @@
                 try Census.Measure.Record.all.of(repository, metric: .compile).current()
                     .order { ($0.platform, $0.suite) }
                     .fetch.all(connection)
-                    .compactMap(Census.Measure.init)
+                    .compactMap(Census.read)
             }
         }
 

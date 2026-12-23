@@ -15,27 +15,12 @@
             @Convert(Census.Stored.kind) public let platform: String
             public let suite: String
             public let metric: String
-            @Convert(Census.Stored.cardinal) public let value: Int
+            @Convert(Census.Stored.counted) public let value: Int
             public let run: String
             public let at: Time.Instant
         }
     }
 
-    extension Census.Measure {
-        public init?(_ record: Record) {
-            guard let head = Git.Object.ID(rawValue: record.head), let metric = Metric(rawValue: record.metric) else { return nil }
-            self.init(
-                repository: Census.Repository.ID(record.repository),
-                head: head,
-                platform: Census.Check.Kind(rawValue: record.platform),
-                suite: record.suite,
-                metric: metric,
-                value: Cardinal(UInt(Swift.max(0, record.value))),
-                run: record.run,
-                at: record.at
-            )
-        }
-    }
 
     extension SQL.Where where From == Census.Measure.Record {
         public func of(_ repository: Census.Repository.ID, metric: Census.Measure.Metric) -> Self {
