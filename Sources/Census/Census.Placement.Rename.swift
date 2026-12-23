@@ -1,4 +1,4 @@
-public import GitHub
+public import GitHub_API
 
 extension Census.Placement {
     public struct Rename: Hashable, Sendable {

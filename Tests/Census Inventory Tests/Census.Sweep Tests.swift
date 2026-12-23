@@ -3,7 +3,7 @@
     import Census
     import Census_Inventory
     import Git
-    import GitHub
+    import GitHub_API
     import JSON
     import Sweep
     import Tagged

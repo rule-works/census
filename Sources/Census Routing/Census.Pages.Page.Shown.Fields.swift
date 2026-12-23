@@ -3,7 +3,7 @@
     public import Coder
     public import HTTP
     public import HTTP_Router
-    import GitHub
+    import GitHub_API
     import Tagged
 
     extension Census.Pages.Page.Shown {

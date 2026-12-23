@@ -6,8 +6,8 @@
     import Census_Rules
     import Census_Store
     import Git
-    public import GitHub
-    import GitHub_HTTP_Client
+    public import GitHub_API
+    import GitHub_API_HTTP_Client
     import HTTP
     import HTTP_Client
     import IETF_RFC_3986

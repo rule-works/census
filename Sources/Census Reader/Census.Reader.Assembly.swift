@@ -1,7 +1,7 @@
 #if Reader
     internal import Cardinal
     internal import Census
-    internal import GitHub
+    internal import GitHub_API
     internal import Package
     internal import Package_Graph_Syntax
     internal import Package_Manager

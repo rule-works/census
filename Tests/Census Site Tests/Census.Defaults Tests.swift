@@ -2,7 +2,7 @@ import Census
 import Census_API
 import Census_HTML
 import Census_Routing
-import GitHub
+import GitHub_API
 import Testing
 
 @Suite struct `Census.Defaults Tests` {

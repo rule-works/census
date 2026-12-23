@@ -1,7 +1,7 @@
 #if Reader
     public import Census
     public import File_System
-    public import GitHub
+    public import GitHub_API
 
     extension Census.Reader {
         public struct Roster: Swift.Hashable, Swift.Sendable {

@@ -4,8 +4,8 @@
     public import Census
     import Census_Inventory
     import Census_Store
-    public import GitHub
-    import GitHub_HTTP_Client
+    public import GitHub_API
+    import GitHub_API_HTTP_Client
     public import HTTP
     public import HTTP_Client
     import HTTP_Router_Interface

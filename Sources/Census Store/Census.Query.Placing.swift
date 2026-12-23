@@ -5,7 +5,7 @@
     public import SQL
     public import Census_Rules
     import Census_SQL
-    import GitHub
+    import GitHub_API
 
     extension Census.Query {
         public struct Placing: Sendable {

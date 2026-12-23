@@ -5,7 +5,7 @@
     import Tagged
     import Cardinal
     import Git
-    import GitHub
+    import GitHub_API
     import Package
     import Package_Manager_Model
     import Path

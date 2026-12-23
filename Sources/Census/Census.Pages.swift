@@ -1,5 +1,5 @@
 public import Cardinal
-public import GitHub
+public import GitHub_API
 public import Interface
 public import JSON
 import JSON_Macros

@@ -3,7 +3,7 @@
     import Census_Rules
     import Census_SQL
     import Census_Store
-    import GitHub
+    import GitHub_API
     public import ISO_9075_Call_Level_Interface
     import Package_Manager_Model
     import Tagged

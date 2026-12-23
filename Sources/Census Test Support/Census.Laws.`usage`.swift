@@ -4,7 +4,7 @@
     import Census_SQL
     import Census_Store
     import Git
-    import GitHub
+    import GitHub_API
     public import ISO_9075_Call_Level_Interface
     import Package
     import Path

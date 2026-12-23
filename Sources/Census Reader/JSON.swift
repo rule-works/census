@@ -1,7 +1,7 @@
 #if Reader
     public import Census
     internal import Git
-    internal import GitHub
+    internal import GitHub_API
     public import JSON
 
     extension JSON {

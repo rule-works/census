@@ -1,4 +1,4 @@
-public import GitHub
+public import GitHub_API
 
 extension Census.Growth {
     public struct Issue: Hashable, Sendable {

@@ -1,6 +1,6 @@
 #if SQL
     public import Census
-    import GitHub
+    import GitHub_API
     import Package_Manager_Model
     public import SQL
     import SQL_Macros

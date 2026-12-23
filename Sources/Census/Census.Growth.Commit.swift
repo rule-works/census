@@ -1,5 +1,5 @@
 public import Git
-import GitHub
+import GitHub_API
 import Product_Macro
 
 extension Census.Growth {

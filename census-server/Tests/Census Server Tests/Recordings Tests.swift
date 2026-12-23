@@ -12,7 +12,7 @@ import Command
 import Environment
 import File_System
 import File_System_Test_Support
-import GitHub
+import GitHub_API
 import IETF_RFC_9110
 import ISO_9075_Call_Level_Interface
 import JSON

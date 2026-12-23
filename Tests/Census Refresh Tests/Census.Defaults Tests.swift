@@ -1,6 +1,6 @@
 import Census
 import Census_Refresh
-import GitHub
+import GitHub_API
 import Testing
 
 @Suite struct `Census.Defaults Tests` {

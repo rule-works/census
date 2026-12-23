@@ -3,7 +3,7 @@
     public import Census_Routing
     public import Coder
     import Dependency
-    public import GitHub
+    public import GitHub_API
     import HTTP
     import HTTP_Router
     import HTTP_Router_Dependency

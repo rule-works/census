@@ -1,7 +1,7 @@
 public import Census
 import Census_Inventory
 public import Command
-import GitHub
+import GitHub_API
 import HTTP
 import HTTP_Client
 import HTTP_Client_Network

@@ -1,5 +1,5 @@
 #if Store
-    public import GitHub
+    public import GitHub_API
     public import Cardinal
     public import Census
     public import Census_Rules

@@ -1,7 +1,7 @@
 #if Store && Rules
     public import Census
     public import Git
-    public import GitHub
+    public import GitHub_API
     public import Package
     import Package_Manager_Model
     import Path

@@ -4,7 +4,7 @@
     public import Census_Rules
     import Census_SQL
     import Git
-    import GitHub
+    import GitHub_API
     public import ISO_9075_Call_Level_Interface
     public import SQL
     import Standard_Library_Extensions

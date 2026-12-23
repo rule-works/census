@@ -1,7 +1,7 @@
 #if Refresh
     public import Cardinal
     public import Census
-    public import GitHub
+    public import GitHub_API
     public import IETF_RFC_9110
 
     extension Census.Refresh {

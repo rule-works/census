@@ -7,7 +7,7 @@
     import Census_Store
     import Census_Test_Support
     import Git
-    import GitHub
+    import GitHub_API
     import HTTP_Client
     import ISO_9075_Call_Level_Interface
     import JSON

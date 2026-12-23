@@ -2,7 +2,7 @@
     import Cardinal
     public import Census
     public import Coder
-    public import GitHub
+    public import GitHub_API
     public import HTTP
     public import HTTP_Router
     import Tagged
