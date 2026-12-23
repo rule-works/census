@@ -202,6 +202,14 @@ TABLE "imports"
   "attributes" TEXT NOT NULL
   "condition" TEXT NOT NULL
   "files" INT NOT NULL
+TABLE "interfaceShifts"
+  "repository" TEXT NOT NULL
+  "at" TIMESTAMP NOT NULL
+  "module" TEXT NOT NULL
+  "kind" TEXT NOT NULL
+  "name" TEXT NOT NULL
+  "declaration" TEXT NOT NULL
+  "count" INT NOT NULL
 TABLE "interfaceSymbols"
   "repository" TEXT NOT NULL
   "ordinal" INT NOT NULL

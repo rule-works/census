@@ -1024,7 +1024,29 @@
             let expected: [Census.Interface?] = [asked, later]
             let law =
                 "a repository's interface is the latest one recorded, its symbols in the order given and its conformances as given; an earlier one recorded after it is not kept, and a repository is found in any case, named as asked"
-            return found == expected ? [] : [.init(law: law, expected: "\(expected)", actual: "\(found)")]
+            guard found == expected else { return [.init(law: law, expected: "\(expected)", actual: "\(found)")] }
+
+            let day: Swift.Int64 = 86_400
+            let changed = Census.Interface.Symbol(module: "Box", kind: "method", name: "Box.map(_:)", declaration: "func map(_ transform: (Value) -> Value) -> Box")
+            let size = Census.Interface.Symbol(module: "Box", kind: "property", name: "Box.size", declaration: "var size: Int { get }")
+            let changes = try await database.withRollback { connection throws(ISO.`9075`.Error) -> [[Swift.String]?] in
+                var changes = [try Census.Query.Shifting(repository: repository).run(connection)?.map(\.description)]
+                let reads = [
+                    first, read(0xb, at: 1_795_000_000 + day, [box, changed, size]), read(0xc, at: 1_795_000_000 + 2 * day, [box, map, size]),
+                    read(0xd, at: 1_795_000_000 + 30 * day, [box, map, size]),
+                ]
+                for interface in reads {
+                    _ = try Census.Query.Interfacing(interface).run(connection)
+                    changes.append(try Census.Query.Shifting(repository: "Stack/box").run(connection)?.map(\.description))
+                }
+                return changes
+            }
+            let new = "property Box.size of Box is new"
+            let wanted: [[Swift.String]?] = [
+                nil, [], ["method Box.map(_:) of Box was \(map.declaration) and is \(changed.declaration)", new], [new], [],
+            ]
+            let kept = "the changes of an interface add up over 14 days: one taken back is none, and an older one is no longer named"
+            return changes == wanted ? [] : [.init(law: kept, expected: "\(wanted)", actual: "\(changes)")]
         }
     }
 

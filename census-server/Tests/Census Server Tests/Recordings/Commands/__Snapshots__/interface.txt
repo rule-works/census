@@ -6,7 +6,7 @@ USAGE: census interface [--repository <owner/name>] [--run <address>] [--platfor
 OVERVIEW: Write the public interface of a checkout, read from the symbol graph the compiler writes.
 
 DISCUSSION:
-  Runs swift package dump-symbol-graph in the checkout, with every trait and else with none, and writes one record for census post --kind interface: the repository, the head of the checkout, the platform, the run, the time it started, and per module of the package every public symbol the files of its own target declare, with its kind, its name, its declaration and its conformances. Copyable, Escapable and SendableMetatype are left out: a type has them by default, or by another conformance it states. The record goes to --out, else to standard output; one line goes to standard error: how many symbols in how many modules.
+  Runs swift package dump-symbol-graph in the checkout, with every trait and else with none, and writes one record for census post --kind interface: the repository, the head of the checkout, the platform, the run, the time it started, and per module of the package every public symbol the files of its own target declare, with its kind, its name, its declaration and its conformances; also the platforms and the tools version of its manifest. Copyable, Escapable and SendableMetatype are left out: a type has them by default, or by another conformance it states. The record goes to --out, else to standard output; one line goes to standard error: how many symbols in how many modules.
 
 ARGUMENTS:
   <directory>               The checkout, at the head it states.

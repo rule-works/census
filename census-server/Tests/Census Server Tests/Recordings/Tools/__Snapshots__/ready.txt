@@ -50,7 +50,8 @@ answered
         "text": "red"
       }
     ],
-    "exceptions": []
+    "exceptions": [],
+    "changes": null
   },
   {
     "repository": "acme/orchard",
@@ -125,7 +126,8 @@ answered
         "text": "no check"
       }
     ],
-    "exceptions": []
+    "exceptions": [],
+    "changes": null
   },
   {
     "repository": "stack/couple",
@@ -190,7 +192,8 @@ answered
         },
         "state": "open"
       }
-    ]
+    ],
+    "changes": null
   },
   {
     "repository": "stack/flame",
@@ -265,7 +268,8 @@ answered
         "text": "no check"
       }
     ],
-    "exceptions": []
+    "exceptions": [],
+    "changes": null
   },
   {
     "repository": "stack/lamp",
@@ -340,7 +344,8 @@ answered
         "text": "no check"
       }
     ],
-    "exceptions": []
+    "exceptions": [],
+    "changes": null
   },
   {
     "repository": "stack/lantern",
@@ -409,7 +414,8 @@ answered
         "text": "no check"
       }
     ],
-    "exceptions": []
+    "exceptions": [],
+    "changes": null
   },
   {
     "repository": "stack/pair",
@@ -436,7 +442,8 @@ answered
         "text": "red, Pair: Pair.copied() has the same body as stack/couple Couple: Couple.copied()"
       }
     ],
-    "exceptions": []
+    "exceptions": [],
+    "changes": null
   }
 ]
 {
@@ -478,7 +485,8 @@ answered
         "text": "red, Pair: Pair.copied() has the same body as stack/couple Couple: Couple.copied()"
       }
     ],
-    "exceptions": []
+    "exceptions": [],
+    "changes": []
   }
 ]
 {
@@ -687,7 +695,8 @@ answered
         },
         "state": "open"
       }
-    ]
+    ],
+    "changes": null
   }
 ]
 {

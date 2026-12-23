@@ -14,6 +14,7 @@ extension Census {
         public var exceptions: [Item]?
         public var heights: [Census.Height]?
         public var levels: [Census.Finding.Level]?
+        public var compiled: [Census.Measure]?
 
         public init(
             items: [Item],
@@ -22,7 +23,8 @@ extension Census {
             placement: Census.Placement? = nil,
             exceptions: [Item]? = nil,
             heights: [Census.Height]? = nil,
-            levels: [Census.Finding.Level]? = nil
+            levels: [Census.Finding.Level]? = nil,
+            compiled: [Census.Measure]? = nil
         ) {
             self.items = items
             self.checks = checks
@@ -31,6 +33,7 @@ extension Census {
             self.exceptions = exceptions
             self.heights = heights
             self.levels = levels
+            self.compiled = compiled
         }
     }
 }

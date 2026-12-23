@@ -13,12 +13,13 @@ extension Census.Measure {
         case spawns
         case wall
         case cpu
+        case compile
         case score
     }
 }
 
 extension Census.Measure.Metric {
-    public static let timed: [Self] = [.wall, .cpu, .allocations, .score]
+    public static let timed: [Self] = [.wall, .cpu, .compile, .allocations, .score]
 
     public var unit: String { String(unit: self) }
 }
@@ -37,6 +38,7 @@ extension String {
             case .spawns: "functions that start a task"
             case .wall: "ns of wall time"
             case .cpu: "ns of CPU time"
+            case .compile: "ms of the compiler's CPU time"
             case .score: "millionths of the full score"
             }
     }

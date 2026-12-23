@@ -90,6 +90,7 @@
                     {"owner": "stack", "name": "alpha", "sha": "000000000000000000000000000000000000000a", "measures": [
                       {"suite": "parse", "metric": "wall", "value": 5000000000},
                       {"suite": "answers", "metric": "score", "value": 870000},
+                      {"suite": "Alpha", "metric": "compile", "value": 1555},
                       {"suite": "parse", "metric": "files", "value": 3},
                       {"suite": "parse", "metric": "cpu", "value": 1.5},
                       {"suite": "", "metric": "cpu", "value": 1}
@@ -98,9 +99,9 @@
                 }
                 """#
             let sweep = try Self.parsed(record)
-            #expect(sweep.measures.map(\.suite) == ["parse", "answers"])
-            #expect(sweep.measures.map(\.metric) == [.wall, .score])
-            #expect(sweep.measures.map(\.value) == [5_000_000_000, 870_000])
+            #expect(sweep.measures.map(\.suite) == ["parse", "answers", "Alpha"])
+            #expect(sweep.measures.map(\.metric) == [.wall, .score, .compile])
+            #expect(sweep.measures.map(\.value) == [5_000_000_000, 870_000, 1_555])
             #expect(sweep.measures.allSatisfy { $0.platform == .linux && $0.repository == "stack/alpha" })
         }
 
