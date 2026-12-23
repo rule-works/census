@@ -276,10 +276,11 @@ is answered of the newest run alone and has no answer of an earlier one.
 
 **A bound in bytes.** A server gives `Census.Refresh` its room (`within:`): a bound in bytes and how to measure what the
 database holds. From the bound on, every document is answered with status 507 and nothing of it is written, so what
-shares the disk with census can still write. The first such document starts what makes room, at most once an hour:
-census removes what it no longer holds (`Census.Query.Cleaning`), and the server gives the disk space back
-(`reclaim:`), since a deleted row leaves its file as large as it was. A document sent again after that is stored. While
-the size cannot be measured, documents are answered with 503. From three quarters of the bound, each logs the size. The page of the sweeps
+shares the disk with census can still write. From three quarters of the bound on, a document starts what makes room, at most once an
+hour, and is itself still stored: census removes what it no longer holds (`Census.Store.clean(keeping:)`), and the
+server gives the disk space back, since a deleted row leaves its file as large as it was. Both are the server's to run
+(`reclaim:`), on a connection that may take longer than one request. While the size cannot be measured, documents are
+answered with 503. The page of the sweeps
 shows the bound and the size, and its JSON copy also the bytes, rows and dead rows of each table.
 
 **A month of history.** Checks, lint counts, loosenings, check requests and the plans of sweeps are held for 30 days
@@ -512,8 +513,6 @@ them so the tables can be written out whole.
 The schema and the rules keep to what SQLite and PostgreSQL both do. One thing in the schema is in both engines and
 not in ISO 9075: the unique index on a clean revision's repository, head and reader is partial (`WHERE NOT "dirty"`).
 Text is compared byte for byte, never by `LIKE`, whose case rules differ between the two.
-Schema versions 65 and 66 leave the store the one copy it holds from then on. Each writes a table of facts anew with
-the rows that stay, which gives the disk space of the others back at once; an earlier run without derived answers goes.
 Version 62 had emptied the seven tables of version 52 after three readings of the fleet filled the server's disk.
 `Sources/Census Schema/Migrations.lock` holds each version's SHA-256: a test refuses a locked version that changed,
 and one the lock does not name. The first version, "Census 59", makes the whole schema at once: an empty database

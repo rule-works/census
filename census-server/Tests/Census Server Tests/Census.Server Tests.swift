@@ -67,7 +67,7 @@ import Time
 
             let again = try await Census.Server.Session(try Census.Server.Database(file, password: nil))
             #expect(try await again.runs().map(\.name) == ["sound", "unsound"])
-            #expect(try await again.tally().revisions == 15)
+            #expect(try await again.tally().revisions == 7)
             await again.close()
         }
     }
