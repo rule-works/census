@@ -14,6 +14,7 @@ extension Census.Sweep {
         case hidden(Census.Repository.ID, [Census.Hidden.Count], [Census.Hidden.Entry])
         case loosenings(Census.Repository.ID, [Census.Loosening])
         case measures(Census.Repository.ID, [Census.Measure])
+        case left(Census.Repository.ID)
     }
 }
 
@@ -28,6 +29,7 @@ extension Census.Sweep.Part {
         case .hidden(let repository, _, _): repository
         case .loosenings(let repository, _): repository
         case .measures(let repository, _): repository
+        case .left(let repository): repository
         }
     }
 }
