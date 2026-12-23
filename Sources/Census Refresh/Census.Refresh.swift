@@ -38,6 +38,8 @@
             var waiting: [CheckedContinuation<Void, Never>] = []
             var stores = 0
             var deriving: Task<Void, Never>?
+            var reclaiming: Task<Void, Never>?
+            var reclaimed: Time.Instant?
 
             public init<Database: ISO.`9075`.Database>(
                 database: Database,
@@ -72,6 +74,7 @@
 
             deinit {
                 deriving?.cancel()
+                reclaiming?.cancel()
             }
         }
     }
@@ -840,7 +843,7 @@
                 guard Hook.verifies(signature, body: body, secret: secret) else {
                     return Answer(status: .unauthorized, headers: [], content: [])
                 }
-                try await room?.check(say: say)
+                try await admit()
                 switch route {
                 case .readings:
                     let ingestion = try await self.received(body)

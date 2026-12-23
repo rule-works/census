@@ -234,6 +234,10 @@
             try await Self.write(self, Census.Query.Placing(listing))
         }
 
+        public func clean(keeping count: Cardinal) async throws(ISO.`9075`.Error) {
+            try await Self.write(self, Census.Query.Cleaning(keeping: count, summaries: Kept.summaries, history: Kept.history))
+        }
+
         public func derive() async throws(ISO.`9075`.Error) -> Census.Run.ID? {
             try await Self.write(self, Census.Query.Settling())
         }
