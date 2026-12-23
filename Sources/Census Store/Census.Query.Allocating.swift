@@ -21,17 +21,21 @@
             var named = Swift.Set(sweep.gates.filter { $0.kind == .allocations }.map { $0.repository.underlying.lowercased() })
             named.formUnion(sweep.counts.map { $0.repository.underlying.lowercased() })
             named.formUnion(sweep.uncounted.map { $0.repository.underlying.lowercased() })
+            named.formUnion(sweep.growth.map { $0.repository.underlying.lowercased() })
+            named.formUnion(sweep.unsized.map { $0.repository.underlying.lowercased() })
             guard !named.isEmpty else { return }
             let repositories = Swift.Array(named).sorted()
             try Census.Query.Proceeding().run(connection)
             var later = Swift.Set(try Census.Allocation.Count.Record.later(than: sweep.at, in: repositories).fetch.all(connection))
             later.formUnion(try Census.Allocation.Uncounted.Record.later(than: sweep.at, in: repositories).fetch.all(connection))
+            later.formUnion(try Census.Allocation.Growth.Record.later(than: sweep.at, in: repositories).fetch.all(connection))
             later.formUnion(try Census.Check.Record.later(than: sweep.at, kind: .allocations, in: repositories).fetch.all(connection))
             let fresh = repositories.filter { !later.contains($0) }
             guard !fresh.isEmpty else { return }
             let kept = Swift.Set(fresh)
             try Census.Allocation.Count.Record.removal(of: fresh).execute(connection)
             try Census.Allocation.Uncounted.Record.removal(of: fresh).execute(connection)
+            try Census.Allocation.Growth.Record.removal(of: fresh).execute(connection)
             try Census.Query.Storing(
                 sweep.counts.filter { kept.contains($0.repository.underlying.lowercased()) }.map(Census.Allocation.Count.Record.init)
             )
@@ -40,6 +44,11 @@
                 sweep.uncounted.filter { kept.contains($0.repository.underlying.lowercased()) }.map(Census.Allocation.Uncounted.Record.init)
             )
             .run(connection)
+            var grown = sweep.growth.filter { kept.contains($0.repository.underlying.lowercased()) }.map(Census.Allocation.Growth.Record.init)
+            grown += sweep.unsized.filter { kept.contains($0.repository.underlying.lowercased()) }.map {
+                Census.Allocation.Growth.Record(unsized: $0)
+            }
+            try Census.Query.Storing(grown).run(connection)
         }
     }
 #endif

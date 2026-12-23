@@ -17,15 +17,19 @@
             let hops: Table
             let hidden: Table
             let entries: Table
+            let growth: Table
+            let unsized: Table
 
             public init(_ allocations: Census.Allocations, words: Census.Words = .english) {
                 self.words = words
                 let counts = allocations.counts
                 let uncounted = allocations.uncounted
+                let superlinear = allocations.growth.count { $0.grows == .superlinear }
                 summary =
                     Swift.String(counts.count) + " calls counted: " + Swift.String(counts.count(where: \.held)) + " held, "
                     + Swift.String(counts.count { !$0.held }) + " over; " + Swift.String(uncounted.count)
-                    + " declarations not counted."
+                    + " declarations not counted. " + Swift.String(allocations.growth.count) + " calls measured at two sizes: "
+                    + Swift.String(superlinear) + " grow more than linearly."
                 var names: [Census.Repository.ID] = []
                 for name in counts.map(\.repository) + uncounted.map(\.repository) where !names.contains(name) { names.append(name) }
                 names.sort { $0.underlying.utf8.lexicographicallyPrecedes($1.underlying.utf8) }
@@ -98,6 +102,33 @@
                         )
                     }
                 )
+                growth = Table(
+                    heads: [words.repositoryLabel, words.target, words.call, words.grows, words.count, words.bytes],
+                    rows: allocations.growth.map { measured in
+                        Row(
+                            cells: [
+                                measured.repository.underlying, measured.target, measured.call, measured.grows.description,
+                                Swift.String(Swift.Int(clamping: measured.small.calls)) + " → " + Swift.String(Swift.Int(clamping: measured.large.calls)),
+                                Swift.String(Swift.Int(clamping: measured.small.bytes)) + " → " + Swift.String(Swift.Int(clamping: measured.large.bytes)),
+                            ],
+                            link: (0, Census.Pages.Page.counts(measured.repository).address)
+                        )
+                    }
+                )
+                var unsizedByReason: [(Census.Repository.ID, Swift.String, Swift.Int)] = []
+                for each in allocations.unsized {
+                    if let index = unsizedByReason.firstIndex(where: { $0.0 == each.repository && $0.1 == each.reason }) {
+                        unsizedByReason[index].2 += 1
+                    } else {
+                        unsizedByReason.append((each.repository, each.reason, 1))
+                    }
+                }
+                unsized = Table(
+                    heads: [words.repositoryLabel, words.reason, words.declarations],
+                    rows: unsizedByReason.map {
+                        Row(cells: [$0.0.underlying, $0.1, Swift.String($0.2)], link: (0, Census.Pages.Page.counts($0.0).address))
+                    }
+                )
                 calls = Table(
                     heads: [words.repositoryLabel, words.target, words.call, words.count, words.expected, words.state],
                     rows: counts.map { count in
@@ -122,6 +153,13 @@
             reasons
             HTML.h2 { words.calls }
             calls
+            HTML.h2 { words.growth }
+            HTML.p { words.growthNote }
+            growth
+            if !unsized.rows.isEmpty {
+                HTML.h2 { words.notSizedByReason }
+                unsized
+            }
             HTML.h2 { words.hops }
             HTML.p { words.hopsNote }
             hops

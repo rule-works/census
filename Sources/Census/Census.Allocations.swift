@@ -9,19 +9,25 @@ extension Census {
         public let hops: [Census.Hop.Count]
         public let hidden: [Census.Hidden.Count]
         public let entries: [Census.Hidden.Entry]
+        public let growth: [Census.Allocation.Growth]
+        public let unsized: [Census.Allocation.Uncounted]
 
         public init(
             counts: [Census.Allocation.Count],
             uncounted: [Census.Allocation.Uncounted],
             hops: [Census.Hop.Count] = [],
             hidden: [Census.Hidden.Count] = [],
-            entries: [Census.Hidden.Entry] = []
+            entries: [Census.Hidden.Entry] = [],
+            growth: [Census.Allocation.Growth] = [],
+            unsized: [Census.Allocation.Uncounted] = []
         ) {
             self.counts = counts
             self.uncounted = uncounted
             self.hops = hops
             self.hidden = hidden
             self.entries = entries
+            self.growth = growth
+            self.unsized = unsized
         }
     }
 }

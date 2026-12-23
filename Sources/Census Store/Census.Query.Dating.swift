@@ -35,7 +35,7 @@
                 for count in try Census.Query.Lints(repository: repository, tool: nil).run(connection) {
                     facts.append(.init(repository: count.repository, source: .lint, tool: count.tool, head: count.head, at: count.at))
                 }
-                for check in try Census.Query.Checks(.init(repository: repository, kind: nil, state: nil)).run(connection) {
+                for check in try Census.Check.newest(.init(repository: repository, kind: nil, state: nil), on: connection) {
                     facts.append(.init(repository: check.repository, source: .check, kind: check.kind, head: check.head, at: check.at))
                 }
             }
