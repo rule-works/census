@@ -4,6 +4,7 @@
     import File_System
     import File_System_Test_Support
     import Git
+    import Git_Client
     import GitHub
     import JSON
     import Path
