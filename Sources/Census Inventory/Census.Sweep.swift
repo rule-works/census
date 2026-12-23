@@ -307,42 +307,11 @@
                         let target = Swift.String(line["target"])
                         let call = Swift.String(line["call"])
                         let declaration = Swift.String(line["declaration"])
-                        let grown = Swift.String(line["growth"])
-                        let left = Swift.String(line["unmeasured"])
-                        if !grown.isEmpty {
-                            guard
-                                let size = Self.cardinal(line["size"]),
-                                let smallCalls = Self.cardinal(line["small"]),
-                                let largeCalls = Self.cardinal(line["large"]),
-                                let smallBytes = Self.cardinal(line["small bytes"]),
-                                let largeBytes = Self.cardinal(line["large bytes"])
-                            else { continue }
-                            growth.append(
-                                .init(
-                                    repository: repository,
-                                    head: head,
-                                    target: target,
-                                    call: grown,
-                                    size: size,
-                                    small: .init(calls: smallCalls, bytes: smallBytes),
-                                    large: .init(calls: largeCalls, bytes: largeBytes),
-                                    run: run,
-                                    at: at
-                                )
-                            )
-                        } else if !left.isEmpty {
-                            let reason = Swift.String(line["reason"])
-                            unsized.append(
-                                .init(
-                                    repository: repository,
-                                    head: head,
-                                    target: target,
-                                    declaration: left,
-                                    reason: reason.isEmpty ? "unknown" : reason,
-                                    run: run,
-                                    at: at
-                                )
-                            )
+                        if !line["growth"].isNull {
+                            guard let grown = Census.Allocation.Growth(line, repository: repository, head: head, run: run, at: at) else { continue }
+                            growth.append(grown)
+                        } else if let left = Census.Allocation.Uncounted(unmeasured: line, repository: repository, head: head, run: run, at: at) {
+                            unsized.append(left)
                         } else if !call.isEmpty, let count = Self.cardinal(line["count"]), let expected = Self.cardinal(line["expected"]) {
                             let verdict = Swift.String(line["verdict"])
                             let word = verdict.isEmpty ? Swift.String(line["state"]) : verdict

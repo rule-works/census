@@ -10,29 +10,17 @@
     import HTTP_Router_Interface
     public import IETF_RFC_9110
     import Optic
+    import Product_Macro
 
     extension Census.Pages {
         // UNFROZEN: A request's parts; gains a field for each new way a page is shown.
+        @Memberwise
         public struct Asked: Swift.Sendable, Swift.Equatable {
             public let call: Call
             public let form: Form
-            public let order: Census.Catalogue.Order?
-            public let platform: Census.Catalogue.Platform?
-            public let organization: GitHub.Owner.Login?
-
-            public init(
-                call: Call,
-                form: Form,
-                order: Census.Catalogue.Order? = nil,
-                platform: Census.Catalogue.Platform? = nil,
-                organization: GitHub.Owner.Login? = nil
-            ) {
-                self.call = call
-                self.form = form
-                self.order = order
-                self.platform = platform
-                self.organization = organization
-            }
+            @Default(nil) public let order: Census.Catalogue.Order?
+            @Default(nil) public let platform: Census.Catalogue.Platform?
+            @Default(nil) public let organization: GitHub.Owner.Login?
         }
     }
 

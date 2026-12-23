@@ -3,11 +3,13 @@ public import JSON
 import JSON_Macros
 import JSON_Tagged
 import JSON_Time
+import Product_Macro
 public import Tagged
 public import Time
 
 extension Census.Sweep {
     @Coded
+    @Memberwise
     public struct Held: Hashable, Sendable {
         public let id: ID
         public let kind: Census.Check.Kind
@@ -21,46 +23,10 @@ extension Census.Sweep {
         public let results: Cardinal
         public let green: Cardinal
         public let red: Cardinal
-        public let ran: Int64?
-        public let waited: Int64?
-        public let jobs: [Census.Sweep.Job]
-        public let totals: [Census.Lint.Total]
-
-        public init(
-            id: ID,
-            kind: Census.Check.Kind,
-            run: String,
-            started: Time.Instant?,
-            at: Time.Instant,
-            partial: Bool,
-            rule: String,
-            swift: String,
-            image: String,
-            results: Cardinal,
-            green: Cardinal,
-            red: Cardinal,
-            ran: Int64? = nil,
-            waited: Int64? = nil,
-            jobs: [Census.Sweep.Job] = [],
-            totals: [Census.Lint.Total] = []
-        ) {
-            self.id = id
-            self.kind = kind
-            self.run = run
-            self.started = started
-            self.at = at
-            self.partial = partial
-            self.rule = rule
-            self.swift = swift
-            self.image = image
-            self.results = results
-            self.green = green
-            self.red = red
-            self.ran = ran
-            self.waited = waited
-            self.jobs = jobs
-            self.totals = totals
-        }
+        @Default(nil) public let ran: Int64?
+        @Default(nil) public let waited: Int64?
+        @Default([]) public let jobs: [Census.Sweep.Job]
+        @Default([]) public let totals: [Census.Lint.Total]
     }
 }
 

@@ -8,43 +8,23 @@ import File_System
 import Git
 import GitHub
 import JSON
+import Product_Macro
 import Tagged
 import Thread
 import Time
 
 extension Census.Server.CLI {
+    @Memberwise
     public struct Read: Swift.Sendable, Command::Command.`Protocol` {
-        public var cache: Swift.String
-        public var heads: Swift.String
-        public var held: Swift.String
-        public var at: Swift.String
-        public var out: Swift.String
-        public var documents: Swift.Int
-        public var remote: Swift.String
-        public var scratch: Swift.String
-        public var jobs: Swift.Int
-
-        public init(
-            cache: Swift.String = "",
-            heads: Swift.String = "",
-            held: Swift.String = "",
-            at: Swift.String = "",
-            out: Swift.String = "",
-            documents: Swift.Int = 10,
-            remote: Swift.String = "https://github.com/",
-            scratch: Swift.String = "",
-            jobs: Swift.Int = 4
-        ) {
-            self.cache = cache
-            self.heads = heads
-            self.held = held
-            self.at = at
-            self.out = out
-            self.documents = documents
-            self.remote = remote
-            self.scratch = scratch
-            self.jobs = jobs
-        }
+        public var cache: Swift.String = ""
+        public var heads: Swift.String = ""
+        public var held: Swift.String = ""
+        public var at: Swift.String = ""
+        public var out: Swift.String = ""
+        public var documents: Swift.Int = 10
+        public var remote: Swift.String = "https://github.com/"
+        public var scratch: Swift.String = ""
+        public var jobs: Swift.Int = 4
     }
 }
 

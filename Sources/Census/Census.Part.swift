@@ -1,14 +1,11 @@
+import Product_Macro
+
 extension Census {
+    @Memberwise
     public struct Part: Hashable, Sendable {
         public let declarations: [String]
         public let users: [String]
-        public let isTraced: Bool
-
-        public init(declarations: [String], users: [String], isTraced: Bool = true) {
-            self.declarations = declarations
-            self.users = users
-            self.isTraced = isTraced
-        }
+        @Default(true) public let isTraced: Bool
     }
 }
 

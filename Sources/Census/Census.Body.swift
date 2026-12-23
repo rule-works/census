@@ -1,27 +1,15 @@
 public import Package
+import Product_Macro
 public import Tagged
 
 extension Census {
+    @Memberwise
     public struct Body: Hashable, Sendable {
         public let package: Census.Package.ID
         public let target: Package::Package.Target.Name
         public let owner: Census.Declaration.Path
         public let member: String
-        public let highest: Census.Package.ID?
-
-        public init(
-            package: Census.Package.ID,
-            target: Package::Package.Target.Name,
-            owner: Census.Declaration.Path,
-            member: String,
-            highest: Census.Package.ID? = nil
-        ) {
-            self.package = package
-            self.target = target
-            self.owner = owner
-            self.member = member
-            self.highest = highest
-        }
+        @Default(nil) public let highest: Census.Package.ID?
     }
 }
 

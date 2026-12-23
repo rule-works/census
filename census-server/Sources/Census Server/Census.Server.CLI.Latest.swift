@@ -7,24 +7,16 @@ import HTTP
 import HTTP_Client
 import HTTP_Client_Network
 import JSON
+import Product_Macro
 import Tagged
 public import Time
 
 extension Census.Server.CLI {
+    @Memberwise
     public struct Latest: Swift.Sendable, Command::Command.`Protocol` {
-        public var database: Swift.String
-        public var inventory: Swift.String
-        public var out: Swift.String
-
-        public init(
-            database: Swift.String = "",
-            inventory: Swift.String = "",
-            out: Swift.String = ""
-        ) {
-            self.database = database
-            self.inventory = inventory
-            self.out = out
-        }
+        public var database: Swift.String = ""
+        public var inventory: Swift.String = ""
+        public var out: Swift.String = ""
     }
 }
 

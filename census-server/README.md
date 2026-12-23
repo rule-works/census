@@ -75,3 +75,19 @@ Measured on PostgreSQL 16.15 and SQLite 3.53, in a debug build: both PostgreSQL 
 loaded Mac with PostgreSQL 18.6 they passed in 10 to 70 seconds. A run
 of 664 repositories read from tables is stored in 34 s on SQLite and in about 130 s on PostgreSQL, after about 70 s
 of reading the 227 MB of tables; storing the same run again writes no fact and takes under a second.
+
+## What a request allocates
+
+The suite `Request Growth Tests` fills the store with 1024 rows in each table, then with 2048, asks each page and each
+reading tool, and writes one line per request to the file `CENSUS_GROWTH` names: the allocations and the bytes at both
+sizes, or why the request was not measured. It runs only in release on Linux, by itself:
+
+    CENSUS_GROWTH=$PWD/requests.jsonl POSTGRES_HOST=localhost … swift test -c release --filter "Request Growth Tests"
+    census report --kind requests --memory <bytes> --at-once <number> --repository rule-works/census \
+        --run <address> --platform linux --out record.json .. requests.jsonl
+    census post --kind requests record.json
+
+`--memory` is what the server's instance leaves free and `--at-once` how many requests can run at once: the one divided
+by the other is the budget of a request. census keeps the lines of the newest measurement of a repository, apart from
+the calls of its libraries. `/repositories/counts` and the tool `census_counts` show each request with its growth and
+its budget, those over it first, then those that grow more than linearly. Any other server's lines are read the same way.

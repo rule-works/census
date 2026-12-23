@@ -7,11 +7,6 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
 {
   "items": [
     {
-      "source": "body copy",
-      "package": "stack/pair",
-      "detail": "Pair: Pair.copied() has the same body as stack/couple Couple: Couple.copied()"
-    },
-    {
       "source": "red",
       "package": "stack/pair",
       "detail": "windows: it depends on couple, whose sources do not compile"
@@ -177,7 +172,7 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
     "archived": false,
     "description": "Two values as one.",
     "statement": {
-      "class": "atom",
+      "class": null,
       "governs": null,
       "readme": "A",
       "vendor": null,
@@ -206,8 +201,20 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
       ]
     },
     "depth": 0,
-    "id": 101
+    "id": 101,
+    "computed": "atom"
   },
+  "uncomputed": [
+    {
+      "source": "body copy",
+      "package": "stack/pair",
+      "detail": "Pair: Pair.copied() has the same body as stack/couple Couple: Couple.copied()",
+      "remedy": {
+        "kind": "none",
+        "named": "no copy is in a package this one takes"
+      }
+    }
+  ],
   "heights": [
     {
       "package": "stack/pair",

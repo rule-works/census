@@ -1,28 +1,24 @@
 public import JSON
 import JSON_Macros
 import JSON_Tagged
+import Product_Macro
 public import Tagged
 
 extension Census.Worklist {
     @Coded(nulls: .omitted)
+    @Memberwise
     public struct Item: Hashable, Sendable {
         public let source: Source
         public let package: Census.Package.ID
         public let detail: String
-        public let verdict: Census.Verdict?
-
-        public init(source: Source, package: Census.Package.ID, detail: String, verdict: Census.Verdict? = nil) {
-            self.source = source
-            self.package = package
-            self.detail = detail
-            self.verdict = verdict
-        }
+        @Default(nil) public let verdict: Census.Verdict?
+        @Default(nil) public let remedy: Census.Finding.Remedy?
     }
 }
 
 extension Census.Worklist.Item {
     public init(_ finding: Census.Finding) {
-        self.init(source: .rule(finding.rule), package: finding.package, detail: finding.detail, verdict: finding.verdict)
+        self.init(source: .rule(finding.rule), package: finding.package, detail: finding.detail, verdict: finding.verdict, remedy: finding.remedy)
     }
 
     public init(_ found: Census.Signal.Found) {
@@ -54,7 +50,7 @@ extension String {
     init(action item: Census.Worklist.Item) {
         self =
             switch item.source {
-            case .rule(let rule): Census.Rule.Action(rule).description
+            case .rule(let rule): item.remedy?.description ?? Census.Rule.Action(rule).description
             case .signal(let signal): Census.Signal.Action(signal).description
             }
     }

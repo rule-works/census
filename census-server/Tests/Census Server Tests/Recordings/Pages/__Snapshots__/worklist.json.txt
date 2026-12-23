@@ -17,29 +17,18 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
       "detail": "tags on the history of https://github.com/elsewhere/lantern: [\"1.4.2 0000000000000000000000000000000000000001\"]"
     },
     {
-      "source": "body copy",
-      "package": "stack/pair",
-      "detail": "Pair: Pair.copied() has the same body as stack/couple Couple: Couple.copied()"
-    },
-    {
       "source": "red",
       "package": "stack/pair",
       "detail": "windows: it depends on couple, whose sources do not compile"
     },
     {
-      "source": "class placement",
-      "package": "stack/couple",
-      "detail": "atom"
-    },
-    {
-      "source": "class difference",
-      "package": "stack/couple",
-      "detail": "composition stated, atom computed: takes only atoms: stack/pair"
-    },
-    {
       "source": "body copy",
       "package": "stack/couple",
-      "detail": "Couple: Couple.copied() has the same body as stack/pair Pair: Pair.copied()"
+      "detail": "Couple: Couple.copied() has the same body as stack/pair Pair: Pair.copied()",
+      "remedy": {
+        "kind": "call",
+        "named": "stack/pair Pair: Pair.copied()"
+      }
     },
     {
       "source": "red",
@@ -94,6 +83,17 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
         },
         "who": "Ada",
         "reason": "Until the split."
+      }
+    }
+  ],
+  "uncomputed": [
+    {
+      "source": "body copy",
+      "package": "stack/pair",
+      "detail": "Pair: Pair.copied() has the same body as stack/couple Couple: Couple.copied()",
+      "remedy": {
+        "kind": "none",
+        "named": "no copy is in a package this one takes"
       }
     }
   ],

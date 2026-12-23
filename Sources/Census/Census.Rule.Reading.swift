@@ -6,16 +6,11 @@ import Product_Macro
 
 extension Census.Rule {
     @Coded
+    @Memberwise
     public struct Reading: Hashable, Sendable {
         public let rule: Census.Rule
         public let read: Cardinal
-        public let unread: [Unread]
-
-        public init(rule: Census.Rule, read: Cardinal, unread: [Unread] = []) {
-            self.rule = rule
-            self.read = read
-            self.unread = unread
-        }
+        @Default([]) public let unread: [Unread]
     }
 }
 
@@ -99,12 +94,11 @@ extension Census.Rule.Reading {
 
     static func classes(_ rule: Census.Rule) -> [Census.Repository.Class]? {
         switch rule {
-        case .packageCycle, .kindPackage, .peerGlue, .lowerNamespace, .duplicatePath, .unreadManifest, .classDifference, .standardDependency,
+        case .packageCycle, .kindPackage, .peerGlue, .lowerNamespace, .duplicatePath, .unreadManifest, .standardDependency,
             .extensionsDependency, .forwarded, .single, .unreached:
             Census.Repository.Class.libraries
 
         case .gluePackage: Census.Repository.Class.libraries.filter { $0 != .extensions }
-        case .classPlacement: [.composition]
         case .duplicateDownstream: Census.Repository.Class.downstream
         case .generalBody: Census.Body.classes
         case .unlinkedParts: Census.Parts.classes
@@ -122,7 +116,7 @@ extension Census.Rule.Reading {
             .sharedPassage, .lowerPassage, .sharedNumber, .forwarded, .relayed, .single, .unreached:
             true
 
-        case .packageCycle, .gluePackage, .unreadManifest, .classPlacement, .classDifference, .standardDependency, .extensionsDependency, .unnamedTrait, .unneededTrait, .untraitedPartialDependency,
+        case .packageCycle, .gluePackage, .unreadManifest, .standardDependency, .extensionsDependency, .unnamedTrait, .unneededTrait, .untraitedPartialDependency,
             .unconditionedTraitDependency, .privateDependency, .upstreamFork, .productBoundary, .staleFork, .upstreamTag, .platformLayer, .peerGlue:
             false
         }

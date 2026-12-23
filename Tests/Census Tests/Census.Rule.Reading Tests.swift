@@ -36,7 +36,7 @@ import Testing
     }
 
     @Test func `a rule that judges no class of the run reads nothing`() {
-        let reading = Census.Rule.Reading(.classPlacement, packages: [.init(class: .atom, packages: 2)], forks: [])
-        #expect(reading == .init(rule: .classPlacement, read: 0))
+        let reading = Census.Rule.Reading(.generalBody, packages: [.init(class: .atom, packages: 2)], forks: [])
+        #expect(reading == .init(rule: .generalBody, read: 0))
     }
 }

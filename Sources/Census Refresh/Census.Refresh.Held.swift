@@ -2,19 +2,15 @@
     public import Census
     public import GitHub
     public import JSON
+    import Product_Macro
     public import Tagged
 
     extension Census.Refresh {
+        @Memberwise
         public struct Held: Swift.Hashable, Swift.Sendable {
             public let reader: Census.Revision.Facts.Version
-            public let owners: [GitHub.Owner.Login]
+            @Default([]) public let owners: [GitHub.Owner.Login]
             public let heads: [Census.Repository.ID: Swift.String]
-
-            public init(reader: Census.Revision.Facts.Version, owners: [GitHub.Owner.Login] = [], heads: [Census.Repository.ID: Swift.String]) {
-                self.reader = reader
-                self.owners = owners
-                self.heads = heads
-            }
         }
     }
 

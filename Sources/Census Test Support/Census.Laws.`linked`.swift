@@ -49,7 +49,17 @@
             var mango = library(.atom, "mango", products: ["Mango"], targets: ["Mango"], types: [])
             mango.declarations = [declared("mango", "Mango", "Mango"), declared("mango", "Mango", "Mango.Wire")]
             mango.members = [held("mango", "Mango", "Mango", "init()", .`init`)]
-            let revisions = [made("kiwi", "Kiwi", naming: "Fields"), made("quince", "Quince", naming: "Other"), lime, mango]
+            func expanded(_ words: Swift.String, _ name: Package::Package.Target.Name) -> Census.Revision.Facts {
+                var facts = library(.atom, words, products: [.init(name.underlying)], targets: [name], types: [])
+                facts.declarations = [declared(words, name, "Sender")]
+                facts.members = [held(words, name, [], "_held()", .func)]
+                return facts
+            }
+            let revisions = [
+                made("kiwi", "Kiwi", naming: "Fields"), made("quince", "Quince", naming: "Other"), lime, mango,
+                expanded("date", "Date"), expanded("fig", "Fig"),
+            ]
+            let written: Swift.Set<Census.Parts.Written> = [.init(package: package("date"), target: "Date", name: "_held")]
             let resolved: [Census.Reference.Resolved] = revisions.flatMap { facts in
                 facts.declarations.map { declaration in
                     .init(
@@ -65,13 +75,16 @@
             }
             let store = Census.Store(database)
             _ = try await store.ingest(
-                .init(judging: .init(name: "linked", at: .init(secondsSinceUnixEpoch: 1_795_000_200), revisions: revisions, resolved: resolved))
+                .init(
+                    judging: .init(name: "linked", at: .init(secondsSinceUnixEpoch: 1_795_000_200), revisions: revisions, resolved: resolved),
+                    written: written
+                )
             )
             _ = try await store.derive()
             let found = try await Census.Rules(database).findings(of: [.unlinkedParts]).map(\.package)
-            let expected = [package("quince")]
+            let expected = [package("fig"), package("quince")]
             guard found != expected else { return [] }
-            let law = "only a part that nothing links stands apart: not one an initializer, a member of another target or a namespace links"
+            let law = "only a part that nothing links stands apart: not one an initializer, a member of another target, a namespace or the package's own macro links"
             return [.init(law: law, expected: "\(expected)", actual: "\(found)")]
         }
     }

@@ -24,7 +24,7 @@
             let database: any ISO.`9075`.Database
             let source: Source
             let kept: Cardinal
-            let revisions: Cardinal
+            let room: Room?
             let deadline: Swift.Duration
             let begin: @Sendable () -> Deadline
             let settling: Swift.Duration
@@ -38,12 +38,14 @@
             var waiting: [CheckedContinuation<Void, Never>] = []
             var stores = 0
             var deriving: Task<Void, Never>?
+            var reclaiming: Task<Void, Never>?
+            var reclaimed: Time.Instant?
 
             public init<Database: ISO.`9075`.Database>(
                 database: Database,
                 source: Source,
-                keeping kept: Cardinal = 100,
-                holding revisions: Cardinal = 2_000,
+                keeping kept: Cardinal = 30,
+                within room: Room? = nil,
                 deadline: Swift.Duration = .seconds(25),
                 settling: Swift.Duration = .seconds(30),
                 clock: some Clock<Swift.Duration>,
@@ -53,7 +55,7 @@
                 self.database = database
                 self.source = source
                 self.kept = kept
-                self.revisions = revisions
+                self.room = room
                 self.deadline = deadline
                 self.begin = { Deadline(deadline, on: clock) }
                 self.settling = settling
@@ -72,6 +74,7 @@
 
             deinit {
                 deriving?.cancel()
+                reclaiming?.cancel()
             }
         }
     }
@@ -142,7 +145,7 @@
             if reading.apart { try await self.based(reading) }
             let joining: Census.Run.Joining = document.reading == nil ? .never : .latest
             let staying = fleet.isEmpty ? nil : fleet.union(try await unlisted())
-            let (fleet, kept, revisions, database) = (staying, kept, revisions, database)
+            let (fleet, kept, database) = (staying, kept, database)
             guard !limit.passed() else {
                 throw .database("the document was not stored within \(deadline): its store was cancelled and is rolled back")
             }
@@ -151,7 +154,7 @@
                 let result: Swift.Result<Census.Run.Ingestion, ISO.`9075`.Error>
                 do throws(ISO.`9075`.Error) {
                     if Task.isCancelled { throw .transaction("cancelled before it began") }
-                    result = .success(try await Self.store(reading, joining: joining, within: fleet, keeping: kept, holding: revisions, on: database))
+                    result = .success(try await Self.store(reading, joining: joining, within: fleet, keeping: kept, on: database))
                 } catch {
                     result = .failure(error)
                 }
@@ -395,6 +398,25 @@
                 throw .database("\(error)")
             }
             say("census: the tests of \(testing.repository.underlying) at \(testing.head) wrote \(written) bodies")
+            return written
+        }
+    }
+
+    extension Census.Refresh {
+        public func requested(_ bytes: [Swift.UInt8]) async throws(Census.Refresh.Failure) -> Cardinal {
+            let requests: Census.Requests
+            do throws(Census.Inventory.Error) {
+                requests = try Census.Requests(parsing: bytes)
+            } catch {
+                throw .document("\(error)")
+            }
+            let written: Cardinal
+            do throws(ISO.`9075`.Error) {
+                written = try await Self.record(requests, on: database)
+            } catch {
+                throw .database("\(error)")
+            }
+            say("census: the requests of \(requests.repository.underlying) at \(requests.head) wrote \(written) lines")
             return written
         }
     }
@@ -660,6 +682,13 @@
         }
 
         static func record<Database: ISO.`9075`.Database>(
+            _ requests: Census.Requests,
+            on database: Database
+        ) async throws(ISO.`9075`.Error) -> Cardinal {
+            try await Census.Store(database).record(requests)
+        }
+
+        static func record<Database: ISO.`9075`.Database>(
             _ report: Census.Unused,
             on database: Database
         ) async throws(ISO.`9075`.Error) -> Cardinal {
@@ -687,13 +716,12 @@
             carrying: Swift.Bool,
             within fleet: Swift.Set<Census.Repository.ID>?,
             keeping kept: Cardinal,
-            holding revisions: Cardinal,
             on database: Database
         ) async throws(ISO.`9075`.Error) -> Census.Run.Ingestion {
             let store = Census.Store(database)
             let ingestion =
-                carrying ? try await store.ingest(reading, carrying: nil, within: fleet) : try await store.ingest(reading)
-            try await store.prune(keeping: kept, holding: revisions)
+                carrying ? try await store.ingest(carrying: reading, within: fleet) : try await store.ingest(reading)
+            try await store.prune(keeping: kept)
             return ingestion
         }
 
@@ -702,12 +730,11 @@
             joining: Census.Run.Joining,
             within fleet: Swift.Set<Census.Repository.ID>?,
             keeping kept: Cardinal,
-            holding revisions: Cardinal,
             on database: Database
         ) async throws(ISO.`9075`.Error) -> Census.Run.Ingestion {
             try await database.write { connection throws(ISO.`9075`.Error) -> Census.Run.Ingestion in
                 let ingestion = try Census.Query.Joining(reading, joining: joining, within: fleet).run(connection)
-                try Census.Query.Trimming(keeping: kept, holding: revisions).run(connection)
+                try Census.Query.Trimming(keeping: kept).run(connection)
                 return ingestion
             }
         }
@@ -816,6 +843,7 @@
                 guard Hook.verifies(signature, body: body, secret: secret) else {
                     return Answer(status: .unauthorized, headers: [], content: [])
                 }
+                try await admit()
                 switch route {
                 case .readings:
                     let ingestion = try await self.received(body)
@@ -867,6 +895,10 @@
                     let check = try await self.grown(body)
                     return Self.json(.created, .object([("state", .string(check.state.rawValue))]))
 
+                case .requests:
+                    let written = try await self.requested(body)
+                    return Self.json(.created, .object([("requests", .number(Swift.Int(clamping: written)))]))
+
                 case .unused:
                     let written = try await self.unused(body)
                     return Self.json(.created, .object([("symbols", .number(Swift.Int(clamping: written)))]))
@@ -882,6 +914,9 @@
 
                 case .refused(let reason):
                     return Self.json(.init(422), .object([("error", .string(reason))]))
+
+                case .full(let reason):
+                    return Self.json(.init(507), .object([("error", .string(reason))]))
 
                 case .listing, .start, .database, .issues:
                     return Self.json(.serviceUnavailable, .object([("error", .string("the census could not be written just now"))]))

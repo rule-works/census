@@ -21,6 +21,7 @@ TABLE "allocationGrowth"
   "twiceBytes" INT NOT NULL
   "run" TEXT NOT NULL
   "at" TIMESTAMP NOT NULL
+  "budget" INT
 TABLE "allocationUncounted"
   "repository" TEXT NOT NULL
   "head" TEXT NOT NULL
@@ -387,6 +388,11 @@ TABLE "partedTargets"
   "package" TEXT NOT NULL
   "target" TEXT NOT NULL
   "parts" TEXT NOT NULL
+TABLE "placementClasses"
+  "owner" TEXT NOT NULL
+  "name" TEXT NOT NULL
+  "class" TEXT NOT NULL
+  "at" TIMESTAMP NOT NULL
 TABLE "placementDepartures"
   "owner" TEXT NOT NULL
   "name" TEXT NOT NULL
@@ -517,6 +523,8 @@ TABLE "runFindings"
   "rule" TEXT NOT NULL
   "package" TEXT NOT NULL
   "detail" TEXT NOT NULL
+  "remedy" TEXT
+  "remedyNamed" TEXT
   "move" TEXT
 TABLE "runHeights"
   "run" INT NOT NULL

@@ -13,29 +13,18 @@ answered
       "detail": "tags on the history of https://github.com/elsewhere/lantern: [\"1.4.2 0000000000000000000000000000000000000001\"]"
     },
     {
-      "source": "body copy",
-      "package": "stack/pair",
-      "detail": "Pair: Pair.copied() has the same body as stack/couple Couple: Couple.copied()"
-    },
-    {
       "source": "red",
       "package": "stack/pair",
       "detail": "windows: it depends on couple, whose sources do not compile"
     },
     {
-      "source": "class placement",
-      "package": "stack/couple",
-      "detail": "atom"
-    },
-    {
-      "source": "class difference",
-      "package": "stack/couple",
-      "detail": "composition stated, atom computed: takes only atoms: stack/pair"
-    },
-    {
       "source": "body copy",
       "package": "stack/couple",
-      "detail": "Couple: Couple.copied() has the same body as stack/pair Pair: Pair.copied()"
+      "detail": "Couple: Couple.copied() has the same body as stack/pair Pair: Pair.copied()",
+      "remedy": {
+        "kind": "call",
+        "named": "stack/pair Pair: Pair.copied()"
+      }
     },
     {
       "source": "red",
@@ -114,6 +103,17 @@ answered
       }
     }
   ],
+  "uncomputed": [
+    {
+      "source": "body copy",
+      "package": "stack/pair",
+      "detail": "Pair: Pair.copied() has the same body as stack/couple Couple: Couple.copied()",
+      "remedy": {
+        "kind": "none",
+        "named": "no copy is in a package this one takes"
+      }
+    }
+  ],
   "heights": [
     {
       "package": "acme/hidden-ledger",
@@ -160,11 +160,6 @@ answered
 answered
 {
   "items": [
-    {
-      "source": "body copy",
-      "package": "stack/pair",
-      "detail": "Pair: Pair.copied() has the same body as stack/couple Couple: Couple.copied()"
-    },
     {
       "source": "red",
       "package": "stack/pair",
@@ -331,7 +326,7 @@ answered
     "archived": false,
     "description": "Two values as one.",
     "statement": {
-      "class": "atom",
+      "class": null,
       "governs": null,
       "readme": "A",
       "vendor": null,
@@ -360,8 +355,20 @@ answered
       ]
     },
     "depth": 0,
-    "id": 101
+    "id": 101,
+    "computed": "atom"
   },
+  "uncomputed": [
+    {
+      "source": "body copy",
+      "package": "stack/pair",
+      "detail": "Pair: Pair.copied() has the same body as stack/couple Couple: Couple.copied()",
+      "remedy": {
+        "kind": "none",
+        "named": "no copy is in a package this one takes"
+      }
+    }
+  ],
   "heights": [
     {
       "package": "stack/pair",
@@ -810,19 +817,13 @@ answered
 {
   "items": [
     {
-      "source": "class placement",
-      "package": "stack/couple",
-      "detail": "atom"
-    },
-    {
-      "source": "class difference",
-      "package": "stack/couple",
-      "detail": "composition stated, atom computed: takes only atoms: stack/pair"
-    },
-    {
       "source": "body copy",
       "package": "stack/couple",
-      "detail": "Couple: Couple.copied() has the same body as stack/pair Pair: Pair.copied()"
+      "detail": "Couple: Couple.copied() has the same body as stack/pair Pair: Pair.copied()",
+      "remedy": {
+        "kind": "call",
+        "named": "stack/pair Pair: Pair.copied()"
+      }
     },
     {
       "source": "red",
@@ -930,7 +931,7 @@ answered
     "archived": false,
     "description": null,
     "statement": {
-      "class": "composition",
+      "class": null,
       "governs": null,
       "readme": null,
       "vendor": null,
@@ -966,7 +967,8 @@ answered
       "former": []
     },
     "depth": 1,
-    "id": null
+    "id": null,
+    "computed": "atom"
   },
   "exceptions": [
     {
@@ -1308,7 +1310,8 @@ answered
       "former": []
     },
     "depth": null,
-    "id": null
+    "id": null,
+    "computed": null
   },
   "heights": [
     {

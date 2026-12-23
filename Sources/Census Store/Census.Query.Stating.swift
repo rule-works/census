@@ -83,6 +83,7 @@
             }
             var unplaced: [Swift.String] = []
             var open: [Swift.String] = []
+            var computed: [Swift.String] = []
             var unclassed: [GitHub.Repository.Slug] = []
             for (repository, change) in changes {
                 let key = Self.key(repository)
@@ -118,6 +119,7 @@
                     return exception.at(held?.at ?? at)
                 }
                 if base.visibility == .public, change.named.contains(.names), !statement.names.isEmpty { open.append(repository.description) }
+                if change.named.contains(.class), let found = statement.class, Census.Repository.Class.computed.contains(found) { computed.append(repository.description) }
                 if statement.class == nil { unclassed.append(repository) }
                 held.rows[key] = Census.Placement.Record(
                     Census.Placement(
@@ -133,6 +135,7 @@
             }
             guard unplaced.isEmpty else { return .failure(.init(unplaced: unplaced)) }
             guard open.isEmpty else { return .failure(.init(open: open)) }
+            guard computed.isEmpty else { return .failure(.init(computed: computed)) }
             let count = Cardinal(Swift.UInt(changes.count))
             try departures.run(connection, replacing: departed)
             guard !held.states(as: before) else { return .success(count) }

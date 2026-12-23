@@ -56,6 +56,32 @@
             try await Census_Schema::Census_Schema.migrator().migrate(database)
         }
 
+        @Test func `version 64 keeps each stated atom and composition apart and states neither any more`() async throws {
+            let database = try SQLite.Database()
+            try await Census_Schema::Census_Schema.migrator().migrate(database, before: "Census 64")
+            try await database.write { connection in
+                for (name, stated) in [("'alpha'", "'atom'"), ("'beta'", "'composition'"), ("'iso-1'", "'standard'"), ("'gamma'", "NULL")] {
+                    try #sql(
+                        #"INSERT INTO "placements" ("owner", "name", "visibility", "archived", "class", "at") VALUES ('stack', \#(raw: name), 'public', 0, \#(raw: stated), 0)"#,
+                        as: Void.self
+                    )
+                    .execute(connection)
+                }
+                try #sql(#"INSERT INTO "runs" ("id", "name", "at") VALUES (1, 'one', 0), (2, 'two', 0)"#, as: Void.self).execute(connection)
+            }
+            try await Census_Schema::Census_Schema.migrator().migrate(database)
+            let (kept, stated, unsettled) = try await database.read { connection in
+                (
+                    try #sql(#"SELECT "name" || ': ' || "class" FROM "placementClasses" ORDER BY 1"#, as: Swift.String.self).fetch.all(connection),
+                    try #sql(#"SELECT "name" || ': ' || COALESCE("class", 'none') FROM "placements" ORDER BY 1"#, as: Swift.String.self).fetch.all(connection),
+                    try #sql(#"SELECT "run" FROM "runUnsettled""#, as: Swift.Int.self).fetch.all(connection)
+                )
+            }
+            #expect(kept == ["alpha: atom", "beta: composition"])
+            #expect(stated == ["alpha: none", "beta: none", "gamma: none", "iso-1: standard"])
+            #expect(unsettled == [2])
+        }
+
         static var root: Swift.String {
             Swift.String(#filePath).split(omittingEmptySubsequences: false) { $0 == "/" || $0 == "\\" }.dropLast(3).joined(separator: "/")
         }

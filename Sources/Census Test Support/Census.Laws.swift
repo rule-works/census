@@ -110,26 +110,25 @@
             let checks = try await store.checks()
             let lint = try await store.lint()
 
-            let held = try await store.tally()
-            try await store.prune(keeping: 4, holding: 1_000)
+            expect("the store holds the facts of the newest run alone", try await store.tally(), Census.Tally(dirty))
+            try await store.prune(keeping: 4)
             expect("pruning removes the earlier runs", try await store.runs().map(\.id.underlying), [2, 3, 4, 5])
-            expect("pruning keeps every revision a kept run holds", try await store.tally(), held)
-            try await store.prune(keeping: 4, holding: 2)
-            expect("pruning keeps no runs that hold more revisions than it is told", try await store.runs().map(\.id.underlying), [4, 5])
-            try await store.prune(keeping: 1, holding: 0)
-            expect("pruning keeps the latest run, whatever it holds", try await store.runs().map(\.id.underlying), [5])
-            expect("pruning removes every revision no kept run holds, with its facts", try await store.tally(), Census.Tally(dirty))
+            expect("pruning removes no fact", try await store.tally(), Census.Tally(dirty))
+            try await store.prune(keeping: 0)
+            expect("pruning keeps the latest run, whatever it is told", try await store.runs().map(\.id.underlying), [5])
             expect("pruning keeps every check", try await store.checks(), checks)
             expect("pruning keeps every lint count", try await store.lint(), lint)
             violations += try await parts(of: store)
+            violations += try await copies(of: store, on: database)
+            violations += try await loosenings(of: store)
             violations += try await history(of: store)
             violations += try await allocations(of: store)
             violations += try await hops(of: store)
             violations += try await hidden(of: store)
-            violations += try await loosenings(of: store)
             violations += try await tests(of: store)
             violations += try await recall(of: store)
             violations += try await grown(of: store, on: database)
+            violations += try await expired(of: store, on: database)
             return violations
         }
 
@@ -165,16 +164,17 @@
 
             guard let first = unsound.revisions.first else { return violations }
             let one = Census.Run.Reading(name: "one", at: unsound.at, revisions: [first])
+            _ = try await store.derive()
             let carried = try await store.ingest(one, joining: .latest)
             expect("a reading of another name is a run of its own", try await store.runs().count, runs.count + 1)
             expect("a run of one repository stores nothing known", carried.stored, 0)
             expect("a run of one repository carries every other", names(try await store.repositories(in: carried.run)), held)
             let gone = held.subtracting([first.revision.repository.id.underlying.lowercased()]).sorted().first ?? ""
             let fleet = Set(held.subtracting([gone]).map { Census.Repository.ID($0) })
-            let within = try await store.ingest(one, carrying: nil, within: fleet)
+            let within = try await store.ingest(carrying: one, within: fleet)
             expect("a run carries no repository the fleet no longer holds", names(try await store.repositories(in: within.run)), held.subtracting([gone]))
             expect("a run counts what it carries as known", within.known, Cardinal(UInt(held.dropFirst().count)))
-            try await store.prune(keeping: 1, holding: 0)
+            try await store.prune(keeping: 1)
             expect("pruning keeps only the latest run", try await store.runs().map(\.id), [within.run])
             expect("pruning keeps what the latest run holds", names(try await store.repositories()), held.subtracting([gone]))
             return violations
@@ -1548,12 +1548,20 @@
             let found = [Census.Finding(rule: .unlinkedParts, package: Census.Laws.package("plum"), detail: Census.Laws.Case.plumParts)]
             _ = try await store.ingest(Census.Laws.Case.unclassed(Census.Laws.Case.plum(.atom)))
             _ = try await store.derive()
-            expect("a repository read without a class has no parts judged", try await rules.findings(of: [.unlinkedParts]), [])
+            expect("a library read without a class is judged by the class computed of it", try await rules.findings(of: [.unlinkedParts]), found)
             let at = Time.Instant(secondsSinceUnixEpoch: 1_795_000_100)
             let placing = [Census.Placement(repository: plum, visibility: .public, archived: false)]
-            _ = try await store.state([(plum, Census.Repository.Statement(class: .atom))], placing: placing, at: at)
+            for word in Census.Repository.Class.computed {
+                let refused = try await store.state([(plum, Census.Repository.Statement(class: word))], placing: placing, at: at)
+                expect("a stated \(word) is refused, by name", refused, .failure(.init(computed: ["\(plum)"])))
+            }
+            expect("a refused statement writes nothing", try await store.placements(), [])
+            _ = try await store.state([(plum, Census.Repository.Statement(class: .standard))], placing: placing, at: at)
             _ = try await store.derive()
-            expect("a class stated after the reading judges the parts read before it", try await rules.findings(of: [.unlinkedParts]), found)
+            expect("a standard states its class after the reading and is judged as one", try await rules.findings(of: [.unlinkedParts]), [])
+            _ = try await store.state([(plum, Census.Repository.Statement())], at: at)
+            _ = try await store.derive()
+            expect("a library that states its class no more has the computed one again", try await rules.findings(of: [.unlinkedParts]), found)
             return violations
         }
     }

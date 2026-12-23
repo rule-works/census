@@ -55,7 +55,7 @@ extension `Recordings Tests` {
             [
                 (
                     "state",
-                    #"{"repositories":[{"repository":"stack/lamp","class":"composition","role":"light","platforms":["linux"]},{"repository":"stack/wick","class":"atom","visibility":"public"}]}"#
+                    #"{"repositories":[{"repository":"stack/lamp","class":"standard","role":"light","platforms":["linux"]},{"repository":"stack/wick","class":"standard","visibility":"public"}]}"#
                 ),
                 ("state", #"{"repositories":[{"repository":"stack/lamp","class":"lamp"}]}"#),
                 ("placement", #"{"repository":"stack/wick"}"#),
@@ -80,7 +80,8 @@ extension `Recordings Tests` {
                 ("state", #"{"repositories":[]}"#),
                 ("state", #"{"repositories":[{"repository":"stack/pair"},{"repository":"pair"}]}"#),
                 ("state", #"{"repositories":[{"repository":"stack/pair","formerly":"pair"}]}"#),
-                ("state", #"{"repositories":[{"repository":"stack/nowhere","class":"atom"}]}"#),
+                ("state", #"{"repositories":[{"repository":"stack/nowhere","class":"standard"}]}"#),
+                ("state", #"{"repositories":[{"repository":"stack/pair","class":"atom"},{"repository":"stack/couple","class":"composition"}]}"#),
             ]
         ),
         (

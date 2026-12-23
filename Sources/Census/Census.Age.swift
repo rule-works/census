@@ -1,16 +1,13 @@
 public import JSON
 import JSON_Macros
+import Product_Macro
 
 extension Census {
     @Coded
+    @Memberwise
     public struct Age: Hashable, Sendable {
         public let run: Census.Run?
-        public let facts: [Fact]
-
-        public init(run: Census.Run?, facts: [Fact] = []) {
-            self.run = run
-            self.facts = facts
-        }
+        @Default([]) public let facts: [Fact]
     }
 }
 

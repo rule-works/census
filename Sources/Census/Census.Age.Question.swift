@@ -1,11 +1,9 @@
-extension Census.Age {
-    public struct Question: Hashable, Sendable {
-        public let run: Census.Run.ID?
-        public let repository: Census.Repository.ID?
+import Product_Macro
 
-        public init(run: Census.Run.ID? = nil, repository: Census.Repository.ID? = nil) {
-            self.run = run
-            self.repository = repository
-        }
+extension Census.Age {
+    @Memberwise
+    public struct Question: Hashable, Sendable {
+        @Default(nil) public let run: Census.Run.ID?
+        @Default(nil) public let repository: Census.Repository.ID?
     }
 }

@@ -2,98 +2,40 @@
     public import Census
     public import GitHub
     public import JSON
+    import Product_Macro
 
     extension Census.Sweep {
         // UNFROZEN: A sweep's output; gains a field for each new check.
+        @Memberwise
         public struct Work: Swift.Sendable {
             public var platform: Swift.String
-            public var probe: Swift.Bool
-            public var baseline: Swift.Bool
-            public var narrow: Swift.Bool
-            public var partial: Swift.Bool
+            public var probe: Swift.Bool = false
+            public var baseline: Swift.Bool = false
+            public var narrow: Swift.Bool = false
+            public var partial: Swift.Bool = false
             public var run: Swift.String
             public var started: Swift.String
             public var finished: Swift.String
-            public var rule: Swift.String
-            public var lintID: Swift.String
+            public var rule: Swift.String = ""
+            public var lintID: Swift.String = ""
             public var plan: JSON
             public var heads: [JSON]
-            public var results: [JSON]
-            public var timings: [JSON]
-            public var toolchains: [JSON]
-            public var jobs: [GitHub.Workflow.Run.Job]
-            public var lint: [JSON]
-            public var allocations: [JSON]
-            public var validate: [JSON]
-            public var hops: [JSON]
-            public var hidden: [JSON]
-            public var readme: [JSON]
-            public var interface: [JSON]
-            public var coverage: [JSON]
-            public var conformances: [JSON]
-            public var settings: [JSON]
-            public var expectations: [JSON]
-            public var measures: [JSON]
-
-            public init(
-                platform: Swift.String,
-                probe: Swift.Bool = false,
-                baseline: Swift.Bool = false,
-                narrow: Swift.Bool = false,
-                partial: Swift.Bool = false,
-                run: Swift.String,
-                started: Swift.String,
-                finished: Swift.String,
-                rule: Swift.String = "",
-                lintID: Swift.String = "",
-                plan: JSON,
-                heads: [JSON],
-                results: [JSON] = [],
-                timings: [JSON] = [],
-                toolchains: [JSON] = [],
-                jobs: [GitHub.Workflow.Run.Job] = [],
-                lint: [JSON] = [],
-                allocations: [JSON] = [],
-                validate: [JSON] = [],
-                hops: [JSON] = [],
-                hidden: [JSON] = [],
-                readme: [JSON] = [],
-                interface: [JSON] = [],
-                coverage: [JSON] = [],
-                conformances: [JSON] = [],
-                settings: [JSON] = [],
-                expectations: [JSON] = [],
-                measures: [JSON] = []
-            ) {
-                self.platform = platform
-                self.probe = probe
-                self.baseline = baseline
-                self.narrow = narrow
-                self.partial = partial
-                self.run = run
-                self.started = started
-                self.finished = finished
-                self.rule = rule
-                self.lintID = lintID
-                self.plan = plan
-                self.heads = heads
-                self.results = results
-                self.timings = timings
-                self.toolchains = toolchains
-                self.jobs = jobs
-                self.lint = lint
-                self.allocations = allocations
-                self.validate = validate
-                self.hops = hops
-                self.hidden = hidden
-                self.readme = readme
-                self.interface = interface
-                self.coverage = coverage
-                self.conformances = conformances
-                self.settings = settings
-                self.expectations = expectations
-                self.measures = measures
-            }
+            public var results: [JSON] = []
+            public var timings: [JSON] = []
+            public var toolchains: [JSON] = []
+            public var jobs: [GitHub.Workflow.Run.Job] = []
+            public var lint: [JSON] = []
+            public var allocations: [JSON] = []
+            public var validate: [JSON] = []
+            public var hops: [JSON] = []
+            public var hidden: [JSON] = []
+            public var readme: [JSON] = []
+            public var interface: [JSON] = []
+            public var coverage: [JSON] = []
+            public var conformances: [JSON] = []
+            public var settings: [JSON] = []
+            public var expectations: [JSON] = []
+            public var measures: [JSON] = []
         }
     }
 

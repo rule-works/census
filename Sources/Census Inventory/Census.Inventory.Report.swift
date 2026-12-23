@@ -196,6 +196,74 @@
         }
     }
 
+    extension Census.Requests {
+        public init(parsing bytes: [Swift.UInt8]) throws(Census.Inventory.Error) {
+            let report = try Census.Inventory.Report(parsing: bytes, closedBy: "requests at once")
+            guard
+                let memory = Census.Sweep.cardinal(report.package["memory"]),
+                let requests = Census.Sweep.cardinal(report.package["requests at once"]),
+                let budget = Self.budget(memory: memory, atOnce: requests)
+            else { throw .report("the last line does not say the memory the instance leaves free and how many requests run at once") }
+            var measured: [Census.Allocation.Growth] = []
+            var unmade: [Census.Allocation.Uncounted] = []
+            for line in report.lines {
+                if !line["growth"].isNull {
+                    guard
+                        let growth = Census.Allocation.Growth(line, repository: report.repository, head: report.head, budget: budget, run: report.run, at: report.at)
+                    else { throw .report("no size, counts and bytes of the request \(Swift.String(line["growth"]))") }
+                    measured.append(growth)
+                } else if let left = Census.Allocation.Uncounted(unmeasured: line, repository: report.repository, head: report.head, run: report.run, at: report.at) {
+                    unmade.append(left)
+                }
+            }
+            guard !measured.isEmpty || !unmade.isEmpty else { throw .report("no line of a request") }
+            self.init(repository: report.repository, head: report.head, run: report.run, at: report.at, budget: budget, measured: measured, unmade: unmade)
+        }
+    }
+
+    extension Census.Allocation.Growth {
+        init?(_ line: JSON, repository: Census.Repository.ID, head: Git.Object.ID, budget: Cardinal? = nil, run: Swift.String, at: Time.Instant) {
+            let call = Swift.String(line["growth"])
+            guard
+                !call.isEmpty,
+                let size = Census.Sweep.cardinal(line["size"]),
+                let smallCalls = Census.Sweep.cardinal(line["small"]),
+                let largeCalls = Census.Sweep.cardinal(line["large"]),
+                let smallBytes = Census.Sweep.cardinal(line["small bytes"]),
+                let largeBytes = Census.Sweep.cardinal(line["large bytes"])
+            else { return nil }
+            self.init(
+                repository: repository,
+                head: head,
+                target: Swift.String(line["target"]),
+                call: call,
+                size: size,
+                small: .init(calls: smallCalls, bytes: smallBytes),
+                large: .init(calls: largeCalls, bytes: largeBytes),
+                budget: budget,
+                run: run,
+                at: at
+            )
+        }
+    }
+
+    extension Census.Allocation.Uncounted {
+        init?(unmeasured line: JSON, repository: Census.Repository.ID, head: Git.Object.ID, run: Swift.String, at: Time.Instant) {
+            let left = Swift.String(line["unmeasured"])
+            guard !left.isEmpty else { return nil }
+            let reason = Swift.String(line["reason"])
+            self.init(
+                repository: repository,
+                head: head,
+                target: Swift.String(line["target"]),
+                declaration: left,
+                reason: reason.isEmpty ? "unknown" : reason,
+                run: run,
+                at: at
+            )
+        }
+    }
+
     extension Census.Growth.Commit {
         init(_ line: JSON) throws(Census.Inventory.Error) {
             func commit(_ json: JSON) throws(Census.Inventory.Error) -> Git.Object.ID {

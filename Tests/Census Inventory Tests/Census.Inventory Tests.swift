@@ -273,7 +273,7 @@
             #expect(
                 try await store.tally()
                     == .init(
-                        revisions: 6,
+                        revisions: 5,
                         packages: 3,
                         dependencies: 1,
                         products: 2,
@@ -334,7 +334,7 @@
             let alpha = GitHub.Repository.Slug(owner: "renamed", name: "alpha")
             let beta = GitHub.Repository.Slug(owner: "renamed", name: "beta")
             let placed = [alpha, beta].map { Census.Placement(repository: $0, visibility: .public, archived: false) }
-            _ = try await store.state([(beta, .init(class: .atom))], placing: placed, at: .init(secondsSinceUnixEpoch: 1))
+            _ = try await store.state([(beta, .init(class: .standard))], placing: placed, at: .init(secondsSinceUnixEpoch: 1))
             let listing = try Census.Placement.Listing(
                 parsing: Array(
                     #"{"owners":["invented"],"gone":["renamed"],"at":2,"complete":false,"placements":[{"repository":"invented/beta","visibility":"public","archived":false}]}"#.utf8
@@ -344,7 +344,7 @@
             _ = try await store.place(listing)
             let held = try await store.placements()
             #expect(held.map(\.repository) == [.init(owner: "invented", name: "beta")])
-            #expect(held.map(\.statement) == [.init(class: .atom)])
+            #expect(held.map(\.statement) == [.init(class: .standard)])
         }
 
         @Test func `a directory without a table is unreadable`() throws {

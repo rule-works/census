@@ -1,4 +1,5 @@
 #if Store
+    import Product_Macro
     import Time
     public import Cardinal
     public import Tagged
@@ -9,16 +10,11 @@
     public import SQL
 
     extension Census.Query {
+        @Memberwise
         public struct Results: Sendable {
             public let repository: Census.Repository.ID
             public let kind: Census.Check.Kind?
-            public let limit: Cardinal?
-
-            public init(repository: Census.Repository.ID, kind: Census.Check.Kind?, limit: Cardinal? = nil) {
-                self.repository = repository
-                self.kind = kind
-                self.limit = limit
-            }
+            @Default(nil) public let limit: Cardinal?
         }
     }
 

@@ -1,22 +1,17 @@
 #if Inventory
     public import Cardinal
+    import Product_Macro
     public import Tagged
     public import Census
     import JSON
 
     extension Census.Inventory {
+        @Memberwise
         public struct Document: Sendable {
             public let reader: Census.Revision.Facts.Version
-            public let reading: Swift.String?
-            public let apart: Swift.Bool
+            @Default(nil) public let reading: Swift.String?
+            @Default(false) public let apart: Swift.Bool
             public let tables: Tables
-
-            public init(reader: Census.Revision.Facts.Version, reading: Swift.String? = nil, apart: Swift.Bool = false, tables: Tables) {
-                self.reader = reader
-                self.reading = reading
-                self.apart = apart
-                self.tables = tables
-            }
         }
     }
 

@@ -100,7 +100,7 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
 <td data-head="Visibility">public</td>
 <td data-head="Archived">
 </td>
-<td data-head="Class">composition</td>
+<td data-head="Class">atom</td>
 <td data-head="Depth">1</td>
 </tr>
 <tr>
@@ -110,7 +110,8 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
 <td data-head="Owner">stack</td>
 <td data-head="Visibility">public</td>
 <td data-head="Archived">archived</td>
-<td data-head="Class">atom</td>
+<td data-head="Class">
+</td>
 <td data-head="Depth">
 </td>
 </tr>

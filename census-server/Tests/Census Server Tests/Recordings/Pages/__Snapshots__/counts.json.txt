@@ -40,9 +40,44 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
       "at": 1795086900
     }
   ],
-  "hops": [],
-  "hidden": [],
+  "hops": [
+    {
+      "repository": "stack/pair",
+      "head": "00000000000000000000000000000000000000f5",
+      "functions": 10,
+      "switches": 4,
+      "spawns": 1,
+      "unknown": 2,
+      "neither": 3,
+      "run": "https://invented.example/runs/linux-release/86900",
+      "at": 1795086900
+    }
+  ],
+  "hidden": [
+    {
+      "repository": "stack/pair",
+      "head": "00000000000000000000000000000000000000f5",
+      "functions": 10,
+      "hidden": 2,
+      "unknown": 1,
+      "clean": 7,
+      "sources": {
+        "taskLocal": 1,
+        "global": 2,
+        "clock": 3,
+        "random": 4,
+        "environment": 5,
+        "files": 6,
+        "network": 7,
+        "processes": 8
+      },
+      "run": "https://invented.example/runs/linux-release/86900",
+      "at": 1795086900
+    }
+  ],
   "entries": [],
   "growth": [],
-  "unsized": []
+  "unsized": [],
+  "requests": [],
+  "unmade": []
 }

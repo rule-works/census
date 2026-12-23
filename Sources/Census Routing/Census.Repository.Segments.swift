@@ -3,15 +3,13 @@
     public import Coder
     public import HTTP
     public import HTTP_Router
+    import Product_Macro
     import Tagged
 
     extension Census.Repository {
+        @Memberwise
         public struct Segments: Swift.Sendable {
-            public let ending: Swift.String
-
-            public init(ending: Swift.String = "") {
-                self.ending = ending
-            }
+            @Default("") public let ending: Swift.String
         }
     }
 

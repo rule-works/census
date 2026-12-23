@@ -14,7 +14,7 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
       "owner": "stack",
       "visibility": "public",
       "archived": false,
-      "class": "composition",
+      "class": "atom",
       "clash": "Couple by another maker",
       "platforms": [
         "apple",

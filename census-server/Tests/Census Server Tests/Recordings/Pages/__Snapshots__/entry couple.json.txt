@@ -6,7 +6,7 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
 
 {
   "repository": "stack/couple",
-  "class": "composition",
+  "class": "atom",
   "computed": "atom",
   "depth": 1,
   "description": "Couple, invented.",

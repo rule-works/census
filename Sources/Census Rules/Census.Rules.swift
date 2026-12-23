@@ -127,7 +127,7 @@
                 if try Census.Query.Derived(run).run(connection) {
                     let stored = try Census.Query.Stored(of: asked.filter { !Census.Rule.usage.contains($0) }, in: run).run(connection)
                     let counted = asked.filter(Census.Rule.usage.contains)
-                    guard !counted.isEmpty else { return stored }
+                    guard !counted.isEmpty, try Census.Query.Latest(or: run).run(connection) != nil else { return stored }
                     return stored + (try Census.Query.Findings(of: counted, in: run).run(connection))
                 }
                 return try Census.Query.Findings(of: asked, in: run).run(connection)
@@ -141,8 +141,8 @@
             hiding hidden: [Swift.String]
         ) async throws(ISO.`9075`.Error) -> [Census.Rule.Reading] {
             try await rules.database.read { connection throws(ISO.`9075`.Error) -> [Census.Rule.Reading] in
-                guard let run = try Census.Query.Shown(or: run).run(connection) else { return asked.map { .init(rule: $0, read: 0) } }
-                return try Census.Query.Reading(of: asked, in: run, hiding: hidden).run(connection)
+                guard let held = try Census.Query.Latest(or: run).run(connection) else { return run == nil ? asked.map { .init(rule: $0, read: 0) } : [] }
+                return try Census.Query.Reading(of: asked, in: held, hiding: hidden).run(connection)
             }
         }
 
@@ -166,14 +166,14 @@
 
         static func traits(_ rules: Self, in run: Census.Run.ID?) async throws(ISO.`9075`.Error) -> [Census.Traits.Derived] {
             try await rules.database.read { connection throws(ISO.`9075`.Error) -> [Census.Traits.Derived] in
-                guard let run = try Census.Query.Shown(or: run).run(connection) else { return [] }
+                guard let run = try Census.Query.Latest(or: run).run(connection) else { return [] }
                 return try Census.Query.Traits(of: run).run(connection).derived
             }
         }
 
         static func burdens(_ rules: Self, in run: Census.Run.ID?) async throws(ISO.`9075`.Error) -> [Census.Burden] {
             try await rules.database.read { connection throws(ISO.`9075`.Error) -> [Census.Burden] in
-                guard let run = try Census.Query.Shown(or: run).run(connection) else { return [] }
+                guard let run = try Census.Query.Latest(or: run).run(connection) else { return [] }
                 return try Census.Query.Traits(of: run).run(connection).burdens
             }
         }
@@ -225,7 +225,7 @@
 
         static func kinds(_ rules: Self, in run: Census.Run.ID?) async throws(ISO.`9075`.Error) -> [Census.Kind] {
             try await rules.database.read { connection throws(ISO.`9075`.Error) -> [Census.Kind] in
-                guard let run = try Census.Query.Shown(or: run).run(connection) else { return [] }
+                guard let run = try Census.Query.Latest(or: run).run(connection) else { return [] }
                 return try Census.Query.Kinds(in: run).run(connection)
             }
         }
@@ -251,20 +251,22 @@
         ) async throws(ISO.`9075`.Error) -> (findings: [Census.Finding], kinds: [Census.Kind], depths: [Census.Package.ID: Swift.Int]) {
             try await rules.database.read {
                 connection throws(ISO.`9075`.Error) -> (findings: [Census.Finding], kinds: [Census.Kind], depths: [Census.Package.ID: Swift.Int]) in
-                guard let run = try Census.Query.Shown(or: run).run(connection) else { return ([], [], [:]) }
-                let graph = try Census.Query.Graph(of: run).run(connection)
-                if try Census.Query.Derived(run).run(connection) {
-                    let findings = try Census.Query.Stored(of: Census.Rule.listed, in: run).run(connection)
-                    return (findings, graph.kinds, graph.depths)
+                guard let shown = try Census.Query.Shown(or: run).run(connection) else { return ([], [], [:]) }
+                let derived = try Census.Query.Derived(shown).run(connection)
+                let stored = derived ? try Census.Query.Stored(of: Census.Rule.listed, in: shown).run(connection) : []
+                guard let held = try Census.Query.Latest(or: run).run(connection) else {
+                    return (stored, [], try Census.Query.Depths(of: shown).run(connection))
                 }
-                let findings = try Census.Query.Findings(of: Census.Rule.listed, in: run, graph: graph).run(connection)
+                let graph = try Census.Query.Graph(of: held).run(connection)
+                if derived { return (stored, graph.kinds, graph.depths) }
+                let findings = try Census.Query.Findings(of: Census.Rule.listed, in: held, graph: graph).run(connection)
                 return (findings, graph.kinds, graph.depths)
             }
         }
 
         static func thinning(_ rules: Self, in run: Census.Run.ID?) async throws(ISO.`9075`.Error) -> Census.Thinning {
             try await rules.database.read { connection throws(ISO.`9075`.Error) -> Census.Thinning in
-                guard let run = try Census.Query.Shown(or: run).run(connection) else {
+                guard let run = try Census.Query.Latest(or: run).run(connection) else {
                     return Census.Thinning(repositories: [], imports: [])
                 }
                 return try Census.Query.Thinning(of: run).run(connection)
@@ -273,14 +275,14 @@
 
         static func namesakes(_ rules: Self, in run: Census.Run.ID?) async throws(ISO.`9075`.Error) -> [Census.Namesake] {
             try await rules.database.read { connection throws(ISO.`9075`.Error) -> [Census.Namesake] in
-                guard let run = try Census.Query.Shown(or: run).run(connection) else { return [] }
+                guard let run = try Census.Query.Latest(or: run).run(connection) else { return [] }
                 return try Census.Query.Namesakes(of: run).run(connection)
             }
         }
 
         static func settled(_ rules: Self, in run: Census.Run.ID?) async throws(ISO.`9075`.Error) -> [Census.Settled] {
             try await rules.database.read { connection throws(ISO.`9075`.Error) -> [Census.Settled] in
-                guard let run = try Census.Query.Shown(or: run).run(connection) else { return [] }
+                guard let run = try Census.Query.Latest(or: run).run(connection) else { return [] }
                 return try Census.Query.Settled(of: run).run(connection)
             }
         }
@@ -293,21 +295,21 @@
 
         static func roles(_ rules: Self, in run: Census.Run.ID?) async throws(ISO.`9075`.Error) -> [Census.Role] {
             try await rules.database.read { connection throws(ISO.`9075`.Error) -> [Census.Role] in
-                guard let run = try Census.Query.Shown(or: run).run(connection) else { return [] }
+                guard let run = try Census.Query.Latest(or: run).run(connection) else { return [] }
                 return try Census.Query.Roles(of: run).run(connection)
             }
         }
 
         static func shapes(_ rules: Self, in run: Census.Run.ID?) async throws(ISO.`9075`.Error) -> Census.Shape.Rows {
             try await rules.database.read { connection throws(ISO.`9075`.Error) -> Census.Shape.Rows in
-                guard let run = try Census.Query.Shown(or: run).run(connection) else { return Census.Shape.Rows(rows: [], unread: []) }
+                guard let run = try Census.Query.Latest(or: run).run(connection) else { return Census.Shape.Rows(rows: [], unread: []) }
                 return try Census.Query.Shapes(of: run).run(connection)
             }
         }
 
         static func locks(_ rules: Self, in run: Census.Run.ID?) async throws(ISO.`9075`.Error) -> Census.Lock.Report {
             try await rules.database.read { connection throws(ISO.`9075`.Error) -> Census.Lock.Report in
-                guard let run = try Census.Query.Shown(or: run).run(connection) else { return Census.Lock.Report(locks: [], unread: []) }
+                guard let run = try Census.Query.Latest(or: run).run(connection) else { return Census.Lock.Report(locks: [], unread: []) }
                 return try Census.Query.Locks(of: run).run(connection)
             }
         }

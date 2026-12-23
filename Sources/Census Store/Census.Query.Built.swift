@@ -2,20 +2,17 @@
     public import Cardinal
     public import Census
     public import ISO_9075_Call_Level_Interface
+    import Product_Macro
     public import SQL
     public import Census_Rules
     import Census_SQL
     import Tagged
 
     extension Census.Query {
+        @Memberwise
         public struct Built: Sendable {
             public let kind: Census.Check.Kind
-            public let limit: Cardinal
-
-            public init(kind: Census.Check.Kind, limit: Cardinal = 60) {
-                self.kind = kind
-                self.limit = limit
-            }
+            @Default(60) public let limit: Cardinal
         }
     }
 

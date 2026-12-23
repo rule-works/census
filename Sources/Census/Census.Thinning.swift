@@ -2,20 +2,16 @@ public import Cardinal
 public import JSON
 import JSON_Macros
 import JSON_Tagged
+import Product_Macro
 public import Tagged
 
 extension Census {
     @Coded(nulls: .omitted)
+    @Memberwise
     public struct Thinning: Hashable, Sendable {
         public var repositories: [Repository]
         public let imports: [Import.Repeated]
-        public var exceptions: [Repository]?
-
-        public init(repositories: [Repository], imports: [Import.Repeated], exceptions: [Repository]? = nil) {
-            self.exceptions = exceptions
-            self.repositories = repositories
-            self.imports = imports
-        }
+        public var exceptions: [Repository]? = nil
     }
 }
 

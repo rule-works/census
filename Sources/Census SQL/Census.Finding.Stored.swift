@@ -13,6 +13,8 @@
             public let package: String
             public let detail: String
             public let move: String?
+            public let remedy: String?
+            public let remedyNamed: String?
 
             public init(_ finding: Census.Finding, run: Census.Run.ID) {
                 self.run = run.underlying
@@ -20,6 +22,8 @@
                 self.package = finding.package.underlying
                 self.detail = finding.detail
                 self.move = finding.move.map { $0.json.serialize() }
+                self.remedy = finding.remedy?.kind.rawValue
+                self.remedyNamed = finding.remedy?.named
             }
         }
     }
@@ -27,7 +31,11 @@
     extension Census.Finding {
         public init?(_ stored: Stored) {
             guard let rule = Census.Rule(rawValue: stored.rule) else { return nil }
-            self.init(rule: rule, package: .init(stored.package), detail: stored.detail, move: stored.move.flatMap(Self.decoded))
+            var remedy: Census.Finding.Remedy?
+            if let kind = stored.remedy.flatMap(Census.Finding.Remedy.Kind.init(rawValue:)), let named = stored.remedyNamed {
+                remedy = .init(kind: kind, named: named)
+            }
+            self.init(rule: rule, package: .init(stored.package), detail: stored.detail, remedy: remedy, move: stored.move.flatMap(Self.decoded))
         }
     }
 

@@ -6,17 +6,14 @@
     public import Git
     public import GitHub
     internal import Path
+    import Product_Macro
     internal import Tagged
 
     extension Census.Reader {
+        @Memberwise
         public struct Cache: Swift.Hashable, Swift.Sendable {
             public var directory: File.Path
-            public var remote: Swift.String
-
-            public init(directory: File.Path, remote: Swift.String = "https://github.com/") {
-                self.directory = directory
-                self.remote = remote
-            }
+            public var remote: Swift.String = "https://github.com/"
         }
     }
 

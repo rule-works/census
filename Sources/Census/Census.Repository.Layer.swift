@@ -44,4 +44,6 @@ extension Census.Repository.Layer: LosslessStringConvertible {
     }
 }
 
-extension Census.Repository.Layer: JSON.Coded {}
+extension Census.Repository.Layer: JSON.Coded {
+    public static var coder: JSON.Choice<Self> { JSON.Choice() }
+}

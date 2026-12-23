@@ -34,7 +34,7 @@
     extension Census.Query.Mentions: SQL::SQL.Transaction {
         public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> Census.Mention.Report {
             let nothing = Census.Mention.Report(module: module, name: name, declaring: [], uses: [], left: 0, unread: [])
-            guard let run = try Census.Query.Shown().run(connection) else { return nothing }
+            guard let run = try Census.Query.Latest().run(connection) else { return nothing }
             let targets = [module, module.replacing("_", with: " "), module.replacing("_", with: "-")]
             let declaring = try Census.Mention.Record.declaring(targets, in: run).fetch.all(connection, maximum: Census.Bound.source)
             guard !declaring.isEmpty else { return nothing }

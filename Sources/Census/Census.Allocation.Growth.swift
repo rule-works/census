@@ -18,6 +18,7 @@ extension Census.Allocation {
         public let small: Amounts
         public let large: Amounts
         public let grows: Class
+        public let budget: Cardinal?
         public let run: String
         public let at: Time.Instant
 
@@ -30,6 +31,7 @@ extension Census.Allocation {
             small: Amounts,
             large: Amounts,
             grows: Class? = nil,
+            budget: Cardinal? = nil,
             run: String,
             at: Time.Instant
         ) {
@@ -41,6 +43,7 @@ extension Census.Allocation {
             self.small = small
             self.large = large
             self.grows = grows ?? Self.grows(small: small, large: large)
+            self.budget = budget
             self.run = run
             self.at = at
         }
@@ -48,6 +51,10 @@ extension Census.Allocation {
 }
 
 extension Census.Allocation.Growth: JSON.Coded {}
+
+extension Census.Allocation.Growth {
+    public var exceeds: Bool { budget.map { large.bytes > $0 } ?? false }
+}
 
 extension Census.Allocation.Growth {
     static func grows(small: Amounts, large: Amounts) -> Class {

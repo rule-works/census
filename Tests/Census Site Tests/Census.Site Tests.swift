@@ -1,4 +1,4 @@
-#if Site && MCP && ISO_9075
+#if Site && MCP && ISO_9075 && Refresh
     import Byte
     import Cardinal
     import Census
@@ -7,7 +7,9 @@
     import Census_Inventory
     import Census_MCP
     import Census_Pages
+    import Census_Refresh
     import Census_Routing
+    import Census_Rules
     import Census_Site
     import Census_Store
     import Census_Test_Support
@@ -64,19 +66,19 @@
             return text
         }
 
+        static func stating(_ database: SQLite.Database, at seconds: Int64) throws -> ModelContextProtocol.Server.Tool {
+            let statements = Census.Statements(database, now: { .init(secondsSinceUnixEpoch: seconds) }, say: { _ in })
+            return try #require(Census.MCP.tools(statements).first { $0.definition.name == "census_state" })
+        }
+
         @Test func `census_state with a visibility and no archived keeps an archived, described repository as it is held`() async throws {
-            let store = Census.Store(try SQLite.Database())
+            let database = try SQLite.Database()
+            let store = Census.Store(database)
             try await store.install()
             let alpha = GitHub.Repository.Slug(owner: "invented", name: "alpha")
             let held = Census.Placement(repository: alpha, visibility: .public, archived: true, description: "Described.")
             _ = try await store.place(.init(owners: ["invented"], placements: [held], at: .init(secondsSinceUnixEpoch: 1), complete: true))
-            let tool = Census.MCP.state { changes, placing, renames throws(Census.Writing.Fault) in
-                do throws(ISO.`9075`.Error) {
-                    return try await store.state(changes, placing: placing, renaming: renames, at: .init(secondsSinceUnixEpoch: 2)).map { Swift.Int(clamping: $0) }
-                } catch {
-                    throw .failed("\(error)")
-                }
-            }
+            let tool = try `Census.Site Tests`.stating(database, at: 2)
             let row: JSON = .object([("repository", "invented/alpha"), ("visibility", "public"), ("role", "Stated.")])
             _ = await tool.call(.object([("repositories", .array([row]))]))
             let expected = Census.Placement(repository: alpha, visibility: .public, archived: true, description: "Described.", statement: .init(role: "Stated."))
@@ -272,7 +274,7 @@
 
         @Test func `the findings' and the runs' copies are the use case's`() async throws {
             let (site, pages) = try await Self.site()
-            let rule = Census.Rule.classPlacement
+            let rule = Census.Rule.duplicatePath
             let findings = await Self.get(Census.Pages.Page.findings(nil, rule).copy, from: site)
             #expect(Self.text(findings) == (try await pages.findings(run: nil, rule: rule)).json.serialize())
             #expect((try await pages.findings(run: nil, rule: rule)).rules.map(\.rule) == [rule])
@@ -634,17 +636,22 @@
                 #expect(`Census.Site Tests`.text(owned) == JSON(placement: [Self.kept]).serialize())
             }
 
-            @Test func `a placed library shows its depth in the latest run, and a repository the run places no library of none`() async throws {
+            @Test func `a placed library that states no class shows the computed one and its depth in the latest run, and a repository the run places no library of neither`() async throws {
                 let database = try SQLite.Database()
                 let store = Census.Store(database)
                 try await store.install()
                 _ = try await store.ingest(.unsound)
-                let alpha = Census.Placement(repository: .init("stack/alpha")!, visibility: .public, archived: false, statement: .init(class: .atom))
-                let kappa = Census.Placement(repository: .init("stack/kappa")!, visibility: .public, archived: false, statement: .init(class: .atom, readme: "E"))
+                let alpha = Census.Placement(repository: .init("stack/alpha")!, visibility: .public, archived: false)
+                let kappa = Census.Placement(repository: .init("stack/kappa")!, visibility: .public, archived: false, statement: .init(readme: "E"))
                 _ = try await store.place(.init(owners: ["stack", "invented"], placements: [alpha, kappa, Self.open], at: .init(secondsSinceUnixEpoch: 1), complete: true))
                 let pages = Census.Pages(database)
                 let placed = try await pages.placement(owner: nil, repository: nil)
-                #expect(placed == [Self.open, alpha.at(depth: 0), kappa.at(depth: 2)])
+                #expect(
+                    placed == [
+                        Self.open, alpha.at(.init(repository: "stack/alpha", class: .atom, computed: .atom, depth: 0)),
+                        kappa.at(.init(repository: "stack/kappa", class: .atom, computed: .atom, depth: 2)),
+                    ]
+                )
                 let copy = `Census.Site Tests`.text(await `Census.Site Tests`.get(Census.Pages.Page.placement(nil).copy, from: Census.Site(pages: pages)))
                 #expect(copy.contains(#""repository":"stack/kappa","owner":"stack","visibility":"public","archived":false,"class":"atom","readme":"E","depth":2"#))
                 #expect(copy.contains(#""repository":"stack/alpha","owner":"stack","visibility":"public","archived":false,"class":"atom","depth":0"#))
@@ -682,13 +689,7 @@
                 try await store.install()
                 _ = try await store.ingest(.unsound)
                 _ = try await store.place(Self.listing)
-                let tool = Census.MCP.state { changes, placing, renames throws(Census.Writing.Fault) in
-                    do throws(ISO.`9075`.Error) {
-                        return try await store.state(changes, placing: placing, renaming: renames, at: .init(secondsSinceUnixEpoch: 2_000)).map { Swift.Int(clamping: $0) }
-                    } catch {
-                        throw .failed("\(error)")
-                    }
-                }
+                let tool = try `Census.Site Tests`.stating(database, at: 2_000)
                 let rows: [JSON] = ["invented/open", "invented/closed"].map { .object([("repository", .string($0)), ("governs", true)]) }
                 _ = await tool.call(.object([("repositories", .array(rows))]))
                 func governing(_ shown: Set<GitHub.Repository.Visibility>) async throws -> [String] {
@@ -713,13 +714,7 @@
                 try await store.install()
                 _ = try await store.ingest(.unsound)
                 _ = try await store.place(Self.listing)
-                let tool = Census.MCP.state { changes, placing, renames throws(Census.Writing.Fault) in
-                    do throws(ISO.`9075`.Error) {
-                        return try await store.state(changes, placing: placing, renaming: renames, at: .init(secondsSinceUnixEpoch: 2_000)).map { Swift.Int(clamping: $0) }
-                    } catch {
-                        throw .failed("\(error)")
-                    }
-                }
+                let tool = try `Census.Site Tests`.stating(database, at: 2_000)
                 func state(_ fields: [(String, JSON)]) async {
                     _ = await tool.call(.object([("repositories", .array([.object([("repository", "invented/open")] + fields)]))]))
                 }
@@ -752,7 +747,7 @@
                 func state(_ repository: Swift.String) async throws -> Swift.Result<Cardinal, Census.Repository.Statement.Refusal> {
                     let row = JSON.object([("repository", .string(repository)), ("names", .array(["Closed Door"]))])
                     let slug = GitHub.Repository.Slug(repository)!
-                    return try await store.state([(slug, try Census.Repository.Statement.Change(row, of: slug))], at: .init(secondsSinceUnixEpoch: 2_000))
+                    return try await store.state([(slug, try .init(Census.Statements.Repository(json: row)))], at: .init(secondsSinceUnixEpoch: 2_000))
                 }
                 #expect(try await state("invented/open") == .failure(.init(open: ["invented/open"])))
                 #expect(try await state("invented/closed") == .success(1))
@@ -789,17 +784,17 @@
             try await store.install()
             let whole = Census.Run.Reading.unsound
             let first = try await store.ingest(whole)
+            let before = Set(try await store.repositories(in: first.run).map(\.underlying))
+            let shown = try await `Census.Site Tests`.pages(database).worklist(run: first.run, repository: nil)
             let one = try #require(whole.revisions.first)
             let reading = Census.Run.Reading(name: "one", at: whole.at, revisions: [one])
-            let second = try await store.ingest(reading, carrying: nil)
+            let second = try await store.ingest(carrying: reading)
             #expect(second.stored == 0)
-            let before = Set(try await store.repositories(in: first.run).map(\.underlying))
             let after = Set(try await store.repositories(in: second.run).map(\.underlying))
             #expect(after == before)
-            #expect(
-                try await `Census.Site Tests`.pages(database).worklist(run: second.run, repository: nil)
-                    == `Census.Site Tests`.pages(database).worklist(run: first.run, repository: nil)
-            )
+            #expect(try await `Census.Site Tests`.pages(database).worklist(run: second.run, repository: nil) == shown)
+            #expect(try await store.repositories(in: first.run).isEmpty)
+            #expect(try await Census.Rules(database).findings(in: first.run) == Census.Rules(database).findings(in: second.run))
         }
 
         @Test func `a repository the fleet no longer holds is not carried`() async throws {
@@ -812,7 +807,7 @@
             let all = Set(try await store.repositories(in: first.run).map(\.underlying))
             let gone = try #require(all.first { $0 != one.revision.repository.id.underlying })
             let fleet = Set(all.filter { $0 != gone }.map { Census.Repository.ID($0) })
-            let second = try await store.ingest(Census.Run.Reading(name: "one", at: whole.at, revisions: [one]), carrying: nil, within: fleet)
+            let second = try await store.ingest(carrying: Census.Run.Reading(name: "one", at: whole.at, revisions: [one]), within: fleet)
             #expect(Set(try await store.repositories(in: second.run).map(\.underlying)) == all.subtracting([gone]))
         }
     }

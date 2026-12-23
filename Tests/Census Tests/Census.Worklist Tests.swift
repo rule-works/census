@@ -44,6 +44,19 @@ import Testing
         #expect(worklist.items[3].detail == "macos: it depends on alpha: it did not build")
     }
 
+    @Test func `a finding with a computed remedy gives it as its action, and one without stands apart`() {
+        let call = Census.Finding.Remedy(kind: .call, named: "invented/alpha Alpha: Alpha.f()")
+        let apart = Census.Finding.Remedy(kind: .nothing, named: "a protocol requires the member")
+        let findings: [Census.Finding] = [
+            .init(rule: .bodyCopy, package: "invented/beta", detail: "A", remedy: call),
+            .init(rule: .bodyCopy, package: "invented/beta", detail: "B", remedy: apart),
+        ]
+        let worklist = Census.Worklist(findings)
+        #expect(worklist.items.map(\.detail) == ["A"])
+        #expect(worklist.items.map(\.action) == ["call the lower one: invented/alpha Alpha: Alpha.f()"])
+        #expect(worklist.uncomputed?.map(\.detail) == ["B"])
+    }
+
     @Test(arguments: Census.Signal.allCases)
     func `every signal has one action, and no two signals share one`(_ signal: Census.Signal) {
         #expect(Census.Signal.allCases.filter { Census.Signal.Action($0) == Census.Signal.Action(signal) } == [signal])

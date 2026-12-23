@@ -1,37 +1,19 @@
 public import Cardinal
 public import Package
+import Product_Macro
 public import Tagged
 
 extension Census {
+    @Memberwise
     public struct Import: Hashable, Sendable {
         public let package: Census.Package.ID
         public let target: Package::Package.Target.Name
         public let module: String
-        public let access: Census.Access?
-        public let isExported: Bool
-        public let attributes: [String]
-        public let condition: String
-        public var files: Cardinal
-
-        public init(
-            package: Census.Package.ID,
-            target: Package::Package.Target.Name,
-            module: String,
-            access: Census.Access? = nil,
-            isExported: Bool = false,
-            attributes: [String] = [],
-            condition: String = "",
-            files: Cardinal = 1
-        ) {
-            self.package = package
-            self.target = target
-            self.module = module
-            self.access = access
-            self.isExported = isExported
-            self.attributes = attributes
-            self.condition = condition
-            self.files = files
-        }
+        @Default(nil) public let access: Census.Access?
+        @Default(false) public let isExported: Bool
+        @Default([]) public let attributes: [String]
+        @Default("") public let condition: String
+        public var files: Cardinal = 1
     }
 }
 

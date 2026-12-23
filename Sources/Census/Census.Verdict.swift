@@ -2,39 +2,21 @@ import GitHub
 public import JSON
 import JSON_Macros
 import JSON_Tagged
+import Product_Macro
 public import Tagged
 
 extension Census {
     @Coded(nulls: .omitted)
+    @Memberwise
     public struct Verdict: Hashable, Sendable {
         public let report: Report
         public let key: String
         public let judgement: Judgement
-        public let job: Census.Verdict.Job?
-        public var destination: Census.Package.ID?
-        public var issue: Census.Exception.Issue?
-        public let who: String?
+        @Default(nil) public let job: Census.Verdict.Job?
+        public var destination: Census.Package.ID? = nil
+        public var issue: Census.Exception.Issue? = nil
+        @Default(nil) public let who: String?
         public let reason: String
-
-        public init(
-            report: Report,
-            key: String,
-            judgement: Judgement,
-            job: Census.Verdict.Job? = nil,
-            destination: Census.Package.ID? = nil,
-            issue: Census.Exception.Issue? = nil,
-            who: String? = nil,
-            reason: String
-        ) {
-            self.report = report
-            self.key = key
-            self.judgement = judgement
-            self.job = job
-            self.destination = destination
-            self.issue = issue
-            self.who = who
-            self.reason = reason
-        }
     }
 }
 

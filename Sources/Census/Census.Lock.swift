@@ -1,39 +1,21 @@
 public import Package
 public import Path
+import Product_Macro
 public import Tagged
 public import Text
 
 extension Census {
     // UNFROZEN: A record of fields still being designed.
+    @Memberwise
     public struct Lock: Hashable, Sendable {
         public let package: Census.Package.ID
         public let target: Package::Package.Target.Name
         public let owner: Census.Declaration.Path
         public let name: String
         public let type: String
-        public let reason: String
+        @Default("") public let reason: String
         public let file: Path
-        public let line: Text.Line.Number
-
-        public init(
-            package: Census.Package.ID,
-            target: Package::Package.Target.Name,
-            owner: Census.Declaration.Path,
-            name: String,
-            type: String,
-            reason: String = "",
-            file: Path,
-            line: Text.Line.Number = 1
-        ) {
-            self.package = package
-            self.target = target
-            self.owner = owner
-            self.name = name
-            self.type = type
-            self.reason = reason
-            self.file = file
-            self.line = line
-        }
+        @Default(1) public let line: Text.Line.Number
     }
 }
 

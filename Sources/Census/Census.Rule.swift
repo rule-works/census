@@ -9,8 +9,6 @@ extension Census {
         case kindPackage = "kind package"
         case gluePackage = "glue package"
         case unreadManifest = "unread manifest"
-        case classPlacement = "class placement"
-        case classDifference = "class difference"
         case standardDependency = "standard dependency"
         case extensionsDependency = "extensions dependency"
         case unnamedTrait = "unnamed trait"

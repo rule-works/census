@@ -1,17 +1,13 @@
 public import Git
+import Product_Macro
 public import Tagged
 
 extension Census {
+    @Memberwise
     public struct Revision: Hashable, Sendable {
         public let repository: Census.Repository
         public let commit: Git.Object.ID
-        public let dirty: Bool
-
-        public init(repository: Census.Repository, commit: Git.Object.ID, dirty: Bool = false) {
-            self.repository = repository
-            self.commit = commit
-            self.dirty = dirty
-        }
+        @Default(false) public let dirty: Bool
     }
 }
 

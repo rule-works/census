@@ -7,6 +7,25 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
 {
   "entries": [
     {
+      "repository": "stack/couple",
+      "class": "atom",
+      "computed": "atom",
+      "depth": 1,
+      "description": "Couple, invented.",
+      "platforms": [
+        "apple",
+        "linux"
+      ],
+      "embeddedTarget": null,
+      "products": [
+        "Couple"
+      ],
+      "takes": [
+        "stack/pair"
+      ],
+      "taken": []
+    },
+    {
       "repository": "stack/pair",
       "class": "atom",
       "computed": "atom",
@@ -43,25 +62,6 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
       "taken": [
         "stack/lamp"
       ]
-    },
-    {
-      "repository": "stack/couple",
-      "class": "composition",
-      "computed": "atom",
-      "depth": 1,
-      "description": "Couple, invented.",
-      "platforms": [
-        "apple",
-        "linux"
-      ],
-      "embeddedTarget": null,
-      "products": [
-        "Couple"
-      ],
-      "takes": [
-        "stack/pair"
-      ],
-      "taken": []
     },
     {
       "repository": "stack/lamp",

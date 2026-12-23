@@ -60,4 +60,6 @@ extension Census.Check.Kind: LosslessStringConvertible {
     }
 }
 
-extension Census.Check.Kind: JSON.Coded {}
+extension Census.Check.Kind: JSON.Coded {
+    public static var coder: JSON.Choice<Self> { JSON.Choice() }
+}

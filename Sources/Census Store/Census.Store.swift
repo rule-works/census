@@ -50,16 +50,15 @@
             try await Self.read(self, Census.Query.Tally())
         }
 
-        public func prune(keeping count: Cardinal, holding revisions: Cardinal) async throws(ISO.`9075`.Error) {
-            try await Self.write(self, Census.Query.Trimming(keeping: count, holding: revisions))
+        public func prune(keeping count: Cardinal) async throws(ISO.`9075`.Error) {
+            try await Self.write(self, Census.Query.Trimming(keeping: count))
         }
 
         public func ingest(
-            _ reading: Census.Run.Reading,
-            carrying run: Census.Run.ID?,
+            carrying reading: Census.Run.Reading,
             within fleet: Swift.Set<Census.Repository.ID>? = nil
         ) async throws(ISO.`9075`.Error) -> Census.Run.Ingestion {
-            try await Self.write(self, Census.Query.Carrying(reading, carrying: run, within: fleet))
+            try await Self.write(self, Census.Query.Carrying(reading, within: fleet))
         }
 
         public func ingest(
@@ -182,14 +181,14 @@
         }
 
         public func record(_ sweep: Census.Sweep) async throws(ISO.`9075`.Error) -> Census.Sweep.Recorded {
-            try await Self.write(self, Census.Query.Sweeping(sweep, sweeps: Kept.sweeps, summaries: Kept.summaries))
+            try await Self.write(self, Census.Query.Sweeping(sweep, sweeps: Kept.sweeps, summaries: Kept.summaries, history: Kept.history))
         }
 
         public func record(
             _ header: Census.Sweep.Header,
             parts: @escaping @Sendable (_ each: (Census.Sweep.Part) throws(ISO.`9075`.Error) -> Void) throws(ISO.`9075`.Error) -> Void
         ) async throws(ISO.`9075`.Error) -> Census.Sweep.Recorded {
-            try await Self.write(self, Census.Query.Sweeping(header, sweeps: Kept.sweeps, summaries: Kept.summaries, parts: parts))
+            try await Self.write(self, Census.Query.Sweeping(header, sweeps: Kept.sweeps, summaries: Kept.summaries, history: Kept.history, parts: parts))
         }
 
         public func sweeps(
@@ -233,6 +232,10 @@
             _ listing: Census.Placement.Listing
         ) async throws(ISO.`9075`.Error) -> Swift.Result<Cardinal, Census.Repository.Statement.Refusal> {
             try await Self.write(self, Census.Query.Placing(listing))
+        }
+
+        public func clean(keeping count: Cardinal) async throws(ISO.`9075`.Error) {
+            try await Self.write(self, Census.Query.Cleaning(keeping: count, summaries: Kept.summaries, history: Kept.history))
         }
 
         public func derive() async throws(ISO.`9075`.Error) -> Census.Run.ID? {
@@ -352,6 +355,10 @@
 
         public func record(_ growth: Census.Growth) async throws(ISO.`9075`.Error) -> Census.Check {
             try await Self.write(self, Census.Query.Growing(growth))
+        }
+
+        public func record(_ requests: Census.Requests) async throws(ISO.`9075`.Error) -> Cardinal {
+            try await Self.write(self, Census.Query.Requested(requests))
         }
 
         public func tests(

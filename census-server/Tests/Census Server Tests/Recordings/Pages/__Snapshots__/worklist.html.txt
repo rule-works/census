@@ -67,7 +67,7 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
 <a href="/repositories.json">JSON</a>
 </nav>
 <h1>Work list</h1>
-<p>13 items in 5 packages. 1 more are excepted while their issue is open.</p>
+<p>10 items in 5 packages. 1 more have no action computed. 1 more are excepted while their issue is open.</p>
 <table class="site-table">
 <thead>
 <tr>
@@ -103,16 +103,6 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
 <td data-head="Package">
 <a href="/repositories/stack/pair">stack/pair</a>
 </td>
-<td data-head="Rule or signal">body copy</td>
-<td data-head="Action">keep one body: move it into a package that each repository takes, or improve the rule where the finding is false</td>
-<td data-head="Detail">Pair: Pair.copied() has the same body as stack/couple Couple: Couple.copied()</td>
-<td data-head="Verdict">
-</td>
-</tr>
-<tr>
-<td data-head="Package">
-<a href="/repositories/stack/pair">stack/pair</a>
-</td>
 <td data-head="Rule or signal">red</td>
 <td data-head="Action">make it build and its tests pass, starting from the first error</td>
 <td data-head="Detail">windows: it depends on couple, whose sources do not compile</td>
@@ -123,28 +113,8 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
 <td data-head="Package">
 <a href="/repositories/stack/couple">stack/couple</a>
 </td>
-<td data-head="Rule or signal">class placement</td>
-<td data-head="Action">state the class it can have: it needs nothing beyond that class</td>
-<td data-head="Detail">atom</td>
-<td data-head="Verdict">
-</td>
-</tr>
-<tr>
-<td data-head="Package">
-<a href="/repositories/stack/couple">stack/couple</a>
-</td>
-<td data-head="Rule or signal">class difference</td>
-<td data-head="Action">change the stated class, or repair the dependency that decides, so the class stated is the class computed</td>
-<td data-head="Detail">composition stated, atom computed: takes only atoms: stack/pair</td>
-<td data-head="Verdict">
-</td>
-</tr>
-<tr>
-<td data-head="Package">
-<a href="/repositories/stack/couple">stack/couple</a>
-</td>
 <td data-head="Rule or signal">body copy</td>
-<td data-head="Action">keep one body: move it into a package that each repository takes, or improve the rule where the finding is false</td>
+<td data-head="Action">call the lower one: stack/pair Pair: Pair.copied()</td>
 <td data-head="Detail">Couple: Couple.copied() has the same body as stack/pair Pair: Pair.copied()</td>
 <td data-head="Verdict">
 </td>
@@ -207,6 +177,16 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
 <td data-head="Action">move the body into a library: it names no type of its repository, so the package it names highest, or a new library above it, can hold it</td>
 <td data-head="Detail">Orchard: Orchard.plain() names no type of a package</td>
 <td data-head="Verdict">moves, job 8: It belongs in the ledger.</td>
+</tr>
+<tr>
+<td data-head="Package">
+<a href="/repositories/stack/pair">stack/pair</a>
+</td>
+<td data-head="Rule or signal">body copy</td>
+<td data-head="Action">no action computed: no copy is in a package this one takes</td>
+<td data-head="Detail">Pair: Pair.copied() has the same body as stack/couple Couple: Couple.copied()</td>
+<td data-head="Verdict">
+</td>
 </tr>
 <tr>
 <td data-head="Package">

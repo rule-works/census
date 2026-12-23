@@ -14,6 +14,7 @@ extension Census {
         public let atomsHold: Swift.String
         public let before: Swift.String
         public let beforeAndAfterGutting: Swift.String
+        public let budget: Swift.String
         public let buildSeconds: Swift.String
         public let burden: Swift.String
         public let byAtom: Swift.String
@@ -138,6 +139,7 @@ extension Census {
         public let notCounted: Swift.String
         public let notCountedByReason: Swift.String
         public let notSizedByReason: Swift.String
+        public let requestsNotMeasuredByReason: Swift.String
         public let nothingMeasuredYet: Swift.String
         public let notSignedIn: Swift.String
         public let notes: Swift.String
@@ -168,6 +170,9 @@ extension Census {
         public let repeatedLowLevelImports: Swift.String
         public let repositories: Swift.String
         public let repositoryLabel: Swift.String
+        public let request: Swift.String
+        public let requests: Swift.String
+        public let requestsNote: Swift.String
         public let resolvedNotBuilt: Swift.String
         public let results: Swift.String
         public let roleItHolds: Swift.String

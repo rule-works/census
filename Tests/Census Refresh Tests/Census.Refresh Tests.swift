@@ -77,7 +77,7 @@
             let database = try SQLite.Database()
             try await Census.Store(database).install()
             for _ in 0..<3 {
-                _ = try await Census.Refresh.store(.sound, carrying: false, within: nil, keeping: 2, holding: 1_000, on: database)
+                _ = try await Census.Refresh.store(.sound, carrying: false, within: nil, keeping: 2, on: database)
             }
             #expect(try await Census.Store(database).runs().map(\.id.underlying) == [2, 3])
         }
@@ -223,11 +223,12 @@
             let refresh = Self.refresh(over: database)
             let reading = Self.fleet
             let parts = Census.Run.Reading.parts(of: reading, holding: 2)
+            var runs: Set<Census.Run.ID> = []
             for part in parts {
                 let document = Census.Inventory.Document(reader: Census.Revision.Facts.version, tables: .init(part))
-                _ = try await refresh.received(Census.Inventory.Document.bytes(of: document))
+                runs.insert(try await refresh.received(Census.Inventory.Document.bytes(of: document)).run)
             }
-            #expect(try await Census.Store(database).runs().count == parts.count)
+            #expect(runs.count == parts.count)
             #expect(Set(try await Census.Store(database).repositories()) == Set(Self.pushed(reading).keys))
         }
 
@@ -269,7 +270,7 @@
         @Test func `a document is stored underived, and its run is derived after the answer`() async throws {
             let database = try SQLite.Database()
             try await Census.Store(database).install()
-            let stored = try await Census.Refresh.store(Self.fleet, joining: .latest, within: nil, keeping: 100, holding: 2_000, on: database)
+            let stored = try await Census.Refresh.store(Self.fleet, joining: .latest, within: nil, keeping: 100, on: database)
             #expect(try await database.read { connection in try Census.Query.Derived(stored.run).run(connection) } == false)
             let refresh = Census.Refresh(
                 database: database,
@@ -297,7 +298,7 @@
                 try await withThrowingTaskGroup(of: Census.Run.Ingestion.self) { group in
                     group.cancelAll()
                     group.addTask {
-                        try await Census.Refresh.store(Self.fleet, joining: .latest, within: nil, keeping: 100, holding: 2_000, on: database)
+                        try await Census.Refresh.store(Self.fleet, joining: .latest, within: nil, keeping: 100, on: database)
                     }
                     return try await group.next()
                 }
@@ -558,6 +559,31 @@
             await #expect(throws: Census.Refresh.Failure.self) { try await Self.refresh(over: database).grown(Self.report("stack/alpha", cut)) }
         }
 
+        static let requests = """
+            {"target":"Alpha Server","growth":"GET /all","size":1024,"small":10,"large":40,"small bytes":60000,"large bytes":240000},
+            {"target":"Alpha Server","unmeasured":"tool write","reason":"it changes the store"},
+            {"memory":1000000,"requests at once":10}
+            """
+
+        @Test func `a record of a server's requests is kept with the budget of a request`() async throws {
+            let database = try SQLite.Database()
+            try await Census.Store(database).install()
+            #expect(try await Self.refresh(over: database).requested(Self.report("stack/alpha", Self.requests)) == 2)
+            let held = try await Census.Store(database).allocations(repository: "stack/alpha")
+            #expect(held.requests.map(\.budget) == [100_000])
+            #expect(held.requests.map(\.exceeds) == [true])
+            #expect(held.requests.map(\.grows) == [.superlinear])
+            #expect(held.unmade.map(\.declaration) == ["tool write"])
+        }
+
+        @Test(arguments: [(#""requests at once":10"#, #""requests at once":0"#), (#""memory":1000000,"#, ""), (#""large bytes":240000"#, #""other":1"#)])
+        func `a record of requests without a budget or a number is refused`(part: String, instead: String) async throws {
+            let database = try SQLite.Database()
+            try await Census.Store(database).install()
+            let cut = Self.requests.replacing(part, with: instead)
+            await #expect(throws: Census.Refresh.Failure.self) { try await Self.refresh(over: database).requested(Self.report("stack/alpha", cut)) }
+        }
+
         @Test func `an unused record is kept as the repository's unused names`() async throws {
             let database = try SQLite.Database()
             try await Census.Store(database).install()
@@ -681,6 +707,97 @@
                 try await refresh.planned(Array(#"{"kind": "linux", "run": "r", "started": "yesterday"}"#.utf8))
             }
             #expect(try await Census.Sweep.Plan.running(since: .init(secondsSinceUnixEpoch: 0), in: database).isEmpty)
+        }
+
+        @Test(arguments: [99 as Swift.UInt, 100])
+        func `a database at its bound takes nothing more`(_ used: Swift.UInt) async throws {
+            let status = used < 100 ? IETF.RFC.`9110`.Status.created : .init(507)
+            let database = try SQLite.Database()
+            try await Census.Store(database).install()
+            let refresh = Census.Refresh(
+                database: database,
+                source: Self.source(),
+                within: .init(bound: 100, used: { Cardinal(used) }, reclaim: { _ in }),
+                clock: ContinuousClock(),
+                now: { .init(secondsSinceUnixEpoch: 1_800_000_000) },
+                say: { _ in }
+            )
+            let signed = try Self.posting(Self.plan(["absorption"]), to: Census.Refresh.Hook.plans, signedWith: "secret")
+            #expect(await refresh.answer(signed, readers: "secret")?.status == status)
+            let held = try await Census.Sweep.Plan.running(since: .init(secondsSinceUnixEpoch: 0), in: database)
+            #expect(held.isEmpty == (status != .created))
+        }
+
+        final class Space: Sendable {
+            let used = Mutex<Swift.UInt>(100)
+            let reclaims = Mutex(0)
+        }
+
+        @Test func `a database at its bound makes room, once an hour, and then takes the same document`() async throws {
+            let database = try SQLite.Database()
+            try await Census.Store(database).install()
+            let space = Space()
+            let room = Census.Refresh.Room(bound: 100) {
+                Cardinal(space.used.withLock { $0 })
+            } reclaim: { _ in
+                space.reclaims.withLock { $0 += 1 }
+                space.used.withLock { $0 = 10 }
+            }
+            let refresh = Census.Refresh(
+                database: database,
+                source: Self.source(),
+                within: room,
+                clock: ContinuousClock(),
+                now: { .init(secondsSinceUnixEpoch: 1_800_000_000) },
+                say: { _ in }
+            )
+            let signed = try Self.posting(Self.plan(["absorption"]), to: Census.Refresh.Hook.plans, signedWith: "secret")
+            #expect(await refresh.answer(signed, readers: "secret")?.status == .init(507))
+            await refresh.reclaiming?.value
+            #expect(await refresh.answer(signed, readers: "secret")?.status == .created)
+            space.used.withLock { $0 = 100 }
+            #expect(await refresh.answer(signed, readers: "secret")?.status == .init(507))
+            await refresh.reclaiming?.value
+            #expect(space.reclaims.withLock { $0 } == 1)
+        }
+
+        @Test func `a database at three quarters of its bound makes room while it still takes documents`() async throws {
+            let database = try SQLite.Database()
+            try await Census.Store(database).install()
+            let space = Space()
+            space.used.withLock { $0 = 75 }
+            let room = Census.Refresh.Room(bound: 100) {
+                Cardinal(space.used.withLock { $0 })
+            } reclaim: { _ in
+                space.reclaims.withLock { $0 += 1 }
+            }
+            let refresh = Census.Refresh(
+                database: database,
+                source: Self.source(),
+                within: room,
+                clock: ContinuousClock(),
+                now: { .init(secondsSinceUnixEpoch: 1_800_000_000) },
+                say: { _ in }
+            )
+            let signed = try Self.posting(Self.plan(["absorption"]), to: Census.Refresh.Hook.plans, signedWith: "secret")
+            #expect(await refresh.answer(signed, readers: "secret")?.status == .created)
+            await refresh.reclaiming?.value
+            #expect(space.reclaims.withLock { $0 } == 1)
+        }
+
+        @Test func `a database whose size is not known takes nothing`() async throws {
+            let database = try SQLite.Database()
+            try await Census.Store(database).install()
+            let refresh = Census.Refresh(
+                database: database,
+                source: Self.source(),
+                within: .init(bound: 100, used: { nil }, reclaim: { _ in }),
+                clock: ContinuousClock(),
+                now: { .init(secondsSinceUnixEpoch: 1_800_000_000) },
+                say: { _ in }
+            )
+            let signed = try Self.posting(Self.plan(["absorption"]), to: Census.Refresh.Hook.plans, signedWith: "secret")
+            #expect(await refresh.answer(signed, readers: "secret")?.status == .serviceUnavailable)
         }
 
         @Test func `the plans hook keeps a signed plan, and refuses a wrong signature`() async throws {

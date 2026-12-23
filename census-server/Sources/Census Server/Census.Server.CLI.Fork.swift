@@ -7,35 +7,19 @@ import HTTP
 import HTTP_Client
 import HTTP_Client_Network
 import JSON
+import Product_Macro
 import Tagged
 
 extension Census.Server.CLI {
+    @Memberwise
     public struct Fork: Swift.Sendable, Command::Command.`Protocol` {
-        public var database: Swift.String
-        public var inventory: Swift.String
-        public var out: Swift.String
-        public var repository: Swift.String
-        public var readme: Swift.String
-        public var tests: Swift.Int
-        public var passing: Swift.Int
-
-        public init(
-            database: Swift.String = "",
-            inventory: Swift.String = "",
-            out: Swift.String = "",
-            repository: Swift.String = "",
-            readme: Swift.String = "",
-            tests: Swift.Int = -1,
-            passing: Swift.Int = -1
-        ) {
-            self.database = database
-            self.inventory = inventory
-            self.out = out
-            self.repository = repository
-            self.readme = readme
-            self.tests = tests
-            self.passing = passing
-        }
+        public var database: Swift.String = ""
+        public var inventory: Swift.String = ""
+        public var out: Swift.String = ""
+        public var repository: Swift.String = ""
+        public var readme: Swift.String = ""
+        public var tests: Swift.Int = -1
+        public var passing: Swift.Int = -1
     }
 }
 

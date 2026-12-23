@@ -7,26 +7,19 @@ import Git
 public import JSON
 import Path
 import Process
+import Product_Macro
 import Tagged
 import Time
 
 extension Census.Server.CLI {
+    @Memberwise
     public struct Interface: Swift.Sendable, Command::Command.`Protocol` {
-        public var repository: Swift.String
-        public var run: Swift.String
-        public var platform: Swift.String
-        public var out: Swift.String
-        public var tag: Swift.String
-        public var checkout: Swift.String
-
-        public init(repository: Swift.String = "", run: Swift.String = "", platform: Swift.String = "", out: Swift.String = "", tag: Swift.String = "", checkout: Swift.String = "") {
-            self.repository = repository
-            self.run = run
-            self.platform = platform
-            self.out = out
-            self.tag = tag
-            self.checkout = checkout
-        }
+        public var repository: Swift.String = ""
+        public var run: Swift.String = ""
+        public var platform: Swift.String = ""
+        public var out: Swift.String = ""
+        public var tag: Swift.String = ""
+        public var checkout: Swift.String = ""
     }
 }
 

@@ -45,3 +45,11 @@
         }
     }
 #endif
+
+#if SQL
+    extension Census.Loosening.Record {
+        public static func removal(before horizon: Time.Instant) -> SQL::SQL.DeleteOf<Self> {
+            Self.where { $0.at.lt(horizon) }.delete()
+        }
+    }
+#endif

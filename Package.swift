@@ -78,7 +78,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/http", branch: "main"),
         .package(url: "https://github.com/rule-codes/dependency", branch: "main"),
         .package(url: "https://github.com/rule-codes/http-router", branch: "main", traits: ["Dependency", "Interface", "JSON"]),
-        .package(url: "https://github.com/rule-codes/coder", branch: "main"),
+        .package(url: "https://github.com/rule-codes/coder", branch: "main", traits: ["Macros"]),
         .package(url: "https://github.com/rule-codes/optic", branch: "main", traits: [.defaults, "Macro"]),
     ],
     targets: [
@@ -97,6 +97,7 @@ let package = Package(
                 .product(name: "Time", package: "time"),
                 .product(name: "Interface", package: "interface"),
                 .product(name: "JSON", package: "json"),
+                .product(name: "Coder Macros", package: "coder"),
                 .product(name: "JSON Macros", package: "json"),
                 .product(name: "JSON Tagged", package: "json"),
                 .product(name: "JSON Time", package: "json"),
@@ -188,6 +189,7 @@ let package = Package(
                 .product(name: "Version", package: "version"),
                 .product(name: "Time", package: "time"),
                 .product(name: "IETF RFC 3339", package: "ietf-rfc-3339"),
+                .product(name: "Product Macro", package: "product"),
             ]
         ),
         .target(
@@ -245,6 +247,7 @@ let package = Package(
                 .product(name: "Optic Case Macro", package: "optic"),
                 .product(name: "Operation", package: "operation"),
                 .product(name: "Tagged", package: "tagged"),
+                .product(name: "Product Macro", package: "product"),
             ]
         ),
         .target(
@@ -261,6 +264,7 @@ let package = Package(
                 .product(name: "HTTP Router Interface", package: "http-router"),
                 .product(name: "Coder", package: "coder"),
                 .product(name: "Optic", package: "optic"),
+                .product(name: "Product Macro", package: "product"),
             ]
         ),
         .target(
@@ -286,6 +290,7 @@ let package = Package(
                 .product(name: "Path", package: "path"),
                 .product(name: "Tagged", package: "tagged"),
                 .product(name: "Time", package: "time"),
+                .product(name: "Product Macro", package: "product"),
             ]
         ),
         .target(
@@ -475,7 +480,9 @@ let package = Package(
                 .target(name: "Census Inventory"),
                 .target(name: "Census MCP"),
                 .target(name: "Census Pages"),
+                .target(name: "Census Refresh"),
                 .target(name: "Census Routing"),
+                .target(name: "Census Rules"),
                 .target(name: "Census Site"),
                 .target(name: "Census Store"),
                 .target(name: "Census Test Support"),

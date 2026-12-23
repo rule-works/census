@@ -6,9 +6,6 @@ extension Census.Rule {
         case fold = "fold the package into its parent"
         case absorb = "fold the glue into one of the packages it joins, behind a trait named for the other"
         case evaluate = "make the manifest evaluate"
-        case reclass = "state the class it can have: it needs nothing beyond that class"
-        case agree =
-            "change the stated class, or repair the dependency that decides, so the class stated is the class computed"
         case lighten = "take only atoms and standards: move what is taken into one of them, or move it below the standard"
         case empty = "remove the dependency: standard-library-extensions takes no package"
         case name = "name the trait where the manifest declares the dependency"
@@ -57,8 +54,6 @@ extension Census.Rule.Action {
         case .kindPackage: self = .fold
         case .gluePackage: self = .absorb
         case .unreadManifest: self = .evaluate
-        case .classPlacement: self = .reclass
-        case .classDifference: self = .agree
         case .standardDependency: self = .lighten
         case .extensionsDependency: self = .empty
         case .unnamedTrait: self = .name

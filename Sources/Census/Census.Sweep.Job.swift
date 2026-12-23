@@ -2,54 +2,26 @@ public import Cardinal
 public import JSON
 import JSON_Macros
 import JSON_Time
+import Product_Macro
 public import Time
 
 extension Census.Sweep {
     @Coded
+    @Memberwise
     public struct Job: Hashable, Sendable {
         public let name: String
-        public let part: String?
-        public let tested: Cardinal?
-        public let members: Cardinal?
-        public let files: Cardinal?
-        public let build: Cardinal?
-        public let test: Cardinal?
-        public let rounds: Cardinal?
-        public let seconds: Cardinal?
-        public let queued: Time.Instant?
-        public let started: Time.Instant?
-        public let completed: Time.Instant?
-        public let conclusion: String
-
-        public init(
-            name: String,
-            part: String? = nil,
-            tested: Cardinal? = nil,
-            members: Cardinal? = nil,
-            files: Cardinal? = nil,
-            build: Cardinal? = nil,
-            test: Cardinal? = nil,
-            rounds: Cardinal? = nil,
-            seconds: Cardinal? = nil,
-            queued: Time.Instant? = nil,
-            started: Time.Instant? = nil,
-            completed: Time.Instant? = nil,
-            conclusion: String = ""
-        ) {
-            self.name = name
-            self.part = part
-            self.tested = tested
-            self.members = members
-            self.files = files
-            self.build = build
-            self.test = test
-            self.rounds = rounds
-            self.seconds = seconds
-            self.queued = queued
-            self.started = started
-            self.completed = completed
-            self.conclusion = conclusion
-        }
+        @Default(nil) public let part: String?
+        @Default(nil) public let tested: Cardinal?
+        @Default(nil) public let members: Cardinal?
+        @Default(nil) public let files: Cardinal?
+        @Default(nil) public let build: Cardinal?
+        @Default(nil) public let test: Cardinal?
+        @Default(nil) public let rounds: Cardinal?
+        @Default(nil) public let seconds: Cardinal?
+        @Default(nil) public let queued: Time.Instant?
+        @Default(nil) public let started: Time.Instant?
+        @Default(nil) public let completed: Time.Instant?
+        @Default("") public let conclusion: String
     }
 }
 

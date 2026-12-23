@@ -31,13 +31,26 @@
                 } else {
                     [Census.Passage.Place]()
                 }
-            let lower = if passages.isEmpty { Census.Passage.Lower.none } else { try Census.Query.Taken(of: run).lower(connection) }
+            let isCopying = !passages.isEmpty || rules.contains(.bodyCopy)
+            let copied =
+                if isCopying {
+                    try Census.Copy.Placed.repeated(in: run).fetch.all(connection, maximum: Census.Bound.run).map(Census.Copy.Place.init)
+                } else {
+                    [Census.Copy.Place]()
+                }
+            let lower = if isCopying { try Census.Query.Taken(of: run).lower(connection) } else { Census.Passage.Lower.none }
+            let remedies =
+                if isCopying {
+                    try Census.Query.Remedying(of: run, holding: copied.map(\.copy.package) + passages.map(\.passage.package), over: lower)
+                        .run(connection)
+                } else {
+                    Census.Finding.Remedies.none
+                }
             for rule in rules {
                 if rule == .bodyCopy {
-                    let placed = try Census.Copy.Placed.repeated(in: run).fetch.all(connection, maximum: Census.Bound.run)
-                    findings += Census.Rule.ordered(.init(copying: placed.map(Census.Copy.Place.init)))
+                    findings += Census.Rule.ordered(.init(copying: copied, remedies: remedies))
                 } else if Census.Rule.passages.contains(rule) {
-                    findings += Census.Rule.ordered(.init(rule, of: passages, over: lower))
+                    findings += Census.Rule.ordered(.init(rule, of: passages, over: lower, remedies: remedies))
                 } else if Census.Rule.usage.contains(rule) {
                     let read = if let usage { usage } else { [Census.Finding](rules.filter(Census.Rule.usage.contains), of: try Census.Query.Usage(of: run).run(connection)) }
                     usage = read

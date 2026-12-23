@@ -1,12 +1,10 @@
-extension Census.Reference {
-    public struct Name: Hashable, Sendable {
-        public var module: String
-        public var chain: Census.Declaration.Path
+import Product_Macro
 
-        public init(module: String = "", chain: Census.Declaration.Path) {
-            self.module = module
-            self.chain = chain
-        }
+extension Census.Reference {
+    @Memberwise
+    public struct Name: Hashable, Sendable {
+        public var module: String = ""
+        public var chain: Census.Declaration.Path
     }
 }
 

@@ -3,19 +3,15 @@ import Census_Refresh
 public import Command
 import File_System
 import JSON
+import Product_Macro
 import Tagged
 
 extension Census.Server.CLI {
+    @Memberwise
     public struct Moved: Swift.Sendable, Command::Command.`Protocol` {
-        public var heads: Swift.String
-        public var held: Swift.String
-        public var output: Swift.String
-
-        public init(heads: Swift.String = "", held: Swift.String = "", output: Swift.String = "") {
-            self.heads = heads
-            self.held = held
-            self.output = output
-        }
+        public var heads: Swift.String = ""
+        public var held: Swift.String = ""
+        public var output: Swift.String = ""
     }
 }
 
