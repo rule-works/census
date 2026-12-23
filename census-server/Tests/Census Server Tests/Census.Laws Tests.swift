@@ -77,6 +77,11 @@ struct `Census.Laws on PostgreSQL: the exceptions` {
         #expect(try await Census.Laws.exceptions(on: PostgreSQL.Test.Database.database) == [])
     }
 
+    @Test func `a kind of the root and glue to one peer are no parts apart`() async throws {
+        try await Census.Store(PostgreSQL.Test.Database.database).install()
+        #expect(try await Census.Laws.placed(on: PostgreSQL.Test.Database.database) == [])
+    }
+
     @Test func `an initializer, another target's member and a namespace link their parts`() async throws {
         try await Census.Store(PostgreSQL.Test.Database.database).install()
         #expect(try await Census.Laws.linked(on: PostgreSQL.Test.Database.database) == [])

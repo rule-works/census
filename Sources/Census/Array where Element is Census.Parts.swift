@@ -139,9 +139,26 @@ extension Array where Element == Census.Parts {
             grouped[group] = nil
         }
         guard grouped.count > 1 else { return [] }
+        var needed: [String: Set<Census.Package.ID>] = [:]
+        var peer: [Census.Declaration.Path: Set<Census.Package.ID>] = [:]
+        for reference in resolved where reference.package == package && reference.target == target.name {
+            guard reference.declaring.package != package else { continue }
+            if let source = node(reference.from, reference.member) { needed[source, default: []].insert(reference.declaring.package) }
+            if reference.position == .extension { peer[reference.type, default: []].insert(reference.declaring.package) }
+        }
+        let placement = Census.Part.Placement(
+            repository: facts.revision.repository.id,
+            declared: declared,
+            types: types,
+            extended: Set(facts.extensions.filter { $0.package == package && $0.target == target.name }.map(\.extended)),
+            peer: peer,
+            needed: needed
+        )
+        let standing = Census.Part.Placement.standing(Swift.Array(grouped.values), in: placement)
+        guard standing.count > 1 else { return [] }
         let declaring = Census.Reference.Declaring(package: package, target: target.name)
         let extended = Set(declared.map(\.description)).subtracting(types)
-        let parts = grouped.values.map { keys in
+        let parts = standing.map { keys in
             let sorted = keys.sorted()
             let traced = sorted.filter(types.contains)
             return Census.Part(

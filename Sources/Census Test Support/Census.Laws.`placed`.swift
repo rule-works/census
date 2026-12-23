@@ -1,0 +1,86 @@
+#if Store && Rules
+    public import Census
+    import Census_Rules
+    import Census_Store
+    import Git
+    public import ISO_9075_Call_Level_Interface
+    import Package
+    import Path
+    import Tagged
+    import Time
+
+    extension Census.Laws {
+        public static func placed<Database: ISO.`9075`.Database>(
+            on database: Database
+        ) async throws(ISO.`9075`.Error) -> [Violation] {
+            typealias Extension = (type: Census.Declaration.Path, peer: Swift.String)
+            var resolved: [Census.Reference.Resolved] = []
+            func made(
+                _ words: Swift.String,
+                _ types: [Census.Declaration.Path],
+                extending extensions: [Extension] = [],
+                needing needed: [(from: Census.Declaration.Path, peer: Swift.String)] = []
+            ) -> Census.Revision.Facts {
+                let target: Package::Package.Target.Name = "Parts"
+                let file = Path.invented("Sources/Parts/Parts.swift")
+                var facts = library(.atom, words, products: ["Parts"], targets: [target], types: [])
+                facts.declarations = types.map { .init(package: package(words), target: target, path: $0, kind: .struct, file: file) }
+                facts.members = (types + extensions.map(\.type)).map { owner in
+                    .init(package: package(words), target: target, owner: owner, kind: .var, name: "value", file: file)
+                }
+                facts.extensions = extensions.map { .init(package: package(words), target: target, extended: $0.type, file: file) }
+                func named(_ from: Census.Declaration.Path, _ position: Census.Reference.Position, _ type: Census.Declaration.Path, _ peer: Swift.String) {
+                    resolved.append(
+                        .init(
+                            package: package(words),
+                            target: target,
+                            from: from,
+                            member: "",
+                            position: position,
+                            type: type,
+                            declaring: .init(package: package(peer), target: "Peer")
+                        )
+                    )
+                }
+                for each in types { named(each, .stored, "Value", "elsewhere") }
+                for each in extensions { named(each.type, .extension, each.type, each.peer) }
+                for each in needed { named(each.from, .stored, "Value", each.peer) }
+                return facts
+            }
+            let right: [Census.Revision.Facts] = [
+                made("http-server", ["HTTP.Server", "HTTP.Server.Origin"]),
+                made("secret", ["Secret", "Secret.Token"]),
+                made("postgresql", ["PostgreSQL", "PostgreSQL.Collation"]),
+                made("sql", ["SQL", "SQL.Batch", "SQL.Observation"]),
+                made("clock", ["Clock.Any", "Clock.Wall"]),
+                made("environment", [], extending: [("Interface.Unimplemented", "interface"), ("Interface.Unimplemented.Answer", "interface")]),
+                made(
+                    "http-router",
+                    ["HTTP.Query.Form", "HTTP.Body.Form"],
+                    extending: [("HTTP.Query", "http"), ("HTTP.Body", "http")]
+                ),
+            ]
+            let wrong: [Census.Revision.Facts] = [
+                made("quince", ["Quince", "Pear"]),
+                made("kiwi", ["Kiwi", "Kiwi.Wire"], needing: [("Kiwi.Wire", "socket")]),
+                made("lime", [], extending: [("Text", "text"), ("Time", "time")]),
+                made("mango", ["Mango"], extending: [("Text", "text")]),
+            ]
+            let store = Census.Store(database)
+            _ = try await store.ingest(
+                .init(
+                    judging: .init(name: "placed", at: .init(secondsSinceUnixEpoch: 1_795_000_300), revisions: right + wrong, resolved: resolved)
+                )
+            )
+            _ = try await store.derive()
+            let found = try await Census.Rules(database).findings(of: [.unlinkedParts]).map(\.package).sorted { $0.underlying < $1.underlying }
+            let expected = ["kiwi", "lime", "mango", "quince"].map { package($0) }
+            guard found != expected else { return [] }
+            let law = """
+                a kind of the library's root type that needs nothing more, and glue to one peer, stand in no part apart; two concepts, \
+                a kind with its own dependency and glue to two peers do
+                """
+            return [.init(law: law, expected: "\(expected)", actual: "\(found)")]
+        }
+    }
+#endif
