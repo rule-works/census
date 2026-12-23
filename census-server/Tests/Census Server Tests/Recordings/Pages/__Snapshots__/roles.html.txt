@@ -85,7 +85,7 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
 </td>
 <td data-head="Role it holds">
 </td>
-<td data-head="Class">composition</td>
+<td data-head="Class">atom</td>
 <td data-head="What it is for">Couple, invented.</td>
 <td data-head="Also declared by">
 </td>

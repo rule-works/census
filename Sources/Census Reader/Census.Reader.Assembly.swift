@@ -144,6 +144,7 @@
                 guard let read else { continue }
                 for call in read.calls where named[target].contains(call.name) { calls[target][call, default: 0] += 1 }
             }
+            for (target, call) in Self.naming(ordered) { calls[target][call, default: 0] += 1 }
             for index in sources.indices {
                 facts[home(index)].calls += calls[index].sorted { Self.precedes($0.key, $1.key) }.map { call, count in
                     var call = call
@@ -173,9 +174,73 @@
                 facts[home].failures.append(.init(package: failure.package, reason: failure.reason))
             }
             return (
-                .init(judging: .init(name: name, at: at, revisions: facts, resolved: resolution.resolved, unresolved: resolution.unresolved)),
+                .init(
+                    judging: .init(name: name, at: at, revisions: facts, resolved: resolution.resolved, unresolved: resolution.unresolved),
+                    written: Self.written(assembly, facts.flatMap(\.requirements))
+                ),
                 summary
             )
+        }
+
+        static func naming(_ files: [(Swift.Int, Swift.String, Census.Reader.Facts?)]) -> [(Swift.Int, Census.Member.Call)] {
+            var functions: [Swift.Int: [Swift.String: Swift.Set<Swift.String>]] = [:]
+            for (target, _, read) in files {
+                for member in read?.members ?? [] where member.kind == .func && member.owner.components.isEmpty {
+                    functions[target, default: [:]][Swift.String(member.name.prefix { $0 != "(" }), default: []].insert(member.name)
+                }
+            }
+            var found: [(Swift.Int, Census.Member.Call)] = []
+            for (target, _, read) in files {
+                for value in read?.values ?? [] {
+                    for name in (functions[target]?[value.name] ?? []).sorted() {
+                        found.append(
+                            (
+                                target,
+                                .init(
+                                    package: value.package,
+                                    target: value.target,
+                                    from: value.from,
+                                    member: value.member,
+                                    name: name,
+                                    file: value.file
+                                )
+                            )
+                        )
+                    }
+                }
+            }
+            return found
+        }
+
+        static func written(_ assembly: Self, _ requirements: [Census.Requirement]) -> Swift.Set<Census.Parts.Written> {
+            var reached: [Census.Package.ID: Swift.Set<Package::Package.Target.Name>] = [:]
+            var pending: [(Census.Package.ID, Package::Package.Target.Name)] = assembly.sources.indices
+                .filter { assembly.sources[$0].manifest.kind == .macro }
+                .map { (assembly.package($0), assembly.sources[$0].manifest.name) }
+            var needed: [Census.Package.ID: [Package::Package.Target.Name: [Package::Package.Target.Name]]] = [:]
+            for requirement in requirements where requirement.kind == .target {
+                needed[requirement.package, default: [:]][requirement.target, default: []].append(.init(requirement.name))
+            }
+            while let (package, target) = pending.popLast() {
+                guard reached[package, default: []].insert(target).inserted else { continue }
+                pending += (needed[package]?[target] ?? []).map { (package, $0) }
+            }
+            var modules: [Census.Package.ID: [Swift.String: Package::Package.Target.Name]] = [:]
+            for (index, source) in assembly.sources.enumerated() where source.manifest.kind == .regular {
+                let name = source.manifest.name
+                let module = Swift.String(name.underlying.map { $0.isLetter || $0.isNumber ? $0 : "_" })
+                modules[assembly.package(index), default: [:]][module] = name
+            }
+            var written: Swift.Set<Census.Parts.Written> = []
+            for (index, _, read) in assembly.files {
+                let package = assembly.package(index)
+                guard reached[package]?.contains(assembly.sources[index].manifest.name) == true else { continue }
+                for qualified in read?.qualified ?? [] {
+                    guard let target = modules[package]?[qualified.module] else { continue }
+                    written.insert(.init(package: package, target: target, name: qualified.name))
+                }
+            }
+            return written
         }
 
         static func package(_ assembly: Self, _ index: Swift.Int) -> Census.Package.ID {

@@ -9,6 +9,7 @@
             case refused(Swift.String)
             case database(Swift.String)
             case issues(Swift.String)
+            case full(Swift.String)
         }
     }
 #endif

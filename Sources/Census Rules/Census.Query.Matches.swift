@@ -35,7 +35,7 @@
             let symbols = Census.Interface.Symbol.Record.all.holding(words).shown(hiding: hidden)
                 .where { if !visibilities.isEvery { $0.repository.shown(to: visibilities) } }
             let total = try symbols.fetch.count(connection)
-            let run = try Census.Query.Shown().run(connection) ?? Census.Run.ID(0)
+            let run = try Census.Query.Latest().run(connection) ?? Census.Run.ID(0)
             let matches = try Census.Interface.Match.Record.matching(symbols, in: run, limit: limit)
                 .fetch.all(connection, maximum: Census.Bound.run)
                 .map(Census.Interface.Match.init)

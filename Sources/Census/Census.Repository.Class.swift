@@ -22,6 +22,8 @@ extension Census.Repository {
 extension Census.Repository.Class {
     public static let libraries: [Self] = [.atom, .standard, .composition, .extensions, .preInstitute]
 
+    public static let computed: [Self] = [.atom, .composition]
+
     public static let downstream: [Self] = [.product, .instance, .host, .film, .statuteComposition]
 
     public static let integrated: [Self] = libraries + [.control]
@@ -37,4 +39,6 @@ extension Census.Repository.Class: LosslessStringConvertible {
     }
 }
 
-extension Census.Repository.Class: JSON.Coded {}
+extension Census.Repository.Class: JSON.Coded {
+    public static var coder: JSON.Choice<Self> { JSON.Choice() }
+}

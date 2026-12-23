@@ -160,7 +160,12 @@ answered
     {
       "rule": "general body",
       "read": 2,
-      "unread": []
+      "unread": [
+        {
+          "reason": "no class is stated for its repository",
+          "packages": 2
+        }
+      ]
     }
   ]
 }
@@ -345,7 +350,7 @@ answered
     "archived": false,
     "description": "Two values as one.",
     "statement": {
-      "class": "atom",
+      "class": null,
       "governs": null,
       "readme": "A",
       "vendor": null,
@@ -374,7 +379,8 @@ answered
       ]
     },
     "depth": 0,
-    "id": 101
+    "id": 101,
+    "computed": "atom"
   },
   "exceptions": [
     {
@@ -844,49 +850,49 @@ answered
 {}
 refused
 {
-  "error": "verdicts names none"
+  "error": "invalid arguments: at byte 2: Missing required key: 'verdicts'"
 }
 
 {"verdicts":[{"report":"general body","package":"acme/orchard","detail":"Orchard: Orchard.paired() names at most stack/pair","verdict":"stays","reason":"No such verdict."}]}
 refused
 {
-  "error": "verdict 0 is none of duplicate, different, moves, splits, connects, removed, rule, exception"
+  "error": "invalid arguments: at verdicts[0].verdict, byte 142: Type mismatch: expected one of [duplicate, different, moves, splits, connects, removed, rule, exception], got \"stays\""
 }
 
 {"verdicts":[{"report":"general body","package":"acme/orchard","detail":"Orchard: Orchard.paired() names at most stack/pair","verdict":"exception","issue":"three","who":"Ada","reason":"No such issue."}]}
 refused
 {
-  "error": "the issue of verdict 0 is no owner/name#number"
+  "error": "verdict 0: names an issue that is no owner/name#number"
 }
 
 {"verdicts":[{"report":"namesake","repository":"acme/orchard","verdict":"different","reason":"No path."}]}
 refused
 {
-  "error": "verdict 0 names no repository and path"
+  "error": "verdict 0: names no repository and path"
 }
 
 {"verdicts":[{"report":"shape","kind":"struct","verdict":"different","reason":"No shape."}]}
 refused
 {
-  "error": "verdict 0 names no kind and shape"
+  "error": "verdict 0: names no kind and shape"
 }
 
 {"verdicts":[{"report":"thinning","verdict":"splits","reason":"No repository."}]}
 refused
 {
-  "error": "verdict 0 names no repository"
+  "error": "verdict 0: names no repository"
 }
 
 {"verdicts":[{"report":"general body","package":"acme/orchard","verdict":"splits","reason":"No detail."}]}
 refused
 {
-  "error": "verdict 0 names no package and detail"
+  "error": "verdict 0: names no package and detail"
 }
 
 {"verdicts":[{"report":"nothing","verdict":"splits","reason":"No such report."}]}
 refused
 {
-  "error": "verdict 0 names no report"
+  "error": "invalid arguments: at verdicts[0].report, byte 32: Type mismatch: expected one of [namesake, shape, general body, unlinked parts, body copy, repeated passage, shared passage, lower passage, shared number, thinning], got \"nothing\""
 }
 
 {"verdicts":[{"report":"general body","package":"acme/orchard","detail":"Orchard: Orchard.paired() names at most stack/pair","verdict":"moves","reason":"No destination."}]}
@@ -898,5 +904,5 @@ refused
 {"verdicts":[{"report":"general body","package":"acme/orchard","detail":"Orchard: Orchard.paired() names at most stack/pair","verdict":"splits"}]}
 refused
 {
-  "error": "verdict 0: a verdict says why"
+  "error": "invalid arguments: at verdicts[0], byte 144: Missing required key: 'reason'"
 }

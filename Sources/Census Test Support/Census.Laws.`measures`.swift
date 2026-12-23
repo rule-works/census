@@ -103,12 +103,12 @@
                     parts: [.init(declarations: ["Fig"], users: [], isTraced: true), .init(declarations: ["Fig.Leaf"], users: [], isTraced: true)]
                 )
             ]
-            _ = try await store.ingest(reading(4, [entire]), carrying: nil)
+            _ = try await store.ingest(carrying: reading(4, [entire]))
             try await database.write { connection throws(ISO.`9075`.Error) in
                 try Census.Query.Outdating(.init(fig.underlying)).run(connection)
             }
-            _ = try await store.ingest(reading(5, [copies[0]]), carrying: nil)
-            _ = try await store.ingest(reading(6, [apart]), carrying: nil)
+            _ = try await store.ingest(carrying: reading(5, [copies[0]]))
+            _ = try await store.ingest(carrying: reading(6, [apart]))
             expect("a finding is found in a repository an older reader read last", try await rules.findings(of: [.unlinkedParts]).map(\.package).contains(fig), true)
             expect("a repository only an older reader found nothing in was never at zero", try await red(fig), [])
             return violations

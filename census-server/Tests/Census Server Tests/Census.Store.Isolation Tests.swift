@@ -121,7 +121,8 @@ extension `Isolation Tests` {
             _ = try Census.Query.Sweeping(
                 sweep,
                 sweeps: Census.Store<Database>.Kept.sweeps,
-                summaries: Census.Store<Database>.Kept.summaries
+                summaries: Census.Store<Database>.Kept.summaries,
+                history: Census.Store<Database>.Kept.history
             ).run(connection)
             return Seen(
                 checks: try Census.Check.newest(.init(repository: nil, kind: nil, state: nil), on: connection),

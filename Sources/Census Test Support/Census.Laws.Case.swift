@@ -88,7 +88,7 @@
 
     extension Census.Laws.Case {
         public static var all: [Self] {
-            (fleets + nesting + shapes + edges + peerGlue + duplicates + glue + kinds + manifests + placement + spelling + classes + computing
+            (fleets + nesting + shapes + edges + peerGlue + duplicates + glue + kinds + manifests + spelling + classes + computing
                 + [order] + privacy + layering + lowering + bodies + parts + copies + passages + remedies).map(\.normalized)
                 + traits
         }
@@ -170,30 +170,22 @@
             var product = Census.Run.Reading.unsound
             product.revisions[1].class = .product
 
-            func computedOtherwise(_ stated: Census.Repository.Class, _ offender: Census.Package.ID) -> [Census.Finding] {
-                let gamma = Census.Laws.package("gamma").underlying
-                switch stated {
-                case .atom:
-                    return [.init(rule: .classDifference, package: offender, detail: "atom stated, composition computed: takes \(gamma) (composition)")]
-
-                case .standard:
-                    return [.init(rule: .standardDependency, package: offender, detail: "takes \(gamma) (composition)")]
-
-                default:
-                    return []
-                }
+            func standing(_ stated: Census.Repository.Class, _ offender: Census.Package.ID) -> [Census.Finding] {
+                stated == .standard
+                    ? [.init(rule: .standardDependency, package: offender, detail: "takes \(Census.Laws.package("gamma").underlying) (composition)")]
+                    : []
             }
             let libraries = Census.Repository.Class.libraries
             let downstream = Census.Repository.Class.downstream
             let unjudged: [Census.Repository.Class] = [.control, .fork, .house, .statute, Census.Repository.Class.none]
             let libraryRules: [Census.Rule] = [
-                .packageCycle, .duplicatePath, .kindPackage, .gluePackage, .unreadManifest, .classPlacement,
+                .packageCycle, .duplicatePath, .kindPackage, .gluePackage, .unreadManifest,
             ]
             return [
                 .init(
                     "a dependency on a repository outside the run is no finding",
                     outside,
-                    asking: [.packageCycle, .classPlacement],
+                    asking: [.packageCycle],
                     finds: []
                 ),
                 .init("a path declared twice in one package is no duplicate", twice, asking: [.duplicatePath], finds: []),
@@ -204,16 +196,16 @@
                     finds: []
                 ),
                 .init(
-                    "a repository that states no class is not judged",
+                    "a library that states no class is judged by the class computed of it",
                     fleet(class: nil),
-                    finds: [],
+                    finds: judged(Census.Laws.package("omega")),
                     packages: 10
                 ),
                 .init(
                     "a repository takes the class census's inventory states of it, whatever it was read with",
                     fleet(class: nil),
                     placing: [.init(repository: Census.Laws.slug("omega"), visibility: .public, archived: false, statement: .init(class: .atom))],
-                    finds: judged(Census.Laws.package("omega")) + computedOtherwise(.atom, Census.Laws.package("omega")),
+                    finds: judged(Census.Laws.package("omega")),
                     ordered: false
                 ),
             ]
@@ -221,7 +213,7 @@
                     .init(
                         "a library is judged by the class it states, in any organization: \(stated)",
                         fleet(with: "invented", class: stated),
-                        finds: judged("invented/omega") + computedOtherwise(stated, "invented/omega"),
+                        finds: judged("invented/omega") + standing(stated, "invented/omega"),
                         ordered: false
                     )
                 }
@@ -579,6 +571,7 @@
             }
             let resolved: [Census.Reference.Resolved] = [
                 named("Plum.Pit", "weight", "Plum.Stem", in: "plum"),
+                named("Plum.Pit", "weight", "Stone", in: "quarry"),
                 named("Plum.Skin", "color()", "Kernel", in: "kernel"),
                 named([], "peel()", "Plum.Skin", in: "plum"),
                 named("Kernel", "plum()", "Kernel", in: "kernel"),
@@ -1358,8 +1351,8 @@
                 ),
                 .init(
                     """
-                    a library of class extensions is glue by design: neither glue package nor class placement asks it, the \
-                    same package of class composition is asked by both, and a package that takes it is judged as before
+                    a library of class extensions is glue by design: glue package does not ask it, the same package that \
+                    states no such class is asked, and a package that takes it is judged as before
                     """,
                     fleet(
                         [
@@ -1370,10 +1363,9 @@
                             invented(.atom, "zeta", takes: [Census.Laws.slug("xi-nu")]),
                         ]
                     ),
-                    asking: [.gluePackage, .classPlacement],
+                    asking: [.gluePackage],
                     finds: [
-                        .init(rule: .gluePackage, package: Census.Laws.package("nu-xi"), detail: "nuxi"),
-                        .init(rule: .classPlacement, package: Census.Laws.package("nu-xi"), detail: "atom"),
+                        .init(rule: .gluePackage, package: Census.Laws.package("nu-xi"), detail: "nuxi")
                     ],
                     ordered: false
                 ),
@@ -1459,94 +1451,10 @@
             ]
         }
 
-        static var placement: [Self] {
-            func composition(_ name: String, takes: [GitHub.Repository.Slug] = [], targets: [Package::Package.Target.Name]? = nil) -> Census.Revision.Facts {
-                invented(.composition, name, takes: [Census.Laws.slug("nu")] + takes, targets: targets)
-            }
-            func importing(_ module: String, in target: Package::Package.Target.Name, _ facts: Census.Revision.Facts) -> Census.Revision.Facts {
-                var facts = facts
-                facts.imports.append(.init(package: facts.packages[0].id, target: target, module: module))
-                return facts
-            }
-            var gated = composition("pi", takes: [Census.Laws.slug("xi")])
-            gated.gate(.init(Census.Laws.identity("xi")))
-            var macro = composition("rho")
-            let package = macro.packages[0].id
-            macro.dependencies.append(.init(package: package, identity: "swift-syntax", location: "https://github.com/swiftlang/swift-syntax.git"))
-            macro.targets.append(.init(package: package, name: "Rho Macros", kind: .macro, path: .invented("Sources/Rho Macros")))
-            macro.requirements.append(.init(package: package, target: "Rho Macros", name: "SwiftSyntax", provider: "swift-syntax"))
-            var beside = composition("tau", targets: ["Tau", "Tau Metal"])
-            beside.products.append(.init(package: beside.packages[0].id, name: "Tau Metal", targets: ["Tau Metal"]))
-            var parts = composition("phi", targets: ["Phi Metal"])
-            parts.products = [.init(package: parts.packages[0].id, name: "Phi Metal", targets: ["Phi Metal"])]
-            var support = composition("omega", targets: ["Omega", "Omega Test Support"])
-            support.dependencies.append(.init(package: support.packages[0].id, identity: "outside", location: "https://github.com/invented/outside.git"))
-            support.requirements.append(.init(package: support.packages[0].id, target: "Omega Test Support", name: "Outside", provider: "outside"))
-            var named = composition("kappa")
-            named.requirements.append(.init(package: named.packages[0].id, target: "Kappa", name: "Kernel", provider: .init(Census.Laws.identity("nu"))))
-            var unshipped = composition("lambda")
-            unshipped.products = []
-            return [
-                .init(
-                    """
-                    what only a Test Support target takes, a framework a test target imports, and an import of a module \
-                    the target takes under a framework's name keep no composition a composition; one that ships no target is not \
-                    asked
-                    """,
-                    fleet(
-                        [
-                            invented(.atom, "nu"),
-                            support,
-                            importing("AppKit", in: "Iota Tests", composition("iota")),
-                            importing("Kernel", in: "Kappa", named),
-                            unshipped,
-                        ]
-                    ),
-                    asking: [.classPlacement],
-                    finds: [
-                        .init(rule: .classPlacement, package: Census.Laws.package("iota"), detail: "atom"),
-                        .init(rule: .classPlacement, package: Census.Laws.package("kappa"), detail: "atom"),
-                        .init(rule: .classPlacement, package: Census.Laws.package("omega"), detail: "atom"),
-                    ]
-                ),
-                .init(
-                    """
-                    a composition that takes atoms alone could be an atom, also when only a macro target takes an outside \
-                    package or only a target beside its primary target imports a platform framework; one that takes a \
-                    standard, gated or not, or an outside package, or whose own model imports a platform framework, is not
-                    """,
-                    fleet(
-                        [
-                            invented(.atom, "nu"),
-                            invented(.standard, "xi"),
-                            composition("omicron"),
-                            gated,
-                            macro,
-                            composition("sigma", takes: [.init(owner: "invented", name: "outside")]),
-                            importing("Metal", in: "Tau Metal", beside),
-                            importing("AppKit", in: "Upsilon", composition("upsilon")),
-                            importing("Metal", in: "Phi Metal", parts),
-                            importing("Foundation", in: "Chi", composition("chi")),
-                            composition("psi", takes: [Census.Laws.slug("xi")]),
-                        ]
-                    ),
-                    asking: [.classPlacement],
-                    finds: [
-                        .init(rule: .classPlacement, package: Census.Laws.package("chi"), detail: "atom"),
-                        .init(rule: .classPlacement, package: Census.Laws.package("omicron"), detail: "atom"),
-                        .init(rule: .classPlacement, package: Census.Laws.package("rho"), detail: "atom"),
-                        .init(rule: .classPlacement, package: Census.Laws.package("tau"), detail: "atom"),
-                    ]
-                ),
-            ]
-        }
-
         static var computing: [Self] {
             func takes(_ class: Census.Repository.Class, _ name: String, _ taken: String...) -> Census.Revision.Facts {
                 invented(`class`, name, takes: taken.map { Census.Laws.slug($0) })
             }
-            var gated = takes(.composition, "psi", "xi")
-            gated.gate(.init(Census.Laws.identity("xi")))
             var extensions = takes(.extensions, "standard-library-extensions", "nu")
             extensions.dependencies.append(
                 .init(
@@ -1555,58 +1463,7 @@
                     location: "https://github.com/invented/outside.git"
                 )
             )
-            var command = takes(.composition, "omega", "xi")
-            let package = command.packages[0].id
-            command.targets = [.init(package: package, name: "Omega CLI", kind: .executable, path: .invented("Sources/Omega CLI"))]
-            command.products = [.init(package: package, name: "omega", kind: .executable, targets: ["Omega CLI"])]
-            command.requirements = [.init(package: package, target: "Omega CLI", name: "Xi", provider: .init(Census.Laws.identity("xi")))]
-            var runner = takes(.composition, "beta", "xi")
-            let fixture = runner.packages[0].id
-            runner.targets.append(.init(package: fixture, name: "Runner", kind: .executable, path: .invented("Tests/Fixtures/Runner")))
-            runner.requirements = [.init(package: fixture, target: "Runner", name: "Xi", provider: .init(Census.Laws.identity("xi")))]
-            func difference(_ name: String, _ detail: String) -> Census.Finding {
-                .init(rule: .classDifference, package: Census.Laws.package(name), detail: detail)
-            }
-            let atom = Census.Laws.package("nu").underlying
             return [
-                .init(
-                    """
-                    a library that takes only atoms is computed an atom and every other a composition, through what it takes \
-                    and behind a trait too; standard-library-extensions counts as an atom
-                    """,
-                    fleet(
-                        [
-                            invented(.atom, "nu"),
-                            invented(.standard, "xi"),
-                            invented(.extensions, "standard-library-extensions"),
-                            takes(.composition, "omicron", "nu"),
-                            takes(.composition, "pi", "xi"),
-                            takes(.atom, "rho", "pi"),
-                            takes(.atom, "sigma", "rho"),
-                            takes(.composition, "tau", "omicron"),
-                            takes(.atom, "upsilon", "standard-library-extensions"),
-                            takes(.composition, "chi", "standard-library-extensions"),
-                            gated,
-                            command,
-                            runner,
-                        ]
-                    ),
-                    asking: [.classDifference],
-                    finds: [
-                        difference("beta", "composition stated, atom computed: takes no library"),
-                        difference(
-                            "chi",
-                            "composition stated, atom computed: takes only atoms: \(Census.Laws.package("standard-library-extensions").underlying)"
-                        ),
-                        difference("omicron", "composition stated, atom computed: takes only atoms: \(atom)"),
-                        difference("rho", "atom stated, composition computed: takes \(Census.Laws.package("pi").underlying) (composition)"),
-                        difference("sigma", "atom stated, composition computed: takes \(Census.Laws.package("rho").underlying) (composition)"),
-                        difference(
-                            "tau",
-                            "composition stated, atom computed: takes only atoms: \(Census.Laws.package("omicron").underlying)"
-                        ),
-                    ]
-                ),
                 .init(
                     "a standard takes only atoms and standards",
                     fleet(
@@ -1654,7 +1511,7 @@
             nu.declarations.append(
                 .init(package: Census.Laws.package("nu"), target: "Nu test support", path: "Xi.Value", file: "Sources/Nu test support/Xi.swift")
             )
-            var pi = invented(.composition, "pi")
+            var pi = invented(.standard, "pi")
             pi.dependencies.append(
                 .init(
                     package: Census.Laws.package("pi"),
@@ -1672,9 +1529,15 @@
                 ),
                 .init(
                     "a dependency's URL names its repository whatever the case it is written in",
-                    fleet([pi, invented(.atom, "omicron")]),
-                    asking: [.classPlacement],
-                    finds: [.init(rule: .classPlacement, package: Census.Laws.package("pi"), detail: "atom")]
+                    fleet([pi, invented(.composition, "omicron", takes: [Census.Laws.slug("xi")]), invented(.standard, "xi")]),
+                    asking: [.standardDependency],
+                    finds: [
+                        .init(
+                            rule: .standardDependency,
+                            package: Census.Laws.package("pi"),
+                            detail: "takes \(Census.Laws.package("omicron").underlying) (composition)"
+                        )
+                    ]
                 ),
             ]
         }

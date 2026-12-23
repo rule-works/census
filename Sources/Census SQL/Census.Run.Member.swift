@@ -69,14 +69,6 @@
                 .select { _, revision in revision.repository }
         }
 
-        public static var holdings: some SQL::SQL.Statement<(Int?, Int)> {
-            SQL::SQL.With {
-                Self.group { $0.revision }.select { Census.Run.Newest.Columns(revision: $0.revision, run: $0.run.max()) }
-            } query: {
-                Census.Run.Newest.group { $0.run }.select { ($0.run, $0.revision.count()) }
-            }
-        }
-
         public static func removal(before oldest: Census.Run.ID) -> SQL::SQL.DeleteOf<Self> {
             Self.where { $0.run < oldest.underlying }.delete()
         }

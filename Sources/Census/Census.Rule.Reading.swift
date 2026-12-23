@@ -89,12 +89,11 @@ extension Census.Rule.Reading {
 
     static func classes(_ rule: Census.Rule) -> [Census.Repository.Class]? {
         switch rule {
-        case .packageCycle, .kindPackage, .peerGlue, .lowerNamespace, .duplicatePath, .unreadManifest, .classDifference, .standardDependency,
+        case .packageCycle, .kindPackage, .peerGlue, .lowerNamespace, .duplicatePath, .unreadManifest, .standardDependency,
             .extensionsDependency:
             Census.Repository.Class.libraries
 
         case .gluePackage: Census.Repository.Class.libraries.filter { $0 != .extensions }
-        case .classPlacement: [.composition]
         case .duplicateDownstream: Census.Repository.Class.downstream
         case .generalBody: Census.Body.classes
         case .unlinkedParts: Census.Parts.classes
@@ -112,7 +111,7 @@ extension Census.Rule.Reading {
             .sharedPassage, .lowerPassage, .sharedNumber:
             true
 
-        case .packageCycle, .gluePackage, .unreadManifest, .classPlacement, .classDifference, .standardDependency, .extensionsDependency, .unnamedTrait, .unneededTrait, .untraitedPartialDependency,
+        case .packageCycle, .gluePackage, .unreadManifest, .standardDependency, .extensionsDependency, .unnamedTrait, .unneededTrait, .untraitedPartialDependency,
             .unconditionedTraitDependency, .privateDependency, .upstreamFork, .productBoundary, .staleFork, .upstreamTag, .platformLayer, .peerGlue:
             false
         }

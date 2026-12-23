@@ -3,7 +3,7 @@ answered
 [
   {
     "holder": "stack/couple",
-    "class": "composition",
+    "class": "atom",
     "description": "Couple, invented.",
     "stated": null,
     "others": []

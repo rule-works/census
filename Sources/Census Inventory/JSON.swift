@@ -51,7 +51,7 @@
                 ("owner", .text(placement.repository.owner.underlying)),
                 ("visibility", .init(word: placement.visibility)),
                 ("archived", .flag(placement.archived)),
-                ("class", statement.class.map { .init(word: $0) } ?? .absent),
+                ("class", placement.class.map { .init(word: $0) } ?? .absent),
             ]
             if let description = placement.description { fields.append(("description", .text(description))) }
             if let governs = statement.governs { fields.append(("governs", .flag(governs))) }

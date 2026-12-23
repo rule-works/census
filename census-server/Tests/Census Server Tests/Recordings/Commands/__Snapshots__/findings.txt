@@ -6,7 +6,7 @@ USAGE: census findings [--database <url-or-file>] [--run <number>] [--rule <rule
 OVERVIEW: Print what the fleet rules find in a run.
 
 DISCUSSION:
-  One line per finding goes to standard output, rule by rule: rule, package, and detail, which is the dependency, the type path, the target or the concept that breaks the rule. One line per rule goes to standard error: how many findings, in how many packages, naming how many details; then one line per rule says how many packages it read and how many it could not. The rules are: package cycle, duplicate path, kind package, glue package, unread manifest, class placement, class difference, standard dependency, extensions dependency, unnamed trait, unneeded trait, untraited partial dependency, unconditioned trait dependency, private dependency, upstream fork, product boundary, duplicate downstream, stale fork, frozen layout change, upstream tag, platform layer, lower namespace, general body, unlinked parts, body copy, peer glue, repeated passage, shared passage, lower passage, shared number. Nothing is stored: a finding is an answer to a rule's query over the run. A run with no finding prints nothing and exits 0.
+  One line per finding goes to standard output, rule by rule: rule, package, and detail, which is the dependency, the type path, the target or the concept that breaks the rule. One line per rule goes to standard error: how many findings, in how many packages, naming how many details; then one line per rule says how many packages it read and how many it could not. The rules are: package cycle, duplicate path, kind package, glue package, unread manifest, standard dependency, extensions dependency, unnamed trait, unneeded trait, untraited partial dependency, unconditioned trait dependency, private dependency, upstream fork, product boundary, duplicate downstream, stale fork, frozen layout change, upstream tag, platform layer, lower namespace, general body, unlinked parts, body copy, peer glue, repeated passage, shared passage, lower passage, shared number. Nothing is stored: a finding is an answer to a rule's query over the run. A run with no finding prints nothing and exits 0.
 
 OPTIONS:
   --database <url-or-file>  postgres://user@host:port/database, with the password in POSTGRES_PASSWORD, or the path of a SQLite file.
@@ -20,8 +20,6 @@ census findings --database DATABASE
 exited(code: 0)
 --- standard output
 {"rule":"unread manifest","package":"stack/couple/Broken","detail":"invented: the manifest does not evaluate"}
-{"rule":"class placement","package":"stack/couple","detail":"atom"}
-{"rule":"class difference","package":"stack/couple","detail":"composition stated, atom computed: takes only atoms: stack/pair"}
 {"rule":"private dependency","package":"acme/orchard","detail":"acme/hidden-ledger"}
 {"rule":"duplicate downstream","package":"acme/hidden-ledger","detail":"Pair (declared in stack/pair)"}
 {"rule":"duplicate downstream","package":"acme/orchard","detail":"Pair (declared in stack/pair)"}
@@ -39,8 +37,6 @@ census: duplicate path: 0 findings, 0 packages, 0 details
 census: kind package: 0 findings, 0 packages, 0 details
 census: glue package: 0 findings, 0 packages, 0 details
 census: unread manifest: 1 findings, 1 packages, 1 details
-census: class placement: 1 findings, 1 packages, 1 details
-census: class difference: 1 findings, 1 packages, 1 details
 census: standard dependency: 0 findings, 0 packages, 0 details
 census: extensions dependency: 0 findings, 0 packages, 0 details
 census: unnamed trait: 0 findings, 0 packages, 0 details
@@ -69,8 +65,6 @@ census: duplicate path: read 4; 1 not read: its manifest does not evaluate
 census: kind package: read 4; 1 not read: its manifest does not evaluate
 census: glue package: read 4; 1 not read: its manifest does not evaluate
 census: unread manifest: read 5
-census: class placement: read 2; 1 not read: its manifest does not evaluate
-census: class difference: read 4; 1 not read: its manifest does not evaluate
 census: standard dependency: read 4; 1 not read: its manifest does not evaluate
 census: extensions dependency: read 4; 1 not read: its manifest does not evaluate
 census: unnamed trait: read 7; 1 not read: its manifest does not evaluate
@@ -104,8 +98,6 @@ census: duplicate path: 0 findings, 0 packages, 0 details
 census: kind package: 0 findings, 0 packages, 0 details
 census: glue package: 0 findings, 0 packages, 0 details
 census: unread manifest: 0 findings, 0 packages, 0 details
-census: class placement: 0 findings, 0 packages, 0 details
-census: class difference: 0 findings, 0 packages, 0 details
 census: standard dependency: 0 findings, 0 packages, 0 details
 census: extensions dependency: 0 findings, 0 packages, 0 details
 census: unnamed trait: 0 findings, 0 packages, 0 details
@@ -129,36 +121,6 @@ census: repeated passage: 0 findings, 0 packages, 0 details
 census: shared passage: 0 findings, 0 packages, 0 details
 census: lower passage: 0 findings, 0 packages, 0 details
 census: shared number: 0 findings, 0 packages, 0 details
-census: package cycle: read 1
-census: duplicate path: read 1
-census: kind package: read 1
-census: glue package: read 1
-census: unread manifest: read 1
-census: class placement: not read
-census: class difference: read 1
-census: standard dependency: read 1
-census: extensions dependency: read 1
-census: unnamed trait: read 1
-census: unneeded trait: read 1
-census: untraited partial dependency: read 1
-census: unconditioned trait dependency: read 1
-census: private dependency: read 1
-census: upstream fork: read 1
-census: product boundary: read 1
-census: duplicate downstream: not read
-census: stale fork: not read
-census: frozen layout change: read 1
-census: upstream tag: not read
-census: platform layer: read 1
-census: lower namespace: read 1
-census: general body: not read
-census: unlinked parts: read 1
-census: body copy: read 1
-census: peer glue: read 1
-census: repeated passage: read 1
-census: shared passage: read 1
-census: lower passage: read 1
-census: shared number: read 1
 
 census findings --database DATABASE --run 99
 exited(code: 0)
@@ -169,8 +131,6 @@ census: duplicate path: 0 findings, 0 packages, 0 details
 census: kind package: 0 findings, 0 packages, 0 details
 census: glue package: 0 findings, 0 packages, 0 details
 census: unread manifest: 0 findings, 0 packages, 0 details
-census: class placement: 0 findings, 0 packages, 0 details
-census: class difference: 0 findings, 0 packages, 0 details
 census: standard dependency: 0 findings, 0 packages, 0 details
 census: extensions dependency: 0 findings, 0 packages, 0 details
 census: unnamed trait: 0 findings, 0 packages, 0 details
@@ -194,36 +154,6 @@ census: repeated passage: 0 findings, 0 packages, 0 details
 census: shared passage: 0 findings, 0 packages, 0 details
 census: lower passage: 0 findings, 0 packages, 0 details
 census: shared number: 0 findings, 0 packages, 0 details
-census: package cycle: not read
-census: duplicate path: not read
-census: kind package: not read
-census: glue package: not read
-census: unread manifest: not read
-census: class placement: not read
-census: class difference: not read
-census: standard dependency: not read
-census: extensions dependency: not read
-census: unnamed trait: not read
-census: unneeded trait: not read
-census: untraited partial dependency: not read
-census: unconditioned trait dependency: not read
-census: private dependency: not read
-census: upstream fork: not read
-census: product boundary: not read
-census: duplicate downstream: not read
-census: stale fork: not read
-census: frozen layout change: not read
-census: upstream tag: not read
-census: platform layer: not read
-census: lower namespace: not read
-census: general body: not read
-census: unlinked parts: not read
-census: body copy: not read
-census: peer glue: not read
-census: repeated passage: not read
-census: shared passage: not read
-census: lower passage: not read
-census: shared number: not read
 
 census findings --database DATABASE --run=-1
 exited(code: 64)

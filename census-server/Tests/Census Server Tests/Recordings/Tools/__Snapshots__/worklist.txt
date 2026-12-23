@@ -18,16 +18,6 @@ answered
       "detail": "windows: it depends on couple, whose sources do not compile"
     },
     {
-      "source": "class placement",
-      "package": "stack/couple",
-      "detail": "atom"
-    },
-    {
-      "source": "class difference",
-      "package": "stack/couple",
-      "detail": "composition stated, atom computed: takes only atoms: stack/pair"
-    },
-    {
       "source": "body copy",
       "package": "stack/couple",
       "detail": "Couple: Couple.copied() has the same body as stack/pair Pair: Pair.copied()",
@@ -336,7 +326,7 @@ answered
     "archived": false,
     "description": "Two values as one.",
     "statement": {
-      "class": "atom",
+      "class": null,
       "governs": null,
       "readme": "A",
       "vendor": null,
@@ -365,7 +355,8 @@ answered
       ]
     },
     "depth": 0,
-    "id": 101
+    "id": 101,
+    "computed": "atom"
   },
   "uncomputed": [
     {
@@ -826,16 +817,6 @@ answered
 {
   "items": [
     {
-      "source": "class placement",
-      "package": "stack/couple",
-      "detail": "atom"
-    },
-    {
-      "source": "class difference",
-      "package": "stack/couple",
-      "detail": "composition stated, atom computed: takes only atoms: stack/pair"
-    },
-    {
       "source": "body copy",
       "package": "stack/couple",
       "detail": "Couple: Couple.copied() has the same body as stack/pair Pair: Pair.copied()",
@@ -950,7 +931,7 @@ answered
     "archived": false,
     "description": null,
     "statement": {
-      "class": "composition",
+      "class": null,
       "governs": null,
       "readme": null,
       "vendor": null,
@@ -986,7 +967,8 @@ answered
       "former": []
     },
     "depth": 1,
-    "id": null
+    "id": null,
+    "computed": "atom"
   },
   "exceptions": [
     {
@@ -1328,7 +1310,8 @@ answered
       "former": []
     },
     "depth": null,
-    "id": null
+    "id": null,
+    "computed": null
   },
   "heights": [
     {

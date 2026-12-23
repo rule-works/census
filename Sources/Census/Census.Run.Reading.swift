@@ -14,7 +14,7 @@ extension Census.Run {
 }
 
 extension Census.Run.Reading {
-    public init(judging reading: Self) {
+    public init(judging reading: Self, written: Set<Census.Parts.Written> = []) {
         self = reading
         var resolved: [Census.Package.ID: [Census.Reference.Resolved]] = [:]
         for reference in reading.resolved { resolved[reference.package, default: []].append(reference) }
@@ -24,7 +24,7 @@ extension Census.Run.Reading {
             let facts = revisions[index]
             let read = facts.packages.flatMap { resolved[$0.id] ?? [] }
             revisions[index].bodies = .init(general: facts, resolved: read, uses: uses)
-            revisions[index].parts = .init(parted: facts, resolved: read, users: users)
+            revisions[index].parts = .init(parted: facts, resolved: read, users: users, written: written)
             revisions[index].passages = .init(untested: facts)
         }
     }

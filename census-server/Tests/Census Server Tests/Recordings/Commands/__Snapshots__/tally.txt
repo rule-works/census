@@ -17,7 +17,7 @@ OPTIONS:
 census tally --database DATABASE
 exited(code: 0)
 --- standard output
-{"repositoryRevisions":11,"packages":11,"packageDependencies":7,"products":12,"targets":23,"declarations":14,"packageTraits":12,"targetDependencies":7,"imports":6,"failures":1}
+{"repositoryRevisions":7,"packages":7,"packageDependencies":7,"products":8,"targets":15,"declarations":10,"packageTraits":8,"targetDependencies":7,"imports":6,"failures":1}
 --- standard error
 
 census tally

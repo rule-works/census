@@ -109,7 +109,7 @@ earlier run. An action is the rule's and the same for each of its findings (`Cen
 to what.
 
 Nothing a rule finds is stored, so an earlier run answers a rule written later. A run judges a package only when
-its repository states the class of a library; without one every rule answers nothing for that package.
+its repository has the class of a library, stated or computed; without one every rule answers nothing for that package.
 
 ## Pages
 
@@ -205,9 +205,10 @@ listing under the same name keeps it too. `census_state` with `formerly` moves w
 the new one, also when a listing placed the new name first; what the new name's row states wins. A listing or a
 `census_state` that finds a held row this version cannot read (a class, layer or kind of check it does not know) writes
 nothing and names the row. What is stated of a repository is written by `Census.Store.state(_:placing:at:)`, which a
-server mounts as the tool `census_state` (`Census.MCP.state(_:)`) for those who may write it.
-`Census.MCP.tools(_:writing:)` is every tool for such a client: the reads, `census_state` and `census_verdict`, the
-writes as `Census.Writing`, which `Census Refresh` makes over a database.
+server mounts as the tool `census_state` for those who may write it. `Census.Statements` is the contract of the writes,
+which `Census Refresh` answers over a database. `Census.MCP.tools(_:)` derives the tools of either contract: the reads
+from `Census.Pages`, and `census_state` and `census_verdict` from `Census.Statements`. In a row of `census_state`, a
+field left out keeps its value and one stated as null, or as an empty text, clears it (`JSON.Change`).
 
     census place --out placement.json                          # then: census post --kind placement placement.json
     census place --public --owners rule-codes --out placement.json
@@ -252,7 +253,7 @@ names the baseline, and is null without one.
 toolchain and far more processor than serving does, so a reader on another machine does it. The server answers what
 it holds (`Census.Refresh.held()`: its reader's version, the owners it reads and the head of each repository in its latest run), and
 stores the documents a reader sends (`received(_:)`) as a run that carries every other repository of the latest run
-over (`Census.Store.ingest(_:carrying:)`), so nothing is read twice. The documents of one reading are one run: a
+over (`Census.Store.ingest(carrying:within:)`), so nothing is read twice. The documents of one reading are one run: a
 document that names the reading of the latest run joins it (`Census.Store.ingest(_:joining:)`), and a document sent
 again changes nothing. The server stores one document at a time. A document not stored within 25 seconds
 (`deadline:`) of its arrival is answered with a failure, and its store is cancelled: it ends after the statement that
@@ -265,10 +266,26 @@ documents (`Census.Inventory.Document`, the JSON tables in one object with the r
 repositories each, fewer where their sources hold many facts, so that each is stored in time. So a missed push, a reader that failed and a server that holds nothing yet are mended by the next
 start, and once every document is stored nothing differs. A document of another reader's version, of a repository
 outside the organization, or read with uncommitted changes is refused whole.
-After each run it keeps the latest runs, at most 100 (`keeping:`) and no more than together hold 800 revisions
-(`holding:`), and removes the rest with every revision no kept run holds (`Census.Store.prune(keeping:holding:)`).
-The latest run is always kept. So the server's database holds the facts of at most 800 revisions and the members
-of at most 100 runs. A command on the Mac keeps every run.
+**One copy of the facts.** The store holds the facts of the newest run's revisions and of each stated baseline, and of
+nothing else (`Census.Query.Superseding`): a repository read again, at a new head or by a new reader version, takes the
+place of its earlier reading in the same transaction. So the size follows the size of the fleet, never the number of
+pushes or of reader versions, and reading the whole fleet again adds no second copy. Of an earlier run only what was
+derived of it is held: its findings, catalogue, heights and levels, for the newest 30 runs (`keeping:`,
+`Census.Store.prune(keeping:)`). A question that needs facts (traits, burden, thinning, shapes, locks, namesakes, roles)
+is answered of the newest run alone and has no answer of an earlier one.
+
+**A bound in bytes.** A server gives `Census.Refresh` its room (`within:`): a bound in bytes and how to measure what the
+database holds. From the bound on, every document is answered with status 507 and nothing of it is written, so what
+shares the disk with census can still write. From three quarters of the bound on, a document starts what makes room, at most once an
+hour, and is itself still stored: census removes what it no longer holds (`Census.Store.clean(keeping:)`), and the
+server gives the disk space back, since a deleted row leaves its file as large as it was. Both are the server's to run
+(`reclaim:`), on a connection that may take longer than one request. While the size cannot be measured, documents are
+answered with 503. The page of the sweeps
+shows the bound and the size, and its JSON copy also the bytes, rows and dead rows of each table.
+
+**A month of history.** Checks, lint counts, loosenings, check requests and the plans of sweeps are held for 30 days
+(`Census.Query.Expiring`, after each sweep). Beyond that a repository keeps the newest check and the newest verdict of
+each kind, the newest count of each lint tool, and the counts of the newest head at which every tool found nothing.
 
 What a sweep leaves is kept small by statements the database runs whole. After a sweep is recorded,
 `Census.Query.Retaining` removes, with one statement per table, the results that a newer kept sweep supersedes (ranked
@@ -285,11 +302,11 @@ the newest sweeps, the heads of the newest run and the newest run itself, are na
   writes nothing and only adds the revision to the new run. A dirty revision (uncommitted changes when read) is not
   its commit's: the store keeps it anew each time, and the command refuses it.
 - **A run is the revisions read together**, one per repository. Every rule is asked of one run, the latest unless
-  another is named, so an earlier run keeps its answer.
+  another is named. An earlier run keeps the answers that were derived of it, not its facts.
 - **Nothing cross-package is stored.** A finding `(rule, package, detail)` is an answer computed per run, never a row
   of a table: a row of the rule's one statement, or, for `package cycle`, `kind package` and `lower namespace`, what `Census.Graph`, a
   pure function, makes of the rows of its statements. A new rule over the facts stored needs no migration and
-  answers over every run already stored.
+  answers over the newest run already stored.
   Two rules are judged when a reading is assembled, where its full facts are (`Census.Run.Reading(judging:)`):
   `general body` and `unlinked parts` read members and resolved references, which are too large to send or to store. So
   a revision's facts carry what the two find (the tables `general_bodies` and `parts`), a document keeps that when it
@@ -301,14 +318,18 @@ the newest sweeps, the heads of the newest run and the newest run itself, are na
 - **Only what a rule reads is stored.** A reading holds every fact of its sources, and the JSON tables keep them
   whole; the store keeps what the rules ask of. A rule that needs a fact the store does not keep comes with a
   migration that adds it and a bump of the reader version, so the next run reads every repository again.
-- **A repository's class is the inventory's.** A library is an `atom`, a `standard`, a `composition`, `extensions` or
+- **Every other class is the inventory's.** A library is an `atom`, a `standard`, a `composition`, `extensions` or
   `pre-institute` (on its way to rule.codes); every other repository is `control`, `fork`, `product`, `instance`,
   `host`, `house`, `film`, `statute`, `statute-composition` or `none`. A stored revision takes the class the inventory
   states of its repository when it is stored, and again whenever the inventory changes, so an earlier run is asked
   with today's class. The reader reads no class.
+- **Nobody states atom or composition.** census computes them for each run before it derives anything else
+  (`Census.Query.Classing`): a library that takes only atoms is an `atom`, every other is a `composition`, and
+  `standard-library-extensions` counts as an atom. `census_state` refuses either word. What was stated until schema
+  version 64 is kept in the table `placementClasses`.
 - **The rules judge libraries.** A repository of a library class is judged (`general body` judges products, instances
   and hosts instead; `unlinked parts` judges atoms and compositions alone; `body copy` and the four rules of passages judge every class). A repository of any other class, and one
-  the inventory states no class of, is stored and not judged, and a dependency on it is
+  that states no class and ships no library, is stored and not judged, and a dependency on it is
   no finding (but for `private dependency`, which asks the placement).
 - **Every repository has a height, by the rule of a library's depth.** It is 0 when a package takes no package of the
   fleet, otherwise one more than the highest it takes. A nested package of a product, an instance or a host has its own.
@@ -353,7 +374,7 @@ the newest sweeps, the heads of the newest run and the newest run itself, are na
 | `kind package` | a kind that folds | the parent |
 | `lower namespace` | a public type (no typealias, no macro) a library's root package declares inside a type that a library below it declares, where the package declares no type at that enclosing path, its name does not claim the type's path, the type's last name is not the package's concept (a capability, `Binary.Formatter` in `formatter`), the package is not named under that library (a kind or a publication, `iso-80000-1` under `iso`), and no other library it takes reaches that library: the lower library could hold the type without a cycle. The census holds no type references, so every library the package takes counts as one the type may need | the path, then `belongs in` and the repository that declares the enclosing type |
 | `general body` | a body that holds logic (a function, initializer, subscript, computed property or closure-valued member, not empty, not sugar in the meaning of the lint rule `method sugar`, not only assignments of names and literals) in a product, instance or host, its nested packages included, outside test targets, whose resolved references name no type a package of its repository declares. A type named only as what the body throws does not count. A body counts as its repository's own when it is an instance member of a type its repository declares (it runs on `self`), when the extension that holds it makes such a type conform or binds a generic parameter to one, or when its name begins with the repository's name. A name of its own that a body writes only to read a constant of a lower or standard type (a static `let` of one value: a literal, or a value of a written type the repository does not declare; not a list) does not count. A body that is one value written out with words (a construction, a literal or a macro holding a string with a letter, with no choice, closure or call on a value) states the product's own names and is no finding. It is judged when the reading that holds the revision is assembled | the target and the declaration, then the highest package it names: the one that reaches the most of the others through the types each names |
-| `unlinked parts` | a library target of an atom or a composition whose declarations fall into more than one part. A node is a type the target declares (a namespace, with no member and no link, left out), a type of the package that it extends, an extension of a type from outside the package, or a free function; two nodes are linked where one names the other's type in a signature, a stored property or a body, and where both name the same type of the package. A typealias declared in a type or an extension is a member of it. Nesting is no link, and a type from outside the package (the standard library's included) links nothing. A finding never says split: it ends when the part is split off, when the missing link is made, or when the rule is improved | the target, the number of parts, and for each part its declarations and the targets of the reading that name its types |
+| `unlinked parts` | a library target of an atom or a composition whose declarations fall into more than one part. A node is a type the target declares (a namespace, with no member and no link, left out), a type of the package that it extends, an extension of a type from outside the package, or a free function; two nodes are linked where one names the other's type in a signature, a stored property or a body, and where both name the same type of the package. A typealias declared in a type or an extension is a member of it. Nesting is no link, and a type from outside the package (the standard library's included) links nothing. Two kinds of part are placed where the organization page puts them and stand apart from nothing: a part of types nested in the type the repository's name claims that needs no package the other parts do not, and the parts of a target of glue, when every part extends types of one and the same package or is nested in such an extension. A finding never says split: it ends when the part is split off, when the missing link is made, or when the rule is improved | the target, the number of parts, and for each part its declarations and the targets of the reading that name its types |
 | `body copy` | a body with logic of at least 40 tokens whose digest a body in another repository of the run has: its tokens, comments and whitespace left out, with each name replaced by the place it first appears at (a name after a dot, a member, is kept) and each literal by its kind. A test target is not read | the target and the declaration, then every other place: package, target and declaration |
 | `repeated passage` | a body that holds a run of statements which another body of its repository holds. A run is the fewest whole statements, one after another in one block, that make 30 words. A word is a token; a name with the names after its dots is one word, replaced by the place it first appears at in the run. A literal, an argument's label, a member of `self` and a type named by one word are kept. A run of short statements that are all alike, or all but one (`var a = 0` three times), is none. A test target is not read | the target and the declaration, then the other places (package, target and declaration): the first four and how many more |
 | `shared passage` | the same between two repositories of which neither takes the other, also not through a third | the same |
@@ -361,7 +382,6 @@ the newest sweeps, the heads of the newest run and the newest run itself, are na
 | `shared number` | a declaration that writes a number in base 16 that a declaration of another repository writes too, when it has at least 8 digits after its zeros and at least 5 different ones: such a number belongs to one algorithm (a hash, a checksum, a generator) | the target, the declaration and the number, then every other place |
 | `glue package` | a library whose root package declares a public member and no public type, typealias or macro but enums without cases | the concept its name claims |
 | `unread manifest` | a manifest of a library that did not evaluate, outside a test fixture | why |
-| `class placement` | a composition that needs nothing beyond the atoms: its root package ships a target, takes no library but atoms, gated or not, takes no package outside the fleet, and imports no platform framework where its own model is declared | the class it can have, `atom` |
 | `private dependency` | a package of a public repository, root or nested, not a test fixture, that declares a dependency on a repository that is not public, also when only its tests take it | the dependency's repository |
 | `frozen layout change` | a `@frozen` struct or enum whose layout differs from the layout census held when it was frozen | the path, then the layout it was frozen with and the layout it has now |
 | `unconditioned trait dependency` | a package and a trait of it where a dependency is taken only by targets the trait gates (its sources, or a target that ships in no product and is taken only under the trait), and some source or test target takes it without `condition: .when(traits:)` for the trait (I7). A report: it gates nothing yet | the trait, then each such dependency with the targets that take it without the condition |
@@ -470,7 +490,7 @@ Schema version 11 adds `placements`: one row per repository, unique by owner (lo
 visibility, whether it is archived, and its class; it names no run, so pruning leaves it.
 Schema version 3 adds `checks` and `lint`, what the sweeps found, unique by repository, head and kind (or tool), and
 indexed on repository, kind (or tool) and `at` for the latest of each. They name no revision or run: pruning leaves
-them, and they are never pruned. Version 2: `repositoryRevisions`, `runs`, `runMembers`, and per revision `packages`, `packageDependencies`,
+them, and `Census.Query.Expiring` holds them for a month. Version 2: `repositoryRevisions`, `runs`, `runMembers`, and per revision `packages`, `packageDependencies`,
 `packageTraits`, `products`, `targets`, `targetDependencies`, `imports`, `declarations` (the tables' `types`, the
 public ones alone), `failures`. A target holds how many public members it declares (its column `members`),
 which the glue rule asks. A
@@ -486,16 +506,14 @@ package and name (identity).
 
 `Census.Revision.Facts.version` is the reader version, 23 since a member says whether its body only writes a value out and whether it is a `let` of a literal. A clean revision is one repository at one head read by one
 version, so bump it in the commit that changes a fact, how one is read, or a column derived at ingest: the next run
-reads every repository again, and earlier runs keep the revisions they read.
+reads every repository again, and each new reading takes the place of the old one.
 Unresolved references are a run's and are not stored (the written references they come from are); a reading carries
 them so the tables can be written out whole.
 
 The schema and the rules keep to what SQLite and PostgreSQL both do. One thing in the schema is in both engines and
 not in ISO 9075: the unique index on a clean revision's repository, head and reader is partial (`WHERE NOT "dirty"`).
 Text is compared byte for byte, never by `LIKE`, whose case rules differ between the two.
-Schema version 62 makes the seven tables of version 52 anew and empty, which gives their disk space back at once: on
-23 December 2026 three readings of the fleet filled the server's disk. No product reads them yet. A revision stored
-before version 62 has no rows in them until the reader version rises and its repository is read again.
+Version 62 had emptied the seven tables of version 52 after three readings of the fleet filled the server's disk.
 `Sources/Census Schema/Migrations.lock` holds each version's SHA-256: a test refuses a locked version that changed,
 and one the lock does not name. The first version, "Census 59", makes the whole schema at once: an empty database
 gets every table and index from it, and a database that never reached Census 59 cannot be opened. The schema

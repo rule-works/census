@@ -46,7 +46,7 @@
             )
         }
 
-        public static func catalogued(of run: Census.Run.ID) -> Census.Edge.Statement {
+        public static func catalogued(of run: Census.Run.ID, through taking: Census.Rule.Takes.Taking = .linked) -> Census.Edge.Statement {
             let edges = Census.Rule.Takes
                 .where { e in !e.nested }
                 .group { e in (e.source, e.target) }
@@ -56,7 +56,7 @@
                 }
             return SQL.Expression(
                 SQL::SQL.With {
-                    Census.Rule.Takes.statement(in: run, unclassed: true)
+                    Census.Rule.Takes.statement(in: run, through: taking, unclassed: true)
                 } query: {
                     edges
                 }

@@ -13,22 +13,25 @@
             public let header: Census.Sweep.Header
             public let sweeps: Cardinal
             public let summaries: Swift.Int64
+            public let history: Swift.Int64
             public let parts: @Sendable (_ each: (Census.Sweep.Part) throws(ISO.`9075`.Error) -> Void) throws(ISO.`9075`.Error) -> Void
 
             public init(
                 _ header: Census.Sweep.Header,
                 sweeps: Cardinal,
                 summaries: Swift.Int64,
+                history: Swift.Int64,
                 parts: @escaping @Sendable (_ each: (Census.Sweep.Part) throws(ISO.`9075`.Error) -> Void) throws(ISO.`9075`.Error) -> Void
             ) {
                 self.header = header
                 self.sweeps = sweeps
                 self.summaries = summaries
+                self.history = history
                 self.parts = parts
             }
 
-            public init(_ sweep: Census.Sweep, sweeps: Cardinal, summaries: Swift.Int64) {
-                self.init(sweep.header, sweeps: sweeps, summaries: summaries) { each throws(ISO.`9075`.Error) in
+            public init(_ sweep: Census.Sweep, sweeps: Cardinal, summaries: Swift.Int64, history: Swift.Int64) {
+                self.init(sweep.header, sweeps: sweeps, summaries: summaries, history: history) { each throws(ISO.`9075`.Error) in
                     for part in sweep.parts { try each(part) }
                 }
             }
@@ -95,7 +98,7 @@
                 let totals = try Census.Lint.Total.Summed.all.fetch.all(connection, maximum: Census.Bound.run).compactMap(Census.Lint.Total.init)
                 try Census.Query.Storing(totals.map { Census.Lint.Total.Record($0, sweep: id) }).run(connection)
             }
-            try Census.Query.Expiring(before: newest, summaries: summaries).run(connection)
+            try Census.Query.Expiring(before: newest, summaries: summaries, history: history).run(connection)
             try Census.Query.Retaining(newest: sweeps).run(connection)
             let kept = Swift.Int(clamping: try Census.Result.Record.of(sweep: id).fetch.count(connection))
             if kept > 0 { try Census.Query.Signalling(header.kind).run(connection) }
