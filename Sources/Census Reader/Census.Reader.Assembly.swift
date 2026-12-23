@@ -263,7 +263,8 @@
         }
 
         static func precedes(_ lhs: Census.Member.Call, _ rhs: Census.Member.Call) -> Swift.Bool {
-            (lhs.file.string, lhs.from.description, lhs.member, lhs.name) < (rhs.file.string, rhs.from.description, rhs.member, rhs.name)
+            let left = (lhs.file.string, lhs.from.description, lhs.member, lhs.name, lhs.type)
+            return left < (rhs.file.string, rhs.from.description, rhs.member, rhs.name, rhs.type)
         }
 
         static func precedes(_ lhs: Census.Reference, _ rhs: Census.Reference) -> Swift.Bool {

@@ -345,6 +345,31 @@
                 return (Census.Site(pages: pages), pages)
             }
 
+            @Test func `the lint rules list the repositories only when one is asked for`() async throws {
+                let database = try SQLite.Database()
+                let store = Census.Store(database)
+                try await store.install()
+                _ = try await store.ingest(.unsound)
+                let at = Time.Instant(secondsSinceUnixEpoch: 1_000)
+                let run = "https://invented.example/runs/rules"
+                _ = try await store.record(
+                    Census.Sweep(
+                        kind: .linux,
+                        run: run,
+                        at: at,
+                        results: [],
+                        lint: [.init(repository: Self.held, head: .invented(7), tool: .swiftLinter, findings: 2, run: run, at: at)],
+                        rules: [.init(repository: Self.held, head: .invented(7), tool: .swiftLinter, rule: "invented", severity: .warning, findings: 2, run: run, at: at)]
+                    )
+                )
+                let pages = try await `Census.Site Tests`.pages(database)
+                let all = try await pages.rules(repository: nil, tool: nil, rule: nil)
+                #expect(all.totals.map(\.rule) == ["invented"])
+                #expect(all.counts.isEmpty)
+                let named = try await pages.rules(repository: Self.held, tool: nil, rule: nil)
+                #expect(named.counts.map(\.rule) == ["invented"])
+            }
+
             @Test func `the checks' and the lint counts' copies are the use case's`() async throws {
                 let (site, pages) = try await Self.site()
                 let red = await Self.get(Census.Pages.Page.checks(nil, nil, .red).copy, from: site)

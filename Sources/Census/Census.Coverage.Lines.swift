@@ -1,17 +1,14 @@
 public import Cardinal
 public import JSON
 import JSON_Macros
+import Product_Macro
 
 extension Census.Coverage {
     @Coded
+    @Memberwise
     public struct Lines: Hashable, Sendable {
         public let total: Cardinal
         public let executed: Cardinal
-
-        public init(total: Cardinal, executed: Cardinal) {
-            self.total = total
-            self.executed = executed
-        }
     }
 }
 

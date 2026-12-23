@@ -1,19 +1,14 @@
 public import Cardinal
+import Product_Macro
 import Tagged
 
 extension Census.Finding {
+    @Memberwise
     public struct Count: Hashable, Sendable {
         public let rule: Census.Rule
         public let findings: Cardinal
         public let packages: Cardinal
         public let details: Cardinal
-
-        public init(rule: Census.Rule, findings: Cardinal, packages: Cardinal, details: Cardinal) {
-            self.rule = rule
-            self.findings = findings
-            self.packages = packages
-            self.details = details
-        }
     }
 }
 

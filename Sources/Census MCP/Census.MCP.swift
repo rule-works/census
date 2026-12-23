@@ -33,6 +33,8 @@
                     of each repository on each kind of build (green, red, excepted, empty: nothing to judge, or \
                     offplatform: the package is not for that platform), with a lint check for each repository once at zero lint \
                     findings at a head: red with its findings named when a tool finds anything at its head, else green; \
+                    and a growth check: red when a target grew by more than the lines rule codes lint allows since the \
+                    count held before, in commits that name no open issue, and notrun when no such count is held; \
                     and census_lint the latest \
                     count of each lint tool's findings in each repository, both as the sweeps recorded them; a tool \
                     that could not measure a repository is unmeasured and has no count. census_rules is the lint by \

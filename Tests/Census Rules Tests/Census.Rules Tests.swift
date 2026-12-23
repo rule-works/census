@@ -30,6 +30,12 @@
             #expect(try await Census.Laws.restated(on: database) == [])
         }
 
+        @Test func `an initializer, another target's member and a namespace link their parts`() async throws {
+            let database = try SQLite.Database()
+            try await Census.Store(database).install()
+            #expect(try await Census.Laws.linked(on: database) == [])
+        }
+
         @Test func `no run, no findings`() async throws {
             let database = try SQLite.Database()
             try await Census.Store(database).install()

@@ -20,6 +20,7 @@
             case conformances
             case unused
             case tests
+            case growth
         }
     }
 

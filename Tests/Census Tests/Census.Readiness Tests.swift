@@ -1,6 +1,7 @@
 import Cardinal
 import Census
 import Git
+import JSON
 import Testing
 import Time
 
@@ -94,5 +95,35 @@ import Time
             ]
         )
         #expect(Census.Readiness(repository: "invented/alpha", head: Self.head, checks: Self.green, lint: Self.clean.map { _ in Self.lint(.swiftLinter, 0, head: Self.other) }).missing.count == 3)
+    }
+
+    @Test func `a reason gives its sentence, its kind reads back, and the state says whether it was measured`() throws {
+        typealias Reason = Census.Readiness.Reason
+        for kind in Reason.Kind.allCases {
+            #expect(Reason.Kind(rawValue: kind.rawValue) == kind)
+            for state in Reason.State.allCases {
+                let reason = Reason(kind: kind, state: state, text: "why")
+                #expect(reason.description == (kind == .head ? "why" : "\(kind.rawValue): why"))
+                #expect(try Reason.deserialize(Reason.serialize(reason)) == reason)
+            }
+        }
+        let checks = [Self.check(.linux, .red), Self.check(.macos, .notrun), Self.check(.windows, .notbuilt), Self.check(.embedded, .excepted)]
+        let readiness = Census.Readiness(
+            repository: "invented/alpha",
+            head: Self.head,
+            checks: checks,
+            lint: [Self.lint(.swiftLinter, 2), Self.lint(.swiftlint, 0)],
+            risen: [.init(rule: .unneededTrait, package: "invented/alpha", detail: "1 finding")]
+        )
+        #expect(readiness.reasons.map(\.description) == readiness.missing)
+        #expect(readiness.reasons.first { $0.kind == .rule(.unneededTrait) }?.description == "\(Census.Rule.unneededTrait): red, 1 finding")
+        let states = Dictionary(readiness.reasons.map { ($0.description, $0.state) }, uniquingKeysWith: { first, _ in first })
+        #expect(states["lint: swift-format not measured"] == .unmeasured)
+        #expect(states["lint: 2 findings (swift-linter 2)"] == .red)
+        #expect(states["linux: red"] == .red)
+        #expect(states["macos: notrun"] == .unmeasured)
+        #expect(states["windows: notbuilt"] == .unmeasured)
+        #expect(states["embedded: exception without an open issue"] == .excepted)
+        #expect(states["linux-release: no check"] == .missing)
     }
 }

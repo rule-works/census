@@ -1,21 +1,16 @@
 import Cardinal
 public import Git
+import Product_Macro
 public import Tagged
 import Time
 
 extension Census {
+    @Memberwise
     public struct Candidacy: Hashable, Sendable {
         public let repository: Census.Repository.ID
         public let head: Git.Object.ID?
         public let stale: [Census.Check.Kind]
         public let refused: [String]
-
-        public init(repository: Census.Repository.ID, head: Git.Object.ID?, stale: [Census.Check.Kind], refused: [String]) {
-            self.repository = repository
-            self.head = head
-            self.stale = stale
-            self.refused = refused
-        }
     }
 }
 
@@ -38,13 +33,13 @@ extension Census.Candidacy {
         exceptions: [Census.Exception.Held] = []
     ) {
         guard let head else {
-            self.init(repository: repository, head: nil, stale: [], refused: ["no head read"])
+            self.init(repository: repository, head: nil, stale: [], refused: ["\(Census.Readiness.Reason.headless)"])
             return
         }
         var refused: [String] = []
         let measured = lint.filter { $0.head == head && $0.measured }
         for tool in Census.Lint.Tool.allCases where !measured.contains(where: { $0.tool == tool }) {
-            refused.append("lint: \(tool) not measured")
+            refused.append("\(Census.Readiness.Reason.unmeasured(tool))")
         }
         let findings = measured.filter { $0.findings > 0 }
         if !findings.isEmpty {
@@ -66,7 +61,7 @@ extension Census.Candidacy {
                 continue
             }
             guard let latest = older[kind] else {
-                refused.append("\(kind): no check")
+                refused.append("\(Census.Readiness.Reason.unchecked(kind))")
                 continue
             }
             if let reason = Census.Check.State.refusal(of: latest.state, kind: kind, repository: repository, exceptions: exceptions) {

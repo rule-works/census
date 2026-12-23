@@ -1,7 +1,9 @@
 import Package
+import Product_Macro
 import Tagged
 
 extension Census {
+    @Memberwise
     public struct Traits: Hashable, Sendable {
         public let dependencies: [Located]
         public let requirements: [Census.Requirement]
@@ -9,22 +11,6 @@ extension Census {
         public let products: [Census.Product]
         public let traits: [Census.Trait]
         public let exports: [Census.Import]
-
-        public init(
-            dependencies: [Located],
-            requirements: [Census.Requirement],
-            targets: [Census.Target],
-            products: [Census.Product],
-            traits: [Census.Trait],
-            exports: [Census.Import]
-        ) {
-            self.dependencies = dependencies
-            self.requirements = requirements
-            self.targets = targets
-            self.products = products
-            self.traits = traits
-            self.exports = exports
-        }
     }
 }
 

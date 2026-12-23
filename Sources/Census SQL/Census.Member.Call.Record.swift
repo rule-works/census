@@ -19,6 +19,7 @@
             public let name: String
             public let file: String
             public let count: Int
+            public let type: String
 
             public init(_ call: Census.Member.Call, revision: Census.Revision.ID) {
                 self.revision = revision.underlying
@@ -29,6 +30,7 @@
                 self.name = call.name
                 self.file = call.file.string
                 self.count = Int(clamping: call.count)
+                self.type = call.type
             }
         }
     }
@@ -42,6 +44,7 @@
                 from: .init(Census.Stored.strings(from)),
                 member: member,
                 name: name,
+                type: type,
                 file: file,
                 count: Census.Stored.count(count)
             )

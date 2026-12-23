@@ -5,10 +5,12 @@ public import JSON
 import JSON_Macros
 import JSON_Tagged
 import JSON_Time
+import Product_Macro
 public import Time
 
 extension Census.Allocation {
     @Coded
+    @Memberwise
     public struct Count: Hashable, Sendable {
         public let repository: Census.Repository.ID
         public let head: Git.Object.ID
@@ -19,28 +21,6 @@ extension Census.Allocation {
         public let held: Bool
         public let run: String
         public let at: Time.Instant
-
-        public init(
-            repository: Census.Repository.ID,
-            head: Git.Object.ID,
-            target: String,
-            call: String,
-            count: Cardinal,
-            expected: Cardinal,
-            held: Bool,
-            run: String,
-            at: Time.Instant
-        ) {
-            self.repository = repository
-            self.head = head
-            self.target = target
-            self.call = call
-            self.count = count
-            self.expected = expected
-            self.held = held
-            self.run = run
-            self.at = at
-        }
     }
 }
 

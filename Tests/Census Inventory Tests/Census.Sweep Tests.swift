@@ -203,6 +203,8 @@
                    {"target": "Alpha", "call": "Alpha.init()", "count": 0, "expected": 0, "verdict": "held", "written": "generated"},
                    {"target": "Alpha", "call": "Alpha.grow(_:)", "count": 3, "expected": 1, "verdict": "over", "written": "by hand"},
                    {"target": "Alpha", "declaration": "Alpha.map(_:)", "reason": "generic"},
+                   {"target": "Alpha", "growth": "Alpha.sum(_:)", "size": 1024, "small": 1, "large": 1, "small bytes": 8224, "large bytes": 32800},
+                   {"target": "Alpha", "unmeasured": "Alpha.tag(_:)", "reason": "no sample value"},
                    {"package": "alpha", "state": "red", "counted": 2, "over": 1, "not counted": 1}
                  ]},
                 {"owner": "stack", "name": "beta", "sha": "000000000000000000000000000000000000000b", "state": "excepted", "detail": "no public call", "lines": []}
@@ -232,6 +234,11 @@
             #expect(sweep.counts.allSatisfy { $0.repository == "stack/alpha" && $0.target == "Alpha" })
             #expect(sweep.uncounted.map(\.declaration) == ["Alpha.map(_:)"])
             #expect(sweep.uncounted.map(\.reason) == ["generic"])
+            #expect(sweep.growth.map(\.call) == ["Alpha.sum(_:)"])
+            #expect(sweep.growth.map(\.large.bytes) == [32800])
+            #expect(sweep.growth.map(\.grows) == [.superlinear])
+            #expect(sweep.unsized.map(\.declaration) == ["Alpha.tag(_:)"])
+            #expect(sweep.unsized.map(\.reason) == ["no sample value"])
         }
 
         @Test func `a record holds the hop count of each repository`() throws {

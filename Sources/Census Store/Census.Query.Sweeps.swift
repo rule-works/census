@@ -1,5 +1,6 @@
 #if Store
     public import Cardinal
+    import Product_Macro
     public import Tagged
     public import Census
     public import Census_Rules
@@ -8,16 +9,11 @@
     public import SQL
 
     extension Census.Query {
+        @Memberwise
         public struct Sweeps: Sendable {
             public let kind: Census.Check.Kind?
             public let sweep: Census.Sweep.ID?
             public let limit: Cardinal
-
-            public init(kind: Census.Check.Kind?, sweep: Census.Sweep.ID?, limit: Cardinal) {
-                self.kind = kind
-                self.sweep = sweep
-                self.limit = limit
-            }
         }
     }
 

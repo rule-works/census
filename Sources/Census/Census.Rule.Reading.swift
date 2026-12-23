@@ -2,6 +2,7 @@ public import Cardinal
 public import JSON
 import JSON_Macros
 import JSON_Tagged
+import Product_Macro
 
 extension Census.Rule {
     @Coded
@@ -20,14 +21,10 @@ extension Census.Rule {
 
 extension Census.Rule.Reading {
     @Coded
+    @Memberwise
     public struct Unread: Hashable, Sendable {
         public let reason: String
         public let packages: Cardinal
-
-        public init(reason: String, packages: Cardinal) {
-            self.reason = reason
-            self.packages = packages
-        }
     }
 }
 
@@ -46,20 +43,13 @@ extension Census.Rule.Reading {
         }
     }
 
+    @Memberwise
     public struct Forks: Hashable, Sendable {
         public let upstream: Bool
         public let matches: Bool
         public let latest: Bool
         public let tagged: Bool
         public let forks: Cardinal
-
-        public init(upstream: Bool, matches: Bool, latest: Bool, tagged: Bool, forks: Cardinal) {
-            self.upstream = upstream
-            self.matches = matches
-            self.latest = latest
-            self.tagged = tagged
-            self.forks = forks
-        }
     }
 
     public var isRead: Bool { read > 0 }

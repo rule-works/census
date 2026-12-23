@@ -37,8 +37,9 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/async", branch: "main"),
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/path", branch: "main"),
+        .package(url: "https://github.com/rule-codes/product", branch: "main", traits: ["Macro"]),
         .package(url: "https://github.com/rule-interfaces/github-api", branch: "main", traits: ["HTTPClient"]),
-        .package(url: "https://github.com/rule-codes/http-client", branch: "main", traits: ["AsyncHTTPClient"]),
+        .package(url: "https://github.com/rule-codes/http-client", branch: "main", traits: ["Socket"]),
         .package(url: "https://github.com/rule-codes/process", branch: "main"),
         .package(url: "https://github.com/rule-codes/operation", branch: "main", traits: [.defaults, "Walk"]),
         .package(url: "https://github.com/rule-codes/tagged", branch: "main"),
@@ -104,6 +105,7 @@ let package = Package(
                 .product(name: "IETF RFC 3339", package: "ietf-rfc-3339"),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
+                .product(name: "Product Macro", package: "product"),
             ]
         ),
         .executableTarget(

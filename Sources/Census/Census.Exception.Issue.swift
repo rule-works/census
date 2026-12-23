@@ -2,18 +2,15 @@ public import GitHub
 public import JSON
 import JSON_Macros
 import JSON_Tagged
+import Product_Macro
 import Tagged
 
 extension Census.Exception {
     @Coded
+    @Memberwise
     public struct Issue: Hashable, Sendable {
         public let repository: GitHub.Repository.Slug
         public let number: GitHub.Issue.Number
-
-        public init(repository: GitHub.Repository.Slug, number: GitHub.Issue.Number) {
-            self.repository = repository
-            self.number = number
-        }
     }
 }
 

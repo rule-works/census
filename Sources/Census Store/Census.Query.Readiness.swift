@@ -69,7 +69,7 @@
             }
             return repositories.map { repository in
                 let key = repository.underlying.lowercased()
-                if unpackaged.contains(key) { return Census.Readiness(repository: repository, head: heads[key], missing: []) }
+                if unpackaged.contains(key) { return Census.Readiness(repository: repository, head: heads[key]) }
                 return Census.Readiness(
                     repository: repository,
                     head: heads[key],

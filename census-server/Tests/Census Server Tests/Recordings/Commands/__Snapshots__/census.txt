@@ -30,7 +30,7 @@ SUBCOMMANDS:
   settings                  Read back from GitHub the settings of one slice of a sweep's repositories, as the lines of the check settings.
   trial                     Run general body over the libraries of a directory of checkouts, as a trial.
   interface                 Write the public interface of a checkout, read from the symbol graph the compiler writes.
-  report                    Write the record of a rule codes coverage, conformances, unused or test --required run, from its --json lines.
+  report                    Write the record of a rule codes coverage, conformances, unused, growth or test --required run, from its --json lines.
   tally                     Print how many rows each table holds.
 
   See 'census help <subcommand>' for detailed help.

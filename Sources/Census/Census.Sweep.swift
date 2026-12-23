@@ -26,6 +26,8 @@ extension Census {
         public let entries: [Census.Hidden.Entry]
         public let loosenings: [Census.Loosening]
         public let measures: [Census.Measure]
+        public let growth: [Census.Allocation.Growth]
+        public let unsized: [Census.Allocation.Uncounted]
 
         public init(
             kind: Census.Check.Kind,
@@ -49,7 +51,9 @@ extension Census {
             hidden: [Census.Hidden.Count] = [],
             entries: [Census.Hidden.Entry] = [],
             loosenings: [Census.Loosening] = [],
-            measures: [Census.Measure] = []
+            measures: [Census.Measure] = [],
+            growth: [Census.Allocation.Growth] = [],
+            unsized: [Census.Allocation.Uncounted] = []
         ) {
             self.kind = kind
             self.run = run
@@ -73,6 +77,8 @@ extension Census {
             self.entries = entries
             self.loosenings = loosenings
             self.measures = measures
+            self.growth = growth
+            self.unsized = unsized
         }
     }
 }
@@ -100,6 +106,8 @@ extension Census.Sweep {
         let located = Set(sited.map(key))
         let countsOf = Dictionary(grouping: counts) { key($0.repository) }
         let uncountedOf = Dictionary(grouping: uncounted) { key($0.repository) }
+        let growthOf = Dictionary(grouping: growth) { key($0.repository) }
+        let unsizedOf = Dictionary(grouping: unsized) { key($0.repository) }
         let hopsOf = Dictionary(grouping: hops) { key($0.repository) }
         let hiddenOf = Dictionary(grouping: hidden) { key($0.repository) }
         let entriesOf = Dictionary(grouping: entries) { key($0.repository) }
@@ -111,9 +119,18 @@ extension Census.Sweep {
             parts.append(.lint(repository, lintOf[key(repository)] ?? [], rulesOf[key(repository)] ?? [], found))
         }
         parts += gates.map(Part.check)
-        let allocated = (gated[.allocations] ?? []) + counts.map(\.repository) + uncounted.map(\.repository)
+        var allocated = (gated[.allocations] ?? []) + counts.map(\.repository) + uncounted.map(\.repository)
+        allocated += growth.map(\.repository) + unsized.map(\.repository)
         for repository in Self.repositories(allocated) {
-            parts.append(.allocations(repository, countsOf[key(repository)] ?? [], uncountedOf[key(repository)] ?? []))
+            parts.append(
+                .allocations(
+                    repository,
+                    countsOf[key(repository)] ?? [],
+                    uncountedOf[key(repository)] ?? [],
+                    growth: growthOf[key(repository)] ?? [],
+                    unsized: unsizedOf[key(repository)] ?? []
+                )
+            )
         }
         for repository in Self.repositories((gated[.hops] ?? []) + hops.map(\.repository)) {
             parts.append(.hops(repository, hopsOf[key(repository)] ?? []))
@@ -135,6 +152,7 @@ extension Census.Sweep {
         var named = results.map(\.repository) + lint.map(\.repository) + rules.map(\.repository) + sites.map(\.repository)
         named += gates.map(\.repository) + counts.map(\.repository) + uncounted.map(\.repository) + hops.map(\.repository)
         named += hidden.map(\.repository) + entries.map(\.repository) + measures.map(\.repository)
+        named += growth.map(\.repository) + unsized.map(\.repository)
         return Self.repositories(named)
     }
 
@@ -163,7 +181,9 @@ extension Census.Sweep {
             hidden: hidden.filter { keeps($0.repository, $0.head) },
             entries: entries.filter { keeps($0.repository, $0.head) },
             loosenings: loosenings,
-            measures: measures.filter { keeps($0.repository, $0.head) }
+            measures: measures.filter { keeps($0.repository, $0.head) },
+            growth: growth.filter { keeps($0.repository, $0.head) },
+            unsized: unsized.filter { keeps($0.repository, $0.head) }
         )
     }
 

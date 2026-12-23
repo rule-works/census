@@ -1,12 +1,10 @@
+import Product_Macro
+
 extension Census.Unused {
+    @Memberwise
     public struct Names: Hashable, Sendable {
         public let all: Set<String>
         public let unused: Set<String>
-
-        public init(all: Set<String>, unused: Set<String>) {
-            self.all = all
-            self.unused = unused
-        }
     }
 }
 

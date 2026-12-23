@@ -1,17 +1,13 @@
 public import GitHub
+import Product_Macro
 public import Tagged
 
 extension Census {
+    @Memberwise
     public struct Repository: Hashable, Sendable {
         public let id: ID
         public let origin: GitHub.Repository.Slug?
         public let organization: GitHub.Owner.Login
-
-        public init(id: ID, origin: GitHub.Repository.Slug?, organization: GitHub.Owner.Login) {
-            self.id = id
-            self.origin = origin
-            self.organization = organization
-        }
     }
 }
 

@@ -63,6 +63,15 @@
             #expect(try await store.lint().map(\.repository.underlying) == ["invented/kept"])
         }
 
+        @Test func `a built sweep keeps when it started`() async throws {
+            let database = try SQLite.Database()
+            try await Census.Store(database).install()
+            try await Census.Laws.Instance.fill(database)
+            let built = try await Census.Store(database).built(kind: .linux)
+            #expect(!built.isEmpty)
+            #expect(built.allSatisfy { sweep in sweep.started.map { $0.seconds < sweep.at.seconds } == true })
+        }
+
         @Test func `a list of sweeps sums each sweep's runner and wait seconds, as the sweep read alone does`() async throws {
             let store = Census.Store(try SQLite.Database())
             try await store.install()

@@ -1,17 +1,14 @@
 #if SQL
     public import Census
+    import Product_Macro
     public import SQL
     import SQL_Macros
 
     extension Census.Sweep {
+        @Memberwise
         public struct Keeping: Sendable {
             public let kinds: [String]
             public let newest: Int
-
-            public init(kinds: [String], newest: Int) {
-                self.kinds = kinds
-                self.newest = newest
-            }
         }
     }
 

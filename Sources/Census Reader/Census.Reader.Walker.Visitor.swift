@@ -279,7 +279,7 @@
                 let named = callee.as(MemberAccessExprSyntax.self)?.declName ?? callee.as(DeclReferenceExprSyntax.self)
                 let labels = node.arguments.map { $0.label?.text ?? "_" }
                 if callee.is(ArrayExprSyntax.self) || callee.is(DictionaryExprSyntax.self) || named.map({ Self.capitalised(Self.strip($0.baseName.text)) }) == true {
-                    call("init" + Census.Reader.Walker.Signature.labels(labels), at: Syntax(node))
+                    call("init" + Census.Reader.Walker.Signature.labels(labels), at: Syntax(node), type: Self.constructed(callee))
                 }
                 guard let named else { return .visitChildren }
                 let spelled: Swift.String
@@ -289,7 +289,7 @@
                     spelled = Self.strip(named.baseName.text) + Census.Reader.Walker.Signature.labels(labels)
                 }
                 use(spelled)
-                call(spelled, at: Syntax(node))
+                call(spelled, at: Syntax(node), type: Self.constructed(callee))
                 return .visitChildren
             }
 
@@ -512,7 +512,7 @@
                 add(.number, Census.Reader.Walker.Passages.numbers(node))
             }
 
-            func call(_ name: Swift.String, at node: Syntax) {
+            func call(_ name: Swift.String, at node: Syntax, type: Swift.String = "") {
                 guard !name.isEmpty else { return }
                 facts.calls.append(
                     .init(
@@ -521,6 +521,7 @@
                         from: .init(from),
                         member: Self.member(heading: node, at: .body),
                         name: name,
+                        type: type,
                         file: location.file
                     )
                 )
@@ -559,6 +560,27 @@
         static func strip(_ text: Swift.String) -> Swift.String {
             guard text.hasPrefix("`"), text.hasSuffix("`"), text.count >= 2 else { return text }
             return Swift.String(text.dropFirst().dropLast())
+        }
+
+        static func constructed(_ callee: ExprSyntax) -> Swift.String {
+            var names: [Swift.String] = []
+            var next: ExprSyntax? = callee
+            if let member = callee.as(MemberAccessExprSyntax.self), member.declName.baseName.text == "init" { next = member.base }
+            while let current = next {
+                if let specialised = current.as(GenericSpecializationExprSyntax.self) {
+                    next = specialised.expression
+                } else if let reference = current.as(DeclReferenceExprSyntax.self) {
+                    names.append(strip(reference.baseName.text))
+                    next = nil
+                } else if let member = current.as(MemberAccessExprSyntax.self), member.base != nil {
+                    names.append(strip(member.declName.baseName.text))
+                    next = member.base
+                } else {
+                    return ""
+                }
+            }
+            guard !names.isEmpty, names.allSatisfy(capitalised) else { return "" }
+            return names.reversed().joined(separator: ".")
         }
 
         static func capitalised(_ name: Swift.String) -> Swift.Bool {

@@ -5,10 +5,12 @@ public import JSON
 import JSON_Macros
 import JSON_Tagged
 import JSON_Time
+import Product_Macro
 public import Time
 
 extension Census.Hop {
     @Coded
+    @Memberwise
     public struct Count: Hashable, Sendable {
         public let repository: Census.Repository.ID
         public let head: Git.Object.ID
@@ -19,28 +21,6 @@ extension Census.Hop {
         public let neither: Cardinal
         public let run: String
         public let at: Time.Instant
-
-        public init(
-            repository: Census.Repository.ID,
-            head: Git.Object.ID,
-            functions: Cardinal,
-            switches: Cardinal,
-            spawns: Cardinal,
-            unknown: Cardinal,
-            neither: Cardinal,
-            run: String,
-            at: Time.Instant
-        ) {
-            self.repository = repository
-            self.head = head
-            self.functions = functions
-            self.switches = switches
-            self.spawns = spawns
-            self.unknown = unknown
-            self.neither = neither
-            self.run = run
-            self.at = at
-        }
     }
 }
 

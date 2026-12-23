@@ -7,6 +7,18 @@ column allocationCounts 006 expected integer NOT NULL
 column allocationCounts 007 held boolean NOT NULL
 column allocationCounts 008 run text NOT NULL
 column allocationCounts 009 at timestamp with time zone NOT NULL
+column allocationGrowth 001 repository text NOT NULL
+column allocationGrowth 002 head text NOT NULL
+column allocationGrowth 003 target text NOT NULL
+column allocationGrowth 004 call text NOT NULL
+column allocationGrowth 005 reason text NOT NULL
+column allocationGrowth 006 size bigint NOT NULL
+column allocationGrowth 007 calls bigint NOT NULL
+column allocationGrowth 008 bytes bigint NOT NULL
+column allocationGrowth 009 doubledCalls bigint NOT NULL
+column allocationGrowth 010 twiceBytes bigint NOT NULL
+column allocationGrowth 011 run text NOT NULL
+column allocationGrowth 012 at timestamp with time zone NOT NULL
 column allocationUncounted 001 repository text NOT NULL
 column allocationUncounted 002 head text NOT NULL
 column allocationUncounted 003 target text NOT NULL
@@ -252,6 +264,7 @@ column memberCalls 005 member text NOT NULL
 column memberCalls 006 name text NOT NULL
 column memberCalls 007 file text NOT NULL
 column memberCalls 008 count integer NOT NULL
+column memberCalls 009 type text NOT NULL DEFAULT ''::text
 column memberUses 001 revision integer NOT NULL
 column memberUses 002 package text NOT NULL
 column memberUses 003 target text NOT NULL
@@ -497,6 +510,11 @@ column targetDependencies 005 name text NOT NULL
 column targetDependencies 006 provider text
 column targetDependencies 007 platforms text NOT NULL
 column targetDependencies 008 traits text NOT NULL
+column targetLines 001 repository text NOT NULL
+column targetLines 002 head text NOT NULL
+column targetLines 003 target text NOT NULL
+column targetLines 004 lines integer NOT NULL
+column targetLines 005 at timestamp with time zone NOT NULL
 column targets 001 revision integer NOT NULL
 column targets 002 package text NOT NULL
 column targets 003 name text NOT NULL
@@ -621,11 +639,13 @@ constraint sweepPlanParts sweepPlanParts_pkey PRIMARY KEY (run, "position")
 constraint sweepPlanRepositories sweepPlanRepositories_pkey PRIMARY KEY (run, "position", place)
 constraint sweepPlans sweepPlans_pkey PRIMARY KEY (run)
 constraint targetDependencies targetDependencies_revision_fkey FOREIGN KEY (revision) REFERENCES "repositoryRevisions"(id) ON DELETE CASCADE
+constraint targetLines targetLines_pkey PRIMARY KEY (repository, head, target)
 constraint targets targets_revision_fkey1 FOREIGN KEY (revision) REFERENCES "repositoryRevisions"(id) ON DELETE CASCADE
 constraint testCounts testCounts_pkey PRIMARY KEY (repository, head, rule)
 constraint typeReferences typeReferences_revision_fkey FOREIGN KEY (revision) REFERENCES "repositoryRevisions"(id) ON DELETE CASCADE
 constraint writtenDeclarations writtenDeclarations_revision_fkey FOREIGN KEY (revision) REFERENCES "repositoryRevisions"(id) ON DELETE CASCADE
 index allocationCountsRepository CREATE INDEX "allocationCountsRepository" ON public."allocationCounts" USING btree (repository)
+index allocationGrowthRepository CREATE INDEX "allocationGrowthRepository" ON public."allocationGrowth" USING btree (repository)
 index allocationUncountedRepository CREATE INDEX "allocationUncountedRepository" ON public."allocationUncounted" USING btree (repository)
 index baselineResultsKey CREATE UNIQUE INDEX "baselineResultsKey" ON public."baselineResults" USING btree (repository, head, kind)
 index bodyDigestsDigest CREATE INDEX "bodyDigestsDigest" ON public."bodyDigests" USING btree (digest)
@@ -702,6 +722,8 @@ index sweepsID CREATE UNIQUE INDEX "sweepsID" ON public.sweeps USING btree (id)
 index sweepsKind CREATE INDEX "sweepsKind" ON public.sweeps USING btree (kind, at)
 index sweepsRun CREATE UNIQUE INDEX "sweepsRun" ON public.sweeps USING btree (run)
 index targetDependenciesPackage CREATE INDEX "targetDependenciesPackage" ON public."targetDependencies" USING btree (revision, package, target)
+index targetLinesAt CREATE INDEX "targetLinesAt" ON public."targetLines" USING btree (repository, at)
+index targetLines_pkey CREATE UNIQUE INDEX "targetLines_pkey" ON public."targetLines" USING btree (repository, head, target)
 index targetsKey CREATE UNIQUE INDEX "targetsKey" ON public.targets USING btree (revision, package, name)
 index testBodiesDigest CREATE INDEX "testBodiesDigest" ON public."testBodies" USING btree (digest, repository)
 index testBodiesRepository CREATE INDEX "testBodiesRepository" ON public."testBodies" USING btree (repository)

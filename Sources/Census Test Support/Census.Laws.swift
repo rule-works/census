@@ -128,6 +128,7 @@
             violations += try await loosenings(of: store)
             violations += try await tests(of: store)
             violations += try await recall(of: store)
+            violations += try await grown(of: store, on: database)
             return violations
         }
 
@@ -533,6 +534,46 @@
 
             _ = try await store.record(sweep(at: 5_500, state: .red, calls: [("Lambda.c()", 5, 0)], uncounted: []))
             expect("an earlier sweep leaves the counts held", try await store.allocations(repository: lambda).counts.map(\.call), ["Lambda.a()"])
+
+            var grown = sweep(at: 6_200, state: .green, calls: [("Lambda.a()", 0, 0)], uncounted: [])
+            let measured: [(String, Cardinal, Cardinal, Cardinal, Cardinal)] = [
+                ("Lambda.b(_:)", 1, 1, 8192, 16384),
+                ("Lambda.c(_:)", 1024, 2048, 24576, 49152),
+                ("Lambda.d(_:)", 1024, 4096, 24576, 98304),
+                ("Lambda.e(_:)", 1, 1, 64, 64),
+            ]
+            grown = .init(
+                kind: grown.kind,
+                run: grown.run,
+                at: grown.at,
+                results: [],
+                lint: [],
+                gates: grown.gates,
+                counts: grown.counts,
+                growth: measured.map { call, smallCalls, largeCalls, smallBytes, largeBytes in
+                    .init(
+                        repository: lambda,
+                        head: head,
+                        target: "Lambda",
+                        call: call,
+                        size: 1024,
+                        small: .init(calls: smallCalls, bytes: smallBytes),
+                        large: .init(calls: largeCalls, bytes: largeBytes),
+                        run: grown.run,
+                        at: grown.at
+                    )
+                },
+                unsized: [
+                    .init(repository: lambda, head: head, target: "Lambda", declaration: "Lambda.f(_:)", reason: "no sample value", run: grown.run, at: grown.at)
+                ]
+            )
+            _ = try await store.record(grown)
+            expect(
+                "a sweep's growth is held with its class, the calls that grow more than linearly first",
+                try await store.allocations(repository: lambda).growth.map { "\($0.call) \($0.grows)" },
+                ["Lambda.d(_:) more than linear", "Lambda.b(_:) linear", "Lambda.c(_:) linear", "Lambda.e(_:) constant"]
+            )
+            expect("a call that could not be sized is held with its reason", try await store.allocations(repository: lambda).unsized.map(\.reason), ["no sample value"])
 
             _ = try await store.record(sweep(at: 7_000, state: .excepted, calls: [], uncounted: []))
             expect("a count with no public call leaves none", try await store.allocations(repository: lambda), Census.Allocations(counts: [], uncounted: []))

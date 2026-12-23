@@ -1,4 +1,5 @@
 #if Store
+    import Product_Macro
     public import Tagged
     public import Census
     public import Census_Rules
@@ -7,16 +8,11 @@
     public import SQL
 
     extension Census.Query {
+        @Memberwise
         public struct Counts: Sendable {
             public let repository: Census.Repository.ID?
             public let tool: Census.Lint.Tool?
             public let rule: Swift.String?
-
-            public init(repository: Census.Repository.ID?, tool: Census.Lint.Tool?, rule: Swift.String?) {
-                self.repository = repository
-                self.tool = tool
-                self.rule = rule
-            }
         }
     }
 

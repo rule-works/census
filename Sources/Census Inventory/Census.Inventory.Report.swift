@@ -2,6 +2,7 @@
     import Cardinal
     public import Census
     import Git
+    import GitHub
     import IETF_RFC_3339
     import JSON
     import Tagged
@@ -160,6 +161,56 @@
                         line: Cardinal(UInt(max(0, Census.Inventory.Report.number(line["line"])))),
                         digest: Swift.String(line["body"])
                     )
+                }
+            )
+        }
+    }
+
+    extension Census.Growth {
+        public init(parsing bytes: [Swift.UInt8]) throws(Census.Inventory.Error) {
+            let report = try Census.Inventory.Report(parsing: bytes)
+            guard let judged = Swift.Bool(report.package["judged"]), let allowance = Swift.Int(report.package["allowance"]), allowance >= 0 else {
+                throw .report("the package's line does not say whether it is judged and what a target may grow")
+            }
+            var targets: [Target] = []
+            var commits: [Commit] = []
+            for line in report.lines {
+                if !line["target"].isNull {
+                    let name = Swift.String(line["target"])
+                    guard let lines = Swift.Int(line["lines"]), lines >= 0 else { throw .report("no lines of the target \(name)") }
+                    targets.append(.init(name: name, lines: Cardinal(UInt(lines))))
+                } else if !line["commit"].isNull {
+                    commits.append(try Commit(line))
+                }
+            }
+            self.init(
+                repository: report.repository,
+                head: report.head,
+                run: report.run,
+                at: report.at,
+                isJudged: judged,
+                allowance: Cardinal(UInt(allowance)),
+                targets: targets,
+                commits: commits
+            )
+        }
+    }
+
+    extension Census.Growth.Commit {
+        init(_ line: JSON) throws(Census.Inventory.Error) {
+            func commit(_ json: JSON) throws(Census.Inventory.Error) -> Git.Object.ID {
+                guard let id = Git.Object.ID(rawValue: Swift.String(json)) else { throw .report("\(Swift.String(json)) is no commit") }
+                return id
+            }
+            var parents: [Git.Object.ID] = []
+            for parent in line["parents"].array ?? [] { parents.append(try commit(parent)) }
+            self.init(
+                id: try commit(line["commit"]),
+                parents: parents,
+                targets: Swift.Set((line["targets"].array ?? []).map { Swift.String($0) }),
+                issues: (line["issues"].array ?? []).compactMap { named in
+                    guard let issue = Census.Exception.Issue(Swift.String(named["issue"])) else { return nil }
+                    return .init(issue, state: GitHub.Issue.State(rawValue: Swift.String(named["state"])))
                 }
             )
         }

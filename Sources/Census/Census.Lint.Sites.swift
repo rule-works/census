@@ -5,10 +5,12 @@ public import JSON
 import JSON_Macros
 import JSON_Tagged
 import JSON_Time
+import Product_Macro
 public import Time
 
 extension Census.Lint {
     @Coded
+    @Memberwise
     public struct Sites: Hashable, Sendable {
         public let repository: Census.Repository.ID
         public let head: Git.Object.ID?
@@ -16,22 +18,6 @@ extension Census.Lint {
         public let kept: [Kept]
         public let sites: [Census.Lint.Site]
         public let left: Cardinal
-
-        public init(
-            repository: Census.Repository.ID,
-            head: Git.Object.ID?,
-            at: Time.Instant?,
-            kept: [Kept],
-            sites: [Census.Lint.Site],
-            left: Cardinal
-        ) {
-            self.repository = repository
-            self.head = head
-            self.at = at
-            self.kept = kept
-            self.sites = sites
-            self.left = left
-        }
     }
 }
 

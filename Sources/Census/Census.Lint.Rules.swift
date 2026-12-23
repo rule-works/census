@@ -1,16 +1,13 @@
 public import JSON
 import JSON_Macros
+import Product_Macro
 
 extension Census.Lint {
     @Coded
+    @Memberwise
     public struct Rules: Hashable, Sendable {
         public let totals: [Census.Lint.Total]
         public let counts: [Census.Lint.Count]
-
-        public init(totals: [Census.Lint.Total], counts: [Census.Lint.Count]) {
-            self.totals = totals
-            self.counts = counts
-        }
     }
 }
 

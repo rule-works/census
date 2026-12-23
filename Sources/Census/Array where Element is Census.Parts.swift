@@ -15,6 +15,23 @@ extension Array where Element == Census.Parts {
         self = found
     }
 
+    static func isUnlabelled(_ member: Census.Member) -> Bool {
+        member.kind == .`init` && !member.name.dropFirst("init(".count).contains(where: \.isLetter)
+    }
+
+    static func names(_ written: String, _ owner: Census.Declaration.Path) -> Bool {
+        let written = written.split(separator: ".").map(String.init)
+        let owner = owner.components
+        guard !written.isEmpty, !owner.isEmpty else { return false }
+        let count = Swift.min(written.count, owner.count)
+        return written.suffix(count).elementsEqual(owner.suffix(count))
+    }
+
+    static func encloses(_ namespace: String, _ keys: Set<String>) -> Bool {
+        let others = keys.filter { $0 != namespace && !$0.hasPrefix("extension ") }
+        return !others.isEmpty && others.allSatisfy { $0.hasPrefix(namespace + ".") }
+    }
+
     static func parts(
         of target: Census.Target,
         in facts: Census.Revision.Facts,
@@ -62,16 +79,17 @@ extension Array where Element == Census.Parts {
             shown.insert(source)
             if source != type { linked.formUnion([source, type]) }
         }
+        let here = Set(own.map(\.path))
         var callable: [String: [(key: String, member: Census.Member)]] = [:]
         for member in facts.members where member.package == package && member.target == target.name {
-            guard member.owner.components.isEmpty || !declared.contains(member.owner) else { continue }
-            guard member.kind != .`init` || member.name.dropFirst("init(".count).contains(where: \.isLetter) else { continue }
+            guard member.owner.components.isEmpty || !here.contains(member.owner) else { continue }
             guard let key = node(member.owner, member.name) else { continue }
             callable[member.name, default: []].append((key, member))
         }
         for call in facts.calls where call.package == package && call.target == target.name {
             guard let source = node(call.from, call.member) else { continue }
             for (key, member) in callable[call.name] ?? [] where key != source {
+                if Self.isUnlabelled(member), !Self.names(call.type, member.owner) { continue }
                 if member.access == .private || member.access == .fileprivate, member.file != call.file { continue }
                 link(source, key)
                 shown.insert(source)
@@ -111,6 +129,15 @@ extension Array where Element == Census.Parts {
         }
         var grouped: [String: [String]] = [:]
         for key in shown { grouped[root(key), default: []].append(key) }
+        let stateful = Set(
+            facts.members
+                .filter { $0.package == package && $0.target == target.name && !$0.isStatic && !($0.kind == .`init` && $0.name == "init()") }
+                .map(\.owner.description)
+        )
+        for (group, keys) in grouped
+        where keys.count == 1 && types.contains(keys[0]) && !stateful.contains(keys[0]) && Self.encloses(keys[0], shown) {
+            grouped[group] = nil
+        }
         guard grouped.count > 1 else { return [] }
         let declaring = Census.Reference.Declaring(package: package, target: target.name)
         let extended = Set(declared.map(\.description)).subtracting(types)

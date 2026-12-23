@@ -4,10 +4,12 @@
     import Git
     public import GitHub
     public import ISO_9075_Call_Level_Interface
+    import Product_Macro
     public import Time
 
     extension Census.Sweep {
         // UNFROZEN: the pass gains what it reads
+        @Memberwise
         public struct Demand: Swift.Sendable {
             public let owner: GitHub.Owner.Login
             public let candidacy: @Sendable () async -> [Census.Candidacy]?
@@ -16,24 +18,6 @@
             public let start: @Sendable (_ workflow: Swift.String, _ only: [Swift.String]) async -> Swift.String?
             public let say: @Sendable (Swift.String) -> Swift.Void
             public let now: @Sendable () -> Time.Instant
-
-            public init(
-                owner: GitHub.Owner.Login,
-                candidacy: @escaping @Sendable () async -> [Census.Candidacy]?,
-                requests: @escaping @Sendable () async -> [Census.Check.Request]?,
-                request: @escaping @Sendable ([Census.Check.Request]) async -> Swift.Bool,
-                start: @escaping @Sendable (_ workflow: Swift.String, _ only: [Swift.String]) async -> Swift.String?,
-                say: @escaping @Sendable (Swift.String) -> Swift.Void,
-                now: @escaping @Sendable () -> Time.Instant
-            ) {
-                self.owner = owner
-                self.candidacy = candidacy
-                self.requests = requests
-                self.request = request
-                self.start = start
-                self.say = say
-                self.now = now
-            }
         }
     }
 

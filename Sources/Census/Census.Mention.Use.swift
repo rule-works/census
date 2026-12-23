@@ -2,24 +2,18 @@ public import Cardinal
 public import JSON
 import JSON_Macros
 import JSON_Tagged
+import Product_Macro
 public import Tagged
 
 extension Census.Mention {
     @Coded
+    @Memberwise
     public struct Use: Hashable, Sendable {
         public let repository: Census.Repository.ID
         public let package: String
         public let target: String
         public let file: String
         public let lines: [Cardinal]
-
-        public init(repository: Census.Repository.ID, package: String, target: String, file: String, lines: [Cardinal]) {
-            self.repository = repository
-            self.package = package
-            self.target = target
-            self.file = file
-            self.lines = lines
-        }
     }
 }
 

@@ -286,6 +286,21 @@
                     _ = try connection.execute(statement.query)
                 }
             }
+            migrator.register("Census 56") { (connection: borrowing Database.Connection) throws(ISO.`9075`.Error) in
+                for statement in Census_Schema.Version56.statements {
+                    _ = try connection.execute(statement.query)
+                }
+            }
+            migrator.register("Census 57") { (connection: borrowing Database.Connection) throws(ISO.`9075`.Error) in
+                for statement in Census_Schema.Version57.statements {
+                    _ = try connection.execute(statement.query)
+                }
+            }
+            migrator.register("Census 58") { (connection: borrowing Database.Connection) throws(ISO.`9075`.Error) in
+                for statement in Census_Schema.Version58.statements {
+                    _ = try connection.execute(statement.query)
+                }
+            }
             return migrator
         }
     }

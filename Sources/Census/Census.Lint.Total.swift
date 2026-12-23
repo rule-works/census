@@ -1,23 +1,17 @@
 public import Cardinal
 public import JSON
 import JSON_Macros
+import Product_Macro
 
 extension Census.Lint {
     @Coded
+    @Memberwise
     public struct Total: Hashable, Sendable {
         public let tool: Census.Lint.Tool
         public let rule: String
         public let severity: Census.Lint.Severity
         public let findings: Cardinal
         public let repositories: Cardinal
-
-        public init(tool: Census.Lint.Tool, rule: String, severity: Census.Lint.Severity, findings: Cardinal, repositories: Cardinal) {
-            self.tool = tool
-            self.rule = rule
-            self.severity = severity
-            self.findings = findings
-            self.repositories = repositories
-        }
     }
 }
 

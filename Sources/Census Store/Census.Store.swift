@@ -333,6 +333,10 @@
             try await Self.write(self, Census.Query.Testing(testing))
         }
 
+        public func record(_ growth: Census.Growth) async throws(ISO.`9075`.Error) -> Census.Check {
+            try await Self.write(self, Census.Query.Growing(growth))
+        }
+
         public func tests(
             repository: Census.Repository.ID,
             hiding hidden: [Census.Repository.ID] = []
