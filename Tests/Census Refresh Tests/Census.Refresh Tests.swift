@@ -588,6 +588,20 @@
             await #expect(throws: Census.Refresh.Failure.self) { try await Self.refresh(over: database).grown(Self.report("stack/alpha", cut)) }
         }
 
+        @Test func `a posted replay is judged and kept as the repository's replay check`() async throws {
+            let database = try SQLite.Database()
+            try await Census.Store(database).install()
+            let document =
+                #"{"repository":"stack/alpha","sha":"000000000000000000000000000000000000000b","run":"https://invented.example/commit/b","resident":[52428800,104857600,125829120,146800640,167772160],"running":0}"#
+            let check = try await Self.refresh(over: database).replayed(Array(document.utf8))
+            #expect(check.kind == .replay)
+            #expect(check.state == .red)
+            #expect(check.at == .init(secondsSinceUnixEpoch: 1_800_000_000))
+            await #expect(throws: Census.Refresh.Failure.self) {
+                try await Self.refresh(over: database).replayed(Array(document.replacing(#","running":0"#, with: "").utf8))
+            }
+        }
+
         static let requests = """
             {"target":"Alpha Server","growth":"GET /all","size":1024,"small":10,"large":40,"small bytes":60000,"large bytes":240000},
             {"target":"Alpha Server","unmeasured":"tool write","reason":"it changes the store"},

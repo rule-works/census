@@ -22,6 +22,7 @@
             case tests
             case growth
             case requests
+            case replays
         }
     }
 

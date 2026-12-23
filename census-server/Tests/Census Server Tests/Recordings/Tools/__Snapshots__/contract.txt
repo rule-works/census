@@ -147,14 +147,15 @@
                     "watchos",
                     "visionos",
                     "lint",
-                    "growth"
+                    "growth",
+                    "replay"
                   ]
                 },
                 {
                   "type": "null"
                 }
               ],
-              "description": "One kind of build; every kind when not given. One of: linux, macos, windows, embedded, linux-release, linux-default, allocations, validate, hops, hidden, interface, coverage, conformances, settings, readme, ios, tvos, watchos, visionos, lint, growth."
+              "description": "One kind of build; every kind when not given. One of: linux, macos, windows, embedded, linux-release, linux-default, allocations, validate, hops, hidden, interface, coverage, conformances, settings, readme, ios, tvos, watchos, visionos, lint, growth, replay."
             },
             "state": {
               "anyOf": [
@@ -289,14 +290,15 @@
                     "watchos",
                     "visionos",
                     "lint",
-                    "growth"
+                    "growth",
+                    "replay"
                   ]
                 },
                 {
                   "type": "null"
                 }
               ],
-              "description": "One kind of build; every kind when not given. One of: linux, macos, windows, embedded, linux-release, linux-default, allocations, validate, hops, hidden, interface, coverage, conformances, settings, readme, ios, tvos, watchos, visionos, lint, growth."
+              "description": "One kind of build; every kind when not given. One of: linux, macos, windows, embedded, linux-release, linux-default, allocations, validate, hops, hidden, interface, coverage, conformances, settings, readme, ios, tvos, watchos, visionos, lint, growth, replay."
             },
             "sweep": {
               "anyOf": [
@@ -668,14 +670,15 @@
                     "watchos",
                     "visionos",
                     "lint",
-                    "growth"
+                    "growth",
+                    "replay"
                   ]
                 },
                 {
                   "type": "null"
                 }
               ],
-              "description": "One kind of build; every kind when not given. One of: linux, macos, windows, embedded, linux-release, linux-default, allocations, validate, hops, hidden, interface, coverage, conformances, settings, readme, ios, tvos, watchos, visionos, lint, growth."
+              "description": "One kind of build; every kind when not given. One of: linux, macos, windows, embedded, linux-release, linux-default, allocations, validate, hops, hidden, interface, coverage, conformances, settings, readme, ios, tvos, watchos, visionos, lint, growth, replay."
             },
             "limit": {
               "anyOf": [
@@ -734,14 +737,15 @@
                     "watchos",
                     "visionos",
                     "lint",
-                    "growth"
+                    "growth",
+                    "replay"
                   ]
                 },
                 {
                   "type": "null"
                 }
               ],
-              "description": "One kind of build; every kind when not given. One of: linux, macos, windows, embedded, linux-release, linux-default, allocations, validate, hops, hidden, interface, coverage, conformances, settings, readme, ios, tvos, watchos, visionos, lint, growth."
+              "description": "One kind of build; every kind when not given. One of: linux, macos, windows, embedded, linux-release, linux-default, allocations, validate, hops, hidden, interface, coverage, conformances, settings, readme, ios, tvos, watchos, visionos, lint, growth, replay."
             }
           },
           "required": [
@@ -1524,7 +1528,8 @@
                                 "watchos",
                                 "visionos",
                                 "lint",
-                                "growth"
+                                "growth",
+                                "replay"
                               ]
                             },
                             "issue": {

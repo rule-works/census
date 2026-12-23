@@ -400,6 +400,12 @@
             try await Self.write(self, Census.Query.Growing(growth))
         }
 
+        public func record(_ replay: Census.Replay) async throws(ISO.`9075`.Error) -> Census.Check {
+            let check = Census.Check(replay: replay)
+            _ = try await Self.write(self, Census.Query.Checking([.init(check)]))
+            return check
+        }
+
         public func record(_ requests: Census.Requests) async throws(ISO.`9075`.Error) -> Cardinal {
             try await Self.write(self, Census.Query.Requested(requests))
         }
