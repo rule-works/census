@@ -134,7 +134,6 @@ let package = Package(
                 .product(name: "SQL Macros", package: "sql"),
                 .product(name: "SQL Migrations", package: "sql"),
                 .product(name: "ISO 9075 Call-Level Interface", package: "iso-9075"),
-                .product(name: "Time", package: "time"),
             ],
             exclude: ["Migrations.lock"]
         ),
@@ -393,7 +392,6 @@ let package = Package(
                 .product(name: "SQLite SQL", package: "sqlite"),
                 .product(name: "File System", package: "file-system"),
                 .product(name: "ISO 9075 Information Schema", package: "iso-9075"),
-                .product(name: "Time", package: "time"),
             ],
             exclude: ["__Snapshots__"]
         ),

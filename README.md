@@ -488,9 +488,11 @@ The schema and the rules keep to what SQLite and PostgreSQL both do. One thing i
 not in ISO 9075: the unique index on a clean revision's repository, head and reader is partial (`WHERE NOT "dirty"`).
 Text is compared byte for byte, never by `LIKE`, whose case rules differ between the two.
 `Sources/Census Schema/Migrations.lock` holds each version's SHA-256: a test refuses a locked version that changed,
-and one the lock does not name. The schema each engine makes is recorded in `__Snapshots__` (SQLite in
-`Census Schema Tests`, PostgreSQL in the leaf's tests) and compared by a test, which writes what it found and fails
-once when the schema changes: the new snapshot goes in that commit.
+and one the lock does not name. The first version, "Census 59", makes the whole schema at once: an empty database
+gets every table and index from it, and a database that never reached Census 59 cannot be opened. The schema
+each engine makes is recorded in `__Snapshots__` (SQLite in `Census Schema Tests`, PostgreSQL in the leaf's tests)
+and compared by a test, which writes what it found and fails once when the schema changes: the new snapshot goes in
+that commit.
 
 No read plan of this rule set's statements has been checked. Over 675 repositories and 809 packages read from clones,
 a debug build stored the run in a new SQLite file in 13 minutes and answered `census worklist` in 1.1 s; that run
