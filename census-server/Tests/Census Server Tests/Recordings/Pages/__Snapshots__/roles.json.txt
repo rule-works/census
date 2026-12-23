@@ -10,7 +10,7 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
       "role": "couple",
       "stated": null,
       "holder": "stack/couple",
-      "class": "composition",
+      "class": "atom",
       "description": "Couple, invented.",
       "others": []
     },

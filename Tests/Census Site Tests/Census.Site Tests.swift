@@ -273,7 +273,7 @@
 
         @Test func `the findings' and the runs' copies are the use case's`() async throws {
             let (site, pages) = try await Self.site()
-            let rule = Census.Rule.classPlacement
+            let rule = Census.Rule.duplicatePath
             let findings = await Self.get(Census.Pages.Page.findings(nil, rule).copy, from: site)
             #expect(Self.text(findings) == (try await pages.findings(run: nil, rule: rule)).json.serialize())
             #expect((try await pages.findings(run: nil, rule: rule)).rules.map(\.rule) == [rule])
@@ -635,17 +635,22 @@
                 #expect(`Census.Site Tests`.text(owned) == JSON(placement: [Self.kept]).serialize())
             }
 
-            @Test func `a placed library shows its depth in the latest run, and a repository the run places no library of none`() async throws {
+            @Test func `a placed library that states no class shows the computed one and its depth in the latest run, and a repository the run places no library of neither`() async throws {
                 let database = try SQLite.Database()
                 let store = Census.Store(database)
                 try await store.install()
                 _ = try await store.ingest(.unsound)
-                let alpha = Census.Placement(repository: .init("stack/alpha")!, visibility: .public, archived: false, statement: .init(class: .atom))
-                let kappa = Census.Placement(repository: .init("stack/kappa")!, visibility: .public, archived: false, statement: .init(class: .atom, readme: "E"))
+                let alpha = Census.Placement(repository: .init("stack/alpha")!, visibility: .public, archived: false)
+                let kappa = Census.Placement(repository: .init("stack/kappa")!, visibility: .public, archived: false, statement: .init(readme: "E"))
                 _ = try await store.place(.init(owners: ["stack", "invented"], placements: [alpha, kappa, Self.open], at: .init(secondsSinceUnixEpoch: 1), complete: true))
                 let pages = Census.Pages(database)
                 let placed = try await pages.placement(owner: nil, repository: nil)
-                #expect(placed == [Self.open, alpha.at(depth: 0), kappa.at(depth: 2)])
+                #expect(
+                    placed == [
+                        Self.open, alpha.at(.init(repository: "stack/alpha", class: .atom, computed: .atom, depth: 0)),
+                        kappa.at(.init(repository: "stack/kappa", class: .atom, computed: .atom, depth: 2)),
+                    ]
+                )
                 let copy = `Census.Site Tests`.text(await `Census.Site Tests`.get(Census.Pages.Page.placement(nil).copy, from: Census.Site(pages: pages)))
                 #expect(copy.contains(#""repository":"stack/kappa","owner":"stack","visibility":"public","archived":false,"class":"atom","readme":"E","depth":2"#))
                 #expect(copy.contains(#""repository":"stack/alpha","owner":"stack","visibility":"public","archived":false,"class":"atom","depth":0"#))

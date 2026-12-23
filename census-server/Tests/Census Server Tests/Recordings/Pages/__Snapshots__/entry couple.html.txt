@@ -52,7 +52,7 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
 <main class="site-main site-wide">
 <h1>couple</h1>
 <p class="site-lead">Couple, invented.</p>
-<p>A Swift package of class composition (computed from what it takes: atom), at depth 1.</p>
+<p>A Swift package of class atom, at depth 1.</p>
 <p class="site-soft">Checks: 1 green, 2 red, 1 excepted, 1 offplatform · Platforms: apple, linux · Organization: stack</p>
 <p>
 <a href="https://github.com/stack/couple">Source on GitHub</a> · <a href="https://github.com/stack/couple#readme">README</a> · <a href="/packages/stack/couple/interface">Interface</a> · <a href="/packages/stack/couple/coverage">Coverage</a> · <a href="/packages/stack/couple/conformances">Conformances</a> · <a href="/packages/stack/couple/unused">Unused names</a> · <a href="/repositories/stack/couple">Work list</a>

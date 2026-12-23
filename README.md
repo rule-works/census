@@ -109,7 +109,7 @@ earlier run. An action is the rule's and the same for each of its findings (`Cen
 to what.
 
 Nothing a rule finds is stored, so an earlier run answers a rule written later. A run judges a package only when
-its repository states the class of a library; without one every rule answers nothing for that package.
+its repository has the class of a library, stated or computed; without one every rule answers nothing for that package.
 
 ## Pages
 
@@ -302,14 +302,18 @@ the newest sweeps, the heads of the newest run and the newest run itself, are na
 - **Only what a rule reads is stored.** A reading holds every fact of its sources, and the JSON tables keep them
   whole; the store keeps what the rules ask of. A rule that needs a fact the store does not keep comes with a
   migration that adds it and a bump of the reader version, so the next run reads every repository again.
-- **A repository's class is the inventory's.** A library is an `atom`, a `standard`, a `composition`, `extensions` or
+- **Every other class is the inventory's.** A library is an `atom`, a `standard`, a `composition`, `extensions` or
   `pre-institute` (on its way to rule.codes); every other repository is `control`, `fork`, `product`, `instance`,
   `host`, `house`, `film`, `statute`, `statute-composition` or `none`. A stored revision takes the class the inventory
   states of its repository when it is stored, and again whenever the inventory changes, so an earlier run is asked
   with today's class. The reader reads no class.
+- **Nobody states atom or composition.** census computes them for each run before it derives anything else
+  (`Census.Query.Classing`): a library that takes only atoms is an `atom`, every other is a `composition`, and
+  `standard-library-extensions` counts as an atom. `census_state` refuses either word. What was stated until schema
+  version 64 is kept in the table `placementClasses`.
 - **The rules judge libraries.** A repository of a library class is judged (`general body` judges products, instances
   and hosts instead; `unlinked parts` judges atoms and compositions alone; `body copy` and the four rules of passages judge every class). A repository of any other class, and one
-  the inventory states no class of, is stored and not judged, and a dependency on it is
+  that states no class and ships no library, is stored and not judged, and a dependency on it is
   no finding (but for `private dependency`, which asks the placement).
 - **Every repository has a height, by the rule of a library's depth.** It is 0 when a package takes no package of the
   fleet, otherwise one more than the highest it takes. A nested package of a product, an instance or a host has its own.
@@ -362,7 +366,6 @@ the newest sweeps, the heads of the newest run and the newest run itself, are na
 | `shared number` | a declaration that writes a number in base 16 that a declaration of another repository writes too, when it has at least 8 digits after its zeros and at least 5 different ones: such a number belongs to one algorithm (a hash, a checksum, a generator) | the target, the declaration and the number, then every other place |
 | `glue package` | a library whose root package declares a public member and no public type, typealias or macro but enums without cases | the concept its name claims |
 | `unread manifest` | a manifest of a library that did not evaluate, outside a test fixture | why |
-| `class placement` | a composition that needs nothing beyond the atoms: its root package ships a target, takes no library but atoms, gated or not, takes no package outside the fleet, and imports no platform framework where its own model is declared | the class it can have, `atom` |
 | `private dependency` | a package of a public repository, root or nested, not a test fixture, that declares a dependency on a repository that is not public, also when only its tests take it | the dependency's repository |
 | `frozen layout change` | a `@frozen` struct or enum whose layout differs from the layout census held when it was frozen | the path, then the layout it was frozen with and the layout it has now |
 | `unconditioned trait dependency` | a package and a trait of it where a dependency is taken only by targets the trait gates (its sources, or a target that ships in no product and is taken only under the trait), and some source or test target takes it without `condition: .when(traits:)` for the trait (I7). A report: it gates nothing yet | the trait, then each such dependency with the targets that take it without the condition |

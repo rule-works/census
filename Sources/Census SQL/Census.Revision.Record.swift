@@ -51,6 +51,11 @@
             let lowered = repository.lowercased()
             return Self.where { $0.repository.lower().eq(lowered) }.update { $0.class = Swift.String?.none }
         }
+
+        public static func classing(_ revisions: [Int], as computed: Census.Repository.Class) -> SQL::SQL.UpdateOf<Self> {
+            let word = Swift.String?.some(computed.rawValue)
+            return Self.where { $0.id.in(revisions) }.update { $0.class = word }
+        }
     }
 
     extension Census.Revision.Record {

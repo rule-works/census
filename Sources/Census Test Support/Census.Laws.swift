@@ -1548,12 +1548,20 @@
             let found = [Census.Finding(rule: .unlinkedParts, package: Census.Laws.package("plum"), detail: Census.Laws.Case.plumParts)]
             _ = try await store.ingest(Census.Laws.Case.unclassed(Census.Laws.Case.plum(.atom)))
             _ = try await store.derive()
-            expect("a repository read without a class has no parts judged", try await rules.findings(of: [.unlinkedParts]), [])
+            expect("a library read without a class is judged by the class computed of it", try await rules.findings(of: [.unlinkedParts]), found)
             let at = Time.Instant(secondsSinceUnixEpoch: 1_795_000_100)
             let placing = [Census.Placement(repository: plum, visibility: .public, archived: false)]
-            _ = try await store.state([(plum, Census.Repository.Statement(class: .atom))], placing: placing, at: at)
+            for word in Census.Repository.Class.computed {
+                let refused = try await store.state([(plum, Census.Repository.Statement(class: word))], placing: placing, at: at)
+                expect("a stated \(word) is refused, by name", refused, .failure(.init(computed: ["\(plum)"])))
+            }
+            expect("a refused statement writes nothing", try await store.placements(), [])
+            _ = try await store.state([(plum, Census.Repository.Statement(class: .standard))], placing: placing, at: at)
             _ = try await store.derive()
-            expect("a class stated after the reading judges the parts read before it", try await rules.findings(of: [.unlinkedParts]), found)
+            expect("a standard states its class after the reading and is judged as one", try await rules.findings(of: [.unlinkedParts]), [])
+            _ = try await store.state([(plum, Census.Repository.Statement())], at: at)
+            _ = try await store.derive()
+            expect("a library that states its class no more has the computed one again", try await rules.findings(of: [.unlinkedParts]), found)
             return violations
         }
     }

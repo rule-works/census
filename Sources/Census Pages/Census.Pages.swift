@@ -54,7 +54,7 @@
                     }
                     if let first = placed.first {
                         let catalogue = try await Self.catalogue(on: database, hiding: hidden)
-                        worklist.placement = first.at(depth: catalogue.entry(of: .init(first.repository.description))?.depth)
+                        worklist.placement = first.at(catalogue.entry(of: .init(first.repository.description)))
                     }
                     return worklist
                 },
@@ -300,7 +300,7 @@
                     if input.repository != nil, placed.isEmpty { throw .notFound }
                     let catalogue = try await Self.catalogue(on: database, hiding: hidden)
                     return placed.map { placement in
-                        placement.at(depth: catalogue.entry(of: .init(placement.repository.description))?.depth)
+                        placement.at(catalogue.entry(of: .init(placement.repository.description)))
                     }
                 },
                 thinning: { input throws(Census.Absence) in

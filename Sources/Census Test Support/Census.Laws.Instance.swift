@@ -168,12 +168,12 @@
                     visibility: .public,
                     archived: false,
                     description: "Two values as one.",
-                    statement: .init(class: .atom, readme: "A", platforms: ["apple", "linux", "embedded"], embeddedTarget: "Pair", role: "pairs", former: ["stack/duo"]),
+                    statement: .init(readme: "A", platforms: ["apple", "linux", "embedded"], embeddedTarget: "Pair", role: "pairs", former: ["stack/duo"]),
                     id: 101
                 ),
-                placed(couple, .init(class: .composition, clash: "Couple by another maker", platforms: ["apple", "linux"], organization: "stack", exceptions: exceptions)),
+                placed(couple, .init(clash: "Couple by another maker", platforms: ["apple", "linux"], organization: "stack", exceptions: exceptions)),
                 placed(flame, .init(class: .standard, vendor: "Flame Inc.", layer: .system)),
-                placed("stack/lamp", .init(class: .composition)),
+                placed("stack/lamp", .init()),
                 placed(
                     lantern,
                     .init(
@@ -190,7 +190,7 @@
                 ),
                 placed(orchard, .init(class: .product, governs: true)),
                 placed(hidden, .init(class: .product)),
-                placed("stack/ember", .init(class: .atom), archived: true),
+                placed("stack/ember", .init(), archived: true),
             ]
         }
     }

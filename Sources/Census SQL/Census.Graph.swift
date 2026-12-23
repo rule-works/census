@@ -63,7 +63,7 @@
             )
         }
 
-        public static func executions(of run: Census.Run.ID) -> Census.Edge.Statement {
+        public static func executions(of run: Census.Run.ID, unclassed: Swift.Bool = false) -> Census.Edge.Statement {
             let edges = Census.Rule.Takes
                 .where { e in !e.nested }
                 .group { e in (e.source, e.target) }
@@ -73,7 +73,7 @@
                 }
             return SQL.Expression(
                 SQL::SQL.With {
-                    Census.Rule.Takes.statement(in: run, through: .executed)
+                    Census.Rule.Takes.statement(in: run, through: .executed, unclassed: unclassed)
                 } query: {
                     edges
                 }

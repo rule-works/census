@@ -210,6 +210,7 @@ import Version
         #expect(value.description == nil)
         #expect(value.statement == .init())
         #expect(value.depth == nil)
+        #expect(value.computed == nil)
         #expect(value.id == nil)
     }
 
@@ -251,6 +252,7 @@ import Version
         #expect(value.unplaced.isEmpty)
         #expect(value.unreadable.isEmpty)
         #expect(value.open.isEmpty)
+        #expect(value.computed.isEmpty)
     }
 
     @Test func `Census.Requirement states its defaults`() {

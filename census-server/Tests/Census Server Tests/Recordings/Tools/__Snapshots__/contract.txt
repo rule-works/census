@@ -82,7 +82,7 @@
                   "type": "null"
                 }
               ],
-              "description": "One rule; every rule when not given. One of: package cycle, duplicate path, kind package, glue package, unread manifest, class placement, class difference, standard dependency, extensions dependency, unnamed trait, unneeded trait, untraited partial dependency, unconditioned trait dependency, private dependency, upstream fork, product boundary, duplicate downstream, stale fork, frozen layout change, upstream tag, platform layer, lower namespace, general body, unlinked parts, body copy, peer glue, repeated passage, shared passage, lower passage, shared number."
+              "description": "One rule; every rule when not given. One of: package cycle, duplicate path, kind package, glue package, unread manifest, standard dependency, extensions dependency, unnamed trait, unneeded trait, untraited partial dependency, unconditioned trait dependency, private dependency, upstream fork, product boundary, duplicate downstream, stale fork, frozen layout change, upstream tag, platform layer, lower namespace, general body, unlinked parts, body copy, peer glue, repeated passage, shared passage, lower passage, shared number."
             }
           }
         },
@@ -843,7 +843,7 @@
       },
       {
         "name": "census_placement",
-        "description": "census's inventory of each repository, by owner and then by name, the one place a repository's data is kept: its repository (owner/name), visibility, whether it is archived, its description, its depth in the latest run when it is a library the run places, and under statement what is stated of it: class, whether it governs the fleet's work (governs, absent where not stated), readme (its README's family, absent where none is stated), the vendor whose API it is an interface for (vendor), the other software that declares its module (clash), platforms, embeddedTarget, a fork's upstream and the version it matches (matches), the commit it was measured at before gutting (baseline), its upstream's newest version (latest), how many tests of its upstream its latest test run ran and passed (proof), the accepted differences its README lists, a fork's tags on its upstream's history (tagged), the organization it belongs in, the layer of a platform package, how its CI runs (ci), its role, its exceptions and its former names.",
+        "description": "census's inventory of each repository, by owner and then by name, the one place a repository's data is kept: its repository (owner/name), visibility, whether it is archived, its description, its depth in the latest run when it is a library the run places, and computed: the class census computes, atom or composition, of a library that states none, and under statement what is stated of it: class (never atom or composition), whether it governs the fleet's work (governs, absent where not stated), readme (its README's family, absent where none is stated), the vendor whose API it is an interface for (vendor), the other software that declares its module (clash), platforms, embeddedTarget, a fork's upstream and the version it matches (matches), the commit it was measured at before gutting (baseline), its upstream's newest version (latest), how many tests of its upstream its latest test run ran and passed (proof), the accepted differences its README lists, a fork's tags on its upstream's history (tagged), the organization it belongs in, the layer of a platform package, how its CI runs (ci), its role, its exceptions and its former names.",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -1253,7 +1253,7 @@
       },
       {
         "name": "census_state",
-        "description": "States what census's inventory holds of repositories: each one's class, README family, platforms, Embedded target, a fork's upstream, the version it matches, the commit it was measured at before gutting (baseline), its upstream's newest version, the counts of its upstream's tests and its accepted differences, a fork's tags on its upstream's history, the organization it belongs in, the layer of a platform package, how its CI runs, the words that name a private one (names), and its exceptions, each from one kind of check with the open issue that ends it. Each field a row names takes its value; each field it does not name keeps what was stated of it. A field named as null, an empty text or an empty list clears it. A repository the inventory does not hold yet needs its visibility and whether it is archived; a renamed one needs the name it had instead (formerly), and keeps its one row.",
+        "description": "States what census's inventory holds of repositories: the class of each one that is no atom or composition (census computes those), README family, platforms, Embedded target, a fork's upstream, the version it matches, the commit it was measured at before gutting (baseline), its upstream's newest version, the counts of its upstream's tests and its accepted differences, a fork's tags on its upstream's history, the organization it belongs in, the layer of a platform package, how its CI runs, the words that name a private one (names), and its exceptions, each from one kind of check with the open issue that ends it. Each field a row names takes its value; each field it does not name keeps what was stated of it. A field named as null, an empty text or an empty list clears it. A repository the inventory does not hold yet needs its visibility and whether it is archived; a renamed one needs the name it had instead (formerly), and keeps its one row.",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -1291,7 +1291,8 @@
                       {
                         "type": "null"
                       }
-                    ]
+                    ],
+                    "description": "Its class, for a standard and for what is no atom or composition. census computes atom or composition from what a library takes, and refuses either here."
                   },
                   "governs": {
                     "anyOf": [

@@ -15,6 +15,7 @@
 
     extension Census.Query.Deriving: SQL::SQL.Transaction {
         public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> Swift.Void {
+            try Census.Query.Classing(run: run).run(connection)
             let graph = try Census.Query.Graph(of: run).run(connection)
             let catalogue = try Census.Query.Catalogue(of: run, graph: graph).run(connection)
             let findings = try Census.Query.Findings(of: Census.Rule.allCases, in: run, graph: graph).run(connection)

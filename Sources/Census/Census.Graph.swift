@@ -25,8 +25,6 @@ extension Census.Graph {
 
         case .peerGlue: graph.peerGlue
 
-        case .classDifference: .init(classDifferences: graph)
-
         case .standardDependency: .init(standardDependencies: graph)
 
         default: []
@@ -342,34 +340,6 @@ extension Dictionary where Key == Census.Revision.ID, Value == Census.Repository
 }
 
 extension Array where Element == Census.Finding {
-    init(classDifferences graph: Census.Graph) {
-        let computed = graph.computed
-        let taken = Census.Graph.taken(graph)
-        var findings: Set<Census.Finding> = []
-        for node in graph.nodes where node.class == .atom || node.class == .composition {
-            guard let found = computed[node.revision], found != node.class else { continue }
-            let targets = taken[node.revision] ?? []
-            let edge: String
-            if found == .composition {
-                guard let decides = targets.first(where: { computed[$0.revision] != .atom }) else { continue }
-                edge = "takes \(decides.package.underlying) (\((computed[decides.revision] ?? decides.class).rawValue))"
-            } else {
-                edge =
-                    targets.isEmpty
-                    ? "takes no library"
-                    : "takes only atoms: \(targets.map(\.package.underlying).joined(separator: ", "))"
-            }
-            findings.insert(
-                .init(
-                    rule: .classDifference,
-                    package: node.package,
-                    detail: "\(node.class.rawValue) stated, \(found.rawValue) computed: \(edge)"
-                )
-            )
-        }
-        self = Array(findings)
-    }
-
     init(standardDependencies graph: Census.Graph) {
         let computed = graph.computed
         let taken = Census.Graph.taken(graph)

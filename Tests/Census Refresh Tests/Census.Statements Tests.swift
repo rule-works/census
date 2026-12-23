@@ -50,9 +50,20 @@
         @Test func `a statement is kept in the inventory`() async throws {
             let database = try await Self.database()
             var row = Census.Statements.Repository(of: .init("invented/open")!)
-            row.class = .set(.written(.atom))
+            row.class = .set(.written(.standard))
             #expect(try await Self.statements(database).state(repositories: [row]) == .init(stated: 1))
-            #expect(try await Census.Store(database).placements().map(\.statement) == [.init(class: .atom)])
+            #expect(try await Census.Store(database).placements().map(\.statement) == [.init(class: .standard)])
+        }
+
+        @Test func `a stated atom or composition is refused by name`() async throws {
+            let database = try await Self.database()
+            for word in Census.Repository.Class.computed {
+                var row = Census.Statements.Repository(of: .init("invented/open")!)
+                row.class = .set(.written(word))
+                await #expect(throws: Census.Statements.Refusal("\(Census.Repository.Statement.Refusal(computed: ["invented/open"]))")) {
+                    try await Self.statements(database).state(repositories: [row])
+                }
+            }
         }
 
         @Test func `a call that states nothing is refused`() async throws {

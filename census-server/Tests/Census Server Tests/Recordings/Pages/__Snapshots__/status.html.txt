@@ -229,7 +229,7 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
 </tr>
 </tbody>
 </table>
-<p>Excepted counts only while an exception whose issue is open excepts the package; the issue is the work that ends it. Empty means the check had nothing to judge; off platform, that the package is not for that platform. What is still to do is on the <a href="/repositories">work list</a>: 12 items.</p>
+<p>Excepted counts only while an exception whose issue is open excepts the package; the issue is the work that ends it. Empty means the check had nothing to judge; off platform, that the package is not for that platform. What is still to do is on the <a href="/repositories">work list</a>: 10 items.</p>
 <h2>Exceptions</h2>
 <table class="site-table">
 <thead>
@@ -266,7 +266,7 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
 <td data-head="Class">
 <a href="/packages?class=atom">Atoms</a>
 </td>
-<td class="site-number" data-head="Packages">1</td>
+<td class="site-number" data-head="Packages">2</td>
 </tr>
 <tr>
 <td data-head="Class">
@@ -278,7 +278,7 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
 <td data-head="Class">
 <a href="/packages?class=composition">Compositions</a>
 </td>
-<td class="site-number" data-head="Packages">2</td>
+<td class="site-number" data-head="Packages">1</td>
 </tr>
 </tbody>
 </table>
@@ -298,6 +298,16 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
 <tbody>
 <tr>
 <td data-head="Package">
+<a href="/packages/stack/couple">couple</a>
+</td>
+<td data-head="Class">Atoms</td>
+<td class="site-number" data-head="Depth">1</td>
+<td class="site-number" data-head="Products">1</td>
+<td class="site-number" data-head="Depends on">1</td>
+<td class="site-number" data-head="Used by">0</td>
+</tr>
+<tr>
+<td data-head="Package">
 <a href="/packages/stack/pair">pair</a>
 </td>
 <td data-head="Class">Atoms</td>
@@ -315,16 +325,6 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
 <td class="site-number" data-head="Products">2</td>
 <td class="site-number" data-head="Depends on">0</td>
 <td class="site-number" data-head="Used by">1</td>
-</tr>
-<tr>
-<td data-head="Package">
-<a href="/packages/stack/couple">couple</a>
-</td>
-<td data-head="Class">Compositions</td>
-<td class="site-number" data-head="Depth">1</td>
-<td class="site-number" data-head="Products">1</td>
-<td class="site-number" data-head="Depends on">1</td>
-<td class="site-number" data-head="Used by">0</td>
 </tr>
 <tr>
 <td data-head="Package">

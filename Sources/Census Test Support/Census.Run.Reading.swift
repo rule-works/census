@@ -62,6 +62,7 @@
             var delta = Census.Revision.Facts.invented(
                 organization: "invented",
                 name: "delta",
+                class: Census.Repository.Class.none,
                 dependencies: [Census.Laws.slug("gamma")],
                 products: ["Other"],
                 targets: ["Delta", "Delta Core"],

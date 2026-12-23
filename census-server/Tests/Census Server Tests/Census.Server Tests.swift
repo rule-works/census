@@ -110,14 +110,14 @@ import Time
                     #"{"rule":"package cycle","package":"stack/alpha","action":"break the cycle: no package may depend on itself, through any target, under any trait","detail":"stack/alpha → stack/alpha-beta (target Alpha, product alpha-beta, no trait) → stack/alpha (target Beta, product alpha, no trait)"}"#,
                     #"{"rule":"package cycle","package":"stack/alpha","action":"break the cycle: no package may depend on itself, through any target, under any trait","detail":"stack/alpha → stack/alpha-beta (target Alpha, product alpha-beta, no trait) → stack/gamma (target Beta, product gamma, no trait) → stack/alpha (target Gamma, product alpha, no trait)"}"#,
                     #"{"rule":"duplicate path","package":"stack/gamma","action":"nest the type under a path the package owns, or use the owner's","detail":"Alpha.Beta"}"#,
-                    #"{"rule":"class placement","package":"stack/gamma","action":"state the class it can have: it needs nothing beyond that class","detail":"atom"}"#,
+                    #"{"rule":"unread manifest","package":"stack/gamma/Broken","action":"make the manifest evaluate","detail":"invented: the manifest does not evaluate"}"#,
                 ]
             )
             #expect(kinds.map { Census.Server.CLI.Kinds.line($0).serialize() }.last == #"{"package":"stack/alpha-delta","parent":"stack/alpha","standing":"fold","round":1}"#)
             #expect(kinds.map { Census.Server.CLI.Kinds.line($0).serialize() }.first == #"{"package":"stack/alpha-beta","parent":"stack/alpha","standing":"cycle"}"#)
             let summary = Census.Server.CLI.Worklist.summary(of: worklist, findings: findings, kinds: kinds)
             #expect(summary.first == "package cycle: 2 findings, 1 packages, 2 details")
-            #expect(summary.suffix(2) == ["kinds: 2 packages: 1 fold, 1 cycle, 0 class", "9 items in 5 packages"])
+            #expect(summary.suffix(2) == ["kinds: 2 packages: 1 fold, 1 cycle, 0 class", "6 items in 5 packages"])
             #expect(Census.Server.CLI.Worklist.summary(of: .init([]), findings: [], kinds: []) == ["0 items in 0 packages"])
         }
     }
