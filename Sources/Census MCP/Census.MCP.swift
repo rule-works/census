@@ -36,7 +36,8 @@
                     and census_lint the latest \
                     count of each lint tool's findings in each repository, both as the sweeps recorded them; a tool \
                     that could not measure a repository is unmeasured and has no count. census_rules is the lint by \
-                    rule: the fleet's totals, a repository's counts, or the repositories that hold one rule. census_sites \
+                    rule: the fleet's totals, a repository's counts, or the repositories that hold one rule. census_mentions lists the files of the fleet that write a name of a module, to ask before a public name \
+                    is renamed or removed. census_sites \
                     gives the file, line and message of each open warning and error of a repository, as the newest \
                     linux sweep found them. \
                     census_sweeps is the sweeps kept, newest first, with their toolchain, runner time and the size \
@@ -150,162 +151,66 @@
 
     extension Census.MCP {
         public static func state(_ state: @escaping Census.Writing.State) -> ModelContextProtocol.Server.Tool {
-            let word: JSON = .object([("type", "string")])
-            let row: JSON = .object([
-                ("type", "object"),
-                ("required", .array(["repository"])),
+            let exception = object(
+                required: ["kind", "issue", "who"],
+                ("kind", choice(Census.Check.Kind.self), nil),
+                ("issue", string, "The open issue whose work ends the exception, as owner/name#number."),
+                ("who", string, "Who states the exception.")
+            )
+            let row = object(
+                required: ["repository"],
+                ("repository", string, "owner/name of the repository."),
+                ("class", choice(Census.Repository.Class.self), nil),
+                ("governs", boolean, "Whether it governs how the fleet works, as lint, census and the host do, whatever its class: a job that writes only such repositories is process work."),
+                ("readme", string, "The README's family, a letter such as E."),
+                ("vendor", string, "The vendor whose API it is an unofficial interface for, such as Stripe; its README then says that it is unofficial and not affiliated."),
                 (
-                    "properties",
-                    .object([
-                        ("repository", .object([("type", "string"), ("description", "owner/name of the repository.")])),
-                        ("class", .object([("type", "string"), ("enum", .array(Census.Repository.Class.allCases.map { .string($0.description) }))])),
-                        (
-                            "governs",
-                            .object([
-                                ("type", "boolean"),
-                                (
-                                    "description",
-                                    "Whether it governs how the fleet works, as lint, census and the host do, whatever its class: a job that writes only such repositories is process work."
-                                ),
-                            ])
-                        ),
-                        ("readme", .object([("type", "string"), ("description", "The README's family, a letter such as E.")])),
-                        (
-                            "vendor",
-                            .object([
-                                ("type", "string"),
-                                ("description", "The vendor whose API it is an unofficial interface for, such as Stripe; its README then says that it is unofficial and not affiliated."),
-                            ])
-                        ),
-                        (
-                            "clash",
-                            .object([
-                                ("type", "string"),
-                                (
-                                    "description",
-                                    "Other software that declares the module of its first library product, such as Stripe's own iOS SDK; its README then says that the two cannot be linked into one app."
-                                ),
-                            ])
-                        ),
-                        ("platforms", .object([("type", "array"), ("items", word), ("description", "Such as apple, linux, windows, embedded; none is every platform.")])),
-                        ("embedded-target", .object([("type", "string"), ("description", "The target the Embedded sweep builds.")])),
-                        ("upstream", .object([("type", "string"), ("description", "A fork's upstream, as its URL.")])),
-                        ("matches", .object([("type", "string"), ("description", "The upstream version a fork matches.")])),
-                        (
-                            "baseline",
-                            .object([
-                                ("type", "string"),
-                                (
-                                    "description",
-                                    "The whole commit id of a thin fork before gutting: the untouched upstream commit. What a sweep or a reading measures at it is kept as the baseline, which census_comparison sets beside the fork's current head."
-                                ),
-                            ])
-                        ),
-                        ("ci", .object([("type", "string"), ("description", "per-issue for reproducers its own workflow runs one by one.")])),
-                        ("role", .object([("type", "string"), ("description", "The role it holds in the fleet, in a few words, such as: contracts. census_roles answers by it.")])),
-                        ("latest", .object([("type", "string"), ("description", "The newest version tag of a fork's upstream, such as 1.4.3; census latest states it.")])),
-                        (
-                            "organization",
-                            .object([
-                                ("type", "string"),
-                                ("description", "The organization it belongs in, one of the fleet's organizations; its owner is where it is held now."),
-                            ])
-                        ),
-                        (
-                            "layer",
-                            .object([
-                                ("type", "string"),
-                                ("enum", .array(Census.Repository.Layer.allCases.map { .string($0.description) })),
-                                (
-                                    "description",
-                                    "The layer of a platform package, one that binds an operating system or its standard: standard (iso-9945), retry (posix), system (one system's own calls), joined (one system joined with the retry layer) or kernel (every system under one name). Null when it is no platform package. A package takes no platform package of a higher layer; the lint reads it."
-                                ),
-                            ])
-                        ),
-                        (
-                            "upstream-tests",
-                            .object([("type", "integer"), ("description", "How many tests of its upstream a fork's latest test run ran; stated with upstream-passing. census fork states it.")])
-                        ),
-                        ("upstream-passing", .object([("type", "integer"), ("description", "How many of them passed.")])),
-                        ("differences", .object([("type", "array"), ("items", word), ("description", "The accepted differences a fork's README lists, one text each; census fork reads them.")])),
-                        (
-                            "exceptions",
-                            .object([
-                                ("type", "array"),
-                                (
-                                    "items",
-                                    .object([
-                                        ("type", "object"),
-                                        ("required", .array(["kind", "issue", "who"])),
-                                        (
-                                            "properties",
-                                            .object([
-                                                ("kind", .object([("type", "string"), ("enum", .array(Census.Check.Kind.allCases.map { .string($0.description) }))])),
-                                                ("issue", .object([("type", "string"), ("description", "The open issue whose work ends the exception, as owner/name#number.")])),
-                                                ("who", .object([("type", "string"), ("description", "Who states the exception.")])),
-                                            ])
-                                        ),
-                                    ])
-                                ),
-                                (
-                                    "description",
-                                    "The repository's exceptions, the whole list: each excepts it from one kind of check while its issue is open. An excepted check passes only with one. Empty when it has none."
-                                ),
-                            ])
-                        ),
-                        (
-                            "tagged",
-                            .object([
-                                ("type", "array"), ("items", word),
-                                (
-                                    "description",
-                                    "The tags of a fork whose commit, annotated tags peeled, is in its upstream's history, each as its name and its commit; empty when it holds none. census latest reads them."
-                                ),
-                            ])
-                        ),
-                        (
-                            "names",
-                            .object([
-                                ("type", "array"), ("items", word),
-                                (
-                                    "description",
-                                    "The words, besides owner/name, that name a private repository in a text, the whole list: an issue in a public repository may not hold one. Leave out a name that is an ordinary word. Shown to signed-in callers alone, and never for a public repository. Empty when there is none."
-                                ),
-                            ])
-                        ),
-                        (
-                            "visibility",
-                            .object([
-                                ("type", "string"), ("enum", .array(["public", "private", "internal"])),
-                                (
-                                    "description",
-                                    "Where it is held: needed for a repository the inventory does not hold yet; for one it holds, it changes only the visibility, and without it the visibility stays."
-                                ),
-                            ])
-                        ),
-                        (
-                            "archived",
-                            .object([
-                                ("type", "boolean"),
-                                ("description", "Whether it is archived: for a repository the inventory does not hold yet, not archived when absent; for one it holds, without it what is held stays."),
-                            ])
-                        ),
-                        (
-                            "formerly",
-                            .object([("type", "string"), ("description", "For a renamed repository, the owner/name the inventory still holds it under: its row moves to the new name.")])
-                        ),
-                    ])
+                    "clash", string,
+                    "Other software that declares the module of its first library product, such as Stripe's own iOS SDK; its README then says that the two cannot be linked into one app."
                 ),
-            ])
+                ("platforms", list(of: string), "Such as apple, linux, windows, embedded; none is every platform."),
+                ("embedded-target", string, "The target the Embedded sweep builds."),
+                ("upstream", string, "A fork's upstream, as its URL."),
+                ("matches", string, "The upstream version a fork matches."),
+                (
+                    "baseline", string,
+                    "The whole commit id of a thin fork before gutting: the untouched upstream commit. What a sweep or a reading measures at it is kept as the baseline, which census_comparison sets beside the fork's current head."
+                ),
+                ("ci", string, "per-issue for reproducers its own workflow runs one by one."),
+                ("role", string, "The role it holds in the fleet, in a few words, such as: contracts. census_roles answers by it."),
+                ("latest", string, "The newest version tag of a fork's upstream, such as 1.4.3; census latest states it."),
+                ("organization", string, "The organization it belongs in, one of the fleet's organizations; its owner is where it is held now."),
+                (
+                    "layer", choice(Census.Repository.Layer.self),
+                    "The layer of a platform package, one that binds an operating system or its standard: standard (iso-9945), retry (posix), system (one system's own calls), joined (one system joined with the retry layer) or kernel (every system under one name). Null when it is no platform package. A package takes no platform package of a higher layer; the lint reads it."
+                ),
+                ("upstream-tests", integer, "How many tests of its upstream a fork's latest test run ran; stated with upstream-passing. census fork states it."),
+                ("upstream-passing", integer, "How many of them passed."),
+                ("differences", list(of: string), "The accepted differences a fork's README lists, one text each; census fork reads them."),
+                (
+                    "exceptions", list(of: exception),
+                    "The repository's exceptions, the whole list: each excepts it from one kind of check while its issue is open. An excepted check passes only with one. Empty when it has none."
+                ),
+                (
+                    "tagged", list(of: string),
+                    "The tags of a fork whose commit, annotated tags peeled, is in its upstream's history, each as its name and its commit; empty when it holds none. census latest reads them."
+                ),
+                (
+                    "names", list(of: string),
+                    "The words, besides owner/name, that name a private repository in a text, the whole list: an issue in a public repository may not hold one. Leave out a name that is an ordinary word. Shown to signed-in callers alone, and never for a public repository. Empty when there is none."
+                ),
+                (
+                    "visibility", JSON.Shape.choice(["public", "private", "internal"]).schema,
+                    "Where it is held: needed for a repository the inventory does not hold yet; for one it holds, it changes only the visibility, and without it the visibility stays."
+                ),
+                ("archived", boolean, "Whether it is archived: for a repository the inventory does not hold yet, not archived when absent; for one it holds, without it what is held stays."),
+                ("formerly", string, "For a renamed repository, the owner/name the inventory still holds it under: its row moves to the new name.")
+            )
             return ModelContextProtocol.Server.Tool(
                 name: "census_state",
                 description:
                     "States what census's inventory holds of repositories: each one's class, README family, platforms, Embedded target, a fork's upstream, the version it matches, the commit it was measured at before gutting (baseline), its upstream's newest version, the counts of its upstream's tests and its accepted differences, a fork's tags on its upstream's history, the organization it belongs in, the layer of a platform package, how its CI runs, the words that name a private one (names), and its exceptions, each from one kind of check with the open issue that ends it. Each field a row names takes its value; each field it does not name keeps what was stated of it. A field named as null, an empty text or an empty list clears it. A repository the inventory does not hold yet needs its visibility and whether it is archived; a renamed one needs the name it had instead (formerly), and keeps its one row.",
-                input: .object([
-                    ("type", "object"),
-                    ("required", .array(["repositories"])),
-                    ("properties", .object([("repositories", .object([("type", "array"), ("items", row)]))])),
-                ]),
+                input: object(required: ["repositories"], ("repositories", list(of: row), nil)),
                 environment: .modified,
                 call: { arguments in
                     var statements: [(GitHub.Repository.Slug, Census.Repository.Statement.Change)] = []
@@ -351,64 +256,33 @@
 
     extension Census.MCP {
         public static func judge(_ judge: @escaping Census.Writing.Judge) -> ModelContextProtocol.Server.Tool {
-            let row: JSON = .object([
-                ("type", "object"),
-                ("required", .array(["report", "verdict", "reason"])),
+            let row = object(
+                required: ["report", "verdict", "reason"],
                 (
-                    "properties",
-                    .object([
-                        (
-                            "report",
-                            .object([
-                                ("type", "string"), ("enum", .array(Census.Verdict.Report.allCases.map { .string($0.description) })),
-                                (
-                                    "description",
-                                    "namesake: one type of census_namesakes; shape: one group of census_shapes; general body, unlinked parts, body copy, repeated passage, shared passage, lower passage and shared number: one finding of census_findings; thinning: one repository of census_thinning."
-                                ),
-                            ])
-                        ),
-                        (
-                            "repository",
-                            .object([("type", "string"), ("description", "For a namesake: owner/name of the repository that declares the type. For thinning: owner/name of the repository.")])
-                        ),
-                        ("path", .object([("type", "string"), ("description", "For a namesake: the type's path, such as Eigen.Pair.")])),
-                        ("kind", .object([("type", "string"), ("description", "For a shape: its kind, struct or enum.")])),
-                        ("shape", .object([("type", "string"), ("description", "For a shape: its text, as census_shapes gives it.")])),
-                        ("package", .object([("type", "string"), ("description", "For a finding: its package, as census_findings gives it.")])),
-                        ("detail", .object([("type", "string"), ("description", "For a finding: its detail, as census_findings gives it.")])),
-                        ("destination", .object([("type", "string"), ("description", "For moves: the package the code moves to, as owner/name.")])),
-                        (
-                            "issue",
-                            .object([
-                                ("type", "string"),
-                                ("description", "For an exception: the open issue that ends it, as owner/name#number. For rule: the issue that improves the rule."),
-                            ])
-                        ),
-                        ("who", .object([("type", "string"), ("description", "For an exception: who gave it.")])),
-                        (
-                            "verdict",
-                            .object([
-                                ("type", "string"), ("enum", .array(Census.Verdict.Judgement.allCases.map { .string($0.description) })),
-                                (
-                                    "description",
-                                    "For a namesake or a shape, duplicate: it repeats a type the fleet holds, and a job removes it; different: it differs in meaning and stays. For a finding or thinning, moves, splits, connects (the part stays and gets its link to the rest) or removed: what will be done; the finding counts until it is gone. rule: the rule is wrong, and a job or an issue improves it. exception: it is counted apart while its issue is open."
-                                ),
-                            ])
-                        ),
-                        ("job", .object([("type", "integer"), ("description", "The number of the job in the coordination that does it; a duplicate needs one.")])),
-                        ("reason", .object([("type", "string"), ("description", "Why, in one sentence.")])),
-                    ])
+                    "report", choice(Census.Verdict.Report.self),
+                    "namesake: one type of census_namesakes; shape: one group of census_shapes; general body, unlinked parts, body copy, repeated passage, shared passage, lower passage and shared number: one finding of census_findings; thinning: one repository of census_thinning."
                 ),
-            ])
+                ("repository", string, "For a namesake: owner/name of the repository that declares the type. For thinning: owner/name of the repository."),
+                ("path", string, "For a namesake: the type's path, such as Eigen.Pair."),
+                ("kind", string, "For a shape: its kind, struct or enum."),
+                ("shape", string, "For a shape: its text, as census_shapes gives it."),
+                ("package", string, "For a finding: its package, as census_findings gives it."),
+                ("detail", string, "For a finding: its detail, as census_findings gives it."),
+                ("destination", string, "For moves: the package the code moves to, as owner/name."),
+                ("issue", string, "For an exception: the open issue that ends it, as owner/name#number. For rule: the issue that improves the rule."),
+                ("who", string, "For an exception: who gave it."),
+                (
+                    "verdict", choice(Census.Verdict.Judgement.self),
+                    "For a namesake or a shape, duplicate: it repeats a type the fleet holds, and a job removes it; different: it differs in meaning and stays. For a finding or thinning, moves, splits, connects (the part stays and gets its link to the rest) or removed: what will be done; the finding counts until it is gone. rule: the rule is wrong, and a job or an issue improves it. exception: it is counted apart while its issue is open."
+                ),
+                ("job", integer, "The number of the job in the coordination that does it; a duplicate needs one."),
+                ("reason", string, "Why, in one sentence.")
+            )
             return ModelContextProtocol.Server.Tool(
                 name: "census_verdict",
                 description:
                     "States the verdict on types that census_namesakes or census_shapes lists, on findings of the rules general body, unlinked parts, body copy, repeated passage, shared passage, lower passage and shared number, and on repositories census_thinning lists, in the place of an earlier verdict on the same thing: for a type, a duplicate with the job that removes it, or different in meaning; for a finding, the repair, a wrong rule with what improves it, or an exception with the open issue that ends it. Each with its reason.",
-                input: .object([
-                    ("type", "object"),
-                    ("required", .array(["verdicts"])),
-                    ("properties", .object([("verdicts", .object([("type", "array"), ("items", row)]))])),
-                ]),
+                input: object(required: ["verdicts"], ("verdicts", list(of: row), nil)),
                 environment: .modified,
                 call: { arguments in
                     var verdicts: [Census.Verdict] = []
@@ -483,6 +357,24 @@
     }
 
     extension Census.MCP {
+        static let string = JSON.Shape.string.schema
+        static let integer = JSON.Shape.integer.schema
+        static let boolean = JSON.Shape.boolean.schema
+
+        static func choice<Word: Swift.CaseIterable & Swift.CustomStringConvertible>(_: Word.Type) -> JSON {
+            JSON.Shape.choice(Word.allCases.map(\.description)).schema
+        }
+
+        static func list(of item: JSON) -> JSON { .object([("type", "array"), ("items", item)]) }
+
+        static func object(required: [Swift.String], _ fields: (name: Swift.String, schema: JSON, text: Swift.String?)...) -> JSON {
+            let properties = fields.map { field in
+                let said = field.text.map { [("description", JSON.string($0))] } ?? []
+                return (field.name, JSON.object((field.schema.object ?? []).map { ($0.key, $0.value) } + said))
+            }
+            return .object([("type", "object"), ("required", .array(required.map { .string($0) })), ("properties", .object(properties))])
+        }
+
         static func failure(_ text: Swift.String) -> ModelContextProtocol.Tool.Call.Result {
             ModelContextProtocol.Tool.Call.Result(value: .object([("error", .string(text))]), outcome: .failed, layout: .indented)
         }

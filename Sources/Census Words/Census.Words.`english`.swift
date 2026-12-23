@@ -137,6 +137,8 @@ extension Census.Words {
         offPlatform: "Off platform",
         onTheirWay: "On their way",
         onTheirWayHold: "Libraries on their way into the fleet.",
+        unclassed: "No stated class",
+        unclassedHold: "Libraries that state no class.",
         over: "Over",
         owner: "Owner",
         package: "Package",

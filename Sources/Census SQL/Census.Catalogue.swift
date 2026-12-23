@@ -6,21 +6,27 @@
 
     extension Census.Catalogue {
         public static func products(of run: Census.Run.ID) -> Row.Statement {
-            let libraries = Census.Repository.Class.libraries.map { Swift.String?.some($0.description) }
+            let libraries = Census.Repository.Class.libraries.map(\.description) + [""]
             return SQL.Expression(
                 Census.Revision.Record
                     .join(Census.Run.Member.all) { p, m in m.revision.eq(p.id) && m.run.eq(run.underlying) }
                     .join(Census.Product.Record.all) { p, _, o in o.revision.eq(p.id) && o.package.eq(p.repository) }
-                    .where { p, _, o in p.class.in(libraries) && o.kind.eq("library") }
+                    .where { p, _, o in
+                        let stated: some SQL::SQL.Query.Expression<Swift.String> = p.class ?? ""
+                        return stated.in(libraries) && o.kind.eq("library")
+                    }
                     .select { _, _, o in Row.Columns(package: o.package, name: o.name) }
             )
         }
 
         public static func descriptions(of run: Census.Run.ID) -> Row.Statement {
-            let libraries = Census.Repository.Class.libraries.map { Swift.String?.some($0.description) }
+            let libraries = Census.Repository.Class.libraries.map(\.description) + [""]
             let members = Census.Revision.Record
                 .join(Census.Run.Member.all) { p, m in m.revision.eq(p.id) && m.run.eq(run.underlying) }
-                .where { p, _ in p.class.in(libraries) }
+                .where { p, _ in
+                    let stated: some SQL::SQL.Query.Expression<Swift.String> = p.class ?? ""
+                    return stated.in(libraries)
+                }
             let placed = members.join(left: Census.Placement.Record.all) { p, _, pl in
                 let slug: some SQL::SQL.Query.Expression<Swift.String> = pl.owner + "/" + pl.name.lower()
                 return slug.eq(p.repository.lower())
@@ -39,7 +45,7 @@
         }
 
         public static func platforms(of run: Census.Run.ID) -> Row.Statement {
-            let libraries = Census.Repository.Class.libraries.map { Swift.String?.some($0.description) }
+            let libraries = Census.Repository.Class.libraries.map(\.description) + [""]
             return SQL.Expression(
                 Census.Revision.Record
                     .join(Census.Run.Member.all) { p, m in m.revision.eq(p.id) && m.run.eq(run.underlying) }
@@ -47,13 +53,16 @@
                         let slug: some SQL::SQL.Query.Expression<Swift.String> = pl.owner + "/" + pl.name.lower()
                         return slug.eq(p.repository.lower())
                     }
-                    .where { p, _, pl in p.class.in(libraries) && pl.platforms.isNot(nil) }
+                    .where { p, _, pl in
+                        let stated: some SQL::SQL.Query.Expression<Swift.String> = p.class ?? ""
+                        return stated.in(libraries) && pl.platforms.isNot(nil)
+                    }
                     .select { p, _, pl in Row.Columns(package: p.repository, name: pl.platforms ?? "") }
             )
         }
 
         public static func embedded(of run: Census.Run.ID) -> Row.Statement {
-            let libraries = Census.Repository.Class.libraries.map { Swift.String?.some($0.description) }
+            let libraries = Census.Repository.Class.libraries.map(\.description) + [""]
             return SQL.Expression(
                 Census.Revision.Record
                     .join(Census.Run.Member.all) { p, m in m.revision.eq(p.id) && m.run.eq(run.underlying) }
@@ -61,7 +70,10 @@
                         let slug: some SQL::SQL.Query.Expression<Swift.String> = pl.owner + "/" + pl.name.lower()
                         return slug.eq(p.repository.lower())
                     }
-                    .where { p, _, pl in p.class.in(libraries) && pl.embeddedTarget.isNot(nil) }
+                    .where { p, _, pl in
+                        let stated: some SQL::SQL.Query.Expression<Swift.String> = p.class ?? ""
+                        return stated.in(libraries) && pl.embeddedTarget.isNot(nil)
+                    }
                     .select { p, _, pl in Row.Columns(package: p.repository, name: pl.embeddedTarget ?? "") }
             )
         }

@@ -11,24 +11,29 @@
             [
                 #sql(
                     """
-                    CREATE TABLE "allocationGrowth" (
-                        "repository" TEXT NOT NULL,
-                        "head" TEXT NOT NULL,
+                    CREATE TABLE "mentions" (
+                        "revision" INTEGER NOT NULL,
+                        "package" TEXT NOT NULL,
                         "target" TEXT NOT NULL,
-                        "call" TEXT NOT NULL,
-                        "reason" TEXT NOT NULL,
-                        "size" BIGINT NOT NULL,
-                        "calls" BIGINT NOT NULL,
-                        "bytes" BIGINT NOT NULL,
-                        "doubledCalls" BIGINT NOT NULL,
-                        "twiceBytes" BIGINT NOT NULL,
-                        "run" TEXT NOT NULL,
-                        "at" TIMESTAMP WITH TIME ZONE NOT NULL
+                        "file" TEXT NOT NULL,
+                        "name" TEXT NOT NULL,
+                        "lines" TEXT NOT NULL
                     )
                     """,
                     as: Void.self
                 ),
-                #sql(#"CREATE INDEX "allocationGrowthRepository" ON "allocationGrowth" ("repository")"#, as: Void.self),
+                #sql(
+                    """
+                    CREATE INDEX "mentionsName" ON "mentions" ("name", "revision")
+                    """,
+                    as: Void.self
+                ),
+                #sql(
+                    """
+                    CREATE INDEX "mentionsRevision" ON "mentions" ("revision")
+                    """,
+                    as: Void.self
+                ),
             ]
         }
     }

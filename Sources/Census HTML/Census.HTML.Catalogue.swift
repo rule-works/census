@@ -57,8 +57,9 @@
             ]
         }
 
-        static func title(of stated: Census.Repository.Class, _ words: Census.Words) -> Swift.String {
-            places(words).first { $0.class == stated }?.title ?? stated.description
+        static func title(of stated: Census.Repository.Class?, _ words: Census.Words) -> Swift.String {
+            guard let stated else { return words.unclassed }
+            return places(words).first { $0.class == stated }?.title ?? stated.description
         }
 
         static func orders(_ words: Census.Words) -> [(order: Census.Catalogue.Order, label: Swift.String)] {
@@ -78,11 +79,11 @@
             ]
         }
 
-        func table(of stated: Census.Repository.Class) -> Census.HTML.Table {
+        func table(of stated: Census.Repository.Class?) -> Census.HTML.Table {
             Self.table(in: self, of: stated, words)
         }
 
-        static func table(in catalogue: Self, of stated: Census.Repository.Class, _ words: Census.Words) -> Census.HTML.Table {
+        static func table(in catalogue: Self, of stated: Census.Repository.Class?, _ words: Census.Words) -> Census.HTML.Table {
             Census.HTML.Table(
                 heads: [words.package, words.whatItIs],
                 rows: catalogue.shown.entries(of: stated, orderedBy: catalogue.order).map { entry in
@@ -259,6 +260,13 @@
                             table(of: place.class)
                         }
                     }
+                if shown.entries.contains(where: { $0.class == nil }) {
+                    HTML.section {
+                        HTML.h2 { words.unclassed }
+                        HTML.p { words.unclassedHold }.class(HTML.Site.Class.soft)
+                        table(of: nil)
+                    }
+                }
             }
             HTML.p {
                 HTML.a(href: .init(value: Census.Pages.Page.status.address)) { words.howThePackagesStand }

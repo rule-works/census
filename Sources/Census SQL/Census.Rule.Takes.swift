@@ -23,8 +23,12 @@
             case executed
         }
 
-        public static func statement(in run: Census.Run.ID, through taking: Taking = .linked) -> some SQL::SQL.Query.Partial<Self> {
-            let libraries = Census.Repository.Class.libraries.map { Swift.String?.some($0.description) }
+        public static func statement(
+            in run: Census.Run.ID,
+            through taking: Taking = .linked,
+            unclassed: Swift.Bool = false
+        ) -> some SQL::SQL.Query.Partial<Self> {
+            let libraries = Census.Repository.Class.libraries.map(\.description) + (unclassed ? [""] : [])
             let product = Census.Requirement.Kind.product.rawValue
             let targeted = Census.Requirement.Record
                 .join(Census.Target.Record.all) { e, g in
@@ -35,7 +39,10 @@
                 let same: some SQL::SQL.Query.Expression<Bool> = d.revision.eq(e.revision) && d.package.eq(e.package)
                 return same && e.provider.lower().eq(d.identity)
             }
-            let placed = depended.join(Census.Revision.Record.all) { _, _, d, r in r.id.eq(d.revision) && r.class.in(libraries) }
+            let placed = depended.join(Census.Revision.Record.all) { _, _, d, r in
+                let stated: some SQL::SQL.Query.Expression<Swift.String> = r.class ?? ""
+                return r.id.eq(d.revision) && stated.in(libraries)
+            }
             let members = placed.where { _, _, _, r in r.id.in(Census.Run.Member.revisions(in: run)) }
             let packaged = members.join(Census.Package.Record.all) { _, _, d, _, o in
                 let same: some SQL::SQL.Query.Expression<Bool> = o.revision.eq(d.revision) && o.package.eq(d.package)
@@ -45,7 +52,8 @@
                 n.run.eq(run.underlying) && n.origin.eq(d.repository)
             }
             let taken = origins.join(Census.Revision.Record.all.as(Census.Rule.Held.self)) { _, _, d, _, _, n, t in
-                let same: some SQL::SQL.Query.Expression<Bool> = t.id.eq(n.revision) && t.class.in(libraries)
+                let stated: some SQL::SQL.Query.Expression<Swift.String> = t.class ?? ""
+                let same: some SQL::SQL.Query.Expression<Bool> = t.id.eq(n.revision) && stated.in(libraries)
                 return same && t.id.neq(d.revision)
             }
             let products = taken.where { e, g, _, _, _, _, _ in

@@ -12,7 +12,7 @@ extension Census {
 
         public init(_ entries: [Entry], heights: [Census.Height]? = nil) {
             self.heights = heights
-            func place(_ entry: Entry) -> Int { Census.Repository.Class.libraries.firstIndex(of: entry.class) ?? .max }
+            func place(_ entry: Entry) -> Int { entry.class.flatMap { Census.Repository.Class.libraries.firstIndex(of: $0) } ?? .max }
             self.entries = entries.sorted { one, other in
                 let (low, high) = (place(one), place(other))
                 if low != high { return low < high }
@@ -28,13 +28,19 @@ extension Census.Catalogue {
         products: [Census.Package.ID: [String]] = [:],
         descriptions: [Census.Package.ID: String] = [:],
         platforms: [Census.Package.ID: [String]] = [:],
-        embeddedTargets: [Census.Package.ID: String] = [:]
+        embeddedTargets: [Census.Package.ID: String] = [:],
+        unclassed: [Unclassed] = [],
+        edges: [Census.Edge]? = nil
     ) {
+        let listed =
+            graph.nodes.map { (revision: $0.revision, package: $0.package, class: Census.Repository.Class?.some($0.class)) }
+            + unclassed.map { (revision: $0.revision, package: $0.package, class: Census.Repository.Class?.none) }
+        let edges = edges ?? graph.edges
         var package: [Census.Revision.ID: Census.Package.ID] = [:]
-        for node in graph.nodes { package[node.revision] = package[node.revision] ?? node.package }
+        for node in listed { package[node.revision] = package[node.revision] ?? node.package }
         var takes: [Census.Revision.ID: Set<Census.Package.ID>] = [:]
         var taken: [Census.Revision.ID: Set<Census.Package.ID>] = [:]
-        for edge in graph.edges where !edge.gated && edge.source != edge.target {
+        for edge in edges where !edge.gated && edge.source != edge.target {
             guard let source = package[edge.source], let target = package[edge.target] else { continue }
             takes[edge.source, default: []].insert(target)
             taken[edge.target, default: []].insert(source)
@@ -44,11 +50,11 @@ extension Census.Catalogue {
                 Census.Repository.ID($0)
             }
         }
-        let depths = graph.depths
+        let depths = [Census.Package.ID: Int](depths: package, over: edges)
         let computed = graph.computed
         var seen: Set<Census.Revision.ID> = []
         self.init(
-            graph.nodes.filter { seen.insert($0.revision).inserted }.map { node in
+            listed.filter { seen.insert($0.revision).inserted }.map { node in
                 Entry(
                     repository: Census.Repository.ID(node.package.underlying),
                     class: node.class,
@@ -75,7 +81,7 @@ extension Census.Catalogue {
         Self.filtered(self, class: `class`, name: name, platform: platform)
     }
 
-    public func entries(of stated: Census.Repository.Class, orderedBy order: Order = .name) -> [Entry] {
+    public func entries(of stated: Census.Repository.Class?, orderedBy order: Order = .name) -> [Entry] {
         Self.entries(self, of: stated, orderedBy: order)
     }
 
@@ -121,7 +127,7 @@ extension Census.Catalogue {
         )
     }
 
-    static func entries(_ catalogue: Self, of stated: Census.Repository.Class, orderedBy order: Order) -> [Entry] {
+    static func entries(_ catalogue: Self, of stated: Census.Repository.Class?, orderedBy order: Order) -> [Entry] {
         let matching = catalogue.entries.filter { $0.class == stated }
         switch order {
         case .name:

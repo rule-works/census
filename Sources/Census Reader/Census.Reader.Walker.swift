@@ -20,6 +20,11 @@
             let conditions = Census.Reader.Conditions()
             conditions.walk(tree)
             facts.conditions = conditions.identifiers
+            let mentioned = Census.Reader.Mentioned(tree: tree)
+            mentioned.walk(tree)
+            facts.mentions = mentioned.names.map { name, lines in
+                .init(package: location.package, target: location.target, file: location.file, name: name, lines: lines)
+            }
             facts.uses = visitor.uses.sorted { $0.key < $1.key }.map { name, count in
                 .init(package: location.package, target: location.target, name: name, count: Cardinal(Swift.UInt(count)))
             }

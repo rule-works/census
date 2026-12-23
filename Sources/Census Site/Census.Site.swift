@@ -160,6 +160,9 @@
                 sites: { application in
                     Self.copy(try await application.run(on: pages).json)
                 },
+                mentions: { application in
+                    Self.copy(try await application.run(on: pages).json)
+                },
                 traits: { application in
                     let traits = try await application.run(on: pages)
                     return shown(

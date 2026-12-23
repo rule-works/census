@@ -1,8 +1,9 @@
 import Census
 import Census_Routing
-@testable import Census_Server
 import Census_Test_Support
 import Tagged
+
+@testable import Census_Server
 
 extension `Recordings Tests` {
     static let one = #"{"repository":"stack/pair"}"#
@@ -46,16 +47,83 @@ extension `Recordings Tests` {
         ("unused", [one, none]),
     ]
 
-    static let writing: [(tool: String, accepted: String, refused: String)] = [
+    static let writing: [(tool: String, calls: [(tool: String, arguments: String)])] = [
         (
             "state",
-            #"{"repositories":[{"repository":"stack/lamp","class":"composition","role":"light","platforms":["linux"]},{"repository":"stack/wick","class":"atom","visibility":"public"}]}"#,
-            #"{"repositories":[{"repository":"stack/lamp","class":"lamp"}]}"#
+            [
+                (
+                    "state",
+                    #"{"repositories":[{"repository":"stack/lamp","class":"composition","role":"light","platforms":["linux"]},{"repository":"stack/wick","class":"atom","visibility":"public"}]}"#
+                ),
+                ("state", #"{"repositories":[{"repository":"stack/lamp","class":"lamp"}]}"#),
+                ("placement", #"{"repository":"stack/wick"}"#),
+                (
+                    "state",
+                    #"{"repositories":[{"repository":"stack/couple","readme":"E","vendor":"Couple","platforms":[],"clash":null,"organization":"","exceptions":[]}]}"#
+                ),
+                ("placement", other),
+                ("state", #"{"repositories":[{"repository":"acme/hidden-ledger","names":["ledgerdemain"],"governs":true}]}"#),
+                ("placement", closed),
+                ("state", #"{"repositories":[{"repository":"acme/hidden-ledger","names":[],"governs":null}]}"#),
+                ("placement", closed),
+                ("state", #"{"repositories":[{"repository":"stack/couple","names":["pairing"]}]}"#),
+                (
+                    "state",
+                    #"{"repositories":[{"repository":"stack/couple","vendor":null,"exceptions":[{"kind":"linux","issue":"stack/couple#4","who":"Ben"}]}]}"#
+                ),
+                ("placement", other),
+                ("state", #"{"repositories":[{"repository":"stack/lit","formerly":"stack/wick","archived":true}]}"#),
+                ("placement", #"{"repository":"stack/lit"}"#),
+                ("state", "{}"),
+                ("state", #"{"repositories":[]}"#),
+                ("state", #"{"repositories":[{"repository":"stack/pair"},{"repository":"pair"}]}"#),
+                ("state", #"{"repositories":[{"repository":"stack/pair","formerly":"pair"}]}"#),
+                ("state", #"{"repositories":[{"repository":"stack/nowhere","class":"atom"}]}"#),
+            ]
         ),
         (
             "verdict",
-            #"{"verdicts":[{"report":"body copy","package":"stack/couple","detail":"Couple: Couple.copied() has the same body as stack/pair","verdict":"removed","reason":"One is enough."}]}"#,
-            #"{"verdicts":[{"report":"namesake","repository":"acme/orchard","path":"Orchard.Pair","verdict":"duplicate","reason":"No job."}]}"#
+            [
+                (
+                    "verdict",
+                    #"{"verdicts":[{"report":"body copy","package":"stack/couple","detail":"Couple: Couple.copied() has the same body as stack/pair","verdict":"removed","reason":"One is enough."}]}"#
+                ),
+                (
+                    "verdict",
+                    #"{"verdicts":[{"report":"namesake","repository":"acme/orchard","path":"Orchard.Pair","verdict":"duplicate","reason":"No job."}]}"#
+                ),
+                (
+                    "verdict",
+                    #"{"verdicts":[{"report":"namesake","repository":"acme/orchard","path":"Orchard.Pair","verdict":"different","reason":"It grows."},{"report":"shape","kind":"struct","shape":"Int, String","verdict":"duplicate","job":11,"reason":"One pair."}]}"#
+                ),
+                ("namesakes", "{}"),
+                ("shapes", "{}"),
+                (
+                    "verdict",
+                    #"{"verdicts":[{"report":"general body","package":"acme/orchard","detail":"Orchard: Orchard.paired() names at most stack/pair","verdict":"moves","job":12,"destination":"stack/couple","reason":"A couple pairs."},{"report":"body copy","package":"stack/pair","detail":"Pair: Pair.copied() has the same body as stack/couple","verdict":"exception","issue":"stack/couple#3","who":"Ada","reason":"Until the split."},{"report":"thinning","repository":"acme/orchard","verdict":"rule","issue":"stack/pair#5","reason":"It is thin."}]}"#
+                ),
+                ("findings", #"{"rule":"general body"}"#),
+                ("worklist", one),
+                ("verdict", "{}"),
+                (
+                    "verdict",
+                    #"{"verdicts":[{"report":"general body","package":"acme/orchard","detail":"Orchard: Orchard.paired() names at most stack/pair","verdict":"stays","reason":"No such verdict."}]}"#
+                ),
+                (
+                    "verdict",
+                    #"{"verdicts":[{"report":"general body","package":"acme/orchard","detail":"Orchard: Orchard.paired() names at most stack/pair","verdict":"exception","issue":"three","who":"Ada","reason":"No such issue."}]}"#
+                ),
+                ("verdict", #"{"verdicts":[{"report":"namesake","repository":"acme/orchard","verdict":"different","reason":"No path."}]}"#),
+                ("verdict", #"{"verdicts":[{"report":"shape","kind":"struct","verdict":"different","reason":"No shape."}]}"#),
+                ("verdict", #"{"verdicts":[{"report":"thinning","verdict":"splits","reason":"No repository."}]}"#),
+                ("verdict", #"{"verdicts":[{"report":"general body","package":"acme/orchard","verdict":"splits","reason":"No detail."}]}"#),
+                ("verdict", #"{"verdicts":[{"report":"nothing","verdict":"splits","reason":"No such report."}]}"#),
+                (
+                    "verdict",
+                    #"{"verdicts":[{"report":"general body","package":"acme/orchard","detail":"Orchard: Orchard.paired() names at most stack/pair","verdict":"moves","reason":"No destination."}]}"#
+                ),
+                ("verdict", #"{"verdicts":[{"report":"general body","package":"acme/orchard","detail":"Orchard: Orchard.paired() names at most stack/pair","verdict":"splits"}]}"#),
+            ]
         ),
     ]
 

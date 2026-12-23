@@ -163,8 +163,8 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
 <td data-head="Platform">
 </td>
 <td class="site-number" data-head="Before">9</td>
-<td class="site-number" data-head="After">9</td>
-<td class="site-number" data-head="Change">0</td>
+<td class="site-number" data-head="After">4</td>
+<td class="site-number" data-head="Change">-5</td>
 </tr>
 <tr>
 <td data-head="Measure">ns of wall time</td>

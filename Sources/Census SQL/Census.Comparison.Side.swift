@@ -34,13 +34,9 @@
 
         static func linted(of repository: String) -> some SQL::SQL.Query.Partial<Self> {
             let metric = Census.Measure.Metric.findings.rawValue
-            return Census.Lint.Record
-                .join(Census.Lint.Latest.all) { row, latest in
-                    let same: some SQL::SQL.Query.Expression<Bool> = row.repository.eq(latest.repository) && row.tool.eq(latest.tool)
-                    return same && latest.at.is(row.at)
-                }
-                .where { row, _ in row.repository.eq(repository) && row.measured }
-                .select { row, _ in
+            return Census.Lint.Record.latest(in: [repository])
+                .where { $0.measured }
+                .select { row in
                     Columns(based: false, platform: "", suite: row.tool, metric: metric, value: row.findings, head: row.head)
                 }
         }

@@ -251,6 +251,30 @@
         }
 
         @Test
+        func `the names a file writes are kept with their lines`() {
+            let facts = Self.facts(
+                """
+                import Thread
+                struct Owner: Executing {
+                    func checkIsolated() {
+                        let local = 1
+                        _ = local
+                        Thread.current.checkIsolated()
+                        yield
+                    }
+                }
+                """
+            )
+            let lines = Dictionary(uniqueKeysWithValues: facts.mentions.map { ($0.name, $0.lines.map(\.underlying)) })
+            #expect(lines["checkIsolated"] == [3, 6])
+            #expect(lines["Thread"] == [6])
+            #expect(lines["Executing"] == [2])
+            #expect(lines["current"] == [6])
+            #expect(lines["yield"] == [7])
+            #expect(lines["local"] == nil)
+        }
+
+        @Test
         func `a type records whether it is frozen, whether it stays unfrozen, and its layout`() {
             let facts = Self.facts(
                 """

@@ -85,7 +85,7 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
       "platform": null,
       "suite": "swift-linter",
       "before": 9,
-      "after": 9,
+      "after": 4,
       "head": "00000000000000000000000000000000000000f5"
     },
     {

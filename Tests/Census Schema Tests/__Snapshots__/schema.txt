@@ -273,6 +273,13 @@ TABLE "loosenings"
   "named" BOOL NOT NULL
   "run" TEXT NOT NULL
   "at" TIMESTAMP NOT NULL
+TABLE "mentions"
+  "revision" INT NOT NULL
+  "package" TEXT NOT NULL
+  "target" TEXT NOT NULL
+  "file" TEXT NOT NULL
+  "name" TEXT NOT NULL
+  "lines" TEXT NOT NULL
 TABLE "packageDependencies"
   "revision" INT NOT NULL
   "package" TEXT NOT NULL
