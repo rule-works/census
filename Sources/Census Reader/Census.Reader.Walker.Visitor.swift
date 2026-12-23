@@ -9,6 +9,7 @@
             var facts = Census.Reader.Facts()
             var uses: [Swift.String: Swift.Int] = [:]
             let location: Census.Reader.Walker.Location
+            private var bound = Census.Reader.Walker.Bound()
             var scopes: [Scope] = []
             var pushed: [Swift.Bool] = []
             let converter: SourceLocationConverter
@@ -334,7 +335,10 @@
                     return .visitChildren
                 }
                 let name = Self.strip(node.baseName.text)
-                if !Self.called(Syntax(node)) { call(Self.projected(name), at: Syntax(node)) }
+                if !Self.called(Syntax(node)) {
+                    call(Self.projected(name), at: Syntax(node))
+                    value(name, at: node)
+                }
                 guard Self.capitalised(name) else { return .visitChildren }
                 var chain = [name]
                 var current = Syntax(node)
@@ -525,6 +529,26 @@
                         file: location.file
                     )
                 )
+            }
+
+            func value(_ name: Swift.String, at node: DeclReferenceExprSyntax) {
+                guard !Self.capitalised(name), !["self", "super", "_"].contains(name), name.first != "$" else { return }
+                guard node.parent?.is(KeyPathPropertyComponentSyntax.self) != true, !bound.binds(name, around: Syntax(node)) else { return }
+                facts.values.append(
+                    .init(
+                        package: location.package,
+                        target: location.target,
+                        from: .init(from),
+                        member: Self.member(heading: Syntax(node), at: .body),
+                        name: name,
+                        file: location.file
+                    )
+                )
+            }
+
+            override func visit(_ node: StringSegmentSyntax) -> SyntaxVisitorContinueKind {
+                facts.qualified += Census.Reader.Qualified.written(in: node.content.text)
+                return .visitChildren
             }
 
             func use(_ name: Swift.String) {

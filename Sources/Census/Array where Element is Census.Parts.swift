@@ -3,13 +3,18 @@ import Package_Manager_Model
 import Tagged
 
 extension Array where Element == Census.Parts {
-    public init(parted facts: Census.Revision.Facts, resolved: [Census.Reference.Resolved], users: Census.Part.Users) {
+    public init(
+        parted facts: Census.Revision.Facts,
+        resolved: [Census.Reference.Resolved],
+        users: Census.Part.Users,
+        written: Set<Census.Parts.Written> = []
+    ) {
         let exposed = facts.exposed
         let resolving = Set(resolved.map(\.package))
         var found: [Census.Parts] = []
         for target in facts.targets where target.kind == .regular && exposed.contains(.init(package: target.package, target: target.name)) {
             guard resolving.contains(target.package) else { continue }
-            let parts = Self.parts(of: target, in: facts, resolved: resolved, users: users)
+            let parts = Self.parts(of: target, in: facts, resolved: resolved, users: users, written: written)
             if parts.count > 1 { found.append(.init(package: target.package, target: target.name, parts: parts)) }
         }
         self = found
@@ -36,7 +41,8 @@ extension Array where Element == Census.Parts {
         of target: Census.Target,
         in facts: Census.Revision.Facts,
         resolved: [Census.Reference.Resolved],
-        users: Census.Part.Users
+        users: Census.Part.Users,
+        written: Set<Census.Parts.Written>
     ) -> [Census.Part] {
         let package = target.package
         let declared = Set(facts.declarations.filter { $0.package == package }.map(\.path))
@@ -136,6 +142,10 @@ extension Array where Element == Census.Parts {
         )
         for (group, keys) in grouped
         where keys.count == 1 && types.contains(keys[0]) && !stateful.contains(keys[0]) && Self.encloses(keys[0], shown) {
+            grouped[group] = nil
+        }
+        let expanded = Set(written.filter { $0.package == package && $0.target == target.name }.map(\.name))
+        for (group, keys) in grouped where keys.allSatisfy({ expanded.contains(String($0.prefix { $0 != "(" })) }) {
             grouped[group] = nil
         }
         guard grouped.count > 1 else { return [] }

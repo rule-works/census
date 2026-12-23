@@ -21,7 +21,8 @@ import Testing
     static func parts(
         _ declarations: [Census.Declaration],
         _ members: [Census.Member] = [],
-        _ calls: [Census.Member.Call] = []
+        _ calls: [Census.Member.Call] = [],
+        written: Set<String> = []
     ) throws -> [[String]] {
         let slug = GitHub.Repository.Slug(owner: "invented", name: "swift-alpha")
         let commit = try #require(Git.Object.ID(rawValue: Swift.String(repeating: "0", count: 40)))
@@ -42,7 +43,12 @@ import Testing
             type: ["Value"],
             declaring: .init(package: "invented/swift-beta", target: "Beta")
         )
-        return [Census.Parts](parted: facts, resolved: [outside], users: .init([], tests: [])).flatMap(\.parts).map(\.declarations)
+        return [Census.Parts](
+            parted: facts,
+            resolved: [outside],
+            users: .init([], tests: []),
+            written: Set(written.map { .init(package: Self.package, target: "Alpha", name: $0) })
+        ).flatMap(\.parts).map(\.declarations)
     }
 
     static func declaration(_ path: Census.Declaration.Path, _ kind: Census.Declaration.Kind, of aliased: String = "") -> Census.Declaration {
@@ -105,6 +111,13 @@ import Testing
         ]
         let members = [Self.member(["Alpha"], "init()", .`init`)]
         #expect(try Self.parts(declarations, members) == [["Alpha.Store"], ["Alpha.Wire"]])
+    }
+
+    @Test(arguments: [(["_held"], false), (["_other"], true), (["Alpha"], false), ([], true)] as [(Set<String>, Bool)])
+    func `a declaration that the package's own macro writes is no part of its own`(written: Set<String>, apart: Bool) throws {
+        let declarations = [Self.declaration(["Alpha"], .enum)]
+        let members = [Self.member([], "_held(_:)", .func)]
+        #expect(try Self.parts(declarations, members, written: written) == (apart ? [["Alpha"], ["_held(_:)"]] : []))
     }
 
     @Test(arguments: [
