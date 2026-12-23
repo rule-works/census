@@ -5,7 +5,7 @@
     import Census_Routing
     public import HTML
     import HTML_CSS
-    import HTML_Site
+    public import HTML_Site
     import Tagged
 
     extension Census.HTML {
@@ -15,6 +15,7 @@
             let entry: Census.Catalogue.Entry
             let licence: Census.Catalogue.Licence?
             let placement: Census.Placement?
+            let example: HTML::HTML.Site.Code?
             let rawChecks: [Census.Check]
             let checks: Table
             let lint: Lint
@@ -25,12 +26,14 @@
                 checks: [Census.Check],
                 lint: [Census.Lint],
                 placement: Census.Placement? = nil,
+                example: HTML::HTML.Site.Code? = nil,
                 words: Census.Words = .english
             ) {
                 self.words = words
                 self.entry = entry
                 self.licence = licence
                 self.placement = placement
+                self.example = example
                 self.rawChecks = checks
                 self.checks = Table(
                     heads: [words.check, words.state, words.since, words.detail],
@@ -49,6 +52,23 @@
         var facts: [Swift.String] { .init(facts: self) }
 
         var source: Swift.String { .init(source: self) }
+
+        /// A repository's address as its owner and name.
+        static func source(of address: Swift.String) -> Swift.String {
+            let start = "https://github.com/"
+            let name = address.hasPrefix(start) ? address.dropFirst(start.count) : address[...]
+            return Swift.String(name.hasSuffix(".git") ? name.dropLast(4) : name)
+        }
+
+        /// The line of a manifest to take out and the one to put in its place, when the package is a fork.
+        var swap: Swift.String? {
+            guard let statement = placement?.statement, let upstream = statement.upstream else { return nil }
+            let version = statement.matches.map { #"from: "\#($0)""# } ?? "…"
+            return """
+                - .package(url: "https://github.com/\(Self.source(of: upstream))", \(version))
+                + .package(url: "\(source)", branch: "main")
+                """
+        }
 
         var dependency: Swift.String { .init(dependency: self) }
 
@@ -147,6 +167,15 @@
                 HTML.a(href: .init(value: Census.Pages.Page.unused(entry.repository).address)) { words.unusedNames }
                 " · "
                 HTML.a(href: .init(value: Census.Pages.address(worklist: entry.repository))) { words.workList }
+            }
+            if let example {
+                HTML.h2 { words.example }
+                HTML.Site.Code(example.text, lines: example.lines, copy: words.copy)
+            }
+            if let swap, let upstream = placement?.statement.upstream {
+                HTML.h2 { words.swapItIn }
+                HTML.p { words.swapHolds(Self.source(of: upstream)) }
+                HTML.Site.Code(swap)
             }
             HTML.h2 { words.useIt }
             HTML.Site.Code(dependency, copy: words.copy)

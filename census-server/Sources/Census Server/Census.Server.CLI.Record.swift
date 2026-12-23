@@ -31,6 +31,7 @@ extension Census.Server.CLI {
         public var rule: Swift.String = ""
         public var lintID: Swift.String = ""
         public var probe: Swift.Bool = false
+        public var again: Swift.Bool = false
         public var baseline: Swift.Bool = false
         public var narrow: Swift.Bool = false
         public var partial: Swift.Bool = false
@@ -54,9 +55,9 @@ extension Census.Server.CLI.Record {
                 the sites of the lint findings; the body to post, the same record with the sites, is written to \
                 post/records/<platform>/<time>-<run>.json under --work. The file \
                 state/<platform>.json takes the sweep's heads, its green repositories and what it linted; a baseline changes \
-                no state, and a probe changes none and fails unless the record holds each of its results as rule wrote it, with its owner; a --partial sweep keeps the heads of the last whole one. --run is the address of the \
+                no state, --again (checks run again for some repositories) is posted as the platform's and changes no state, and a probe changes none and fails unless the record holds each of its results as rule wrote it, with its owner; a --partial sweep keeps the heads of the last whole one. --run is the address of the \
                 workflow run, whose jobs and their times are read from GitHub with GH_TOKEN; without a token the record \
-                holds no jobs. The record says its scope (probe; baseline; narrow for --narrow, a sweep after a push of the \
+                holds no jobs. The record says its scope (probe; baseline; again; narrow for --narrow, a sweep after a push of the \
                 moved repositories and their dependents; or whole) and the repositories it tested. A whole sweep writes \
                 its start to whole/<platform> there, so the sweeps after a push are narrow until the night's hour \
                 passes again. One line goes to \
@@ -84,6 +85,7 @@ extension Census.Server.CLI.Record {
                 )
             )
             Command::Command.Flag(\.probe, name: .long(.literal("probe")), help: .init(abstract: "The sweep tested some repositories only."))
+            Command::Command.Flag(\.again, name: .long(.literal("again")), help: .init(abstract: "The sweep ran checks again for some repositories: census post sends the record, and no state changes."))
             Command::Command.Flag(\.baseline, name: .long(.literal("baseline")), help: .init(abstract: "The sweep tested forks at their baselines: census post sends the record, and no state changes."))
             Command::Command.Flag(\.narrow, name: .long(.literal("narrow")), help: .init(abstract: "The sweep tested the moved repositories and their dependents only."))
             Command::Command.Flag(\.partial, name: .long(.literal("partial")), help: .init(abstract: "A part was cancelled or got no runner."))
@@ -127,6 +129,7 @@ extension Census.Server.CLI.Record {
                 platform: platform,
                 probe: probe,
                 baseline: baseline,
+                again: again,
                 narrow: narrow,
                 partial: partial,
                 run: run,
@@ -184,10 +187,10 @@ extension Census.Server.CLI.Record {
             try await Census.Server.CLI.Read.write(Swift.Array(record.serialize().utf8), to: "\(branch.string)/\(file.string)")
             let post = "\(directory.string)/post/\(file.string)"
             try await Census.Server.CLI.Read.write(Swift.Array(posted.serialize().utf8), to: post)
-            if !sweep.apart {
+            if !sweep.aside {
                 try await Census.Server.CLI.Read.write(Swift.Array(JSON(state: held, after: sweep, record: file).serialize().utf8), to: statePath)
             }
-            if !sweep.apart, !sweep.narrow {
+            if !sweep.aside, !sweep.narrow {
                 _ = try Census.Server.CLI.directory("\(branch.string)/whole", option: "--sweeps", creating: true)
                 try await Census.Server.CLI.Read.write(Swift.Array("\(started)\n".utf8), to: "\(branch.string)/whole/\(platform)")
             }
