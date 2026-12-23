@@ -43,7 +43,7 @@
                 head: current.flatMap { Git.Object.ID(rawValue: $0.1) },
                 before: based.compactMap { Census.Result($0) },
                 after: swept.compactMap { Census.Result($0) },
-                measures: measures.compactMap(Census.Comparison.Row.init)
+                measures: measures.compactMap(Census.read)
             )
         }
     }

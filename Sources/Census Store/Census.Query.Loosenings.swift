@@ -21,7 +21,7 @@
             try Census.Loosening.Record.newest(of: repository?.underlying.lowercased())
                 .limit(Swift.Int(clamping: limit))
                 .fetch.all(connection)
-                .compactMap(Census.Loosening.init)
+                .compactMap(Census.read)
         }
     }
 #endif

@@ -1,7 +1,6 @@
 #if SQL
-    import Cardinal
+    public import Cardinal
     public import Census
-    import Git
     public import SQL
     import SQL_Macros
     import Tagged
@@ -9,26 +8,16 @@
 
     extension Census.Measure {
         @Table("timedMeasures")
+        @Mapped(Census.Measure.self)
         public struct Record: SQL::SQL.Table, Equatable, Sendable {
-            public let repository: String
+            @Convert(Census.Repository.ID.lowercased) public let repository: String
             public let head: String
-            public let platform: String
+            @Convert(Census.Stored.kind) public let platform: String
             public let suite: String
             public let metric: String
-            public let value: Int
+            @Convert(Census.Stored.cardinal) public let value: Int
             public let run: String
             public let at: Time.Instant
-
-            public init(_ measure: Census.Measure) {
-                repository = measure.repository.underlying.lowercased()
-                head = measure.head.rawValue
-                platform = measure.platform?.rawValue ?? ""
-                suite = measure.suite
-                metric = measure.metric.rawValue
-                value = Int(clamping: measure.value)
-                run = measure.run
-                at = measure.at
-            }
         }
     }
 

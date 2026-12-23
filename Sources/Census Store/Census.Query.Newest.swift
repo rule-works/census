@@ -14,7 +14,7 @@
     extension Census.Query.Newest: SQL::SQL.Transaction {
         public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> Census.Run? {
             guard let latest = try Census.Run.Record.latest.fetch.one(connection).flatMap({ $0 }) else { return nil }
-            return try Census.Run.Record.identified(Census.Run.ID(latest)).fetch.one(connection).map(Census.Run.init)
+            return try Census.Run.Record.identified(Census.Run.ID(latest)).fetch.one(connection).flatMap(Census.read)
         }
     }
 #endif

@@ -1,7 +1,6 @@
 #if SQL
-    import Cardinal
+    public import Cardinal
     public import Census
-    import Git
     public import SQL
     import SQL_Macros
     import Tagged
@@ -9,49 +8,17 @@
 
     extension Census.Allocation.Count {
         @Table("allocationCounts")
+        @Mapped(Census.Allocation.Count.self)
         public struct Record: SQL::SQL.Table, Equatable, Sendable {
-            public let repository: String
+            @Convert(Census.Repository.ID.lowercased) public let repository: String
             public let head: String
             public let target: String
             public let call: String
-            public let count: Int
-            public let expected: Int
+            @Convert(Census.Stored.cardinal) public let count: Int
+            @Convert(Census.Stored.cardinal) public let expected: Int
             public let held: Bool
             public let run: String
             public let at: Time.Instant
-
-            public init(_ count: Census.Allocation.Count) {
-                repository = count.repository.underlying.lowercased()
-                head = count.head.rawValue
-                target = count.target
-                call = count.call
-                self.count = Int(clamping: count.count)
-                expected = Int(clamping: count.expected)
-                held = count.held
-                run = count.run
-                at = count.at
-            }
-        }
-    }
-
-    extension Census.Allocation.Count {
-        public init?(_ record: Record) {
-            guard
-                let head = Git.Object.ID(rawValue: record.head),
-                let count = UInt(exactly: record.count),
-                let expected = UInt(exactly: record.expected)
-            else { return nil }
-            self.init(
-                repository: .init(record.repository),
-                head: head,
-                target: record.target,
-                call: record.call,
-                count: Cardinal(count),
-                expected: Cardinal(expected),
-                held: record.held,
-                run: record.run,
-                at: record.at
-            )
         }
     }
 

@@ -20,7 +20,7 @@
             }
             if kind == nil || kind == .lint {
                 var standing: [Swift.String: [Census.Lint]] = [:]
-                for count in try Census.Lint.Record.standing(repository: asked.repository).fetch.all(connection).compactMap(Census.Lint.init) {
+                for count in try Census.Lint.Record.standing(repository: asked.repository).fetch.all(connection).compactMap(Census.read) {
                     standing[count.repository.underlying, default: []].append(count)
                 }
                 for (name, counts) in standing {

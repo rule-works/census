@@ -13,7 +13,7 @@
 
     extension Census.Query.Runs: SQL::SQL.Transaction {
         public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> [Census.Run] {
-            try Census.Run.Record.ordered.fetch.all(connection).map(Census.Run.init)
+            try Census.Run.Record.ordered.fetch.all(connection).compactMap(Census.read)
         }
     }
 #endif

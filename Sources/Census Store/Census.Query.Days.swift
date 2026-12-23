@@ -19,7 +19,7 @@
         public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> [Census.Result.Day] {
             try Census.Result.Day.Record.of(repository: repository.underlying.lowercased(), kind: kind?.rawValue)
                 .fetch.all(connection)
-                .compactMap(Census.Result.Day.init)
+                .compactMap(Census.read)
         }
     }
 #endif

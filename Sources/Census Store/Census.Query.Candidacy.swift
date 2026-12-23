@@ -46,7 +46,7 @@
                     guard let check = try? row.value() else { continue }
                     checks[check.repository.underlying.lowercased(), default: []].append(check)
                 }
-                for count in try Census.Lint.Record.of(heads: headed).fetch.all(connection).compactMap(Census.Lint.init) {
+                for count in try Census.Lint.Record.of(heads: headed).fetch.all(connection).compactMap(Census.read) {
                     lint[count.repository.underlying.lowercased(), default: []].append(count)
                 }
             }

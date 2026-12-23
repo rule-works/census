@@ -39,7 +39,7 @@
                 for check in try Census.Check.Record.of(heads: named).fetch.all(connection).compactMap({ row in try? row.value() }) {
                     checks[check.repository.underlying.lowercased(), default: []].append(check)
                 }
-                for count in try Census.Lint.Record.of(heads: named).fetch.all(connection).compactMap(Census.Lint.init) {
+                for count in try Census.Lint.Record.of(heads: named).fetch.all(connection).compactMap(Census.read) {
                     lint[count.repository.underlying.lowercased(), default: []].append(count)
                 }
             }

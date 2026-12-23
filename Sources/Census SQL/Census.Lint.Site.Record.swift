@@ -1,7 +1,6 @@
 #if SQL
-    import Cardinal
+    public import Cardinal
     public import Census
-    import Git
     public import SQL
     import SQL_Macros
     import Tagged
@@ -9,58 +8,19 @@
 
     extension Census.Lint.Site {
         @Table("lintSites")
+        @Mapped(Census.Lint.Site.self)
         public struct Record: SQL::SQL.Table, Equatable, Sendable {
-            public let repository: String
+            @Convert(Census.Repository.ID.lowercased) public let repository: String
             public let head: String
             public let tool: String
             public let rule: String
             public let severity: String
             public let file: String
-            public let line: Int
-            public let column: Int
+            @Convert(Census.Stored.cardinal) public let line: Int
+            @Convert(Census.Stored.cardinal) public let column: Int
             public let message: String
             public let run: String
             public let at: Time.Instant
-
-            public init(_ site: Census.Lint.Site) {
-                repository = site.repository.underlying.lowercased()
-                head = site.head.rawValue
-                tool = site.tool.rawValue
-                rule = site.rule
-                severity = site.severity.rawValue
-                file = site.file.description
-                line = Int(clamping: site.line)
-                column = Int(clamping: site.column)
-                message = site.message
-                run = site.run
-                at = site.at
-            }
-        }
-    }
-
-    extension Census.Lint.Site {
-        public init?(_ record: Record) {
-            guard
-                let head = Git.Object.ID(rawValue: record.head),
-                let tool = Census.Lint.Tool(rawValue: record.tool),
-                let severity = Census.Lint.Severity(rawValue: record.severity),
-                let line = UInt(exactly: record.line),
-                let column = UInt(exactly: record.column),
-                let file = Git.Path(rawValue: record.file)
-            else { return nil }
-            self.init(
-                repository: .init(record.repository),
-                head: head,
-                tool: tool,
-                rule: record.rule,
-                severity: severity,
-                file: file,
-                line: Cardinal(line),
-                column: Cardinal(column),
-                message: record.message,
-                run: record.run,
-                at: record.at
-            )
         }
     }
 

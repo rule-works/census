@@ -1,5 +1,5 @@
 #if SQL
-    import Cardinal
+    public import Cardinal
     public import Census
     public import SQL
     import SQL_Macros
@@ -7,50 +7,20 @@
 
     extension Census.Result.Day {
         @Table("resultDays")
+        @Mapped(Census.Result.Day.self)
         public struct Record: SQL::SQL.Table, Equatable, Sendable {
-            public let repository: String
+            @Convert(Census.Repository.ID.lowercased) public let repository: String
             public let kind: String
-            public let day: Int
-            public let sweeps: Int
-            public let green: Int
-            public let red: Int
+            @Convert(Census.Stored.day) public let day: Int
+            @Convert(Census.Stored.cardinal) public let sweeps: Int
+            @Convert(Census.Stored.cardinal) public let green: Int
+            @Convert(Census.Stored.cardinal) public let red: Int
+            @Convert(Census.Stored.cardinalIfAny)
             @Column("medianTestSeconds")
             public let median: Int?
+            @Convert(Census.Stored.cardinalIfAny)
             @Column("longestTestSeconds")
             public let longest: Int?
-
-            public init(_ day: Census.Result.Day) {
-                repository = day.repository.underlying.lowercased()
-                kind = day.kind.rawValue
-                self.day = day.day.underlying
-                sweeps = Int(clamping: day.sweeps)
-                green = Int(clamping: day.green)
-                red = Int(clamping: day.red)
-                median = day.median.map { Int(clamping: $0) }
-                longest = day.longest.map { Int(clamping: $0) }
-            }
-        }
-    }
-
-    extension Census.Result.Day {
-        public init?(_ record: Record) {
-            func cardinal(_ value: Int?) -> Cardinal? { value.flatMap { UInt(exactly: $0) }.map(Cardinal.init) }
-            guard
-                let kind = Census.Check.Kind(rawValue: record.kind),
-                let sweeps = cardinal(record.sweeps),
-                let green = cardinal(record.green),
-                let red = cardinal(record.red)
-            else { return nil }
-            self.init(
-                repository: .init(record.repository),
-                kind: kind,
-                day: .init(record.day),
-                sweeps: sweeps,
-                green: green,
-                red: red,
-                median: cardinal(record.median),
-                longest: cardinal(record.longest)
-            )
         }
     }
 

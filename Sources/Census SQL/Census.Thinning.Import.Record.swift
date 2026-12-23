@@ -1,5 +1,5 @@
 #if SQL
-    import Cardinal
+    public import Cardinal
     public import Census
     public import SQL
     import SQL_Macros
@@ -7,11 +7,12 @@
 
     extension Census.Thinning.Import {
         @Selection
+        @Mapped(Census.Thinning.Import.self)
         public struct Record: Equatable, Sendable {
-            public let repository: String
+            @Convert(Census.Repository.ID.lowercased) public let repository: String
             public let target: String
             public let module: String
-            public let files: Int
+            @Convert(Census.Stored.counted) public let files: Int
         }
     }
 
@@ -38,17 +39,6 @@
                 let files: some SQL::SQL.Query.Expression<Int> = i.files.sum() ?? 0
                 return Record.Columns(repository: r.repository, target: i.target, module: i.module, files: files)
             }
-        }
-    }
-
-    extension Census.Thinning.Import {
-        public init(_ record: Census.Thinning.Import.Record) {
-            self.init(
-                repository: Census.Repository.ID(record.repository),
-                target: record.target,
-                module: record.module,
-                files: Cardinal(UInt(max(0, record.files)))
-            )
         }
     }
 #endif

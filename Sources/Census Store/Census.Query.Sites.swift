@@ -34,12 +34,12 @@
                 .limit(Swift.Int(clamping: limit))
                 .offset(Swift.Int(clamping: after))
                 .fetch.all(connection)
-                .compactMap(Census.Lint.Site.init)
+                .compactMap(Census.read)
             let total = try asked.fetch.count(connection)
             let newest = try asked.newest().fetch.one(connection)
             let kept = try Census.Lint.Sites.Kept.statement(repository: key, tool: tool?.rawValue, rule: rule)
                 .fetch.all(connection)
-                .compactMap(Census.Lint.Sites.Kept.init)
+                .compactMap(Census.read)
             let shown = Swift.Int(clamping: after) + sites.count
             return Census.Lint.Sites(
                 repository: repository,

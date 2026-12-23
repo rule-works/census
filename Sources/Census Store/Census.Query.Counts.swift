@@ -28,7 +28,7 @@
                 }
             return
                 rows
-                .compactMap(Census.Lint.Count.init)
+                .compactMap(Census.read)
                 .filter { (tool == nil || $0.tool == tool) && (rule == nil || $0.rule == rule) }
                 .sorted { first, second in
                     if first.repository != second.repository {

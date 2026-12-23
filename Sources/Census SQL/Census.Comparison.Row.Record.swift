@@ -1,35 +1,20 @@
 #if SQL
-    import Cardinal
+    public import Cardinal
     public import Census
-    import Git
     public import SQL
     import SQL_Macros
     import Tagged
 
     extension Census.Comparison.Row {
         @Selection
+        @Mapped(Census.Comparison.Row.self)
         public struct Record: Equatable, Sendable {
             public let metric: String
-            public let platform: String
+            @Convert(Census.Stored.kind) public let platform: String
             public let suite: String
-            public let before: Int?
-            public let after: Int?
-            public let head: String?
-        }
-    }
-
-    extension Census.Comparison.Row {
-        public init?(_ record: Record) {
-            guard let metric = Census.Measure.Metric(rawValue: record.metric) else { return nil }
-            func cardinal(_ value: Int?) -> Cardinal? { value.flatMap { UInt(exactly: $0) }.map(Cardinal.init) }
-            self.init(
-                metric: metric,
-                platform: Census.Check.Kind(rawValue: record.platform),
-                suite: record.suite,
-                before: cardinal(record.before),
-                after: cardinal(record.after),
-                head: record.head.flatMap(Git.Object.ID.init(rawValue:))
-            )
+            @Convert(Census.Stored.cardinalIfAny) public let before: Int?
+            @Convert(Census.Stored.cardinalIfAny) public let after: Int?
+            @Convert(Census.Stored.commitIfAny) public let head: String?
         }
     }
 

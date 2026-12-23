@@ -1,7 +1,6 @@
 #if SQL
     public import Cardinal
     public import Census
-    import Git
     public import SQL
     import SQL_Macros
     import Tagged
@@ -9,47 +8,16 @@
 
     extension Census.Lint {
         @Table("lint")
+        @Mapped(Census.Lint.self)
         public struct Record: SQL::SQL.Table, Equatable, Sendable {
-            public let repository: String
+            @Convert(Census.Repository.ID.lowercased) public let repository: String
             public let head: String
             public let tool: String
             public let measured: Bool
-            public let findings: Int
-            public let notes: Int
+            @Convert(Census.Stored.cardinal) public let findings: Int
+            @Convert(Census.Stored.cardinal) public let notes: Int
             public let run: String
             public let at: Time.Instant
-
-            public init(_ lint: Census.Lint) {
-                repository = lint.repository.underlying.lowercased()
-                head = lint.head.rawValue
-                tool = lint.tool.rawValue
-                measured = lint.measured
-                findings = Int(clamping: lint.findings)
-                notes = Int(clamping: lint.notes)
-                run = lint.run
-                at = lint.at
-            }
-        }
-    }
-
-    extension Census.Lint {
-        public init?(_ record: Record) {
-            guard
-                let head = Git.Object.ID(rawValue: record.head),
-                let tool = Tool(rawValue: record.tool),
-                let findings = UInt(exactly: record.findings),
-                let notes = UInt(exactly: record.notes)
-            else { return nil }
-            self.init(
-                repository: .init(record.repository),
-                head: head,
-                tool: tool,
-                measured: record.measured,
-                findings: Cardinal(findings),
-                notes: Cardinal(notes),
-                run: record.run,
-                at: record.at
-            )
         }
     }
 

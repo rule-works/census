@@ -14,7 +14,7 @@
 
     extension Census.Query.Requests: SQL::SQL.Transaction {
         public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> [Census.Check.Request] {
-            try Census.Check.Request.Record.chronological.fetch.all(connection).compactMap(Census.Check.Request.init)
+            try Census.Check.Request.Record.chronological.fetch.all(connection).compactMap(Census.read)
         }
     }
 #endif

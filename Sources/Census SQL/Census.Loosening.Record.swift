@@ -1,7 +1,6 @@
 #if SQL
-    import Cardinal
+    public import Cardinal
     public import Census
-    import Git
     public import SQL
     import SQL_Macros
     import Tagged
@@ -9,46 +8,17 @@
 
     extension Census.Loosening {
         @Table("loosenings")
+        @Mapped(Census.Loosening.self)
         public struct Record: SQL::SQL.Table, Equatable, Sendable {
-            public let repository: String
+            @Convert(Census.Repository.ID.lowercased) public let repository: String
             public let commit: String
             public let file: String
-            public let line: Int
+            @Convert(Census.Stored.cardinal) public let line: Int
             public let kind: String
             public let test: String
             public let named: Bool
             public let run: String
             public let at: Time.Instant
-
-            public init(_ loosening: Census.Loosening) {
-                repository = loosening.repository.underlying.lowercased()
-                commit = loosening.commit.rawValue
-                file = loosening.file.rawValue
-                line = Int(clamping: loosening.line)
-                kind = loosening.kind
-                test = loosening.test
-                named = loosening.named
-                run = loosening.run
-                at = loosening.at
-            }
-        }
-    }
-
-    extension Census.Loosening {
-        public init?(_ record: Record) {
-            guard let commit = Git.Object.ID(rawValue: record.commit), let line = UInt(exactly: record.line) else { return nil }
-            guard let file = Git.Path(rawValue: record.file) else { return nil }
-            self.init(
-                repository: .init(record.repository),
-                commit: commit,
-                file: file,
-                line: Cardinal(line),
-                kind: record.kind,
-                test: record.test,
-                named: record.named,
-                run: record.run,
-                at: record.at
-            )
         }
     }
 

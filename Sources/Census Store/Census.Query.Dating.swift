@@ -19,7 +19,7 @@
         public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> Census.Age {
             let dated: Census.Run?
             if let asked = question.run {
-                dated = try Census.Run.Record.identified(asked).fetch.one(connection).map(Census.Run.init)
+                dated = try Census.Run.Record.identified(asked).fetch.one(connection).flatMap(Census.read)
             } else {
                 dated = try Census.Query.Newest().run(connection)
             }

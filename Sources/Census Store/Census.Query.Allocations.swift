@@ -40,8 +40,8 @@
                 entryRows = []
                 growthRows = try Census.Allocation.Growth.Record.fetch.all(connection)
             }
-            let counts = countRows.compactMap(Census.Allocation.Count.init)
-            let uncounted = uncountedRows.compactMap(Census.Allocation.Uncounted.init)
+            let counts = countRows.compactMap(Census.read)
+            let uncounted = uncountedRows.compactMap(Census.read)
             func precedes(_ first: [Swift.String], _ second: [Swift.String]) -> Swift.Bool {
                 for (a, b) in zip(first, second) where a != b { return a.utf8.lexicographicallyPrecedes(b.utf8) }
                 return false
@@ -59,11 +59,11 @@
                 uncounted: uncounted.sorted {
                     precedes([$0.repository.underlying, $0.reason, $0.target, $0.declaration], [$1.repository.underlying, $1.reason, $1.target, $1.declaration])
                 },
-                hops: hopRows.compactMap(Census.Hop.Count.init).sorted { $0.repository.underlying.utf8.lexicographicallyPrecedes($1.repository.underlying.utf8) },
+                hops: hopRows.compactMap(Census.read).sorted { $0.repository.underlying.utf8.lexicographicallyPrecedes($1.repository.underlying.utf8) },
                 hidden: hiddenRows.compactMap(Census.Hidden.Count.init).sorted {
                     $0.repository.underlying.utf8.lexicographicallyPrecedes($1.repository.underlying.utf8)
                 },
-                entries: entryRows.compactMap(Census.Hidden.Entry.init).sorted {
+                entries: entryRows.compactMap(Census.read).sorted {
                     precedes([$0.lines.first ?? "", $0.function], [$1.lines.first ?? "", $1.function])
                 },
                 growth: growth,

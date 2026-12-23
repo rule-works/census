@@ -1,17 +1,18 @@
 #if SQL
-    import Cardinal
+    public import Cardinal
     public import Census
     public import SQL
     import SQL_Macros
 
     extension Census.Lint.Sites.Kept {
         @Selection
+        @Mapped(Census.Lint.Sites.Kept.self)
         public struct Record: Equatable, Sendable {
             public let tool: String
             public let rule: String
             public let severity: String
-            public let findings: Int
-            public let kept: Int
+            @Convert(Census.Stored.cardinal) public let findings: Int
+            @Convert(Census.Stored.cardinal) public let kept: Int
         }
     }
 
@@ -41,16 +42,6 @@
                         }
                 }
             )
-        }
-
-        public init?(_ record: Record) {
-            guard
-                let tool = Census.Lint.Tool(rawValue: record.tool),
-                let severity = Census.Lint.Severity(rawValue: record.severity),
-                let findings = UInt(exactly: record.findings),
-                let kept = UInt(exactly: record.kept)
-            else { return nil }
-            self.init(tool: tool, rule: record.rule, severity: severity, findings: Cardinal(findings), kept: Cardinal(kept))
         }
     }
 #endif
