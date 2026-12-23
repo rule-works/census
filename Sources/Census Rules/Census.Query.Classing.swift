@@ -22,7 +22,7 @@
                 nodes: stated + unclassed.map { .init(revision: .init($0.revision), package: .init($0.package), class: .composition) },
                 edges: try Census.Graph.catalogued(of: run).fetch.all(connection, maximum: Census.Bound.run).map(Census.Edge.init),
                 candidates: [],
-                executions: try Census.Graph.executions(of: run, unclassed: true).fetch.all(connection, maximum: Census.Bound.run).map(Census.Edge.init)
+                executions: try Census.Graph.catalogued(of: run, through: .executed).fetch.all(connection, maximum: Census.Bound.run).map(Census.Edge.init)
             )
             var held: [Census.Revision.ID: Census.Repository.Class] = [:]
             for node in stated { held[node.revision] = node.class }
@@ -30,10 +30,11 @@
             for (revision, found) in graph.computed where held[revision].map(Census.Repository.Class.computed.contains) ?? true && held[revision] != found {
                 changed[found, default: []].append(revision.underlying)
             }
-            for (found, revisions) in changed {
-                try revisions.sorted().forEach(maximum: SQL::SQL.Batch.maximum) { chunk throws(ISO.`9075`.Error) in
-                    try Census.Revision.Record.classing(Swift.Array(chunk), as: found).execute(connection)
-                }
+            try (changed[.atom] ?? []).sorted().forEach(maximum: SQL::SQL.Batch.maximum) { chunk throws(ISO.`9075`.Error) in
+                try Census.Revision.Record.classing(Swift.Array(chunk), as: .atom).execute(connection)
+            }
+            try (changed[.composition] ?? []).sorted().forEach(maximum: SQL::SQL.Batch.maximum) { chunk throws(ISO.`9075`.Error) in
+                try Census.Revision.Record.classing(Swift.Array(chunk), as: .composition).execute(connection)
             }
         }
     }
