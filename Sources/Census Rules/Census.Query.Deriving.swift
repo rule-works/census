@@ -18,7 +18,7 @@
             try Census.Query.Classing(run: run).run(connection)
             let graph = try Census.Query.Graph(of: run).run(connection)
             let catalogue = try Census.Query.Catalogue(of: run, graph: graph).run(connection)
-            let findings = try Census.Query.Findings(of: Census.Rule.allCases, in: run, graph: graph).run(connection)
+            let findings = try Census.Query.Findings(of: Census.Rule.listed, in: run, graph: graph).run(connection)
             try Census.Catalogue.Record.removal(of: run).execute(connection)
             try Census.Finding.Stored.removal(of: run).execute(connection)
             try Census.Run.Derived.removal(of: run).execute(connection)

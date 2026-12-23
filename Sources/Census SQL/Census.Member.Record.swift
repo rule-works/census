@@ -37,6 +37,7 @@
             public let file: String
             public let line: Int
             public let lastLine: Int
+            public let passes: String
 
             public init(_ member: Census.Member, revision: Census.Revision.ID) {
                 self.revision = revision.underlying
@@ -65,6 +66,7 @@
                 self.file = member.file.string
                 self.line = Int(clamping: member.line.underlying)
                 self.lastLine = Int(clamping: member.lastLine.underlying)
+                self.passes = member.passes
             }
         }
     }
@@ -99,7 +101,8 @@
                 condition: condition,
                 file: file,
                 line: line,
-                lastLine: lastLine
+                lastLine: lastLine,
+                passes: passes
             )
         }
 

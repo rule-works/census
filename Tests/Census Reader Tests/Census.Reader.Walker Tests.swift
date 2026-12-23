@@ -672,6 +672,37 @@
         }
 
         @Test
+        func `a body that only passes its parameters to one call records that call`() {
+            let source = """
+                extension Shim {
+                    static func made(_ value: Int) -> Base { Base.make(value) }
+                    static func built(at value: Int) throws -> Base { try Lower.Base(at: value) }
+                    var shown: Base { Base.shown(self) }
+                    static func kept(_ value: Int) -> Base { Base.make(value + 1) }
+                    static func twice(_ value: Int) { Base.make(value); Base.make(value) }
+                }
+                """
+            #expect(Self.facts(source).members.map(\.passes) == ["Base|make(_:)", "Lower.Base|init(at:)", "Base|shown(_:)", "", ""])
+        }
+
+        @Test
+        func `a key path and a bare name in an extension count as uses, and the words of a string are kept apart`() {
+            let source = """
+                extension Shim {
+                    func total() -> Int { count + items.map(\\.size).count }
+                    func quoted() -> String { "x.expand()" }
+                    func checked() -> Bool { [1].contains(where: isSpecial) }
+                }
+                """
+            let facts = Self.facts(source)
+            let uses = Set(facts.uses.map(\.name))
+            #expect(uses.isSuperset(of: ["count", "size", "items"]))
+            #expect(!uses.contains("expand"))
+            #expect(facts.quoted.contains("expand"))
+            #expect(facts.bare.contains("isSpecial"))
+        }
+
+        @Test
         func `a macro is declared at a path, as a type is`() {
             let source = """
                 public enum Alpha {}

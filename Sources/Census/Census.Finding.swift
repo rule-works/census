@@ -13,6 +13,7 @@ extension Census {
         public let detail: String
         public var verdict: Census.Verdict? = nil
         public var remedy: Remedy? = nil
+        public var move: Census.Finding.Move? = nil
     }
 }
 

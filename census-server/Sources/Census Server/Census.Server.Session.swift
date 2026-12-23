@@ -75,7 +75,7 @@ extension Census.Server.Session {
     }
 
     public func findings(
-        of rules: [Census.Rule] = Census.Rule.allCases,
+        of rules: [Census.Rule] = Census.Rule.listed,
         in run: Census.Run.ID? = nil
     ) async throws(Census.Server.Error) -> [Census.Finding] {
         try await Self.findings(of: rules, in: run, on: database)

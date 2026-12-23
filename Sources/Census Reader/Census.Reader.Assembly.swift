@@ -103,6 +103,9 @@
                 guard let read else { continue }
                 for imported in Swift.Set(read.imports) { imports[target][imported, default: 0] += 1 }
                 for use in read.uses { uses[target][use.name, default: 0] += use.count }
+                if sources[target].manifest.kind == .macro {
+                    for word in read.quoted { uses[target][word, default: 0] += 1 }
+                }
                 for reference in read.references { references[target][reference, default: 0] += 1 }
                 facts[home(target)].extensions += read.extensions
             }
@@ -145,6 +148,21 @@
                 for call in read.calls where named[target].contains(call.name) { calls[target][call, default: 0] += 1 }
             }
             for (target, call) in Self.naming(ordered) { calls[target][call, default: 0] += 1 }
+            var passed = [Swift.Set<Swift.String>](repeating: [], count: sources.count)
+            var functions = [Swift.Set<Swift.String>](repeating: [], count: sources.count)
+            for (target, _, read) in ordered {
+                guard let read else { continue }
+                passed[target].formUnion(read.bare)
+                for member in read.members where member.kind == .func {
+                    functions[target].insert(Swift.String(member.name.prefix { $0 != "(" }))
+                }
+            }
+            for index in sources.indices {
+                let held = Swift.Set(facts[home(index)].uses.filter { $0.target == sources[index].manifest.name }.map(\.name))
+                facts[home(index)].uses += passed[index].intersection(functions[index]).subtracting(held).sorted().map { name in
+                    .init(package: assembly.package(index), target: sources[index].manifest.name, name: name, count: 1)
+                }
+            }
             for index in sources.indices {
                 facts[home(index)].calls += calls[index].sorted { Self.precedes($0.key, $1.key) }.map { call, count in
                     var call = call

@@ -288,4 +288,12 @@
             Self.delete()
         }
     }
+
+    extension Census.Placement.Record {
+        public static var unnamed: some SQL::SQL.Statement<String> {
+            let shown = GitHub.Repository.Visibility.public.rawValue
+            return Self.where { $0.visibility.neq(shown) }
+                .select { placement in (placement.owner + "/" + placement.name).lower() }
+        }
+    }
 #endif

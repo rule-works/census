@@ -12,7 +12,10 @@
 
             public init(_ answer: Census.Findings, words: Census.Words = .english) {
                 let findings = answer.findings
-                rules = Census.Rule.allCases.map { rule in
+                let shown = Census.Rule.allCases.filter { rule in
+                    Census.Rule.listed.contains(rule) || findings.contains { $0.rule == rule }
+                }
+                rules = shown.map { rule in
                     let count = Swift.String(findings.count { $0.rule == rule })
                     let label = Self.label(of: rule, count: count, reading: answer.rules.first { $0.rule == rule }, words: words)
                     return Link(address: Census.Pages.Page.findings(nil, rule).address, label: label)

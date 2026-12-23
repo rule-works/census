@@ -2,6 +2,15 @@
 answered
 {
   "database": 4096,
+  "bound": 8192,
+  "tables": [
+    {
+      "name": "mentions",
+      "bytes": 2048,
+      "rows": 8,
+      "dead": 1
+    }
+  ],
   "sweeps": [
     {
       "id": 8,
@@ -164,6 +173,15 @@ answered
 answered
 {
   "database": 4096,
+  "bound": 8192,
+  "tables": [
+    {
+      "name": "mentions",
+      "bytes": 2048,
+      "rows": 8,
+      "dead": 1
+    }
+  ],
   "sweeps": [
     {
       "id": 7,
@@ -218,6 +236,15 @@ answered
 answered
 {
   "database": 4096,
+  "bound": 8192,
+  "tables": [
+    {
+      "name": "mentions",
+      "bytes": 2048,
+      "rows": 8,
+      "dead": 1
+    }
+  ],
   "sweeps": [
     {
       "id": 1,
@@ -285,6 +312,15 @@ answered
 answered
 {
   "database": 4096,
+  "bound": 8192,
+  "tables": [
+    {
+      "name": "mentions",
+      "bytes": 2048,
+      "rows": 8,
+      "dead": 1
+    }
+  ],
   "sweeps": [
     {
       "id": 8,
