@@ -18,12 +18,11 @@ OPTIONS:
 census worklist --database DATABASE
 exited(code: 0)
 --- standard output
-{"rule":"body copy","package":"stack/pair","action":"keep one body: move it into a package that each repository takes, or improve the rule where the finding is false","detail":"Pair: Pair.copied() has the same body as stack/couple Couple: Couple.copied()"}
 {"signal":"red","package":"stack/pair","action":"make it build and its tests pass, starting from the first error","detail":"windows: it depends on couple, whose sources do not compile"}
 {"rule":"class placement","package":"stack/couple","action":"state the class it can have: it needs nothing beyond that class","detail":"atom"}
 {"rule":"class difference","package":"stack/couple","action":"change the stated class, or repair the dependency that decides, so the class stated is the class computed","detail":"composition stated, atom computed: takes only atoms: stack/pair"}
 {"rule":"unlinked parts","package":"stack/couple","action":"repair the target: split the part off, or connect it where the link is what was missing, or improve the rule where the finding is false","detail":"Couple: 2 parts share no type: Couple, used by Orchard; Couple.Side, no type to trace its users"}
-{"rule":"body copy","package":"stack/couple","action":"keep one body: move it into a package that each repository takes, or improve the rule where the finding is false","detail":"Couple: Couple.copied() has the same body as stack/pair Pair: Pair.copied()"}
+{"rule":"body copy","package":"stack/couple","action":"call the lower one: stack/pair Pair: Pair.copied()","detail":"Couple: Couple.copied() has the same body as stack/pair Pair: Pair.copied()"}
 {"signal":"red","package":"stack/couple","action":"make it build and its tests pass, starting from the first error","detail":"linux: error: cannot find 'left' in scope (the same first error in acme/hidden-ledger)"}
 {"signal":"red","package":"stack/couple","action":"make it build and its tests pass, starting from the first error","detail":"macos: a test fails"}
 {"rule":"unread manifest","package":"stack/couple/Broken","action":"make the manifest evaluate","detail":"invented: the manifest does not evaluate"}
@@ -47,7 +46,8 @@ census: upstream tag: 1 findings, 1 packages, 1 details
 census: general body: 3 findings, 2 packages, 3 details
 census: unlinked parts: 1 findings, 1 packages, 1 details
 census: body copy: 2 findings, 2 packages, 2 details
-census: 18 items in 6 packages
+census: 17 items in 6 packages
+census: 1 more with no action computed
 
 census worklist --database DATABASE --run 1
 exited(code: 0)

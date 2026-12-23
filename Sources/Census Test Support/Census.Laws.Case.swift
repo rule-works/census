@@ -89,7 +89,7 @@
     extension Census.Laws.Case {
         public static var all: [Self] {
             (fleets + nesting + shapes + edges + peerGlue + duplicates + glue + kinds + manifests + placement + spelling + classes + computing
-                + [order] + privacy + layering + lowering + bodies + parts + copies + passages).map(\.normalized)
+                + [order] + privacy + layering + lowering + bodies + parts + copies + passages + remedies).map(\.normalized)
                 + traits
         }
 
@@ -689,8 +689,18 @@
                     fleet([plum, pear]),
                     asking: [.bodyCopy],
                     finds: [
-                        .init(rule: .bodyCopy, package: pears, detail: "Pear: Pear.h() has the same body as \(plums.underlying) Plum: Plum.f()"),
-                        .init(rule: .bodyCopy, package: plums, detail: "Plum: Plum.f() has the same body as \(pears.underlying) Pear: Pear.h()"),
+                        .init(
+                            rule: .bodyCopy,
+                            package: pears,
+                            detail: "Pear: Pear.h() has the same body as \(plums.underlying) Plum: Plum.f()",
+                            remedy: .init(kind: .drop, named: "1 of its 1 bodies are copies of \(plums.underlying), and no package takes it")
+                        ),
+                        .init(
+                            rule: .bodyCopy,
+                            package: plums,
+                            detail: "Plum: Plum.f() has the same body as \(pears.underlying) Pear: Pear.h()",
+                            remedy: .init(kind: .nothing, named: "no copy is in a package this one takes")
+                        ),
                     ],
                     ordered: false
                 )
@@ -730,13 +740,24 @@
                     fleet,
                     asking: [.repeatedPassage],
                     finds: [
-                        .init(rule: .repeatedPassage, package: plums, detail: "Plum: Plum.f() repeats statements of \(plums.underlying) Plum: Plum.g()"),
                         .init(
                             rule: .repeatedPassage,
                             package: plums,
-                            detail: "Plum: Plum.g() repeats statements of \(plums.underlying) Plum: Plum.f(), \(plums.underlying) Plum: Plum.i()"
+                            detail: "Plum: Plum.f() repeats statements of \(plums.underlying) Plum: Plum.g()",
+                            remedy: .init(kind: .nothing, named: "no copy is in a package this one takes")
                         ),
-                        .init(rule: .repeatedPassage, package: plums, detail: "Plum: Plum.i() repeats statements of \(plums.underlying) Plum: Plum.g()"),
+                        .init(
+                            rule: .repeatedPassage,
+                            package: plums,
+                            detail: "Plum: Plum.g() repeats statements of \(plums.underlying) Plum: Plum.f(), \(plums.underlying) Plum: Plum.i()",
+                            remedy: .init(kind: .nothing, named: "no copy is in a package this one takes")
+                        ),
+                        .init(
+                            rule: .repeatedPassage,
+                            package: plums,
+                            detail: "Plum: Plum.i() repeats statements of \(plums.underlying) Plum: Plum.g()",
+                            remedy: .init(kind: .nothing, named: "no copy is in a package this one takes")
+                        ),
                     ]
                 ),
                 .init(
@@ -747,10 +768,21 @@
                         .init(
                             rule: .sharedPassage,
                             package: figs,
-                            detail: "Fig: Fig.l() shares statements with \(pears.underlying) Pear: Pear.h(), \(plums.underlying) Plum: Plum.k()"
+                            detail: "Fig: Fig.l() shares statements with \(pears.underlying) Pear: Pear.h(), \(plums.underlying) Plum: Plum.k()",
+                            remedy: .init(kind: .nothing, named: "no copy is in a package this one takes")
                         ),
-                        .init(rule: .sharedPassage, package: pears, detail: "Pear: Pear.h() shares statements with \(figs.underlying) Fig: Fig.l()"),
-                        .init(rule: .sharedPassage, package: plums, detail: "Plum: Plum.k() shares statements with \(figs.underlying) Fig: Fig.l()"),
+                        .init(
+                            rule: .sharedPassage,
+                            package: pears,
+                            detail: "Pear: Pear.h() shares statements with \(figs.underlying) Fig: Fig.l()",
+                            remedy: .init(kind: .nothing, named: "no copy is in a package this one takes")
+                        ),
+                        .init(
+                            rule: .sharedPassage,
+                            package: plums,
+                            detail: "Plum: Plum.k() shares statements with \(figs.underlying) Fig: Fig.l()",
+                            remedy: .init(kind: .nothing, named: "no copy is in a package this one takes")
+                        ),
                     ]
                 ),
                 .init(
@@ -761,7 +793,8 @@
                         .init(
                             rule: .lowerPassage,
                             package: plums,
-                            detail: "Plum: Plum.j() has statements a package it takes has: \(kernels.underlying) Kernel: Kernel.a()"
+                            detail: "Plum: Plum.j() has statements a package it takes has: \(kernels.underlying) Kernel: Kernel.a()",
+                            remedy: .init(kind: .open, named: "\(kernels.underlying) Kernel: Kernel.a()")
                         )
                     ]
                 ),
@@ -770,9 +803,150 @@
                     fleet,
                     asking: [.sharedNumber],
                     finds: [
-                        .init(rule: .sharedNumber, package: pears, detail: "Pear: Pear.n() writes the number 0xcbf29ce4, as does \(plums.underlying) Plum: Plum.m()"),
-                        .init(rule: .sharedNumber, package: plums, detail: "Plum: Plum.m() writes the number 0xcbf29ce4, as does \(pears.underlying) Pear: Pear.n()"),
+                        .init(
+                            rule: .sharedNumber,
+                            package: pears,
+                            detail: "Pear: Pear.n() writes the number 0xcbf29ce4, as does \(plums.underlying) Plum: Plum.m()",
+                            remedy: .init(kind: .nothing, named: "no copy is in a package this one takes")
+                        ),
+                        .init(
+                            rule: .sharedNumber,
+                            package: plums,
+                            detail: "Plum: Plum.m() writes the number 0xcbf29ce4, as does \(pears.underlying) Pear: Pear.n()",
+                            remedy: .init(kind: .open, named: "\(pears.underlying) Pear: Pear.n()")
+                        ),
                     ]
+                ),
+            ]
+        }
+
+        static var remedies: [Self] {
+            func title(_ words: String) -> String { words.prefix(1).uppercased() + words.dropFirst() }
+            func held(
+                _ words: String,
+                takes: [GitHub.Repository.Slug] = [],
+                conforming: [String] = [],
+                access: Census.Access = .public,
+                condition: String = "",
+                _ bodies: [(member: String, digest: String)]
+            ) -> Census.Revision.Facts {
+                var facts = invented(.atom, words, takes: takes, types: [.init([title(words)])])
+                let package = Census.Laws.package(words)
+                facts.members += bodies.map { member, digest in
+                    .init(
+                        package: package,
+                        target: .init(title(words)),
+                        owner: .init([title(words)]),
+                        name: member,
+                        access: access,
+                        hasLogic: true,
+                        digest: .init(digest),
+                        condition: condition,
+                        file: "Sources/A.swift"
+                    )
+                }
+                if !conforming.isEmpty {
+                    facts.extensions.append(
+                        .init(package: package, target: .init(title(words)), extended: .init([title(words)]), conformances: conforming, file: "Sources/A.swift")
+                    )
+                }
+                return facts
+            }
+            func place(_ words: String, _ member: String) -> String {
+                "\(Census.Laws.package(words).underlying) \(title(words)): \(title(words)).\(member)"
+            }
+            func found(
+                _ words: String,
+                _ member: String,
+                as other: (words: String, member: String),
+                _ kind: Census.Finding.Remedy.Kind,
+                _ named: String
+            ) -> Census.Finding {
+                .init(
+                    rule: .bodyCopy,
+                    package: Census.Laws.package(words),
+                    detail: "\(title(words)): \(title(words)).\(member) has the same body as \(place(other.words, other.member))",
+                    remedy: .init(kind: kind, named: named)
+                )
+            }
+            let apart = "no copy is in a package this one takes"
+            let medlar = [Census.Laws.slug("medlar")]
+            let own = [(member: "h()", digest: "c1"), (member: "u()", digest: "c2"), (member: "v()", digest: "c3")]
+            let lower = held("medlar", [("f()", "c1")])
+            func pair(
+                _ law: String,
+                _ lower: Census.Revision.Facts,
+                _ upper: Census.Revision.Facts,
+                _ kind: Census.Finding.Remedy.Kind,
+                _ named: String,
+                besides: [Census.Revision.Facts] = []
+            ) -> Self {
+                .init(
+                    law,
+                    fleet([lower, upper] + besides),
+                    asking: [.bodyCopy],
+                    finds: [
+                        found("medlar", "f()", as: ("quince", "h()"), .nothing, apart),
+                        found("quince", "h()", as: ("medlar", "f()"), kind, named),
+                    ],
+                    ordered: false
+                )
+            }
+            let dropped = "1 of its 1 bodies are copies of \(Census.Laws.package("medlar").underlying), and no package takes it"
+            return [
+                pair(
+                    "a copy of a public body of a package it takes is a call of that body",
+                    lower,
+                    held("quince", takes: medlar, own),
+                    .call,
+                    place("medlar", "f()")
+                ),
+                pair(
+                    "a copy of a body the package cannot see has it opened first",
+                    held("medlar", access: .internal, [("f()", "c1")]),
+                    held("quince", takes: medlar, own),
+                    .open,
+                    place("medlar", "f()")
+                ),
+                pair(
+                    "copies compiled for different platforms give no action",
+                    held("medlar", condition: "os(Windows)", [("f()", "c1")]),
+                    held("quince", takes: medlar, condition: "!os(Windows)", own),
+                    .nothing,
+                    "the copies are compiled for different platforms"
+                ),
+                pair(
+                    "a package nine in ten of whose bodies are one other's, which no package takes, is dropped whole",
+                    lower,
+                    held("quince", takes: medlar, [("h()", "c1")]),
+                    .drop,
+                    dropped
+                ),
+                pair(
+                    "the same package is not dropped where a package takes it",
+                    lower,
+                    held("quince", takes: medlar, [("h()", "c1")]),
+                    .call,
+                    place("medlar", "f()"),
+                    besides: [held("guava", takes: [Census.Laws.slug("quince")], [("w()", "c9")])]
+                ),
+                .init(
+                    "a member a protocol requires gives no action",
+                    fleet([
+                        held("medlar", [("description", "c1")]),
+                        held(
+                            "quince",
+                            takes: medlar,
+                            conforming: ["Swift.CustomStringConvertible"],
+                            [("description", "c1"), ("u()", "c2"), ("v()", "c3")]
+                        ),
+                    ]),
+                    asking: [.bodyCopy],
+                    finds: [
+                        found("medlar", "description", as: ("quince", "description"), .nothing, apart),
+                        found("quince", "description", as: ("medlar", "description"), .nothing, "a protocol requires the member"),
+                    ],
+                    ordered: false
                 ),
             ]
         }

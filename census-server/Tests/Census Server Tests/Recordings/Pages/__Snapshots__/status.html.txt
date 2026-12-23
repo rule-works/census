@@ -229,7 +229,7 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
 </tr>
 </tbody>
 </table>
-<p>Excepted counts only while an exception whose issue is open excepts the package; the issue is the work that ends it. Empty means the check had nothing to judge; off platform, that the package is not for that platform. What is still to do is on the <a href="/repositories">work list</a>: 13 items.</p>
+<p>Excepted counts only while an exception whose issue is open excepts the package; the issue is the work that ends it. Empty means the check had nothing to judge; off platform, that the package is not for that platform. What is still to do is on the <a href="/repositories">work list</a>: 12 items.</p>
 <h2>Exceptions</h2>
 <table class="site-table">
 <thead>

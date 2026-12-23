@@ -31,8 +31,8 @@ exited(code: 0)
 {"rule":"general body","package":"acme/orchard","detail":"Orchard: Orchard.paired() names at most stack/pair"}
 {"rule":"general body","package":"acme/orchard","detail":"Orchard: Orchard.plain() names no type of a package"}
 {"rule":"unlinked parts","package":"stack/couple","detail":"Couple: 2 parts share no type: Couple, used by Orchard; Couple.Side, no type to trace its users"}
-{"rule":"body copy","package":"stack/couple","detail":"Couple: Couple.copied() has the same body as stack/pair Pair: Pair.copied()"}
-{"rule":"body copy","package":"stack/pair","detail":"Pair: Pair.copied() has the same body as stack/couple Couple: Couple.copied()"}
+{"rule":"body copy","package":"stack/couple","detail":"Couple: Couple.copied() has the same body as stack/pair Pair: Pair.copied()","remedy":{"kind":"call","named":"stack/pair Pair: Pair.copied()"}}
+{"rule":"body copy","package":"stack/pair","detail":"Pair: Pair.copied() has the same body as stack/couple Couple: Couple.copied()","remedy":{"kind":"none","named":"no copy is in a package this one takes"}}
 --- standard error
 census: package cycle: 0 findings, 0 packages, 0 details
 census: duplicate path: 0 findings, 0 packages, 0 details

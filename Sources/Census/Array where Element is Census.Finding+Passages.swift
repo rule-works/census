@@ -2,7 +2,13 @@ import Package
 import Tagged
 
 extension Array where Element == Census.Finding {
-    public init(_ rule: Census.Rule, of places: [Census.Passage.Place], over lower: Census.Passage.Lower = .none) {
+    public init(
+        _ rule: Census.Rule,
+        of places: [Census.Passage.Place],
+        over lower: Census.Passage.Lower = .none,
+        remedies: Census.Finding.Remedies? = nil
+    ) {
+        let remedies = remedies ?? .init(lower: lower)
         let kind: Census.Passage.Kind = rule == .sharedNumber ? .number : .statements
         var held: [Census.Passage.Digest: Set<Census.Passage.Place>] = [:]
         for place in places where place.passage.kind == kind { held[place.passage.digest, default: []].insert(place) }
@@ -37,7 +43,11 @@ extension Array where Element == Census.Finding {
                 case .sharedNumber: "\(subject) writes the number 0x\(place.number), as does \(named)"
                 default: "\(subject) shares statements with \(named)"
                 }
-            return .init(rule: rule, package: place.package, detail: detail)
+            let remedy = remedies.remedy(
+                for: .init(package: place.package, target: place.target, declaration: place.declaration),
+                over: others.map { .init(package: $0.package, target: $0.target, declaration: $0.declaration) }
+            )
+            return .init(rule: rule, package: place.package, detail: detail, remedy: remedy)
         }
     }
 }

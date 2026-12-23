@@ -12,6 +12,7 @@ extension Census {
         public let package: Census.Package.ID
         public let detail: String
         public var verdict: Census.Verdict? = nil
+        public var remedy: Remedy? = nil
     }
 }
 

@@ -56,12 +56,20 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
     {
       "rule": "body copy",
       "package": "stack/couple",
-      "detail": "Couple: Couple.copied() has the same body as stack/pair Pair: Pair.copied()"
+      "detail": "Couple: Couple.copied() has the same body as stack/pair Pair: Pair.copied()",
+      "remedy": {
+        "kind": "call",
+        "named": "stack/pair Pair: Pair.copied()"
+      }
     },
     {
       "rule": "body copy",
       "package": "stack/pair",
-      "detail": "Pair: Pair.copied() has the same body as stack/couple Couple: Couple.copied()"
+      "detail": "Pair: Pair.copied() has the same body as stack/couple Couple: Couple.copied()",
+      "remedy": {
+        "kind": "none",
+        "named": "no copy is in a package this one takes"
+      }
     }
   ],
   "rules": [

@@ -139,7 +139,7 @@ answered
       "state": "open"
     }
   ],
-  "work": 17
+  "work": 16
 }
 {
   "as-of": {

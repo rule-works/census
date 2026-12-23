@@ -517,6 +517,8 @@ TABLE "runFindings"
   "rule" TEXT NOT NULL
   "package" TEXT NOT NULL
   "detail" TEXT NOT NULL
+  "remedy" TEXT
+  "remedyNamed" TEXT
 TABLE "runHeights"
   "run" INT NOT NULL
   "package" TEXT NOT NULL
