@@ -139,16 +139,16 @@
             work.conformances = [check("alpha", "a", .excepted, "no public value type")]
             work.settings = [
                 .init(
-                    check: check("alpha", "a", .red, "tags not protected"),
-                    standing: .init(main: true, tags: false, reporting: true, scanning: nil, described: true, ci: nil)
+                    check: check("alpha", "a", .red, "no ci.yml"),
+                    standing: .init(described: true, ci: "missing")
                 )
             ]
             let record = JSON(record: work)
-            #expect(record["settings"].array?.map { String($0["detail"]) } == ["tags not protected"])
+            #expect(record["settings"].array?.map { String($0["detail"]) } == ["no ci.yml"])
             let sweep = try Census.Sweep(parsing: Array(record.serialize().utf8), organization: "stack")
             #expect(sweep.gates.map(\.kind) == [.interface, .coverage, .conformances, .settings])
             #expect(sweep.gates.map(\.state) == [.green, .red, .excepted, .red])
-            #expect(sweep.gates.map(\.detail) == ["41 symbols", "3 of 40 functions never ran", "no public value type", "tags not protected"])
+            #expect(sweep.gates.map(\.detail) == ["41 symbols", "3 of 40 functions never ran", "no public value type", "no ci.yml"])
         }
 
         @Test func `the record holds each readme line, and the census reads it as a check of kind readme`() throws {
