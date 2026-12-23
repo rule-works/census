@@ -520,7 +520,7 @@ whether its repository's name claims its path; `exposed` on a target, whether a 
 `isFixture` on a package and on a failure. A target, a product, a trait and a dependency are unique by revision,
 package and name (identity).
 
-`Census.Revision.Facts.version` is the reader version, 23 since a member says whether its body only writes a value out and whether it is a `let` of a literal. A clean revision is one repository at one head read by one
+`Census.Revision.Facts.version` is the reader version, 24 since a member keeps the one call its body passes on to, and bare and key-path uses are read. A clean revision is one repository at one head read by one
 version, so bump it in the commit that changes a fact, how one is read, or a column derived at ingest: the next run
 reads every repository again, and each new reading takes the place of the old one.
 Unresolved references are a run's and are not stored (the written references they come from are); a reading carries
