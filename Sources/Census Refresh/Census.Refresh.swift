@@ -5,6 +5,7 @@
     import Census_Inventory
     import Census_Rules
     import Census_Store
+    import Git
     public import GitHub
     import GitHub_HTTP_Client
     import HTTP
@@ -753,7 +754,7 @@
         static func start(_ source: Source) async throws(Census.Refresh.Failure) {
             let github = try source.api { reason in .start(reason) }
             do throws(GitHub.Failure) {
-                try await github.workflows.dispatch(source.workflows, workflow: .file(source.workflow), .init(ref: "main"))
+                try await github.workflows.dispatch(source.workflows, workflow: .file(source.workflow), .init(branch: "main"))
             } catch {
                 throw .start(Self.text(error, reading: "the dispatch"))
             }
