@@ -129,7 +129,13 @@ extension Array where Element == Census.Parts {
         }
         var grouped: [String: [String]] = [:]
         for key in shown { grouped[root(key), default: []].append(key) }
-        for (group, keys) in grouped where keys.count == 1 && types.contains(keys[0]) && Self.encloses(keys[0], shown) {
+        let stateful = Set(
+            facts.members
+                .filter { $0.package == package && $0.target == target.name && !$0.isStatic && !($0.kind == .`init` && $0.name == "init()") }
+                .map(\.owner.description)
+        )
+        for (group, keys) in grouped
+        where keys.count == 1 && types.contains(keys[0]) && !stateful.contains(keys[0]) && Self.encloses(keys[0], shown) {
             grouped[group] = nil
         }
         guard grouped.count > 1 else { return [] }

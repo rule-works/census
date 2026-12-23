@@ -91,6 +91,12 @@ import Testing
         #expect(try Self.parts(declarations, members) == [["Alpha"], ["extension Array"]])
     }
 
+    @Test func `a type with a value of its own is a part beside the type nested in it`() throws {
+        let declarations = [Self.declaration(["Secret"], .struct), Self.declaration(["Secret", "Token"], .struct)]
+        let members = [Self.member(["Secret"], "bytes", .let)]
+        #expect(try Self.parts(declarations, members) == [["Secret"], ["Secret.Token"]])
+    }
+
     @Test func `two concepts under one namespace are still found`() throws {
         let declarations = [
             Self.declaration(["Alpha"], .struct),
