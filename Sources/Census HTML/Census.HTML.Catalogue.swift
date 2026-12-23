@@ -2,7 +2,7 @@
     public import Census
     public import Census_Words
     import Census_Routing
-    public import GitHub
+    public import GitHub_API
     public import HTML
     import HTML_CSS
     import HTML_Site

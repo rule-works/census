@@ -2,7 +2,7 @@ import Byte
 import Cardinal
 public import Census
 import Census_Inventory
-public import GitHub
+public import GitHub_API
 public import HTTP
 public import HTTP_Client
 import IETF_RFC_3986

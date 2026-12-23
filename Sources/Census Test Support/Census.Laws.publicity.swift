@@ -1,7 +1,7 @@
 #if Store && Rules
     public import Census
     import Census_Store
-    import GitHub
+    import GitHub_API
     public import ISO_9075_Call_Level_Interface
     import SQL
     import SQL_Migrations

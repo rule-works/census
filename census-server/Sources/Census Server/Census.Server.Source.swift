@@ -4,7 +4,7 @@ import Census_Inventory
 public import Census_Reader
 public import File_System
 public import Git
-public import GitHub
+public import GitHub_API
 import Thread
 public import Time
 

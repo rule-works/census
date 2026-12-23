@@ -1,6 +1,6 @@
 #if MCP
     public import Census
-    import GitHub
+    import GitHub_API
     import Interface
     import JSON
     public import Model_Context_Protocol_Server

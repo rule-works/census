@@ -15,6 +15,7 @@
             try Census.Catalogue.Record.removal.execute(connection)
             try Census.Finding.Stored.removal.execute(connection)
             try Census.Height.Record.removal.execute(connection)
+            try Census.Namesake.Stored.removal.execute(connection)
             try Census.Finding.Level.Record.removal.execute(connection)
             try Census.Run.Derived.removal.execute(connection)
         }

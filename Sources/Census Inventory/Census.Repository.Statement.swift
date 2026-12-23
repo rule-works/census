@@ -2,7 +2,7 @@
     import Cardinal
     public import Census
     import Git
-    public import GitHub
+    public import GitHub_API
     public import JSON
     import Time
 

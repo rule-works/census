@@ -6,7 +6,7 @@
     import Census_Store
     import Census_Test_Support
     import Git
-    import GitHub
+    import GitHub_API
     import JSON
     import Model_Context_Protocol_Server
     import SQLite

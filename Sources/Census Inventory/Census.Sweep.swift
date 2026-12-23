@@ -3,7 +3,7 @@
     import Cardinal
     public import Census
     import Git
-    public import GitHub
+    public import GitHub_API
     import IETF_RFC_3339
     import JSON
     import Sweep
@@ -70,6 +70,8 @@
                     case .loosenings(_, let found): loosenings += found
 
                     case .measures(_, let found): measures += found
+
+                    case .left: break
                     }
                 }
             } catch {
@@ -129,10 +131,15 @@
             header: Header,
             organization: GitHub.Owner.Login,
             renamed: [Swift.String: Census.Repository.ID] = [:],
+            leaving: Swift.Set<Swift.String> = [],
             _ each: (Part) throws(Written) -> Void
         ) throws(Census.Sweep.Failure<Written>) {
             do throws(Sweep::Sweep.Record.Failure<Written>) {
                 try Sweep::Sweep.Record.read(span) { line throws(Written) in
+                    if let repository = Self.repository(of: line), leaving.contains(repository.underlying.lowercased()) {
+                        try each(.left(repository))
+                        return
+                    }
                     for part in Self.parts(of: line, header: header, renamed: renamed) { try each(part) }
                 }
             } catch {
@@ -140,6 +147,19 @@
                 case .document(let failure): throw .document(.sweep("\(failure)"))
                 case .line(let failure): throw .part(failure)
                 }
+            }
+        }
+
+        static func repository(of line: Sweep::Sweep.Record.Line) -> Census.Repository.ID? {
+            switch line {
+            case .result(let result): Self.repository(result.name, owner: result.owner)
+            case .lint(let lint): Self.repository(lint.name, owner: lint.owner)
+            case .check(_, let check): Self.repository(check.name, owner: check.owner)
+            case .hops(let hops): Self.repository(hops.check.name, owner: hops.check.owner)
+            case .hidden(let hidden): Self.repository(hidden.check.name, owner: hidden.check.owner)
+            case .allocations(let allocations): Self.repository(allocations.check.name, owner: allocations.check.owner)
+            case .loosening(let found): Self.repository(found.name, owner: found.owner)
+            case .measures(let measured): Self.repository(measured.name, owner: measured.owner)
             }
         }
 

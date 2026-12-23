@@ -1,6 +1,6 @@
 #if Inventory
     public import Census
-    import GitHub
+    import GitHub_API
     import JSON
     import Tagged
     import Time

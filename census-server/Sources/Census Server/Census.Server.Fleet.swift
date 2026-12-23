@@ -1,6 +1,6 @@
 public import Census
 public import Census_Reader
-public import GitHub
+public import GitHub_API
 import HTTP_Client
 import HTTP_Client_Network
 import Operation

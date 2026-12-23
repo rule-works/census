@@ -5,7 +5,7 @@ import Census_Inventory
 public import Command
 import Environment
 import File_System
-import GitHub
+import GitHub_API
 import HTTP_Client
 import HTTP_Client_Network
 import IETF_RFC_3339

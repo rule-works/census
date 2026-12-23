@@ -1,6 +1,6 @@
 import Census
 import Census_Inventory
-import GitHub
+import GitHub_API
 import JSON
 import Testing
 

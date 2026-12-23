@@ -30,6 +30,9 @@
             let heights = try Census.Query.Heights(of: run).run(connection)
             try Census.Query.Inserting([Census.Height](heights).map { Census.Height.Record($0, run: run) }).run(connection)
             try Census.Query.Levelling(of: run, findings: findings).run(connection)
+            try Census.Namesake.Stored.removal(of: run).execute(connection)
+            let namesakes = try Census.Namesake.statement(of: run).fetch.all(connection, maximum: Census.Bound.run)
+            try Census.Query.Inserting(namesakes.map { Census.Namesake.Stored($0, run: run) }).run(connection)
             try Census.Run.Derived.insertion([Census.Run.Derived(run: run)]).execute(connection)
         }
     }

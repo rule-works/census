@@ -3,7 +3,7 @@
     import Census_Refresh
     import Census_Routing
     import Census_Store
-    import GitHub
+    import GitHub_API
     import HTTP
     import HTTP_Router
     import HTTP_Router_Interface

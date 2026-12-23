@@ -1,7 +1,7 @@
 #if IETF_RFC_9110
     public import Cardinal
     public import Census
-    public import GitHub
+    public import GitHub_API
     public import Optic_Case_Macro
 
     extension Census.Pages {

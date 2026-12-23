@@ -5,7 +5,7 @@
     public import File_System
     public import Git
     internal import Git_Client
-    public import GitHub
+    public import GitHub_API
     internal import Path
     import Product_Macro
     internal import Tagged

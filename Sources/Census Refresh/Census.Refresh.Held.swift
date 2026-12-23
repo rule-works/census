@@ -1,6 +1,6 @@
 #if Refresh
     public import Census
-    public import GitHub
+    public import GitHub_API
     public import JSON
     import Product_Macro
     public import Tagged

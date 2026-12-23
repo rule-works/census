@@ -3,7 +3,7 @@
     public import Census_Words
     import Census_Routing
     public import HTML
-    public import HTML_CSS
+    import HTML_CSS
     public import HTML_Site
     import IETF_RFC_5646
     import ISO_639

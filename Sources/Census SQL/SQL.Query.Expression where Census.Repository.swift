@@ -1,6 +1,6 @@
 #if SQL
     public import Census
-    public import GitHub
+    public import GitHub_API
     public import SQL
     import Tagged
 

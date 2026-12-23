@@ -1,7 +1,7 @@
 public import Cardinal
 import Coder_Macros
 public import Git
-public import GitHub
+public import GitHub_API
 import Git_JSON
 public import JSON
 import JSON_Macros

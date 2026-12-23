@@ -1,7 +1,7 @@
 #if Rules
     public import Cardinal
     public import Census
-    public import GitHub
+    public import GitHub_API
     import Census_SQL
     public import ISO_9075_Call_Level_Interface
     import SQL
@@ -278,7 +278,7 @@
 
         static func namesakes(_ rules: Self, in run: Census.Run.ID?) async throws(ISO.`9075`.Error) -> [Census.Namesake] {
             try await rules.database.read { connection throws(ISO.`9075`.Error) -> [Census.Namesake] in
-                guard let run = try Census.Query.Latest(or: run).run(connection) else { return [] }
+                guard let run = try Census.Query.Shown(or: run).run(connection) else { return [] }
                 return try Census.Query.Namesakes(of: run).run(connection)
             }
         }

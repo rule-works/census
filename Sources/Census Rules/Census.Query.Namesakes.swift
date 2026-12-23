@@ -17,9 +17,12 @@
 
     extension Census.Query.Namesakes: SQL::SQL.Transaction {
         public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> [Census.Namesake] {
-            Census.Namesake.ordered(
-                try Census.Namesake.statement(of: run).fetch.all(connection, maximum: Census.Bound.run).compactMap(Census.Namesake.init)
-            )
+            var records: [Census.Namesake.Record] = []
+            if try Census.Query.Derived(run).run(connection) {
+                records = try Census.Namesake.Stored.of(run).fetch.all(connection, maximum: Census.Bound.run).map(\.record)
+            }
+            if records.isEmpty { records = try Census.Namesake.statement(of: run).fetch.all(connection, maximum: Census.Bound.run) }
+            return Census.Namesake.ordered(records.compactMap(Census.Namesake.init))
         }
     }
 #endif

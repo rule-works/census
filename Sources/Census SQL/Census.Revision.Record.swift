@@ -1,7 +1,7 @@
 #if SQL
     public import Census
     public import Git
-    import GitHub
+    import GitHub_API
     import Package
     public import SQL
     import SQL_Macros

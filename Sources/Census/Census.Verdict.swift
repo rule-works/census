@@ -1,4 +1,4 @@
-import GitHub
+import GitHub_API
 public import JSON
 import JSON_Macros
 import JSON_Tagged

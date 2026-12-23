@@ -5,7 +5,7 @@
     import Census_SQL
     import Census_Store
     public import Git
-    public import GitHub
+    public import GitHub_API
     public import ISO_9075_Call_Level_Interface
     public import Package
     import Path
@@ -1229,13 +1229,16 @@
             let placements = classes.map { repository, stated in
                 Census.Placement(repository: repository, visibility: .public, archived: false, statement: .init(class: stated))
             }
-            let found = try await database.withRollback { connection throws(ISO.`9075`.Error) -> [Census.Namesake] in
+            let (found, kept) = try await database.withRollback { connection throws(ISO.`9075`.Error) -> ([Census.Namesake], [Census.Namesake]) in
                 let ingestion = try Census.Query.Ingesting(reading).run(connection)
                 _ = try Census.Query.Placing(
                     .init(owners: [organization, books.owner], placements: placements, at: reading.at, complete: true)
                 )
                 .run(connection)
-                return try Census.Query.Namesakes(of: ingestion.run).run(connection)
+                let read = try Census.Query.Namesakes(of: ingestion.run).run(connection)
+                try Census.Query.Deriving(run: ingestion.run).run(connection)
+                let stored = try Census.Namesake.Stored.of(ingestion.run).fetch.all(connection, maximum: Census.Bound.run)
+                return (read, Census.Namesake.ordered(stored.compactMap { Census.Namesake($0.record) }))
             }
             let expected: [Census.Namesake] = [
                 .init(atom: "stack/pair", repository: "acme/books", path: "Books.Shelf.Pair", kind: .struct),
@@ -1243,7 +1246,9 @@
             ]
             let law =
                 "a namesake is a public nested type named for an atom its package does not take; a support name, a standard's type and a type of a package that takes the atom are none; it shares the atom's shape when a type of the atom has its kind and shape"
-            return found == expected ? [] : [.init(law: law, expected: "\(expected)", actual: "\(found)")]
+            var violations: [Violation] = found == expected ? [] : [.init(law: law, expected: "\(expected)", actual: "\(found)")]
+            if kept != expected { violations.append(.init(law: "deriving a run keeps its namesakes", expected: "\(expected)", actual: "\(kept)")) }
+            return violations
         }
     }
 

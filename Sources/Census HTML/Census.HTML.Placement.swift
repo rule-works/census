@@ -3,7 +3,7 @@
     public import Census
     public import Census_Words
     import Census_Routing
-    import GitHub
+    import GitHub_API
     public import HTML
     import Tagged
 

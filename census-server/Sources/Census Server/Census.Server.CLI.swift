@@ -147,7 +147,7 @@ extension Census.Server {
                     )
                     Command::Command.Subcommand.Case(
                         "settings",
-                        help: .init(abstract: "Read back from GitHub the settings of one slice of a sweep's repositories, as the lines of the check settings."),
+                        help: .init(abstract: "Read from GitHub the settings of one slice of a sweep's repositories, as the lines of the check settings."),
                         initial: { .init() },
                         map: Self.settings
                     )

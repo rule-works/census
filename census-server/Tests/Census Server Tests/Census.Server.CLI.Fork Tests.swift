@@ -2,7 +2,7 @@ import Cardinal
 import Census
 import Census_Inventory
 import Census_Server
-import GitHub
+import GitHub_API
 import JSON
 import Tagged
 import Testing

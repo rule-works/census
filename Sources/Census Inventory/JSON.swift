@@ -1,6 +1,6 @@
 #if Inventory
     public import Census
-    import GitHub
+    import GitHub_API
     import IETF_RFC_3339
     public import JSON
     import Cardinal

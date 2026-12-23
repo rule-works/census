@@ -9,7 +9,7 @@ import Command
 import Environment
 import File_System
 import File_System_Test_Support
-import GitHub
+import GitHub_API
 import HTTP
 import HTTP_Router
 import HTTP_Router_Interface

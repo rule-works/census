@@ -1,7 +1,7 @@
 #if Reader
     public import Census
     public import Git
-    public import GitHub
+    public import GitHub_API
     import Product_Macro
 
     extension Census {

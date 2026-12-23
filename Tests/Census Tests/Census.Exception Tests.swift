@@ -1,7 +1,7 @@
 import Cardinal
 import Census
 import Git
-import GitHub
+import GitHub_API
 import Testing
 import Time
 

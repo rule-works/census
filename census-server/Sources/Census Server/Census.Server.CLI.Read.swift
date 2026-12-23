@@ -6,7 +6,7 @@ import Census_Refresh
 public import Command
 import File_System
 import Git
-import GitHub
+import GitHub_API
 import JSON
 import Product_Macro
 import Tagged

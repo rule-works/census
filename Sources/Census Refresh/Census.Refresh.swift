@@ -6,8 +6,8 @@
     import Census_Rules
     import Census_Store
     import Git
-    public import GitHub
-    import GitHub_HTTP_Client
+    public import GitHub_API
+    import GitHub_API_HTTP_Client
     import HTTP
     import HTTP_Client
     import IETF_RFC_3986
@@ -280,15 +280,24 @@
         public func swept(_ bytes: [Swift.UInt8]) async throws(Census.Refresh.Failure) -> Census.Sweep.Recorded {
             let organization = source.control
             let renamed = try await self.renames()
-            let header = try bytes.span.bytes { (span: borrowing Swift.Span<Byte>) throws(Census.Refresh.Failure) -> Census.Sweep.Header in
-                try self.checked(span, organization: organization, renamed: renamed)
+            let leaving = self.leaving(renamed)
+            let (header, left) = try bytes.span.bytes {
+                (span: borrowing Swift.Span<Byte>) throws(Census.Refresh.Failure) -> (Census.Sweep.Header, [Census.Repository.ID]) in
+                try self.checked(span, organization: organization, renamed: renamed, leaving: leaving)
             }
-            let recorded: Census.Sweep.Recorded
+            let written: Census.Sweep.Recorded
             do throws(ISO.`9075`.Error) {
-                recorded = try await Self.record(header, on: database) { each throws(ISO.`9075`.Error) in
+                written = try await Self.record(header, on: database) { each throws(ISO.`9075`.Error) in
                     try bytes.span.bytes { (span: borrowing Swift.Span<Byte>) throws(ISO.`9075`.Error) in
                         do throws(Census.Sweep.Failure<ISO.`9075`.Error>) {
-                            try Census.Sweep.parts(reading: span, header: header, organization: organization, renamed: renamed, each)
+                            try Census.Sweep.parts(
+                                reading: span,
+                                header: header,
+                                organization: organization,
+                                renamed: renamed,
+                                leaving: leaving,
+                                each
+                            )
                         } catch {
                             switch error {
                             case .part(let failure): throw failure
@@ -300,19 +309,38 @@
             } catch {
                 throw .database("\(error)")
             }
+            let recorded = Census.Sweep.Recorded(checks: written.checks, lint: written.lint, results: written.results, left: left)
             say("census: the \(header.kind.rawValue) sweep \(header.run) wrote \(recorded.checks) checks, \(recorded.lint) lint counts and \(recorded.results) results")
+            if !left.isEmpty {
+                let names = left.map(\.underlying).joined(separator: ", ")
+                say("census: the \(header.kind.rawValue) sweep \(header.run) left out \(names): moved to an owner this census does not hold")
+            }
             return recorded
         }
 
-        func checked(_ span: borrowing Swift.Span<Byte>, organization: GitHub.Owner.Login, renamed: [Swift.String: Census.Repository.ID] = [:]) throws(Census.Refresh.Failure) -> Census.Sweep.Header {
+        func leaving(_ renamed: [Swift.String: Census.Repository.ID]) -> Swift.Set<Swift.String> {
+            Swift.Set(renamed.filter { holds(.init($0.key)) && !holds($0.value) }.keys)
+        }
+
+        func checked(
+            _ span: borrowing Swift.Span<Byte>,
+            organization: GitHub.Owner.Login,
+            renamed: [Swift.String: Census.Repository.ID],
+            leaving: Swift.Set<Swift.String>
+        ) throws(Census.Refresh.Failure) -> (Census.Sweep.Header, [Census.Repository.ID]) {
             let header: Census.Sweep.Header
             do throws(Census.Inventory.Error) {
                 header = try Census.Sweep.header(reading: span)
             } catch {
                 throw .document("\(error)")
             }
+            var left: Swift.Set<Census.Repository.ID> = []
             do throws(Census.Sweep.Failure<Census.Refresh.Failure>) {
-                try Census.Sweep.parts(reading: span, header: header, organization: organization, renamed: renamed) { part throws(Census.Refresh.Failure) in
+                try Census.Sweep.parts(reading: span, header: header, organization: organization, renamed: renamed, leaving: leaving) { part throws(Census.Refresh.Failure) in
+                    if case .left(let repository) = part {
+                        left.insert(repository)
+                        return
+                    }
                     guard holds(part.repository) else { throw .refused("\(part.repository.underlying) is no repository of this census") }
                 }
             } catch {
@@ -321,7 +349,7 @@
                 case .part(let failure): throw failure
                 }
             }
-            return header
+            return (header, left.sorted { $0.underlying < $1.underlying })
         }
     }
 
@@ -852,13 +880,12 @@
 
                 case .sweeps:
                     let recorded = try await self.swept(body)
-                    return Self.json(
-                        .created,
-                        .object([
-                            ("checks", .number(Swift.Int(clamping: recorded.checks))),
-                            ("lint", .number(Swift.Int(clamping: recorded.lint))),
-                        ])
-                    )
+                    var answer: [(Swift.String, JSON)] = [
+                        ("checks", .number(Swift.Int(clamping: recorded.checks))),
+                        ("lint", .number(Swift.Int(clamping: recorded.lint))),
+                    ]
+                    if !recorded.left.isEmpty { answer.append(("left", .array(recorded.left.map { .string($0.underlying) }))) }
+                    return Self.json(.created, .object(answer))
 
                 case .plans:
                     let plan = try await self.planned(body)
