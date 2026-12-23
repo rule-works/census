@@ -12,6 +12,7 @@
             public var platform: Swift.String
             public var probe: Swift.Bool = false
             public var baseline: Swift.Bool = false
+            public var again: Swift.Bool = false
             public var narrow: Swift.Bool = false
             public var partial: Swift.Bool = false
             public var run: Swift.String
@@ -49,6 +50,8 @@
 
         public var apart: Swift.Bool { probe || baseline }
 
+        public var aside: Swift.Bool { apart || again }
+
         public var tested: [Swift.String] { .init(tested: self) }
 
         public var lost: [Sweep::Sweep.Result] { .init(lost: self) }
@@ -78,7 +81,7 @@
         }
 
         public init(scope work: Census.Sweep.Work) {
-            self = work.baseline ? "baseline" : work.probe ? "probe" : work.narrow ? "narrow" : "whole"
+            self = work.baseline ? "baseline" : work.probe ? "probe" : work.again ? "again" : work.narrow ? "narrow" : "whole"
         }
     }
 
