@@ -86,6 +86,7 @@ extension Census.Server.CLI.Worklist {
             lines.append("kinds: \(kinds.count) packages: \(standings)")
         }
         lines.append("\(worklist.items.count) items in \(Swift.Set(worklist.items.map(\.package)).count) packages")
+        if let uncomputed = worklist.uncomputed { lines.append("\(uncomputed.count) more with no action computed") }
         return lines
     }
 }

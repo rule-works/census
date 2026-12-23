@@ -11,14 +11,13 @@
             in run: Census.Run.ID
         ) -> Census.Finding.Statement? {
             switch rule {
-            case .packageCycle, .kindPackage, .lowerNamespace, .bodyCopy, .unnamedTrait, .unneededTrait, .untraitedPartialDependency, .unconditionedTraitDependency, .peerGlue, .classDifference,
+            case .packageCycle, .kindPackage, .lowerNamespace, .bodyCopy, .unnamedTrait, .unneededTrait, .untraitedPartialDependency, .unconditionedTraitDependency, .peerGlue,
                 .standardDependency, .repeatedPassage, .sharedPassage, .lowerPassage, .sharedNumber:
                 nil
 
             case .duplicatePath: duplicatePath(in: run)
             case .gluePackage: gluePackage(in: run)
             case .unreadManifest: unreadManifest(in: run)
-            case .classPlacement: classPlacement(in: run)
             case .extensionsDependency: extensionsDependency(in: run)
             case .privateDependency: privateDependency(in: run)
             case .upstreamFork: upstreamFork(in: run)
@@ -180,106 +179,6 @@
             let read = members.where { f, _, _ in !f.isFixture }
             let rows = read.select { f, _, _ in Census.Finding.Record.Columns(rule: rule, package: f.package, detail: f.reason) }
             return SQL.Expression(rows)
-        }
-
-        static func high(_ package: Census.Package.Record.Definition) -> some SQL::SQL.Query.Expression<Bool> {
-            let atom = Census.Repository.Class.atom.rawValue
-            return
-                Takes
-                .join(Census.Revision.Record.all.as(Held.self)) { e, t in t.id.eq(e.target) }
-                .where { e, _ in e.source.eq(package.revision) && e.package.eq(package.package) }
-                .where { _, t in t.class.neq(atom) }
-                .exists()
-        }
-
-        static func placed(_ dependency: Census.Dependency.Record.Definition, in run: Census.Run.ID) -> some SQL::SQL.Query.Expression<Bool> {
-            let libraries = Census.Repository.Class.libraries.map { Swift.String?.some($0.description) }
-            return Census.Run.Member.all.as(Origin.self)
-                .join(Census.Revision.Record.all.as(Held.self)) { n, t in t.id.eq(n.revision) && t.class.in(libraries) }
-                .where { n, _ in n.run.eq(run.underlying) && n.origin.eq(dependency.repository) }
-                .exists()
-        }
-
-        static func external(_ package: Census.Package.Record.Definition, in run: Census.Run.ID) -> some SQL::SQL.Query.Expression<Bool> {
-            let product = Census.Requirement.Kind.product.rawValue
-            let targeted = Census.Requirement.Record
-                .join(Census.Target.Record.all) { e, g in
-                    let same: some SQL::SQL.Query.Expression<Bool> = g.revision.eq(e.revision) && g.package.eq(e.package)
-                    return same && g.name.eq(e.target)
-                }
-            let depended = targeted.join(Census.Dependency.Record.all) { e, _, d in
-                let same: some SQL::SQL.Query.Expression<Bool> = d.revision.eq(e.revision) && d.package.eq(e.package)
-                return same && e.provider.lower().eq(d.identity)
-            }
-            let owned = depended.where { e, _, _ in e.revision.eq(package.revision) && e.package.eq(package.package) }
-            let products = owned.where { e, g, _ in e.kind.eq(product) && Census.Target.Record.regular(g) }
-            let outside = products.where { _, _, d in d.repository.isNot(nil) && !placed(d, in: run) }
-            return outside.exists()
-        }
-
-        static func primary(
-            _ package: Census.Package.Record.Definition,
-            of revision: Census.Revision.Record.Definition
-        ) -> some SQL::SQL.Query.Expression<Bool> {
-            Census.Target.Record
-                .where { c in c.revision.eq(package.revision) && c.package.eq(package.package) }
-                .where { c in Census.Target.Record.shipped(c) && c.concept.eq(revision.concept) }
-                .exists()
-        }
-
-        static func declared(_ module: Census.Import.Record.Definition) -> some SQL::SQL.Query.Expression<Bool> {
-            Census.Requirement.Record
-                .where { e in
-                    let same: some SQL::SQL.Query.Expression<Bool> = e.revision.eq(module.revision) && e.package.eq(module.package)
-                    return same && e.target.eq(module.target)
-                }
-                .where { e in e.name.replace(" ", "_").eq(module.module) }
-                .exists()
-        }
-
-        static func framework(
-            _ package: Census.Package.Record.Definition,
-            of revision: Census.Revision.Record.Definition
-        ) -> some SQL::SQL.Query.Expression<Bool> {
-            let frameworks = Census.Import.frameworks.sorted()
-            let imported = Census.Import.Record
-                .join(Census.Target.Record.all) { i, g in
-                    let same: some SQL::SQL.Query.Expression<Bool> = g.revision.eq(i.revision) && g.package.eq(i.package)
-                    return same && g.name.eq(i.target)
-                }
-            let owned = imported.where { i, _ in i.revision.eq(package.revision) && i.package.eq(package.package) }
-            let shipped = owned.where { i, g in Census.Target.Record.shipped(g) && i.module.in(frameworks) }
-            let conceived = shipped.where { _, g in g.concept.eq(revision.concept) || !primary(package, of: revision) }
-            let undeclared = conceived.where { i, _ in !declared(i) }
-            return undeclared.exists()
-        }
-
-        static func exposing(_ package: Census.Package.Record.Definition) -> some SQL::SQL.Query.Expression<Bool> {
-            Census.Target.Record
-                .where { g in g.revision.eq(package.revision) && g.package.eq(package.package) }
-                .where { g in Census.Target.Record.shipped(g) }
-                .exists()
-        }
-
-        static func classPlacement(in run: Census.Run.ID) -> Census.Finding.Statement {
-            let rule = Census.Rule.classPlacement.rawValue
-            let atom = Census.Repository.Class.atom.rawValue
-            let composition = Census.Repository.Class.composition.rawValue
-            let revised = Census.Package.Record
-                .join(Census.Revision.Record.all) { o, r in r.id.eq(o.revision) && r.class.eq(composition) }
-            let members = revised.where { o, r in r.id.in(Census.Run.Member.revisions(in: run)) && !o.isNested }
-            let low = members.where { o, _ in !high(o) }
-            let inside = low.where { o, _ in !external(o, in: run) }
-            let native = inside.where { o, r in !framework(o, of: r) }
-            let exposed = native.where { o, _ in exposing(o) }
-            let rows = exposed.select { o, _ in Census.Finding.Record.Columns(rule: rule, package: o.package, detail: atom) }
-            return SQL.Expression(
-                SQL::SQL.With {
-                    Takes.statement(in: run).materialized()
-                } query: {
-                    rows
-                }
-            )
         }
 
         static func extensionsDependency(in run: Census.Run.ID) -> Census.Finding.Statement {

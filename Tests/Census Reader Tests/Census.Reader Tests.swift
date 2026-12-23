@@ -177,17 +177,11 @@
                 #expect(try await store.ingest(reading) == .init(run: 1, stored: 3, known: 0))
                 #expect(
                     try await Census.Rules(database).findings() == [
-                        .init(rule: .classPlacement, package: "invented/swift-beta", detail: "atom"),
-                        .init(
-                            rule: .classDifference,
-                            package: "invented/swift-beta",
-                            detail: "composition stated, atom computed: takes no library"
-                        ),
                         .init(
                             rule: .unlinkedParts,
                             package: "invented/swift-alpha",
                             detail: "Alpha: 2 parts share no type: Alpha, used by no target read; Template, used by no target read"
-                        ),
+                        )
                     ]
                 )
             }
@@ -274,10 +268,7 @@
                 try await store.state(classes: [("stack/alpha", .atom), ("stack/beta", .composition)])
                 #expect(try await store.ingest(reading) == .init(run: 1, stored: 2, known: 0))
                 #expect(
-                    try await Census.Rules(database).findings() == [
-                        .init(rule: .classPlacement, package: "stack/beta", detail: "atom"),
-                        .init(rule: .classDifference, package: "stack/beta", detail: "composition stated, atom computed: takes no library"),
-                    ]
+                    try await Census.Rules(database).findings() == []
                 )
             }
         }

@@ -8,16 +8,6 @@ answered
       "detail": "invented: the manifest does not evaluate"
     },
     {
-      "rule": "class placement",
-      "package": "stack/couple",
-      "detail": "atom"
-    },
-    {
-      "rule": "class difference",
-      "package": "stack/couple",
-      "detail": "composition stated, atom computed: takes only atoms: stack/pair"
-    },
-    {
       "rule": "private dependency",
       "package": "acme/orchard",
       "detail": "acme/hidden-ledger"
@@ -68,12 +58,20 @@ answered
     {
       "rule": "body copy",
       "package": "stack/couple",
-      "detail": "Couple: Couple.copied() has the same body as stack/pair Pair: Pair.copied()"
+      "detail": "Couple: Couple.copied() has the same body as stack/pair Pair: Pair.copied()",
+      "remedy": {
+        "kind": "call",
+        "named": "stack/pair Pair: Pair.copied()"
+      }
     },
     {
       "rule": "body copy",
       "package": "stack/pair",
-      "detail": "Pair: Pair.copied() has the same body as stack/couple Couple: Couple.copied()"
+      "detail": "Pair: Pair.copied() has the same body as stack/couple Couple: Couple.copied()",
+      "remedy": {
+        "kind": "none",
+        "named": "no copy is in a package this one takes"
+      }
     }
   ],
   "rules": [
@@ -121,26 +119,6 @@ answered
       "rule": "unread manifest",
       "read": 5,
       "unread": []
-    },
-    {
-      "rule": "class placement",
-      "read": 2,
-      "unread": [
-        {
-          "reason": "its manifest does not evaluate",
-          "packages": 1
-        }
-      ]
-    },
-    {
-      "rule": "class difference",
-      "read": 4,
-      "unread": [
-        {
-          "reason": "its manifest does not evaluate",
-          "packages": 1
-        }
-      ]
     },
     {
       "rule": "standard dependency",
@@ -439,16 +417,6 @@ answered
     },
     {
       "rule": "unread manifest",
-      "read": 1,
-      "unread": []
-    },
-    {
-      "rule": "class placement",
-      "read": 0,
-      "unread": []
-    },
-    {
-      "rule": "class difference",
       "read": 1,
       "unread": []
     },

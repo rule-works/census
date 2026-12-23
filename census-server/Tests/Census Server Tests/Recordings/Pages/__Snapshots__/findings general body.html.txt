@@ -84,12 +84,6 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
 <a href="/repositories/findings?rule=unread-manifest">unread manifest (0)</a>
 </li>
 <li>
-<a href="/repositories/findings?rule=class-placement">class placement (0)</a>
-</li>
-<li>
-<a href="/repositories/findings?rule=class-difference">class difference (0)</a>
-</li>
-<li>
 <a href="/repositories/findings?rule=standard-dependency">standard dependency (0)</a>
 </li>
 <li>

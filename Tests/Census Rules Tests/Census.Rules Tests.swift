@@ -30,6 +30,12 @@
             #expect(try await Census.Laws.restated(on: database) == [])
         }
 
+        @Test func `census computes atom and composition from what a library takes, in every run`() async throws {
+            let database = try SQLite.Database()
+            try await Census.Store(database).install()
+            #expect(try await Census.Laws.computed(on: database) == [])
+        }
+
         @Test func `an initializer, another target's member and a namespace link their parts`() async throws {
             let database = try SQLite.Database()
             try await Census.Store(database).install()
@@ -108,21 +114,22 @@
             return .init(name: "threads", at: .init(secondsSinceUnixEpoch: 1_000), revisions: [thread, executor, other])
         }
 
-        @Test func `a library that states no class is in the catalogue with its takers`() async throws {
+        @Test func `a library that states no class is in the catalogue with its computed class and its takers`() async throws {
             let database = try SQLite.Database()
             let store = Census.Store(database)
             try await store.install()
             let ingestion = try await store.ingest(Self.threads())
             let rules = Census.Rules(database)
             let entry = try #require(try await rules.entry(of: "rule-codes/thread", in: ingestion.run))
-            #expect(entry.class == nil)
+            #expect(entry.class == .atom)
+            #expect(entry.computed == .atom)
             #expect(entry.taken == ["rule-codes/executor"])
             let executor = try #require(try await rules.entry(of: "rule-codes/executor", in: ingestion.run))
             #expect(executor.takes == ["rule-codes/thread"])
             #expect(executor.depth == 1)
             #expect(
                 try await rules.catalogue(in: ingestion.run).entries.map(\.repository) == [
-                    "rule-codes/other", "rule-codes/executor", "rule-codes/thread",
+                    "rule-codes/executor", "rule-codes/other", "rule-codes/thread",
                 ]
             )
         }

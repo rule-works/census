@@ -143,5 +143,5 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
       "state": "open"
     }
   ],
-  "work": 13
+  "work": 10
 }

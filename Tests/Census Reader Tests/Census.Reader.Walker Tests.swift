@@ -346,6 +346,25 @@
         }
 
         @Test
+        func `an extension counts each struct, class, enum, actor, protocol and typealias it declares as nested`() {
+            let facts = Self.facts(
+                """
+                extension Sample {
+                    struct A {}
+                    class B {}
+                    enum C {}
+                    actor D {}
+                    protocol E {}
+                    typealias F = Int
+                    func g() {}
+                    var h: Int { 1 }
+                }
+                """
+            )
+            #expect(facts.extensions.first?.nested == 6)
+        }
+
+        @Test
         func `nested types and types in extensions get their dotted path`() {
             let source = """
                 enum Picture {

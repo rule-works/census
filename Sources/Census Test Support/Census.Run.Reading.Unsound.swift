@@ -34,18 +34,6 @@
                     package: .init("\(Census.Laws.package("gamma"))/Broken"),
                     detail: "invented: the manifest does not evaluate"
                 ),
-                .init(rule: .classPlacement, package: Census.Laws.package("gamma"), detail: "atom"),
-                .init(
-                    rule: .classDifference,
-                    package: Census.Laws.package("gamma"),
-                    detail: "composition stated, atom computed: takes only atoms: \(Census.Laws.package("alpha").underlying)"
-                ),
-                .init(
-                    rule: .classDifference,
-                    package: Census.Laws.package("alpha-gamma"),
-                    detail:
-                        "composition stated, atom computed: takes only atoms: \(Census.Laws.package("alpha").underlying), \(Census.Laws.package("gamma").underlying)"
-                ),
                 .init(rule: .privateDependency, package: Census.Laws.package("zeta"), detail: "stack/secret"),
             ]
             return Census.Rule.allCases.flatMap { rule in Census.Rule.ordered(findings.filter { $0.rule == rule }) }

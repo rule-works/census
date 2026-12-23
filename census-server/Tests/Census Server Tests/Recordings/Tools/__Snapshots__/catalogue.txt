@@ -3,6 +3,25 @@ answered
 {
   "entries": [
     {
+      "repository": "stack/couple",
+      "class": "atom",
+      "computed": "atom",
+      "depth": 1,
+      "description": "Couple, invented.",
+      "platforms": [
+        "apple",
+        "linux"
+      ],
+      "embeddedTarget": null,
+      "products": [
+        "Couple"
+      ],
+      "takes": [
+        "stack/pair"
+      ],
+      "taken": []
+    },
+    {
       "repository": "stack/pair",
       "class": "atom",
       "computed": "atom",
@@ -39,25 +58,6 @@ answered
       "taken": [
         "stack/lamp"
       ]
-    },
-    {
-      "repository": "stack/couple",
-      "class": "composition",
-      "computed": "atom",
-      "depth": 1,
-      "description": "Couple, invented.",
-      "platforms": [
-        "apple",
-        "linux"
-      ],
-      "embeddedTarget": null,
-      "products": [
-        "Couple"
-      ],
-      "takes": [
-        "stack/pair"
-      ],
-      "taken": []
     },
     {
       "repository": "stack/lamp",
@@ -108,6 +108,25 @@ answered
 {
   "entries": [
     {
+      "repository": "stack/couple",
+      "class": "atom",
+      "computed": "atom",
+      "depth": 1,
+      "description": "Couple, invented.",
+      "platforms": [
+        "apple",
+        "linux"
+      ],
+      "embeddedTarget": null,
+      "products": [
+        "Couple"
+      ],
+      "takes": [
+        "stack/pair"
+      ],
+      "taken": []
+    },
+    {
       "repository": "stack/pair",
       "class": "atom",
       "computed": "atom",
@@ -147,7 +166,7 @@ answered
   "entries": [
     {
       "repository": "stack/couple",
-      "class": "composition",
+      "class": "atom",
       "computed": "atom",
       "depth": 1,
       "description": "Couple, invented.",

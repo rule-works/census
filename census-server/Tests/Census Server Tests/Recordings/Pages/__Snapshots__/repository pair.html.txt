@@ -95,7 +95,7 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
 </tbody>
 </table>
 <h2>Work list</h2>
-<p>2 items in 1 packages.</p>
+<p>1 items in 1 packages. 1 more have no action computed.</p>
 <table class="site-table">
 <thead>
 <tr>
@@ -111,9 +111,9 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
 <td data-head="Package">
 <a href="/repositories/stack/pair">stack/pair</a>
 </td>
-<td data-head="Rule or signal">body copy</td>
-<td data-head="Action">keep one body: move it into a package that each repository takes, or improve the rule where the finding is false</td>
-<td data-head="Detail">Pair: Pair.copied() has the same body as stack/couple Couple: Couple.copied()</td>
+<td data-head="Rule or signal">red</td>
+<td data-head="Action">make it build and its tests pass, starting from the first error</td>
+<td data-head="Detail">windows: it depends on couple, whose sources do not compile</td>
 <td data-head="Verdict">
 </td>
 </tr>
@@ -121,9 +121,9 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
 <td data-head="Package">
 <a href="/repositories/stack/pair">stack/pair</a>
 </td>
-<td data-head="Rule or signal">red</td>
-<td data-head="Action">make it build and its tests pass, starting from the first error</td>
-<td data-head="Detail">windows: it depends on couple, whose sources do not compile</td>
+<td data-head="Rule or signal">body copy</td>
+<td data-head="Action">no action computed: no copy is in a package this one takes</td>
+<td data-head="Detail">Pair: Pair.copied() has the same body as stack/couple Couple: Couple.copied()</td>
 <td data-head="Verdict">
 </td>
 </tr>

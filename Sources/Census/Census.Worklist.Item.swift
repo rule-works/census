@@ -12,12 +12,13 @@ extension Census.Worklist {
         public let package: Census.Package.ID
         public let detail: String
         @Default(nil) public let verdict: Census.Verdict?
+        @Default(nil) public let remedy: Census.Finding.Remedy?
     }
 }
 
 extension Census.Worklist.Item {
     public init(_ finding: Census.Finding) {
-        self.init(source: .rule(finding.rule), package: finding.package, detail: finding.detail, verdict: finding.verdict)
+        self.init(source: .rule(finding.rule), package: finding.package, detail: finding.detail, verdict: finding.verdict, remedy: finding.remedy)
     }
 
     public init(_ found: Census.Signal.Found) {
@@ -49,7 +50,7 @@ extension String {
     init(action item: Census.Worklist.Item) {
         self =
             switch item.source {
-            case .rule(let rule): Census.Rule.Action(rule).description
+            case .rule(let rule): item.remedy?.description ?? Census.Rule.Action(rule).description
             case .signal(let signal): Census.Signal.Action(signal).description
             }
     }

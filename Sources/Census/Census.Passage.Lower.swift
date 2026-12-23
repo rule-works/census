@@ -23,6 +23,8 @@ extension Census.Passage {
 extension Census.Passage.Lower {
     public static let none = Self([:])
 
+    public var taken: Set<Census.Package.ID> { reached.values.reduce(into: []) { $0.formUnion($1) } }
+
     static func holds(_ lower: Census.Package.ID, under upper: Census.Package.ID, in packages: Self) -> Bool {
         packages.reached[upper]?.contains(lower) ?? false
     }
