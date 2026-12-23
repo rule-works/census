@@ -182,6 +182,43 @@
         }
 
         @Test
+        func `two bodies of one shape are a copy when bound names and the own type's name alone differ`() {
+            func pair(_ first: Swift.String, _ second: Swift.String) -> (Swift.Bool, Swift.Bool) {
+                let facts = Self.facts(
+                    """
+                    enum Sample {
+                        static func first(_ value: Int, _ all: [Int]) -> Int {
+                            var sum = value
+                            for item in all where item > sum { sum += item * 2 }
+                            if sum == 0 { return \(first) }
+                            return sum > 100 ? sum - value : sum + value
+                        }
+                    }
+                    enum Other {
+                        static func second(_ limit: Int, _ items: [Int]) -> Int {
+                            var held = limit
+                            for entry in items where entry > held { held += entry * 2 }
+                            if held == 0 { return \(second) }
+                            return held > 100 ? held - limit : held + limit
+                        }
+                    }
+                    """
+                )
+                let members = facts.members.filter { $0.kind == .func }
+                #expect(!members[0].digest.underlying.isEmpty)
+                return (members[0].digest == members[1].digest, members[0].words == members[1].words)
+            }
+            #expect(pair("make(value)", "make(limit)") == (true, true))
+            #expect(pair("Sample.zero", "Other.zero") == (true, true))
+            #expect(pair("Sample.Kernel.zero", "Other.Kernel.zero") == (true, true))
+            #expect(pair("Byte.zero", "Tagged.zero") == (true, false))
+            #expect(pair("make(\"Byte\")", "make(\"Tagged\")") == (true, false))
+            #expect(pair("make(1)", "make(100)") == (true, false))
+            #expect(pair("isPublic(value)", "isEffective(limit)") == (true, false))
+            #expect(pair("make(of: value)", "make(by: limit)") == (true, false))
+        }
+
+        @Test
         func `a run of statements has a digest that renamed names, a longer name and another first or last line keep, and another word changes`() {
             let facts = Self.facts(
                 """

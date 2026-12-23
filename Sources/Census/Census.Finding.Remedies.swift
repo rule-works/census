@@ -37,17 +37,17 @@ extension Census.Finding.Remedies {
     public static let none = Self()
 
     static func dropped(_ copies: [Census.Copy], takers: [Census.Package.ID: Int]) -> [Census.Package.ID: String] {
-        var holding: [Census.Member.Digest: Set<Census.Package.ID>] = [:]
+        var holding: [Census.Copy.Body: Set<Census.Package.ID>] = [:]
         var bodies: [Census.Package.ID: Set<Census.Copy>] = [:]
         for copy in copies {
-            holding[copy.digest, default: []].insert(copy.package)
+            holding[copy.body, default: []].insert(copy.package)
             bodies[copy.package, default: []].insert(copy)
         }
         var mostly: [Census.Package.ID: [Census.Package.ID: Int]] = [:]
         for (package, own) in bodies where takers[package] == nil {
             var shared: [Census.Package.ID: Int] = [:]
             for body in own {
-                for other in holding[body.digest] ?? [] where other != package {
+                for other in holding[body.body] ?? [] where other != package {
                     shared[other, default: 0] += 1
                 }
             }

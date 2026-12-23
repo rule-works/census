@@ -48,6 +48,7 @@ TABLE "bodyDigests"
   "target" TEXT NOT NULL
   "declaration" TEXT NOT NULL
   "digest" TEXT NOT NULL
+  "words" TEXT NOT NULL
 TABLE "bodyPassages"
   "revision" INT NOT NULL
   "package" TEXT NOT NULL
