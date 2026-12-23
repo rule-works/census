@@ -1,6 +1,7 @@
 import Census
 import File_System
 import JSON
+import Sweep
 import Testing
 
 @testable import Census_Server
@@ -35,14 +36,13 @@ import Testing
         #expect(sent["parts"][0]["members"].array == nil)
     }
 
-    @Test func `a probe's result is matched only when the record holds it once with its owner`() throws {
-        let results = [try JSON.parse(#"{"name":"a","detail":"no fetch"}"#)]
-        let held = try JSON.parse(#"{"results":[{"name":"a","owner":"o","detail":"no fetch"}]}"#)
-        let unowned = try JSON.parse(#"{"results":[{"name":"a","owner":"","detail":"no fetch"}]}"#)
-        let other = try JSON.parse(#"{"results":[{"name":"a","owner":"o","detail":"census made it"}]}"#)
-        #expect(Census.Server.CLI.Record.unmatched(results, in: held) == nil)
-        #expect(Census.Server.CLI.Record.unmatched(results, in: unowned) == "no fetch")
-        #expect(Census.Server.CLI.Record.unmatched(results, in: other) == "no fetch")
+    @Test func `a probe's result is matched only when the record holds it once with its owner`() {
+        func result(owner: String = "o", _ detail: String = "no fetch") -> Sweep::Sweep.Result {
+            .init(name: "a", owner: owner, state: .notrun, detail: detail, part: "1")
+        }
+        #expect(Census.Server.CLI.Record.unmatched([result()], in: [result()]) == nil)
+        #expect(Census.Server.CLI.Record.unmatched([result(owner: "")], in: [result(owner: "")]) == "no fetch")
+        #expect(Census.Server.CLI.Record.unmatched([result()], in: [result("census made it")]) == "no fetch")
     }
 
     @Test func `a folder sends its json files by name, a folder that does not exist sends none, and a write makes its folder`() async throws {

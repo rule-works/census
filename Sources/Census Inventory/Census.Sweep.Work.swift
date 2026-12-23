@@ -3,6 +3,7 @@
     public import GitHub
     public import JSON
     import Product_Macro
+    public import Sweep
 
     extension Census.Sweep {
         // UNFROZEN: A sweep's output; gains a field for each new check.
@@ -20,29 +21,29 @@
             public var lintID: Swift.String = ""
             public var plan: JSON
             public var heads: [JSON]
-            public var results: [JSON] = []
-            public var timings: [JSON] = []
-            public var toolchains: [JSON] = []
+            public var results: [Sweep::Sweep.Result] = []
+            public var timings: [Sweep::Sweep.Timing] = []
+            public var toolchains: [Sweep::Sweep.Toolchain] = []
             public var jobs: [GitHub.Workflow.Run.Job] = []
-            public var lint: [JSON] = []
-            public var allocations: [JSON] = []
-            public var validate: [JSON] = []
-            public var hops: [JSON] = []
-            public var hidden: [JSON] = []
-            public var readme: [JSON] = []
-            public var interface: [JSON] = []
-            public var coverage: [JSON] = []
-            public var conformances: [JSON] = []
-            public var settings: [JSON] = []
-            public var expectations: [JSON] = []
-            public var measures: [JSON] = []
+            public var lint: [Sweep::Sweep.Lint] = []
+            public var allocations: [Sweep::Sweep.Allocations] = []
+            public var validate: [Sweep::Sweep.Check] = []
+            public var hops: [Sweep::Sweep.Hops] = []
+            public var hidden: [Sweep::Sweep.Hidden] = []
+            public var readme: [Sweep::Sweep.Readme] = []
+            public var interface: [Sweep::Sweep.Check] = []
+            public var coverage: [Sweep::Sweep.Check] = []
+            public var conformances: [Sweep::Sweep.Check] = []
+            public var settings: [Sweep::Sweep.Settings] = []
+            public var expectations: [Sweep::Sweep.Loosening] = []
+            public var measures: [Sweep::Sweep.Measures] = []
         }
     }
 
     extension Census.Sweep.Work {
         public var kind: Swift.String { .init(kind: self) }
 
-        public var outcomes: [JSON] { .init(outcomes: self) }
+        public var outcomes: [Sweep::Sweep.Result] { .init(outcomes: self) }
 
         public var scope: Swift.String { .init(scope: self) }
 
@@ -50,15 +51,16 @@
 
         public var tested: [Swift.String] { .init(tested: self) }
 
-        public var lost: [JSON] { .init(lost: self) }
+        public var lost: [Sweep::Sweep.Result] { .init(lost: self) }
 
-        var reported: [Swift.String: JSON] { .init(reported: self) }
+        var reported: [Swift.String: Sweep::Sweep.Result] { .init(reported: self) }
 
         public var kept: Self {
             var kept = self
             kept.lint = lint.map { result in
-                guard let members = result.object else { return result }
-                return .object(members.filter { $0.key != "sites" }.map { ($0.key, $0.value) })
+                guard case .read(var reading) = result else { return result }
+                reading.sites = nil
+                return .read(reading)
             }
             return kept
         }
@@ -89,11 +91,11 @@
         }
     }
 
-    extension [JSON] {
+    extension [Sweep::Sweep.Result] {
         public init(outcomes work: Census.Sweep.Work) {
             let reported = work.reported
             let owners = work.owners
-            var outcomes: [JSON] = []
+            var outcomes: [Sweep::Sweep.Result] = []
             for part in work.plan["parts"].array ?? [] {
                 let id = Swift.String(part["id"])
                 for tested in part["tested"].array ?? [] {
@@ -101,17 +103,11 @@
                     let owner = owners[name] ?? ""
                     outcomes.append(
                         reported["\(owner)/\(name)"]
-                            ?? .object([
-                                ("name", .string(name)),
-                                ("owner", .string(owner)),
-                                ("state", .string("notrun")),
-                                ("detail", .string("its part (\(id)) ended without a result")),
-                                ("part", .string(id)),
-                            ])
+                            ?? .init(name: name, owner: owner, state: .notrun, detail: "its part (\(id)) ended without a result", part: id)
                     )
                 }
             }
-            self = outcomes.sorted { Swift.String($0["name"]) < Swift.String($1["name"]) }
+            self = outcomes.sorted { $0.name < $1.name }
         }
 
         public init(lost work: Census.Sweep.Work) {
@@ -125,11 +121,9 @@
         }
     }
 
-    extension [Swift.String: JSON] {
+    extension [Swift.String: Sweep::Sweep.Result] {
         init(reported work: Census.Sweep.Work) {
-            var reported: [Swift.String: JSON] = [:]
-            for result in work.results { reported["\(Swift.String(result["owner"]))/\(Swift.String(result["name"]))"] = result }
-            self = reported
+            self.init(work.results.map { ("\($0.owner)/\($0.name)", $0) }) { _, last in last }
         }
     }
 #endif

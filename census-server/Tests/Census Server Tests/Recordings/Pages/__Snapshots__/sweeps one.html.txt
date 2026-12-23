@@ -67,7 +67,7 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
 <a href="/repositories/sweeps.json?sweep=1">JSON</a>
 </nav>
 <h1>Sweep 1</h1>
-<p>1 sweeps, the newest first. The database holds 4096 bytes.</p>
+<p>1 sweeps, the newest first. The database holds 4096 bytes. Census writes nothing from 8192 bytes on.</p>
 <table class="site-table">
 <thead>
 <tr>

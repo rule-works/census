@@ -5,6 +5,7 @@
     import GitHub
     import IETF_RFC_3339
     import JSON
+    import Sweep
     import Tagged
     import Time
 
@@ -207,13 +208,16 @@
             var measured: [Census.Allocation.Growth] = []
             var unmade: [Census.Allocation.Uncounted] = []
             for line in report.lines {
-                if !line["growth"].isNull {
-                    guard
-                        let growth = Census.Allocation.Growth(line, repository: report.repository, head: report.head, budget: budget, run: report.run, at: report.at)
-                    else { throw .report("no size, counts and bytes of the request \(Swift.String(line["growth"]))") }
-                    measured.append(growth)
-                } else if let left = Census.Allocation.Uncounted(unmeasured: line, repository: report.repository, head: report.head, run: report.run, at: report.at) {
-                    unmade.append(left)
+                let said: Sweep::Sweep.Allocations.Line
+                do throws(JSON.Error) { said = try .init(json: line) } catch { throw .report("a line of a request: \(error)") }
+                switch said {
+                case .growth(let line):
+                    measured.append(.init(line, repository: report.repository, head: report.head, budget: budget, run: report.run, at: report.at))
+
+                case .unmeasured(let line):
+                    unmade.append(.init(line, repository: report.repository, head: report.head, run: report.run, at: report.at))
+
+                case .count, .uncounted: continue
                 }
             }
             guard !measured.isEmpty || !unmade.isEmpty else { throw .report("no line of a request") }
@@ -222,24 +226,22 @@
     }
 
     extension Census.Allocation.Growth {
-        init?(_ line: JSON, repository: Census.Repository.ID, head: Git.Object.ID, budget: Cardinal? = nil, run: Swift.String, at: Time.Instant) {
-            let call = Swift.String(line["growth"])
-            guard
-                !call.isEmpty,
-                let size = Census.Sweep.cardinal(line["size"]),
-                let smallCalls = Census.Sweep.cardinal(line["small"]),
-                let largeCalls = Census.Sweep.cardinal(line["large"]),
-                let smallBytes = Census.Sweep.cardinal(line["small bytes"]),
-                let largeBytes = Census.Sweep.cardinal(line["large bytes"])
-            else { return nil }
+        init(
+            _ line: Sweep::Sweep.Allocations.Growth,
+            repository: Census.Repository.ID,
+            head: Git.Object.ID,
+            budget: Cardinal? = nil,
+            run: Swift.String,
+            at: Time.Instant
+        ) {
             self.init(
                 repository: repository,
                 head: head,
-                target: Swift.String(line["target"]),
-                call: call,
-                size: size,
-                small: .init(calls: smallCalls, bytes: smallBytes),
-                large: .init(calls: largeCalls, bytes: largeBytes),
+                target: line.target,
+                call: line.call,
+                size: line.size,
+                small: .init(calls: line.small, bytes: line.light),
+                large: .init(calls: line.large, bytes: line.heavy),
                 budget: budget,
                 run: run,
                 at: at
@@ -248,19 +250,8 @@
     }
 
     extension Census.Allocation.Uncounted {
-        init?(unmeasured line: JSON, repository: Census.Repository.ID, head: Git.Object.ID, run: Swift.String, at: Time.Instant) {
-            let left = Swift.String(line["unmeasured"])
-            guard !left.isEmpty else { return nil }
-            let reason = Swift.String(line["reason"])
-            self.init(
-                repository: repository,
-                head: head,
-                target: Swift.String(line["target"]),
-                declaration: left,
-                reason: reason.isEmpty ? "unknown" : reason,
-                run: run,
-                at: at
-            )
+        init(_ line: Sweep::Sweep.Allocations.Unmeasured, repository: Census.Repository.ID, head: Git.Object.ID, run: Swift.String, at: Time.Instant) {
+            self.init(repository: repository, head: head, target: line.target, declaration: line.call, reason: line.reason, run: run, at: at)
         }
     }
 

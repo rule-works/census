@@ -301,7 +301,7 @@
                 ])
             }
             rows[.members] = byFile(revisions.flatMap(\.members)) { ($0.package, $0.target, $0.file) }.map { member in
-                JSON([
+                var fields: [(Swift.String, Census.Inventory.Field)] = [
                     ("package", .text(member.package.underlying)),
                     ("target", .text(member.target.underlying)),
                     ("owner", .text(member.owner.description)),
@@ -328,7 +328,9 @@
                     ("file", .text(member.file.string)),
                     ("line", .number(Int(clamping: member.line.underlying))),
                     ("last_line", .number(Int(clamping: member.lastLine.underlying))),
-                ])
+                ]
+                if !member.words.isEmpty { fields.append(("words", joined(member.words, "\n"))) }
+                return JSON(fields)
             }
             rows[.locks] = byFile(revisions.flatMap(\.locks)) { ($0.package, $0.target, $0.file) }.map { lock in
                 JSON([

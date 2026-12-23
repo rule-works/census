@@ -4,6 +4,7 @@
     public import Census
     public import File_System
     public import Git
+    internal import Git_Client
     public import GitHub
     internal import Path
     import Product_Macro

@@ -14,6 +14,7 @@
     import IETF_RFC_9110
     import SQLite
     import SQLite_SQL
+    import Sweep
     import Synchronization
     import Tagged
     import Testing
@@ -339,12 +340,40 @@
             #expect(try await Census.Store(database).runs().isEmpty)
         }
 
+        static func bytes(
+            _ platform: String,
+            run: String,
+            finished: String = "2026-01-02T04:05:06Z",
+            results: [Sweep::Sweep.Result],
+            lint: [Sweep::Sweep.Lint] = [],
+            allocations: [Sweep::Sweep.Allocations] = [],
+            hops: [Sweep::Sweep.Hops] = []
+        ) -> [UInt8] {
+            let header = Sweep::Sweep.Header(
+                platform: platform,
+                run: run,
+                started: "",
+                finished: finished,
+                partial: false,
+                scope: "whole",
+                tested: [],
+                rule: "",
+                swift: "",
+                image: "",
+                jobs: [],
+                counts: [:],
+                heads: [:],
+                parts: []
+            )
+            return Array(Sweep::Sweep.Record(header: header, results: results, lint: lint, allocations: allocations, hops: hops).json.serialize().utf8)
+        }
+
         static func record(_ name: String, finished: String = "2026-01-02T04:05:06Z") -> [UInt8] {
-            Array(
-                #"""
-                {"platform": "macos", "run": "https://invented.example/runs/1", "finished": "\#(finished)",
-                 "results": [{"owner": "stack", "name": "\#(name)", "sha": "000000000000000000000000000000000000000a", "state": "red", "detail": "its tests fail"}]}
-                """#.utf8
+            bytes(
+                "macos",
+                run: "https://invented.example/runs/1",
+                finished: finished,
+                results: [.init(name: name, owner: "stack", sha: .invented(10), state: .red, detail: "its tests fail", part: "macos-1")]
             )
         }
 
@@ -596,28 +625,56 @@
             #expect(try await refresh.unused(Self.report("stack/private", Self.unused)) == 2)
         }
 
-        static func large(_ count: Int, named: String = "stack") -> [UInt8] {
-            func sha(_ n: Int) -> String { String(repeating: "0", count: 40 - String(n, radix: 16).count) + String(n, radix: 16) }
-            var results = (0..<count).map { #"{"name": "\#(named)/r\#($0)", "sha": "\#(sha($0 + 1))", "state": "\#($0 % 3 == 0 ? "red" : "green")", "detail": "d", "test_seconds": \#($0)}"# }
-            results.append(#"{"name": "\#(named)/r0", "sha": "\#(sha(1))", "state": "green", "detail": "again", "test_seconds": 7}"#)
-            let lint = (0..<count).map {
-                #"{"name": "\#(named)/r\#($0)", "sha": "\#(sha($0 + 1))", "measured": true, "findings": {"swiftlint": \#($0 % 4)}, "rules": [{"tool": "swiftlint", "rule": "line_length", "severity": "warning", "findings": \#($0 % 4)}]}"#
+        static func large(_ count: Int, named: String = "stack", late: [Sweep::Sweep.Hops] = []) -> [UInt8] {
+            func check(_ n: Int) -> Sweep::Sweep.Check { .init(name: "r\(n)", owner: named, sha: .invented(UInt(n + 1)), state: .green, detail: "") }
+            var results = (0..<count).map { n in
+                Sweep::Sweep.Result(
+                    name: "r\(n)",
+                    owner: named,
+                    sha: .invented(UInt(n + 1)),
+                    state: n % 3 == 0 ? .red : .green,
+                    detail: "d",
+                    part: "linux-1",
+                    testing: Cardinal(UInt(n))
+                )
             }
-            let allocations = (0..<count).filter { $0 % 10 == 0 }.map {
-                #"{"name": "\#(named)/r\#($0)", "sha": "\#(sha($0 + 1))", "state": "green", "detail": "", "lines": [{"target": "T", "call": "T.f()", "count": 1, "expected": 1}]}"#
+            results.append(.init(name: "r0", owner: named, sha: .invented(1), state: .green, detail: "again", part: "linux-1", testing: 7))
+            let lint = (0..<count).map { n in
+                let findings = Cardinal(UInt(n % 4))
+                return Sweep::Sweep.Lint.read(
+                    .init(
+                        name: "r\(n)",
+                        owner: named,
+                        sha: .invented(UInt(n + 1)),
+                        measured: true,
+                        source: 0,
+                        findings: ["swiftlint": findings],
+                        notes: [:],
+                        rules: [.init(tool: "swiftlint", rule: "line_length", severity: "warning", findings: findings)],
+                        tools: [],
+                        unmeasured: 0,
+                        reason: "",
+                        package: 0,
+                        first: "",
+                        seconds: 1,
+                        sites: nil
+                    )
+                )
             }
-            let hops = (0..<count).filter { $0 % 7 == 0 }.map {
-                #"{"name": "\#(named)/r\#($0)", "sha": "\#(sha($0 + 1))", "state": "green", "detail": "", "functions": 9, "switches": 3, "spawns": 1, "unknown": 2, "neither": 3}"#
+            let allocations = (0..<count).filter { $0 % 10 == 0 }.map { n in
+                Sweep::Sweep.Allocations(
+                    name: "r\(n)",
+                    owner: named,
+                    sha: .invented(UInt(n + 1)),
+                    state: .green,
+                    detail: "",
+                    lines: [.count(.init(target: "T", call: "T.f()", count: 1, expected: 1, verdict: "held", written: "generated"))]
+                )
             }
-            return Array(
-                #"""
-                {"platform": "linux", "run": "https://invented.example/runs/large", "finished": "2026-01-02T04:05:06Z",
-                 "results": [\#(results.joined(separator: ","))],
-                 "lint": {"results": [\#(lint.joined(separator: ","))]},
-                 "allocations": [\#(allocations.joined(separator: ","))],
-                 "hops": [\#(hops.joined(separator: ","))]}
-                """#.utf8
-            )
+            let hops = (0..<count).filter { $0 % 7 == 0 }.map { n in
+                Sweep::Sweep.Hops(check: check(n), key: "", counts: .init(functions: 9, switches: 3, spawns: 1, unknown: 2, neither: 3))
+            }
+            return bytes("linux", run: "https://invented.example/runs/large", results: results, lint: lint, allocations: allocations, hops: late + hops)
         }
 
         @Test func `a sweep read part by part leaves what the whole sweep leaves`() async throws {
@@ -648,11 +705,7 @@
         @Test func `a sweep that names a repository of another owner writes nothing, however late it is named`() async throws {
             let database = try SQLite.Database()
             try await Census.Store(database).install()
-            var bytes = Self.large(150)
-            let late = Array(#"{"name": "elsewhere/x", "sha": "000000000000000000000000000000000000000a", "state": "red", "detail": ""},"#.utf8)
-            let marker = Array(#""hops": ["#.utf8)
-            let start = try #require(bytes.indices.first { bytes[$0...].starts(with: marker) })
-            bytes.insert(contentsOf: late, at: start + marker.count)
+            let bytes = Self.large(150, late: [.init(check: .init(name: "x", owner: "elsewhere", sha: .invented(10), state: .notrun, detail: ""), key: "")])
             await #expect(throws: Census.Refresh.Failure.refused("elsewhere/x is no repository of this census")) {
                 try await Self.refresh(over: database).swept(bytes)
             }
@@ -667,7 +720,7 @@
             #expect(try await refresh.swept(Self.record("private")) == .init(checks: 1, lint: 0, results: 1))
             await #expect(throws: Census.Refresh.Failure.self) { try await refresh.swept(Array("not json".utf8)) }
             await #expect(throws: Census.Refresh.Failure.self) {
-                try await refresh.swept(Array(#"{"platform": "solaris", "run": "r", "finished": "2026-01-02T04:05:06Z"}"#.utf8))
+                try await refresh.swept(Self.bytes("solaris", run: "r", results: []))
             }
             #expect(try await Census.Store(database).checks().map(\.repository) == ["stack/private"])
         }
@@ -717,7 +770,7 @@
             let refresh = Census.Refresh(
                 database: database,
                 source: Self.source(),
-                within: .init(bound: 100, used: { Cardinal(used) }, reclaim: {}),
+                within: .init(bound: 100, used: { Cardinal(used) }, reclaim: { _ in }),
                 clock: ContinuousClock(),
                 now: { .init(secondsSinceUnixEpoch: 1_800_000_000) },
                 say: { _ in }
@@ -739,7 +792,7 @@
             let space = Space()
             let room = Census.Refresh.Room(bound: 100) {
                 Cardinal(space.used.withLock { $0 })
-            } reclaim: {
+            } reclaim: { _ in
                 space.reclaims.withLock { $0 += 1 }
                 space.used.withLock { $0 = 10 }
             }
@@ -761,13 +814,37 @@
             #expect(space.reclaims.withLock { $0 } == 1)
         }
 
+        @Test func `a database at three quarters of its bound makes room while it still takes documents`() async throws {
+            let database = try SQLite.Database()
+            try await Census.Store(database).install()
+            let space = Space()
+            space.used.withLock { $0 = 75 }
+            let room = Census.Refresh.Room(bound: 100) {
+                Cardinal(space.used.withLock { $0 })
+            } reclaim: { _ in
+                space.reclaims.withLock { $0 += 1 }
+            }
+            let refresh = Census.Refresh(
+                database: database,
+                source: Self.source(),
+                within: room,
+                clock: ContinuousClock(),
+                now: { .init(secondsSinceUnixEpoch: 1_800_000_000) },
+                say: { _ in }
+            )
+            let signed = try Self.posting(Self.plan(["absorption"]), to: Census.Refresh.Hook.plans, signedWith: "secret")
+            #expect(await refresh.answer(signed, readers: "secret")?.status == .created)
+            await refresh.reclaiming?.value
+            #expect(space.reclaims.withLock { $0 } == 1)
+        }
+
         @Test func `a database whose size is not known takes nothing`() async throws {
             let database = try SQLite.Database()
             try await Census.Store(database).install()
             let refresh = Census.Refresh(
                 database: database,
                 source: Self.source(),
-                within: .init(bound: 100, used: { nil }, reclaim: {}),
+                within: .init(bound: 100, used: { nil }, reclaim: { _ in }),
                 clock: ContinuousClock(),
                 now: { .init(secondsSinceUnixEpoch: 1_800_000_000) },
                 say: { _ in }

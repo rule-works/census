@@ -43,6 +43,7 @@ column bodyDigests 002 package text NOT NULL
 column bodyDigests 003 target text NOT NULL
 column bodyDigests 004 declaration text NOT NULL
 column bodyDigests 005 digest text NOT NULL
+column bodyDigests 006 words text NOT NULL DEFAULT ''::text
 column bodyPassages 001 revision integer NOT NULL
 column bodyPassages 002 package text NOT NULL
 column bodyPassages 003 target text NOT NULL
@@ -316,6 +317,7 @@ column members 023 line integer NOT NULL
 column members 024 lastLine integer NOT NULL
 column members 025 isWrittenOut boolean NOT NULL DEFAULT false
 column members 026 isLiteral boolean NOT NULL DEFAULT false
+column members 027 passes text NOT NULL DEFAULT ''::text
 column mentions 001 revision integer NOT NULL
 column mentions 002 package text NOT NULL
 column mentions 003 target text NOT NULL
@@ -470,6 +472,7 @@ column runFindings 003 package text NOT NULL
 column runFindings 004 detail text NOT NULL
 column runFindings 005 remedy text
 column runFindings 006 remedyNamed text
+column runFindings 007 move text
 column runHeights 001 run integer NOT NULL
 column runHeights 002 package text NOT NULL
 column runHeights 003 height integer NOT NULL

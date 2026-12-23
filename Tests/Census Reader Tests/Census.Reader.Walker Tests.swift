@@ -182,6 +182,43 @@
         }
 
         @Test
+        func `two bodies of one shape are a copy when bound names and the own type's name alone differ`() {
+            func pair(_ first: Swift.String, _ second: Swift.String) -> (Swift.Bool, Swift.Bool) {
+                let facts = Self.facts(
+                    """
+                    enum Sample {
+                        static func first(_ value: Int, _ all: [Int]) -> Int {
+                            var sum = value
+                            for item in all where item > sum { sum += item * 2 }
+                            if sum == 0 { return \(first) }
+                            return sum > 100 ? sum - value : sum + value
+                        }
+                    }
+                    enum Other {
+                        static func second(_ limit: Int, _ items: [Int]) -> Int {
+                            var held = limit
+                            for entry in items where entry > held { held += entry * 2 }
+                            if held == 0 { return \(second) }
+                            return held > 100 ? held - limit : held + limit
+                        }
+                    }
+                    """
+                )
+                let members = facts.members.filter { $0.kind == .func }
+                #expect(!members[0].digest.underlying.isEmpty)
+                return (members[0].digest == members[1].digest, members[0].words == members[1].words)
+            }
+            #expect(pair("make(value)", "make(limit)") == (true, true))
+            #expect(pair("Sample.zero", "Other.zero") == (true, true))
+            #expect(pair("Sample.Kernel.zero", "Other.Kernel.zero") == (true, true))
+            #expect(pair("Byte.zero", "Tagged.zero") == (true, false))
+            #expect(pair("make(\"Byte\")", "make(\"Tagged\")") == (true, false))
+            #expect(pair("make(1)", "make(100)") == (true, false))
+            #expect(pair("isPublic(value)", "isEffective(limit)") == (true, false))
+            #expect(pair("make(of: value)", "make(by: limit)") == (true, false))
+        }
+
+        @Test
         func `a run of statements has a digest that renamed names, a longer name and another first or last line keep, and another word changes`() {
             let facts = Self.facts(
                 """
@@ -669,6 +706,37 @@
                     "remove(at:)": 1, "print(_:)": 1, "default()": 1, "cast(_:)": 1, "storage": 1, "first": 1, "id": 1,
                 ]
             )
+        }
+
+        @Test
+        func `a body that only passes its parameters to one call records that call`() {
+            let source = """
+                extension Shim {
+                    static func made(_ value: Int) -> Base { Base.make(value) }
+                    static func built(at value: Int) throws -> Base { try Lower.Base(at: value) }
+                    var shown: Base { Base.shown(self) }
+                    static func kept(_ value: Int) -> Base { Base.make(value + 1) }
+                    static func twice(_ value: Int) { Base.make(value); Base.make(value) }
+                }
+                """
+            #expect(Self.facts(source).members.map(\.passes) == ["Base|make(_:)", "Lower.Base|init(at:)", "Base|shown(_:)", "", ""])
+        }
+
+        @Test
+        func `a key path and a bare name in an extension count as uses, and the words of a string are kept apart`() {
+            let source = """
+                extension Shim {
+                    func total() -> Int { count + items.map(\\.size).count }
+                    func quoted() -> String { "x.expand()" }
+                    func checked() -> Bool { [1].contains(where: isSpecial) }
+                }
+                """
+            let facts = Self.facts(source)
+            let uses = Set(facts.uses.map(\.name))
+            #expect(uses.isSuperset(of: ["count", "size", "items"]))
+            #expect(!uses.contains("expand"))
+            #expect(facts.quoted.contains("expand"))
+            #expect(facts.bare.contains("isSpecial"))
         }
 
         @Test

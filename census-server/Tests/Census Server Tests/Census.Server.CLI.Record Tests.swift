@@ -1,7 +1,7 @@
 import Census
 import File_System
 import File_System_Test_Support
-import JSON
+import Sweep
 import Testing
 
 @testable import Census_Server
@@ -16,7 +16,8 @@ import Testing
             let files = [
                 "plan.json": #"{"parts": [{"id": "linux-1", "tested": ["alpha"], "members": ["alpha"], "files": 1}]}"#,
                 "heads.json": #"[{"owner": "stack", "name": "alpha", "sha": "000000000000000000000000000000000000000a"}]"#,
-                "results-linux-1.jsonl": #"{"name": "alpha", "sha": "000000000000000000000000000000000000000a", "state": "green", "detail": "", "part": "linux-1"}"#,
+                "results-linux-1.jsonl":
+                    #"{"name": "alpha", "owner": "other", "sha": "000000000000000000000000000000000000000a", "state": "green", "detail": "", "part": "linux-1"}"#,
             ]
             for (name, text) in files {
                 try await Census.Server.CLI.Read.write(Swift.Array(text.utf8), to: "\(work)/\(name)")
@@ -57,13 +58,10 @@ import Testing
         }
     }
 
-    @Test func `a record that lacks one repository's result does not match, though another holds the same detail`() throws {
-        let results = [
-            try JSON.parse(#"{"name":"alpha","owner":"stack","detail":"its tests pass"}"#),
-            try JSON.parse(#"{"name":"beta","owner":"stack","detail":"its tests pass"}"#),
-        ]
-        let record = try JSON.parse(#"{"results":[{"name":"alpha","owner":"stack","detail":"its tests pass"}]}"#)
-        #expect(Census.Server.CLI.Record.unmatched(results, in: record) == "its tests pass")
+    @Test func `a record that lacks one repository's result does not match, though another holds the same detail`() {
+        let alpha = Sweep::Sweep.Result(name: "alpha", owner: "stack", state: .green, detail: "its tests pass", part: "linux-1")
+        let beta = Sweep::Sweep.Result(name: "beta", owner: "stack", state: .green, detail: "its tests pass", part: "linux-1")
+        #expect(Census.Server.CLI.Record.unmatched([alpha, beta], in: [alpha]) == "its tests pass")
     }
 
     @Test func `a missing checkout of the branch sweeps is made`() async throws {
@@ -87,7 +85,7 @@ import Testing
                 "heads.json": #"[{"owner": "rule-codes", "name": "alpha", "sha": "000000000000000000000000000000000000000a"}]"#,
                 "results-linux-1.jsonl":
                     #"{"name": "alpha", "owner": "rule-codes", "sha": "000000000000000000000000000000000000000a", "state": "green", "detail": "", "part": "linux-1", "toolchain": "t"}"#,
-                "lint-1.jsonl": #"{"name": "alpha", "owner": "rule-codes", "sha": "000000000000000000000000000000000000000a", "state": "green"}"#,
+                "lint-1.jsonl": #"{"name": "alpha", "owner": "rule-codes", "sha": "000000000000000000000000000000000000000a", "measured": false, "detail": "not fetched"}"#,
                 "lintid": "lint-7\n",
             ]
             for (name, text) in files {

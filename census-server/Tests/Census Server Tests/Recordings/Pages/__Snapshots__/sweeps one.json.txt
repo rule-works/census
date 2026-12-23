@@ -6,6 +6,15 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
 
 {
   "database": 4096,
+  "bound": 8192,
+  "tables": [
+    {
+      "name": "mentions",
+      "bytes": 2048,
+      "rows": 8,
+      "dead": 1
+    }
+  ],
   "sweeps": [
     {
       "id": 1,

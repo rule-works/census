@@ -65,6 +65,10 @@ struct `Census.Laws on PostgreSQL: the store` {
     @Test func `the store and its rules keep their laws`() async throws {
         #expect(try await Census.Laws.violations(of: PostgreSQL.Test.Database.database) == [])
     }
+
+    @Test func `the rules of the use graph find their right cases and leave the wrong ones`() async throws {
+        #expect(try await Census.Laws.usage(on: PostgreSQL.Test.Database.database) == [])
+    }
 }
 
 @Suite(
@@ -75,6 +79,11 @@ struct `Census.Laws on PostgreSQL: the store` {
 struct `Census.Laws on PostgreSQL: the exceptions` {
     @Test func `an excepted check passes only with an exception whose issue is open`() async throws {
         #expect(try await Census.Laws.exceptions(on: PostgreSQL.Test.Database.database) == [])
+    }
+
+    @Test func `a kind of the root and glue to one peer are no parts apart`() async throws {
+        try await Census.Store(PostgreSQL.Test.Database.database).install()
+        #expect(try await Census.Laws.placed(on: PostgreSQL.Test.Database.database) == [])
     }
 
     @Test func `an initializer, another target's member and a namespace link their parts`() async throws {

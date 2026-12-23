@@ -13,7 +13,7 @@
             ),
             describe(
                 Census.Pages.Findings.self,
-                [run, ("rule", "One rule; every rule when not given. One of: \(cases(Census.Rule.self)).")],
+                [run, ("rule", "One rule; every rule but the four of the use graph when not given, and those four are computed by the census command alone. One of: \(cases(Census.Rule.self)).")],
                 "What the fleet rules find, rule by rule, each with the verdict stated on it; a finding of copied code also carries remedy, the action computed from the stored facts. A finding that an exception with an open issue holds is not here but in census_worklist, under exceptions. rules says for each rule how many packages it read and how many it could not, with the reason; a rule that read none was not read, and no finding of it says nothing."
             ),
             describe(

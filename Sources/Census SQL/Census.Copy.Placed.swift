@@ -12,6 +12,7 @@
             public let target: String
             public let declaration: String
             public let digest: String
+            public let words: String
         }
     }
 
@@ -27,7 +28,7 @@
                 .join(Census.Run.Member.all) { _, r, m in m.revision.eq(r.id) && m.run.eq(run.underlying) }
                 .where { c, _, _ in c.digest.in(repeated) }
                 .select { c, r, _ in
-                    Self.Columns(repository: r.repository, package: c.package, target: c.target, declaration: c.declaration, digest: c.digest)
+                    Self.Columns(repository: r.repository, package: c.package, target: c.target, declaration: c.declaration, digest: c.digest, words: c.words)
                 }
         }
     }
@@ -36,7 +37,7 @@
         public init(_ placed: Census.Copy.Placed) {
             self.init(
                 repository: .init(placed.repository),
-                copy: .init(package: .init(placed.package), target: .init(placed.target), declaration: placed.declaration, digest: .init(placed.digest))
+                copy: .init(package: .init(placed.package), target: .init(placed.target), declaration: placed.declaration, digest: .init(placed.digest), words: Census.Stored.strings(placed.words))
             )
         }
     }

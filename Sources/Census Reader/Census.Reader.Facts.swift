@@ -12,7 +12,11 @@
             var members: [Census.Member] = []
             var locks: [Census.Lock] = []
             var uses: [Census.Member.Use] = []
+            var quoted: Swift.Set<Swift.String> = []
+            var bare: Swift.Set<Swift.String> = []
             var calls: [Census.Member.Call] = []
+            var values: [Census.Member.Call] = []
+            var qualified: [Census.Reader.Qualified] = []
             var passages: [Census.Passage] = []
             var mentions: [Census.Mention] = []
             var gate: Package.Trait.Gate = .none

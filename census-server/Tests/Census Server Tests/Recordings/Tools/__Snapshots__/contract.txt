@@ -82,7 +82,7 @@
                   "type": "null"
                 }
               ],
-              "description": "One rule; every rule when not given. One of: package cycle, duplicate path, kind package, glue package, unread manifest, standard dependency, extensions dependency, unnamed trait, unneeded trait, untraited partial dependency, unconditioned trait dependency, private dependency, upstream fork, product boundary, duplicate downstream, stale fork, frozen layout change, upstream tag, platform layer, lower namespace, general body, unlinked parts, body copy, peer glue, repeated passage, shared passage, lower passage, shared number."
+              "description": "One rule; every rule but the four of the use graph when not given, and those four are computed by the census command alone. One of: package cycle, duplicate path, kind package, glue package, unread manifest, standard dependency, extensions dependency, unnamed trait, unneeded trait, untraited partial dependency, unconditioned trait dependency, private dependency, upstream fork, product boundary, duplicate downstream, stale fork, frozen layout change, upstream tag, platform layer, lower namespace, general body, unlinked parts, body copy, peer glue, repeated passage, shared passage, lower passage, shared number, forwarded declaration, relayed dependency, single user, unreached declaration."
             }
           }
         },

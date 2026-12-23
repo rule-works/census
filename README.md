@@ -276,10 +276,11 @@ is answered of the newest run alone and has no answer of an earlier one.
 
 **A bound in bytes.** A server gives `Census.Refresh` its room (`within:`): a bound in bytes and how to measure what the
 database holds. From the bound on, every document is answered with status 507 and nothing of it is written, so what
-shares the disk with census can still write. The first such document starts what makes room, at most once an hour:
-census removes what it no longer holds (`Census.Query.Cleaning`), and the server gives the disk space back
-(`reclaim:`), since a deleted row leaves its file as large as it was. A document sent again after that is stored. While
-the size cannot be measured, documents are answered with 503. From three quarters of the bound, each logs the size. The page of the sweeps
+shares the disk with census can still write. From three quarters of the bound on, a document starts what makes room, at most once an
+hour, and is itself still stored: census removes what it no longer holds (`Census.Store.clean(keeping:)`), and the
+server gives the disk space back, since a deleted row leaves its file as large as it was. Both are the server's to run
+(`reclaim:`), on a connection that may take longer than one request. While the size cannot be measured, documents are
+answered with 503. The page of the sweeps
 shows the bound and the size, and its JSON copy also the bytes, rows and dead rows of each table.
 
 **A month of history.** Checks, lint counts, loosenings, check requests and the plans of sweeps are held for 30 days
@@ -373,8 +374,8 @@ the newest sweeps, the heads of the newest run and the newest run itself, are na
 | `kind package` | a kind that folds | the parent |
 | `lower namespace` | a public type (no typealias, no macro) a library's root package declares inside a type that a library below it declares, where the package declares no type at that enclosing path, its name does not claim the type's path, the type's last name is not the package's concept (a capability, `Binary.Formatter` in `formatter`), the package is not named under that library (a kind or a publication, `iso-80000-1` under `iso`), and no other library it takes reaches that library: the lower library could hold the type without a cycle. The census holds no type references, so every library the package takes counts as one the type may need | the path, then `belongs in` and the repository that declares the enclosing type |
 | `general body` | a body that holds logic (a function, initializer, subscript, computed property or closure-valued member, not empty, not sugar in the meaning of the lint rule `method sugar`, not only assignments of names and literals) in a product, instance or host, its nested packages included, outside test targets, whose resolved references name no type a package of its repository declares. A type named only as what the body throws does not count. A body counts as its repository's own when it is an instance member of a type its repository declares (it runs on `self`), when the extension that holds it makes such a type conform or binds a generic parameter to one, or when its name begins with the repository's name. A name of its own that a body writes only to read a constant of a lower or standard type (a static `let` of one value: a literal, or a value of a written type the repository does not declare; not a list) does not count. A body that is one value written out with words (a construction, a literal or a macro holding a string with a letter, with no choice, closure or call on a value) states the product's own names and is no finding. It is judged when the reading that holds the revision is assembled | the target and the declaration, then the highest package it names: the one that reaches the most of the others through the types each names |
-| `unlinked parts` | a library target of an atom or a composition whose declarations fall into more than one part. A node is a type the target declares (a namespace, with no member and no link, left out), a type of the package that it extends, an extension of a type from outside the package, or a free function; two nodes are linked where one names the other's type in a signature, a stored property or a body, and where both name the same type of the package. A typealias declared in a type or an extension is a member of it. Nesting is no link, and a type from outside the package (the standard library's included) links nothing. A finding never says split: it ends when the part is split off, when the missing link is made, or when the rule is improved | the target, the number of parts, and for each part its declarations and the targets of the reading that name its types |
-| `body copy` | a body with logic of at least 40 tokens whose digest a body in another repository of the run has: its tokens, comments and whitespace left out, with each name replaced by the place it first appears at (a name after a dot, a member, is kept) and each literal by its kind. A test target is not read | the target and the declaration, then every other place: package, target and declaration |
+| `unlinked parts` | a library target of an atom or a composition whose declarations fall into more than one part. A node is a type the target declares (a namespace, with no member and no link, left out), a type of the package that it extends, an extension of a type from outside the package, or a free function; two nodes are linked where one names the other's type in a signature, a stored property or a body, and where both name the same type of the package. A typealias declared in a type or an extension is a member of it. Nesting is no link, and a type from outside the package (the standard library's included) links nothing. Two kinds of part are placed where the organization page puts them and stand apart from nothing: a part of types nested in the type the repository's name claims that needs no package the other parts do not, and the parts of a target of glue, when every part extends types of one and the same package or is nested in such an extension. A finding never says split: it ends when the part is split off, when the missing link is made, or when the rule is improved | the target, the number of parts, and for each part its declarations and the targets of the reading that name its types |
+| `body copy` | a body with logic of at least 40 tokens that is a copy of a body in another repository of the run: the same after only two replacements, a name bound in the body or its signature by the place it first appears at, and the names of the declaration's own enclosing type, its namespaces included, by one mark; every other type name, text, number and called or free name counts. Bodies that are the same only when names and literals are replaced too have the same shape: each is found apart, with what differs, and its remedy is `none`. A test target is not read | the target and the declaration, then every other place: package, target and declaration |
 | `repeated passage` | a body that holds a run of statements which another body of its repository holds. A run is the fewest whole statements, one after another in one block, that make 30 words. A word is a token; a name with the names after its dots is one word, replaced by the place it first appears at in the run. A literal, an argument's label, a member of `self` and a type named by one word are kept. A run of short statements that are all alike, or all but one (`var a = 0` three times), is none. A test target is not read | the target and the declaration, then the other places (package, target and declaration): the first four and how many more |
 | `shared passage` | the same between two repositories of which neither takes the other, also not through a third | the same |
 | `lower passage` | the same between a package and one it takes, also through others: the upper body alone is found, since it could call what the lower package has | the target and the declaration, then each place in a package it takes |
@@ -384,6 +385,22 @@ the newest sweeps, the heads of the newest run and the newest run itself, are na
 | `private dependency` | a package of a public repository, root or nested, not a test fixture, that declares a dependency on a repository that is not public, also when only its tests take it | the dependency's repository |
 | `frozen layout change` | a `@frozen` struct or enum whose layout differs from the layout census held when it was frozen | the path, then the layout it was frozen with and the layout it has now |
 | `unconditioned trait dependency` | a package and a trait of it where a dependency is taken only by targets the trait gates (its sources, or a target that ships in no product and is taken only under the trait), and some source or test target takes it without `condition: .when(traits:)` for the trait (I7). A report: it gates nothing yet | the trait, then each such dependency with the targets that take it without the condition |
+| `forwarded declaration` | a public function or value whose whole body is one call, with only its own values as arguments, to one public declaration of a lower package, and that exactly one other package uses | what it passes on to and its one user |
+| `relayed dependency` | a dependency whose package gives the consumer nothing of its own: what the consumer names is declared by one package below it | the dependency and the package below |
+| `single user` | a declaration that exactly one other package uses and its own package does not | the declaration and the user |
+| `unreached declaration` | a declaration that no other package uses, their tests included, and its own package uses only in its tests or not at all | the declaration |
+
+**The use graph** (`Census.Usage`, the last four rules) only counts: no run stores its findings, none stands in the
+work list, so none turns a repository red or makes a job, and `census findings --rule "single user"` computes them
+when asked. The server's pages say they are not read there: the four load every use of a run, about a minute over 675
+repositories in a debug build, which storing a sweep cannot wait for. Each finding carries its move as data (`Census.Finding.Move`): the declaration, its file and line, what replaces
+it, the users to change, and a level, `warning` in a standard or an atom and `error` elsewhere. A use is read by name
+and can only be overcounted on purpose: a member counts as used by every target that writes its base name and can see
+it. Nothing is said about a type alias, a nested type that may be an associated type's witness,
+a witness or a requirement of a protocol, a name a result builder, a property wrapper or a
+macro writes, an initializer, a subscript, a stored property, an operator or a case. A repository a current reader has
+not read, or whose manifest does not evaluate, makes no finding about itself or about what it takes. A fork, a
+repository of `rule-forks` and one that is not public count as users and are never named.
 
 - **An edge.** A package takes a library when a regular target of it, not `… Test Support`, takes a product of that
   library. It is gated when every such target dependency names a trait, ungated otherwise. What only tests take is no
@@ -448,7 +465,7 @@ names.
 | `Census Store` | the store | `Census.Store` over any ISO 9075 database: `install`, `ingest`, `runs`, `tally`, `record` (a sweep), `checks`, `lint` |
 | `Census Rules` | use case | `Census.Rules` over any ISO 9075 reader: `findings(of:in:)`, `kinds(in:)` |
 | `Census Reader` | adapter | `Census.Reader`: reads checkouts by syntax alone (git, `swift package dump-package`, swift-syntax) into a `Run.Reading`; `Census.Reader.Cache` and `Roster`: the clones of a roster at their pushed heads |
-| `Census Inventory` | adapter | the JSON tables as an export and import format, a sweep's record (`Census.Sweep(parsing:organization:)`), and `JSON(_:)`, the line a command prints for a finding, an item of the work list, a kind, a run, an ingestion, a tally, a check and a lint count |
+| `Census Inventory` | adapter | the JSON tables as an export and import format, a sweep's record (`Census.Sweep(parsing:organization:)`, over the type `Sweep.Record` of rule-codes/sweep, which `rule` writes its lines with; a record that lacks a key is refused with its name), and `JSON(_:)`, the line a command prints for a finding, an item of the work list, a kind, a run, an ingestion, a tally, a check and a lint count |
 | `Census Test Support` | fixtures and laws | `Run.Reading.sound`, `.unsound` and what the rules find in it, each in every `Census.Laws.Form`; `Census.Laws` for any database |
 | `Census Server`, in `census-server` | composition | `Census.Server.Database`, `Session`, `Source`, `Clock`, and the commands, `Census.Server.CLI` |
 | `census-server`, in `census-server` | executable | `main`, the product `census` |
@@ -503,7 +520,7 @@ whether its repository's name claims its path; `exposed` on a target, whether a 
 `isFixture` on a package and on a failure. A target, a product, a trait and a dependency are unique by revision,
 package and name (identity).
 
-`Census.Revision.Facts.version` is the reader version, 23 since a member says whether its body only writes a value out and whether it is a `let` of a literal. A clean revision is one repository at one head read by one
+`Census.Revision.Facts.version` is the reader version, 24 since a member keeps the one call its body passes on to, and bare and key-path uses are read. A clean revision is one repository at one head read by one
 version, so bump it in the commit that changes a fact, how one is read, or a column derived at ingest: the next run
 reads every repository again, and each new reading takes the place of the old one.
 Unresolved references are a run's and are not stored (the written references they come from are); a reading carries
@@ -512,8 +529,6 @@ them so the tables can be written out whole.
 The schema and the rules keep to what SQLite and PostgreSQL both do. One thing in the schema is in both engines and
 not in ISO 9075: the unique index on a clean revision's repository, head and reader is partial (`WHERE NOT "dirty"`).
 Text is compared byte for byte, never by `LIKE`, whose case rules differ between the two.
-Schema versions 65 and 66 leave the store the one copy it holds from then on. Each writes a table of facts anew with
-the rows that stay, which gives the disk space of the others back at once; an earlier run without derived answers goes.
 Version 62 had emptied the seven tables of version 52 after three readings of the fleet filled the server's disk.
 `Sources/Census Schema/Migrations.lock` holds each version's SHA-256: a test refuses a locked version that changed,
 and one the lock does not name. The first version, "Census 59", makes the whole schema at once: an empty database

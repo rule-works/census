@@ -49,6 +49,11 @@ extension Census.Rule.Reading {
 
     public var isRead: Bool { read > 0 }
 
+    public static func served(_ reading: Self) -> Self {
+        guard Census.Rule.usage.contains(reading.rule) else { return reading }
+        return .init(rule: reading.rule, read: 0, unread: [.init(reason: "only the census command computes it", packages: reading.read)])
+    }
+
     public init(_ rule: Census.Rule, packages: [Population], forks: [Forks]) {
         var read: Cardinal = 0
         var unread: [String: Cardinal] = [:]
@@ -90,7 +95,7 @@ extension Census.Rule.Reading {
     static func classes(_ rule: Census.Rule) -> [Census.Repository.Class]? {
         switch rule {
         case .packageCycle, .kindPackage, .peerGlue, .lowerNamespace, .duplicatePath, .unreadManifest, .standardDependency,
-            .extensionsDependency:
+            .extensionsDependency, .forwarded, .single, .unreached:
             Census.Repository.Class.libraries
 
         case .gluePackage: Census.Repository.Class.libraries.filter { $0 != .extensions }
@@ -100,7 +105,7 @@ extension Census.Rule.Reading {
 
         case .upstreamFork, .productBoundary, .privateDependency, .platformLayer, .frozenLayoutChange, .bodyCopy, .repeatedPassage, .sharedPassage, .lowerPassage,
             .sharedNumber, .unnamedTrait, .unneededTrait,
-            .untraitedPartialDependency, .unconditionedTraitDependency, .staleFork, .upstreamTag:
+            .untraitedPartialDependency, .unconditionedTraitDependency, .staleFork, .upstreamTag, .relayed:
             nil
         }
     }
@@ -108,7 +113,7 @@ extension Census.Rule.Reading {
     static func needsCurrentReader(_ rule: Census.Rule) -> Bool {
         switch rule {
         case .kindPackage, .lowerNamespace, .duplicatePath, .duplicateDownstream, .frozenLayoutChange, .generalBody, .bodyCopy, .unlinkedParts, .repeatedPassage,
-            .sharedPassage, .lowerPassage, .sharedNumber:
+            .sharedPassage, .lowerPassage, .sharedNumber, .forwarded, .relayed, .single, .unreached:
             true
 
         case .packageCycle, .gluePackage, .unreadManifest, .standardDependency, .extensionsDependency, .unnamedTrait, .unneededTrait, .untraitedPartialDependency,

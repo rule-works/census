@@ -36,4 +36,12 @@
             Self.where { $0.revision.eq(revision) }
         }
     }
+
+    extension Census.Failure.Record {
+        public static func failed(in run: Census.Run.ID) -> some SQL::SQL.Statement<Int> {
+            Self.join(Census.Run.Member.all) { $0.revision.eq($1.revision) && $1.run.eq(run.underlying) }
+                .where { failure, _ in !failure.isFixture }
+                .select { failure, _ in failure.revision }
+        }
+    }
 #endif
