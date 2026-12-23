@@ -485,6 +485,12 @@ column runMembers 001 run integer NOT NULL
 column runMembers 002 revision integer NOT NULL
 column runMembers 003 origin text
 column runMembers 004 organization text NOT NULL
+column runNamesakes 001 run integer NOT NULL
+column runNamesakes 002 atom text NOT NULL
+column runNamesakes 003 repository text NOT NULL
+column runNamesakes 004 path text NOT NULL
+column runNamesakes 005 kind text NOT NULL
+column runNamesakes 006 sharesShape boolean NOT NULL
 column runUnsettled 001 run integer NOT NULL
 column runs 001 id integer NOT NULL
 column runs 002 name text NOT NULL
@@ -661,6 +667,7 @@ constraint runLevels runLevels_run_fkey FOREIGN KEY (run) REFERENCES runs(id) ON
 constraint runMembers runMembers_pkey PRIMARY KEY (run, revision)
 constraint runMembers runMembers_revision_fkey FOREIGN KEY (revision) REFERENCES "repositoryRevisions"(id)
 constraint runMembers runMembers_run_fkey FOREIGN KEY (run) REFERENCES runs(id) ON DELETE CASCADE
+constraint runNamesakes runNamesakes_run_fkey FOREIGN KEY (run) REFERENCES runs(id) ON DELETE CASCADE
 constraint runUnsettled runUnsettled_pkey PRIMARY KEY (run)
 constraint runUnsettled runUnsettled_run_fkey FOREIGN KEY (run) REFERENCES runs(id) ON DELETE CASCADE
 constraint runs runs_pkey PRIMARY KEY (id)
@@ -742,6 +749,7 @@ index runLevelsKey CREATE UNIQUE INDEX "runLevelsKey" ON public."runLevels" USIN
 index runMembersOrigin CREATE INDEX "runMembersOrigin" ON public."runMembers" USING btree (run, origin)
 index runMembersRevision CREATE INDEX "runMembersRevision" ON public."runMembers" USING btree (revision, run)
 index runMembers_pkey CREATE UNIQUE INDEX "runMembers_pkey" ON public."runMembers" USING btree (run, revision)
+index runNamesakesRun CREATE INDEX "runNamesakesRun" ON public."runNamesakes" USING btree (run)
 index runUnsettled_pkey CREATE UNIQUE INDEX "runUnsettled_pkey" ON public."runUnsettled" USING btree (run)
 index runs_pkey CREATE UNIQUE INDEX runs_pkey ON public.runs USING btree (id)
 index signalsKey CREATE UNIQUE INDEX "signalsKey" ON public.signals USING btree (repository, kind, signal)
