@@ -152,12 +152,15 @@ extension Array where Element == Census.Parts {
         var needed: [String: Set<Census.Package.ID>] = [:]
         var peer: [Census.Declaration.Path: Set<Census.Package.ID>] = [:]
         for reference in resolved where reference.package == package && reference.target == target.name {
+            if reference.position == .extension, reference.declaring.package != package || reference.declaring.target != target.name {
+                peer[reference.type, default: []].insert(reference.declaring.package)
+            }
             guard reference.declaring.package != package else { continue }
             if let source = node(reference.from, reference.member) { needed[source, default: []].insert(reference.declaring.package) }
-            if reference.position == .extension { peer[reference.type, default: []].insert(reference.declaring.package) }
         }
         let placement = Census.Part.Placement(
             repository: facts.revision.repository.id,
+            package: package,
             declared: declared,
             types: types,
             extended: Set(facts.extensions.filter { $0.package == package && $0.target == target.name }.map(\.extended)),
