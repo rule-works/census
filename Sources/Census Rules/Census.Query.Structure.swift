@@ -18,10 +18,10 @@
     extension Census.Query.Structure: SQL::SQL.Transaction {
         public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> Census.Graph {
             .init(
-                nodes: try Census.Graph.nodes(of: run).fetch.all(connection).compactMap(Census.Node.init),
-                edges: try Census.Graph.edges(of: run).fetch.all(connection).map(Census.Edge.init),
+                nodes: try Census.Graph.nodes(of: run).fetch.all(connection, maximum: Census.Bound.run).compactMap(Census.Node.init),
+                edges: try Census.Graph.edges(of: run).fetch.all(connection, maximum: Census.Bound.run).map(Census.Edge.init),
                 candidates: [],
-                executions: try Census.Graph.executions(of: run).fetch.all(connection).map(Census.Edge.init)
+                executions: try Census.Graph.executions(of: run).fetch.all(connection, maximum: Census.Bound.run).map(Census.Edge.init)
             )
         }
     }

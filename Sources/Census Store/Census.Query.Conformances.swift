@@ -24,7 +24,7 @@
                 let state = Census.Check.State(rawValue: held.state)
             else { return nil }
             let answers = try Census.Conformances.Answer.Record.ordered(of: key)
-                .fetch.all(connection)
+                .fetch.all(connection, maximum: Census.Bound.source)
                 .map(Census.Conformances.Answer.init)
             return Census.Conformances(
                 repository: repository,

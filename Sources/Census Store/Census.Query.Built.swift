@@ -22,9 +22,10 @@
     extension Census.Query.Built: SQL::SQL.Transaction {
         public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> [Census.Sweep.Built] {
             let count = Swift.Int(clamping: limit)
-            let sweeps = try Census.Sweep.Record.last(kind: kind.rawValue, count: count).fetch.all(connection)
+            let sweeps = try Census.Sweep.Record.last(kind: kind.rawValue, count: count).fetch.all(connection, maximum: Census.Bound.run)
             var states: [Swift.Int: [Census.Sweep.Built.State]] = [:]
-            for (sweep, repository, head, state) in try Census.Result.Record.states(of: Census.Sweep.Record.lastIDs(kind: kind.rawValue, count: count)).fetch.all(connection) {
+            for (sweep, repository, head, state) in try Census.Result.Record.states(of: Census.Sweep.Record.lastIDs(kind: kind.rawValue, count: count)).fetch.all(connection, maximum: Census.Bound.run)
+            {
                 guard let state = Census.Check.State(rawValue: state) else { continue }
                 states[sweep, default: []].append(.init(repository: .init(repository), head: head, state: state))
             }

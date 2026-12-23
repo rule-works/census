@@ -17,7 +17,7 @@
 
     extension Census.Query.Settled: SQL::SQL.Transaction {
         public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> [Census.Settled] {
-            Census.Settled.ordered(try Census.Settled.statement(of: run).fetch.all(connection).compactMap(Census.Settled.init))
+            Census.Settled.ordered(try Census.Settled.statement(of: run).fetch.all(connection, maximum: Census.Bound.run).compactMap(Census.Settled.init))
         }
     }
 #endif

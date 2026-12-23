@@ -35,9 +35,9 @@
                 heads.append(.init(head: head, platform: row.platform, run: row.run, at: row.at, counts: earlier + [count]))
             }
             let below = try Self.below(key, on: connection)
-            let read = Swift.Set(try Census.Testing.Count.Record.held(below.keys.sorted()).fetch.all(connection))
+            let read = Swift.Set(try Census.Testing.Count.Record.held(below.keys.sorted()).fetch.all(connection, maximum: Census.Bound.source))
             var copies: [(test: Census.Testing.Place, below: [Census.Testing.Place])] = []
-            for row in try Census.Testing.Body.Record.shared(by: key, with: read.sorted()).fetch.all(connection) {
+            for row in try Census.Testing.Body.Record.shared(by: key, with: read.sorted()).fetch.all(connection, maximum: Census.Bound.source) {
                 let (name, file, line, other, called, place, at) = row
                 guard let test = Census.Testing.Place(stored: name, in: repository, file: file, line: line),
                     let twin = Census.Testing.Place(stored: called, in: below[other] ?? .init(other), file: place, line: at)
@@ -66,9 +66,9 @@
         ) throws(ISO.`9075`.Error) -> [Swift.String: Census.Repository.ID] {
             guard let run = try Census.Query.Shown().run(connection) else { return [:] }
             var names: [Swift.Int: Swift.String] = [:]
-            for (revision, name) in try Census.Run.Member.owned(in: run).fetch.all(connection) { names[revision] = name }
+            for (revision, name) in try Census.Run.Member.owned(in: run).fetch.all(connection, maximum: Census.Bound.source) { names[revision] = name }
             var takes: [Swift.Int: [Swift.Int]] = [:]
-            for (source, target) in try Census.Mention.Record.dependencies(in: run).fetch.all(connection) {
+            for (source, target) in try Census.Mention.Record.dependencies(in: run).fetch.all(connection, maximum: Census.Bound.source) {
                 takes[source, default: []].append(target)
             }
             var pending = names.filter { $0.value.lowercased() == repository }.map(\.key)

@@ -18,7 +18,7 @@
 
     extension Census.Query.Requesting: SQL::SQL.Transaction {
         public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> Cardinal {
-            let held = Swift.Set(try Census.Check.Request.Record.fetch.all(connection).map { "\($0.repository)\u{0}\($0.head)\u{0}\($0.kind)" })
+            let held = Swift.Set(try Census.Check.Request.Record.fetch.all(connection, maximum: Census.Bound.fleet).map { "\($0.repository)\u{0}\($0.head)\u{0}\($0.kind)" })
             var seen = held
             let new = rows.filter { seen.insert("\($0.repository)\u{0}\($0.head)\u{0}\($0.kind)").inserted }
             try Census.Query.Storing(new).run(connection)

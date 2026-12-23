@@ -36,22 +36,22 @@
             var lint: [Swift.String: [Census.Lint]] = [:]
             try asked.forEach(maximum: SQL::SQL.Batch.maximum) { chunk throws(ISO.`9075`.Error) in
                 let named = Swift.Array(chunk)
-                for check in try Census.Check.Record.of(heads: named).fetch.all(connection).compactMap({ row in try? row.value() }) {
+                for check in try Census.Check.Record.of(heads: named).fetch.all(connection, maximum: Census.Bound.fleet).compactMap({ row in try? row.value() }) {
                     checks[check.repository.underlying.lowercased(), default: []].append(check)
                 }
-                for count in try Census.Lint.Record.of(heads: named).fetch.all(connection).compactMap(Census.Lint.init) {
+                for count in try Census.Lint.Record.of(heads: named).fetch.all(connection, maximum: Census.Bound.fleet).compactMap(Census.Lint.init) {
                     lint[count.repository.underlying.lowercased(), default: []].append(count)
                 }
             }
             var earlier: [Swift.String: [Census.Check]] = [:]
             try repositories.compactMap { names[$0.underlying.lowercased()] }.forEach(maximum: SQL::SQL.Batch.maximum) { chunk throws(ISO.`9075`.Error) in
-                for check in try Census.Check.Record.verdicts(of: Swift.Array(chunk)).fetch.all(connection).compactMap({ row in try? row.value() }) {
+                for check in try Census.Check.Record.verdicts(of: Swift.Array(chunk)).fetch.all(connection, maximum: Census.Bound.fleet).compactMap({ row in try? row.value() }) {
                     earlier[check.repository.underlying.lowercased(), default: []].append(check)
                 }
             }
             var zeroed: Swift.Set<Swift.String> = []
             try repositories.map { $0.underlying.lowercased() }.forEach(maximum: SQL::SQL.Batch.maximum) { chunk throws(ISO.`9075`.Error) in
-                zeroed.formUnion(try Census.Lint.Record.zeroed(in: Swift.Array(chunk)).fetch.all(connection))
+                zeroed.formUnion(try Census.Lint.Record.zeroed(in: Swift.Array(chunk)).fetch.all(connection, maximum: Census.Bound.fleet))
             }
             let risen = Swift.Dictionary(grouping: try Census.Query.Risen(in: repositories).run(connection)) { $0.repository.underlying.lowercased() }
             let exceptions = try Census.Query.Exceptions().run(connection)
@@ -65,7 +65,7 @@
             }
             var unpackaged: Swift.Set<Swift.String> = []
             if let run = try Census.Query.Latest().run(connection) {
-                unpackaged = Swift.Set(try Census.Revision.Record.unpackaged(in: run).fetch.all(connection))
+                unpackaged = Swift.Set(try Census.Revision.Record.unpackaged(in: run).fetch.all(connection, maximum: Census.Bound.fleet))
             }
             return repositories.map { repository in
                 let key = repository.underlying.lowercased()

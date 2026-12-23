@@ -17,10 +17,10 @@
 
     extension Census.Query.Thinning: SQL::SQL.Transaction {
         public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> Census.Thinning {
-            let targets = try Census.Thinning.Target.statement(of: run).fetch.all(connection).compactMap(Census.Thinning.Target.init)
-            let imports = try Census.Thinning.Import.statement(of: run).fetch.all(connection).map(Census.Thinning.Import.init)
+            let targets = try Census.Thinning.Target.statement(of: run).fetch.all(connection, maximum: Census.Bound.run).compactMap(Census.Thinning.Target.init)
+            let imports = try Census.Thinning.Import.statement(of: run).fetch.all(connection, maximum: Census.Bound.run).map(Census.Thinning.Import.init)
             var libraryModules: [Swift.String: Census.Package.ID] = [:]
-            for row in try Census.Thinning.Library.statement(of: run).fetch.all(connection) {
+            for row in try Census.Thinning.Library.statement(of: run).fetch.all(connection, maximum: Census.Bound.run) {
                 libraryModules[row.module] = Census.Package.ID(row.package)
             }
             let depths =

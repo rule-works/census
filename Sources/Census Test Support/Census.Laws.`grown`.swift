@@ -78,7 +78,7 @@
             expect("a head is compared with the newest count before it", [next.state.rawValue], ["green"])
             let more: Census.Repository.ID = "grown/more"
             let kept = try await database.read { connection throws(ISO.`9075`.Error) -> [String] in
-                try Census.Growth.Target.Record.all.of(more).order(by: \.head).select { $0.head }.fetch.all(connection)
+                try Census.Growth.Target.Record.all.of(more).order(by: \.head).select { $0.head }.fetch.all(connection, maximum: Census.Bound.run)
             }
             expect("only the newest two heads are held", kept.map { String($0.suffix(3)) }, ["602", "604"])
             let checks = try await store.checks(repository: more, kind: .growth)

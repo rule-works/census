@@ -26,19 +26,19 @@
             var traits: Census.Traits?
             let passages =
                 if rules.contains(where: Census.Rule.passages.contains) {
-                    try Census.Passage.Placed.repeated(in: run).fetch.all(connection).compactMap(Census.Passage.Place.init)
+                    try Census.Passage.Placed.repeated(in: run).fetch.all(connection, maximum: Census.Bound.run).compactMap(Census.Passage.Place.init)
                 } else {
                     [Census.Passage.Place]()
                 }
             let lower = if passages.isEmpty { Census.Passage.Lower.none } else { try Census.Query.Taken(of: run).lower(connection) }
             for rule in rules {
                 if rule == .bodyCopy {
-                    let placed = try Census.Copy.Placed.repeated(in: run).fetch.all(connection)
+                    let placed = try Census.Copy.Placed.repeated(in: run).fetch.all(connection, maximum: Census.Bound.run)
                     findings += Census.Rule.ordered(.init(copying: placed.map(Census.Copy.Place.init)))
                 } else if Census.Rule.passages.contains(rule) {
                     findings += Census.Rule.ordered(.init(rule, of: passages, over: lower))
                 } else if let statement = Census.Rule.statement(for: rule, in: run) {
-                    findings += Census.Rule.ordered(try statement.fetch.all(connection).compactMap(Census.Finding.init))
+                    findings += Census.Rule.ordered(try statement.fetch.all(connection, maximum: Census.Bound.run).compactMap(Census.Finding.init))
                 } else if [.unnamedTrait, .unneededTrait, .untraitedPartialDependency, .unconditionedTraitDependency].contains(rule) {
                     let read = if let traits { traits } else { try Census.Query.Traits(of: run).run(connection) }
                     traits = read
@@ -47,7 +47,7 @@
                     let read = if let graph { graph } else { try Census.Query.Graph(of: run).run(connection) }
                     graph = read
                     if rule == .lowerNamespace {
-                        let nestings = try Census.Graph.nestings(of: run).fetch.all(connection).map(Census.Nesting.init)
+                        let nestings = try Census.Graph.nestings(of: run).fetch.all(connection, maximum: Census.Bound.run).map(Census.Nesting.init)
                         findings += Census.Rule.ordered(.init(lowering: nestings, in: read))
                     } else {
                         findings += Census.Rule.ordered(read.findings(of: rule))

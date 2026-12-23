@@ -22,7 +22,7 @@
             _ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable
         ) throws(ISO.`9075`.Error) -> Swift.Result<Cardinal, Census.Repository.Statement.Refusal> {
             try Census.Query.Proceeding().run(connection)
-            let before = Census.Query.Inventory(try Census.Placement.Record.fetch.all(connection))
+            let before = Census.Query.Inventory(try Census.Placement.Record.fetch.all(connection, maximum: Census.Bound.fleet))
             var held = before
             let departed = try Census.Query.Departures.held(connection)
             var departures = departed

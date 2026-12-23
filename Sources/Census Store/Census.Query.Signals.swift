@@ -18,9 +18,9 @@
         public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> [Census.Signal.Found] {
             let rows: [Census.Signal.Record] =
                 if let repository {
-                    try Census.Signal.Record.of(repository: repository.underlying.lowercased()).fetch.all(connection)
+                    try Census.Signal.Record.of(repository: repository.underlying.lowercased()).fetch.all(connection, maximum: Census.Bound.fleet)
                 } else {
-                    try Census.Signal.Record.fetch.all(connection)
+                    try Census.Signal.Record.fetch.all(connection, maximum: Census.Bound.fleet)
                 }
             let place = Swift.Dictionary(uniqueKeysWithValues: Census.Signal.allCases.enumerated().map { ($1, $0) })
             return rows.compactMap(Census.Signal.Found.init).sorted { first, second in

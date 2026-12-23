@@ -18,7 +18,7 @@
 
     extension Census.Query.Lints: SQL::SQL.Transaction {
         public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> [Census.Lint] {
-            try Census.Lint.Record.latest(repository: repository, tool: tool).fetch.all(connection).compactMap(Census.Lint.init)
+            try Census.Lint.Record.latest(repository: repository, tool: tool).fetch.all(connection, maximum: Census.Bound.fleet).compactMap(Census.Lint.init)
         }
     }
 #endif

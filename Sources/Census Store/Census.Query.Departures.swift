@@ -22,7 +22,7 @@
         public static func held(
             _ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable
         ) throws(ISO.`9075`.Error) -> Self {
-            .init(try Census.Placement.Departure.fetch.all(connection))
+            .init(try Census.Placement.Departure.fetch.all(connection, maximum: Census.Bound.fleet))
         }
 
         public mutating func `return`(_ key: Swift.String) -> Census.Placement.Record? {

@@ -26,19 +26,19 @@
             let entryRows: [Census.Hidden.Entry.Record]
             let growthRows: [Census.Allocation.Growth.Record]
             if let name {
-                countRows = try Census.Allocation.Count.Record.of(name).fetch.all(connection)
-                uncountedRows = try Census.Allocation.Uncounted.Record.of(name).fetch.all(connection)
-                hopRows = try Census.Hop.Count.Record.of(name).fetch.all(connection)
-                hiddenRows = try Census.Hidden.Count.Record.of(name).fetch.all(connection)
-                entryRows = try Census.Hidden.Entry.Record.of(name).fetch.all(connection)
-                growthRows = try Census.Allocation.Growth.Record.all.of(name).fetch.all(connection)
+                countRows = try Census.Allocation.Count.Record.of(name).fetch.all(connection, maximum: Census.Bound.run)
+                uncountedRows = try Census.Allocation.Uncounted.Record.of(name).fetch.all(connection, maximum: Census.Bound.run)
+                hopRows = try Census.Hop.Count.Record.of(name).fetch.all(connection, maximum: Census.Bound.run)
+                hiddenRows = try Census.Hidden.Count.Record.of(name).fetch.all(connection, maximum: Census.Bound.run)
+                entryRows = try Census.Hidden.Entry.Record.of(name).fetch.all(connection, maximum: Census.Bound.run)
+                growthRows = try Census.Allocation.Growth.Record.all.of(name).fetch.all(connection, maximum: Census.Bound.run)
             } else {
-                countRows = try Census.Allocation.Count.Record.fetch.all(connection)
-                uncountedRows = try Census.Allocation.Uncounted.Record.fetch.all(connection)
-                hopRows = try Census.Hop.Count.Record.fetch.all(connection)
-                hiddenRows = try Census.Hidden.Count.Record.fetch.all(connection)
+                countRows = try Census.Allocation.Count.Record.fetch.all(connection, maximum: Census.Bound.run)
+                uncountedRows = try Census.Allocation.Uncounted.Record.fetch.all(connection, maximum: Census.Bound.run)
+                hopRows = try Census.Hop.Count.Record.fetch.all(connection, maximum: Census.Bound.run)
+                hiddenRows = try Census.Hidden.Count.Record.fetch.all(connection, maximum: Census.Bound.run)
                 entryRows = []
-                growthRows = try Census.Allocation.Growth.Record.fetch.all(connection)
+                growthRows = try Census.Allocation.Growth.Record.fetch.all(connection, maximum: Census.Bound.run)
             }
             let counts = countRows.compactMap(Census.Allocation.Count.init)
             let uncounted = uncountedRows.compactMap(Census.Allocation.Uncounted.init)

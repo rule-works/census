@@ -20,7 +20,7 @@
         public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> Census.Check {
             let counts = Census.Growth.Target.Record.all
             let own = counts.of(growth.repository)
-            let rows = try counts.held(before: growth).fetch.all(connection)
+            let rows = try counts.held(before: growth).fetch.all(connection, maximum: Census.Bound.run)
             var held: Census.Growth.Held?
             if let first = rows.first, let head = Git.Object.ID(rawValue: first.head) {
                 held = .init(head: head, targets: rows.map(Census.Growth.Target.init))
