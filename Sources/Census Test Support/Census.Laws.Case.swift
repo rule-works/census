@@ -29,7 +29,7 @@
                 _ law: String,
                 _ reading: Census.Run.Reading,
                 placing placements: [Census.Placement] = [],
-                asking rules: [Census.Rule] = Census.Rule.allCases,
+                asking rules: [Census.Rule] = Census.Rule.listed,
                 finds expected: [Census.Finding],
                 ordered: Bool = true,
                 packages: Cardinal? = nil,
@@ -131,7 +131,7 @@
         }
 
         static var fleets: [Self] {
-            Census.Rule.allCases.map { rule in
+            Census.Rule.listed.map { rule in
                 .init(
                     "a rule finds nothing in the sound fleet: \(rule.rawValue)",
                     .sound,
@@ -140,7 +140,7 @@
                     finds: []
                 )
             }
-                + Census.Rule.allCases.map { rule in
+                + Census.Rule.listed.map { rule in
                     .init(
                         "a rule finds what breaks it in the unsound fleet: \(rule.rawValue)",
                         .unsound,

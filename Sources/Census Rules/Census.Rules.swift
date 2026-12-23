@@ -18,7 +18,7 @@
 
     extension Census.Rules {
         public func findings(
-            of rules: [Census.Rule] = Census.Rule.allCases,
+            of rules: [Census.Rule] = Census.Rule.listed,
             in run: Census.Run.ID? = nil
         ) async throws(ISO.`9075`.Error) -> [Census.Finding] {
             try await Self.findings(self, of: rules, in: run)
@@ -33,7 +33,7 @@
         }
 
         public func judged(
-            of rules: [Census.Rule] = Census.Rule.allCases,
+            of rules: [Census.Rule] = Census.Rule.listed,
             in run: Census.Run.ID? = nil
         ) async throws(ISO.`9075`.Error) -> Census.Judged {
             try await Self.judged(try await findings(of: rules, in: run), in: self)
@@ -125,7 +125,10 @@
             try await rules.database.read { connection throws(ISO.`9075`.Error) -> [Census.Finding] in
                 guard let run = try Census.Query.Shown(or: run).run(connection) else { return [] }
                 if try Census.Query.Derived(run).run(connection) {
-                    return try Census.Query.Stored(of: asked, in: run).run(connection)
+                    let stored = try Census.Query.Stored(of: asked.filter { !Census.Rule.usage.contains($0) }, in: run).run(connection)
+                    let counted = asked.filter(Census.Rule.usage.contains)
+                    guard !counted.isEmpty else { return stored }
+                    return stored + (try Census.Query.Findings(of: counted, in: run).run(connection))
                 }
                 return try Census.Query.Findings(of: asked, in: run).run(connection)
             }
@@ -234,10 +237,10 @@
             try await rules.database.read { connection throws(ISO.`9075`.Error) -> (judged: Census.Judged, heights: [Census.Package.ID: Swift.Int]) in
                 guard let run = try Census.Query.Shown(or: run).run(connection) else { return (Census.Judged(findings: []), [:]) }
                 if try Census.Query.Derived(run).run(connection) {
-                    let findings = try Census.Query.Stored(of: Census.Rule.allCases, in: run).run(connection)
+                    let findings = try Census.Query.Stored(of: Census.Rule.listed, in: run).run(connection)
                     return (try Census.Query.Judged(findings).run(connection), try Census.Query.Depths(of: run).run(connection))
                 }
-                let findings = try Census.Query.Findings(of: Census.Rule.allCases, in: run).run(connection)
+                let findings = try Census.Query.Findings(of: Census.Rule.listed, in: run).run(connection)
                 return (try Census.Query.Judged(findings).run(connection), try Census.Query.Heights(of: run).run(connection))
             }
         }
@@ -251,10 +254,10 @@
                 guard let run = try Census.Query.Shown(or: run).run(connection) else { return ([], [], [:]) }
                 let graph = try Census.Query.Graph(of: run).run(connection)
                 if try Census.Query.Derived(run).run(connection) {
-                    let findings = try Census.Query.Stored(of: Census.Rule.allCases, in: run).run(connection)
+                    let findings = try Census.Query.Stored(of: Census.Rule.listed, in: run).run(connection)
                     return (findings, graph.kinds, graph.depths)
                 }
-                let findings = try Census.Query.Findings(of: Census.Rule.allCases, in: run, graph: graph).run(connection)
+                let findings = try Census.Query.Findings(of: Census.Rule.listed, in: run, graph: graph).run(connection)
                 return (findings, graph.kinds, graph.depths)
             }
         }

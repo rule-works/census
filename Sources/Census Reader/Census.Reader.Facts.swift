@@ -12,6 +12,8 @@
             var members: [Census.Member] = []
             var locks: [Census.Lock] = []
             var uses: [Census.Member.Use] = []
+            var quoted: Swift.Set<Swift.String> = []
+            var bare: Swift.Set<Swift.String> = []
             var calls: [Census.Member.Call] = []
             var passages: [Census.Passage] = []
             var mentions: [Census.Mention] = []

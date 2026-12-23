@@ -65,6 +65,10 @@ struct `Census.Laws on PostgreSQL: the store` {
     @Test func `the store and its rules keep their laws`() async throws {
         #expect(try await Census.Laws.violations(of: PostgreSQL.Test.Database.database) == [])
     }
+
+    @Test func `the rules of the use graph find their right cases and leave the wrong ones`() async throws {
+        #expect(try await Census.Laws.usage(on: PostgreSQL.Test.Database.database) == [])
+    }
 }
 
 @Suite(

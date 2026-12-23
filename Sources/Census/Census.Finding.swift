@@ -10,12 +10,20 @@ extension Census {
         public let package: Census.Package.ID
         public let detail: String
         public var verdict: Census.Verdict?
+        public var move: Census.Finding.Move?
 
-        public init(rule: Census.Rule, package: Census.Package.ID, detail: String, verdict: Census.Verdict? = nil) {
+        public init(
+            rule: Census.Rule,
+            package: Census.Package.ID,
+            detail: String,
+            verdict: Census.Verdict? = nil,
+            move: Census.Finding.Move? = nil
+        ) {
             self.rule = rule
             self.package = package
             self.detail = detail
             self.verdict = verdict
+            self.move = move
         }
     }
 }

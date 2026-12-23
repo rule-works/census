@@ -1,5 +1,6 @@
 #if SQL
     public import Census
+    import JSON
     public import SQL
     import SQL_Macros
     public import Tagged
@@ -11,12 +12,14 @@
             public let rule: String
             public let package: String
             public let detail: String
+            public let move: String?
 
             public init(_ finding: Census.Finding, run: Census.Run.ID) {
                 self.run = run.underlying
                 self.rule = finding.rule.rawValue
                 self.package = finding.package.underlying
                 self.detail = finding.detail
+                self.move = finding.move.map { $0.json.serialize() }
             }
         }
     }
@@ -24,7 +27,17 @@
     extension Census.Finding {
         public init?(_ stored: Stored) {
             guard let rule = Census.Rule(rawValue: stored.rule) else { return nil }
-            self.init(rule: rule, package: .init(stored.package), detail: stored.detail)
+            self.init(rule: rule, package: .init(stored.package), detail: stored.detail, move: stored.move.flatMap(Self.decoded))
+        }
+    }
+
+    extension Census.Finding {
+        static func decoded(_ text: String) -> Census.Finding.Move? {
+            do throws(JSON.Error) {
+                return try Census.Finding.Move(jsonString: text)
+            } catch {
+                return nil
+            }
         }
     }
 

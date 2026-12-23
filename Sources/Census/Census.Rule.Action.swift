@@ -42,6 +42,10 @@ extension Census.Rule {
             "take the algorithm the number belongs to from the one package that holds it, or improve the rule where the finding is false"
         case separate =
             "move the glue into a target of the package that owns the other type, behind a trait, or down into a third package: a package that takes a peer must not be tested by a dependency of that peer"
+        case forward = "call the lower declaration from its one user and delete this one"
+        case drop = "take the lower package and remove this dependency"
+        case join = "move the declaration into the one package that uses it, or improve the rule where the finding is false"
+        case prune = "delete the declaration, or improve the rule where the finding is false"
     }
 }
 
@@ -78,6 +82,10 @@ extension Census.Rule.Action {
         case .sharedPassage: self = .lend
         case .lowerPassage: self = .take
         case .sharedNumber: self = .point
+        case .forwarded: self = .forward
+        case .relayed: self = .drop
+        case .single: self = .join
+        case .unreached: self = .prune
         }
     }
 }

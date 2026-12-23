@@ -8,6 +8,8 @@
         final class Visitor: SyntaxVisitor {
             var facts = Census.Reader.Facts()
             var uses: [Swift.String: Swift.Int] = [:]
+            var quoted: Swift.Set<Swift.String> = []
+            var bare: Swift.Set<Swift.String> = []
             let location: Census.Reader.Walker.Location
             var scopes: [Scope] = []
             var pushed: [Swift.Bool] = []
@@ -25,6 +27,10 @@
 
             var moduleSelector: Swift.String {
                 scopes.last { $0.kind != .generics }?.moduleSelector ?? ""
+            }
+
+            var implies: Swift.Bool {
+                scopes.contains { $0.kind == .extension }
             }
 
             var requirements: Swift.String {
@@ -293,6 +299,17 @@
                 return .visitChildren
             }
 
+            override func visit(_ node: KeyPathPropertyComponentSyntax) -> SyntaxVisitorContinueKind {
+                use(Self.strip(node.declName.baseName.text))
+                return .visitChildren
+            }
+
+            override func visit(_ node: StringSegmentSyntax) -> SyntaxVisitorContinueKind {
+                let words = node.content.text.split { !($0.isLetter || $0.isNumber || $0 == "_") }
+                for word in words where word.first?.isLowercase == true { quoted.insert(Swift.String(word)) }
+                return .visitChildren
+            }
+
             override func visit(_ node: ImportDeclSyntax) -> SyntaxVisitorContinueKind {
                 var components = node.path.map { Self.strip($0.name.text) }
                 if node.importKindSpecifier != nil, components.count > 1 { components.removeLast() }
@@ -334,7 +351,11 @@
                     return .visitChildren
                 }
                 let name = Self.strip(node.baseName.text)
-                if !Self.called(Syntax(node)) { call(Self.projected(name), at: Syntax(node)) }
+                if !Self.called(Syntax(node)) {
+                    if implies, name != "self", name != "super" { use(Self.projected(name)) }
+                    call(Self.projected(name), at: Syntax(node))
+                    bare.insert(Self.projected(name))
+                }
                 guard Self.capitalised(name) else { return .visitChildren }
                 var chain = [name]
                 var current = Syntax(node)
@@ -495,7 +516,8 @@
                         condition: Self.condition(Syntax(node)),
                         file: location.file,
                         line: line(declaration),
-                        lastLine: lastLine(last)
+                        lastLine: lastLine(last),
+                        passes: signature.passes
                     )
                 )
             }

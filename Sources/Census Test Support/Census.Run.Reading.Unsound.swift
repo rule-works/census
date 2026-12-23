@@ -48,7 +48,7 @@
                 ),
                 .init(rule: .privateDependency, package: Census.Laws.package("zeta"), detail: "stack/secret"),
             ]
-            return Census.Rule.allCases.flatMap { rule in Census.Rule.ordered(findings.filter { $0.rule == rule }) }
+            return Census.Rule.listed.flatMap { rule in Census.Rule.ordered(findings.filter { $0.rule == rule }) }
         }
 
         public static var kinds: [Census.Kind] {

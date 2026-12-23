@@ -6,12 +6,12 @@ USAGE: census findings [--database <url-or-file>] [--run <number>] [--rule <rule
 OVERVIEW: Print what the fleet rules find in a run.
 
 DISCUSSION:
-  One line per finding goes to standard output, rule by rule: rule, package, and detail, which is the dependency, the type path, the target or the concept that breaks the rule. One line per rule goes to standard error: how many findings, in how many packages, naming how many details; then one line per rule says how many packages it read and how many it could not. The rules are: package cycle, duplicate path, kind package, glue package, unread manifest, class placement, class difference, standard dependency, extensions dependency, unnamed trait, unneeded trait, untraited partial dependency, unconditioned trait dependency, private dependency, upstream fork, product boundary, duplicate downstream, stale fork, frozen layout change, upstream tag, platform layer, lower namespace, general body, unlinked parts, body copy, peer glue, repeated passage, shared passage, lower passage, shared number. Nothing is stored: a finding is an answer to a rule's query over the run. A run with no finding prints nothing and exits 0.
+  One line per finding goes to standard output, rule by rule: rule, package, and detail, which is the dependency, the type path, the target or the concept that breaks the rule. One line per rule goes to standard error: how many findings, in how many packages, naming how many details; then one line per rule says how many packages it read and how many it could not. The rules are: package cycle, duplicate path, kind package, glue package, unread manifest, class placement, class difference, standard dependency, extensions dependency, unnamed trait, unneeded trait, untraited partial dependency, unconditioned trait dependency, private dependency, upstream fork, product boundary, duplicate downstream, stale fork, frozen layout change, upstream tag, platform layer, lower namespace, general body, unlinked parts, body copy, peer glue, repeated passage, shared passage, lower passage, shared number, forwarded declaration, relayed dependency, single user, unreached declaration. Nothing is stored: a finding is an answer to a rule's query over the run. A run with no finding prints nothing and exits 0.
 
 OPTIONS:
   --database <url-or-file>  postgres://user@host:port/database, with the password in POSTGRES_PASSWORD, or the path of a SQLite file.
   --run <number>            The run asked; the latest unless given.
-  --rule <rule>...          A rule to ask, by its name, such as "duplicate path"; repeatable; every rule unless given.
+  --rule <rule>...          A rule to ask, by its name, such as "duplicate path"; repeatable; every rule but those of the use graph unless given.
   -h, --help                Show help information.
 
 --- standard error

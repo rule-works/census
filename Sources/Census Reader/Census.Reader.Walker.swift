@@ -25,6 +25,8 @@
             facts.mentions = mentioned.names.map { name, lines in
                 .init(package: location.package, target: location.target, file: location.file, name: name, lines: lines)
             }
+            facts.quoted = visitor.quoted
+            facts.bare = visitor.bare
             facts.uses = visitor.uses.sorted { $0.key < $1.key }.map { name, count in
                 .init(package: location.package, target: location.target, name: name, count: Cardinal(Swift.UInt(count)))
             }
