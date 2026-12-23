@@ -2,14 +2,18 @@
     public import Census
     public import Census_Rules
     import Census_SQL
-    import GitHub
+    public import GitHub
     public import ISO_9075_Call_Level_Interface
     public import SQL
     import Tagged
 
     extension Census.Query {
         public struct Exceptions: Sendable {
-            public init() {}
+            public let visibilities: Swift.Set<GitHub.Repository.Visibility>
+
+            public init(showing visibilities: Swift.Set<GitHub.Repository.Visibility> = .every) {
+                self.visibilities = visibilities
+            }
         }
     }
 
@@ -20,7 +24,9 @@
                 states[row.issue.lowercased()] = GitHub.Issue.State(rawValue: row.state)
             }
             var held: [Census.Exception.Held] = []
-            for row in try Census.Placement.Record.where({ $0.exceptions.isNot(nil) }).fetch.all(connection, maximum: Census.Bound.fleet) {
+            let listed = visibilities.map(\.rawValue).sorted()
+            let excepting = Census.Placement.Record.where { $0.exceptions.isNot(nil) && $0.visibility.in(listed) }
+            for row in try excepting.fetch.all(connection, maximum: Census.Bound.fleet) {
                 guard let placement = Census.Placement(row) else { continue }
                 let repository = Census.Repository.ID(placement.repository.description)
                 for exception in placement.statement.exceptions {
