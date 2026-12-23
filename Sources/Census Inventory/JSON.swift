@@ -231,7 +231,7 @@
         }
 
         public init(state: JSON, after work: Census.Sweep.Work, record file: Path::Path) {
-            guard !work.probe else {
+            guard !work.apart else {
                 self = state
                 return
             }
