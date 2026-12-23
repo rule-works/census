@@ -1,6 +1,6 @@
 #if SQL
     public import Census
-    public import Git
+    import Git
     public import SQL
     import SQL_Macros
     import Tagged
@@ -41,7 +41,7 @@
     }
 
     extension SQL.Where where From == Census.Testing.Count.Record {
-        public func at(_ head: Git.Object.ID) -> Self { self.where { $0.head.eq(head.rawValue) } }
+        public func at(_ head: String) -> Self { self.where { $0.head.eq(head) } }
 
         public func after(_ moment: Time.Instant) -> Self { self.where { $0.at.gt(moment) } }
 

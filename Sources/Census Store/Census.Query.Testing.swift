@@ -24,15 +24,16 @@
 
     extension Census.Query.Testing: SQL::SQL.Transaction {
         public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> Cardinal {
-            let repository = testing.repository.underlying.lowercased()
-            let counts = Census.Testing.Count.Record.of(repository)
-            let head = counts.at(testing.head)
+            let rows = testing.counts.map { Census.Testing.Count.Record($0, of: testing) }
+            guard let held = rows.first else { return 0 }
+            let counts = Census.Testing.Count.Record.of(held.repository)
+            let head = counts.at(held.head)
             guard try head.after(testing.at).fetch.count(connection) == 0 else { return 0 }
             try head.delete().execute(connection)
             try counts.before(testing.at.advanced(by: .zero - Self.kept)).delete().execute(connection)
-            try Census.Query.Inserting(testing.counts.map { Census.Testing.Count.Record($0, of: testing) }).run(connection)
+            try Census.Query.Inserting(rows).run(connection)
             guard try counts.after(testing.at).fetch.count(connection) == 0 else { return 0 }
-            try Census.Testing.Body.Record.of(repository).delete().execute(connection)
+            try Census.Testing.Body.Record.of(held.repository).delete().execute(connection)
             try Census.Query.Inserting(testing.bodies.map { Census.Testing.Body.Record($0, of: testing.repository) }).run(connection)
             return Cardinal(Swift.UInt(testing.bodies.count))
         }
