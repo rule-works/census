@@ -100,7 +100,7 @@ import Testing
         let line = Census.Server.Settings.notrun(owner: "invented", name: "a", sha: sha, detail: "GitHub did not answer")
         #expect(line.check.state == .notrun)
         #expect(line.check.sha == sha)
-        #expect(String(line["owner"]) == "invented")
+        #expect(line.check.owner == "invented")
     }
 
     @Test func `a slice holds every n-th name of the sorted list, and the slices hold every name once`() {
@@ -281,7 +281,7 @@ extension `Census.Server.CLI.Settings Tests` {
     func read(_ repository: String, applying: inout Census.Server.Settings.Apply?, _ hub: Hub) async -> Sweep::Sweep.Settings? {
         let parts: [String] = repository.split { $0 == "/" }.map { String($0) }
         return await Census.Server.CLI.Settings.line(
-            of: .init(owner: parts[0], name: parts[1], sha: sha),
+            of: .init(owner: parts[0], name: parts[1], sha: sha.description),
             applying: &applying,
             github: GitHub.API(sending: { request in await hub.answer(request) })
         ) { _ in .standard }
