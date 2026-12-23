@@ -23,6 +23,8 @@ extension Census {
         public let result: String
         public let isStored: Bool
         public let hasLogic: Bool
+        public let isWrittenOut: Bool
+        public let isLiteral: Bool
         public let digest: Digest
         public let condition: String
         public let file: Path
@@ -48,6 +50,8 @@ extension Census {
             result: String = "",
             isStored: Bool = false,
             hasLogic: Bool = false,
+            isWrittenOut: Bool = false,
+            isLiteral: Bool = false,
             digest: Digest = "",
             condition: String = "",
             file: Path,
@@ -72,6 +76,8 @@ extension Census {
             self.result = result
             self.isStored = isStored
             self.hasLogic = hasLogic
+            self.isWrittenOut = isWrittenOut
+            self.isLiteral = isLiteral
             self.digest = digest
             self.condition = condition
             self.file = file

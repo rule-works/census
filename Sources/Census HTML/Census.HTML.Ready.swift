@@ -10,11 +10,20 @@
         public struct Ready: Sendable {
             let summary: Swift.String
             let table: Table
+            let interface: Swift.String?
+            let breaking: [Swift.String]
 
             public init(_ ready: [Census.Readiness], words: Census.Words = .english) {
                 summary =
                     Swift.String(ready.count(where: \.isReady)) + " of " + Swift.String(ready.count)
                     + " repositories are ready: at the head the census read last, their lint finds nothing, every platform check and allocations pass, and validate is green. A check passes when it is green, empty or off platform, or excepted while an exception whose issue is open excepts it."
+                let changes = ready.count == 1 ? ready[0].changes : nil
+                breaking = (changes ?? []).filter(\.isBreaking).map(\.description)
+                interface = changes.map { changes in
+                    let count = changes.count(where: \.isBreaking)
+                    let broken = count == 0 ? "no breaking changes" : count == 1 ? "1 breaking change" : Swift.String(count) + " breaking changes"
+                    return "The public interface in the last 14 days: " + broken + " and " + Swift.String(changes.count - count) + " others."
+                }
                 table = Table(
                     heads: [words.repositoryLabel, words.ready, words.head, words.missing, words.exceptions],
                     rows: ready.map { readiness in
@@ -37,6 +46,12 @@
         public var body: some HTML.View {
             HTML.p { summary }
             table
+            if let interface { HTML.p { interface } }
+            if !breaking.isEmpty {
+                HTML.ul {
+                    breaking.map { change in HTML.li { change } }
+                }
+            }
         }
     }
 #endif

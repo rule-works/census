@@ -71,7 +71,7 @@ extension Census.Server.CLI.Record {
                 hidden-*.jsonl, readme-*.jsonl, interface-*.jsonl, coverage-*.jsonl, conformances-*.jsonl and settings-*.jsonl from the \
                 checks, one line per repository, and expectations-*.jsonl, one line of `rule codes sweep expectations` \
                 per loosened test expectation, with the repository as name, and measures-*.jsonl, one line per repository with \
-                its owner, name, sha and measures: each a suite, a metric (wall or cpu in nanoseconds, allocations, or \
+                its owner, name, sha and measures: each a suite, a metric (wall or cpu in nanoseconds, compile in milliseconds, allocations, or \
                 score in millionths of the full score) and a whole value. --sweeps is a checkout of the branch sweeps, made when it is missing. The \
                 record is written to records/<platform>/<time>-<run>.json there, under <platform>-probe for --probe and <platform>-baseline for --baseline, without \
                 the sites of the lint findings; the body to post, the same record with the sites, is written to \

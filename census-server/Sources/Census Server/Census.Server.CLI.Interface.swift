@@ -37,7 +37,7 @@ extension Census.Server.CLI.Interface {
                 Runs swift package dump-symbol-graph in the checkout, with every trait and else with none, and writes \
                 one record for census post --kind interface: the repository, the head of the checkout, the platform, \
                 the run, the time it started, and per module of the package every public symbol the files of its own target declare, \
-                with its kind, its name, its declaration and its conformances. Copyable, Escapable and \
+                with its kind, its name, its declaration and its conformances; also the platforms and the tools version of its manifest. Copyable, Escapable and \
                 SendableMetatype are left out: a type has them by default, or by another conformance it states. The record goes to --out, else to standard output; one \
                 line goes to standard error: how many symbols in how many modules.
                 """
@@ -65,7 +65,7 @@ extension Census.Server.CLI.Interface {
             let started = Census.Server.Clock.now()
             let head = try Self.head(of: checkout)
             let directory = try Self.graphs(of: checkout)
-            let directories = try Self.directories(of: checkout)
+            let manifest = try Self.manifest(of: checkout)
             var graphs: [Compiler.Symbol.Graph] = []
             for name in Census.Server.CLI.Record.names(in: directory) where name.hasSuffix(".symbols.json") {
                 let bytes = try await Census.Server.CLI.Read.bytes(of: directory + "/" + name, option: "the symbol graph")
@@ -82,7 +82,9 @@ extension Census.Server.CLI.Interface {
                 platform: platform,
                 run: run,
                 started: Census.Server.CLI.Record.text(started),
-                directories: directories
+                directories: Self.directories(in: manifest),
+                platforms: (manifest["platforms"].array ?? []).map { (Swift.String($0["name"]), Swift.String($0["version"])) },
+                tools: Swift.String(manifest["tools_version"])
             )
             let modules = record["modules"].array ?? []
             let symbols = modules.reduce(0) { $0 + ($1["symbols"].array?.count ?? 0) }
@@ -107,7 +109,9 @@ extension Census.Server.CLI.Interface {
         platform: Swift.String,
         run: Swift.String,
         started: Swift.String,
-        directories: [Swift.String: Swift.String] = [:]
+        directories: [Swift.String: Swift.String] = [:],
+        platforms: [(name: Swift.String, version: Swift.String)] = [],
+        tools: Swift.String = ""
     ) -> JSON {
         var modules: [Swift.String] = []
         var symbols: [Swift.String: [(name: Swift.String, json: JSON)]] = [:]
@@ -141,6 +145,8 @@ extension Census.Server.CLI.Interface {
             ("platform", .string(platform)),
             ("run", .string(run)),
             ("started", .string(started)),
+            ("tools", .string(tools)),
+            ("platforms", .array(platforms.map { .object([("name", .string($0.name)), ("version", .string($0.version))]) })),
             (
                 "modules",
                 .array(
@@ -169,15 +175,17 @@ extension Census.Server.CLI.Interface {
         return head
     }
 
-    static func directories(of checkout: Swift.String) throws(Census.Server.Error) -> [Swift.String: Swift.String] {
+    static func manifest(of checkout: Swift.String) throws(Census.Server.Error) -> JSON {
         let output = try Self.spawn("swift", ["package", "describe", "--type", "json"], in: checkout, seconds: 600)
         let text = Swift.String(decoding: output, as: Swift.UTF8.self)
-        let description: JSON
         do throws(JSON.Error) {
-            description = try JSON.parse(Swift.String(text[(text.firstIndex(of: "{") ?? text.startIndex)...]))
+            return try JSON.parse(Swift.String(text[(text.firstIndex(of: "{") ?? text.startIndex)...]))
         } catch {
             throw .configuration("swift package describe in \(checkout) wrote no JSON: \(error)")
         }
+    }
+
+    static func directories(in description: JSON) -> [Swift.String: Swift.String] {
         let root = Swift.String(description["path"])
         var directories: [Swift.String: Swift.String] = [:]
         for target in description["targets"].array ?? [] {

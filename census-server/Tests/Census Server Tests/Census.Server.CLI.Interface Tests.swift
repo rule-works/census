@@ -39,12 +39,14 @@ import Testing
             platform: "linux",
             run: "https://invented.example/runs/1",
             started: "2026-01-02T04:05:06Z",
-            directories: ["Box": "/box/Sources/Box"]
+            directories: ["Box": "/box/Sources/Box"],
+            platforms: [("macos", "26.0")],
+            tools: "6.4"
         )
         let interface = try Census.Interface(parsing: Array(record.serialize().utf8))
-        #expect(interface.symbols.map(\.name) == ["Box", "Box.map()"])
-        #expect(interface.symbols.map(\.declaration) == ["struct Box<Value>", "func map() where Value: Equatable"])
-        #expect(interface.symbols.map(\.conformances) == [["Swift.Sendable where Value: Sendable"], []])
-        #expect(interface.modules == ["Box"])
+        #expect(interface.symbols.map(\.name) == ["Box", "Box.map()", "macos", "swift-tools-version"])
+        #expect(interface.symbols.map(\.declaration) == ["struct Box<Value>", "func map() where Value: Equatable", "macos 26.0", "6.4"])
+        #expect(interface.symbols.map(\.conformances) == [["Swift.Sendable where Value: Sendable"], [], [], []])
+        #expect(interface.modules == ["Box", "Package.swift"])
     }
 }

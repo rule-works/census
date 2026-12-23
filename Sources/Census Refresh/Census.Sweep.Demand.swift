@@ -113,7 +113,7 @@
                         try await github.workflows.dispatch(
                             GitHub.Repository.Slug(owner: owner, name: ".github"),
                             workflow: .file(workflow),
-                            .init(ref: "main", inputs: ["only": only.joined(separator: " ")])
+                            .init(branch: "main", inputs: ["only": only.joined(separator: " ")])
                         )
                         return nil
                     } catch {

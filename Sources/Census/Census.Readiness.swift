@@ -15,13 +15,22 @@ extension Census {
         public let missing: [String]
         public let reasons: [Reason]
         public let exceptions: [Census.Exception.Held]
+        public var changes: [Census.Interface.Change]?
 
-        init(repository: Census.Repository.ID, head: Git.Object.ID?, missing: [String], reasons: [Reason], exceptions: [Census.Exception.Held]) {
+        init(
+            repository: Census.Repository.ID,
+            head: Git.Object.ID?,
+            missing: [String],
+            reasons: [Reason],
+            exceptions: [Census.Exception.Held],
+            changes: [Census.Interface.Change]? = nil
+        ) {
             self.repository = repository
             self.head = head
             self.missing = missing
             self.reasons = reasons
             self.exceptions = exceptions
+            self.changes = changes
         }
 
         public init(repository: Census.Repository.ID, head: Git.Object.ID?, reasons: [Reason] = [], exceptions: [Census.Exception.Held] = []) {

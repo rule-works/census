@@ -202,6 +202,14 @@ TABLE "imports"
   "attributes" TEXT NOT NULL
   "condition" TEXT NOT NULL
   "files" INT NOT NULL
+TABLE "interfaceShifts"
+  "repository" TEXT NOT NULL
+  "at" TIMESTAMP NOT NULL
+  "module" TEXT NOT NULL
+  "kind" TEXT NOT NULL
+  "name" TEXT NOT NULL
+  "declaration" TEXT NOT NULL
+  "count" INT NOT NULL
 TABLE "interfaceSymbols"
   "repository" TEXT NOT NULL
   "ordinal" INT NOT NULL
@@ -328,6 +336,8 @@ TABLE "members"
   "file" TEXT NOT NULL
   "line" INT NOT NULL
   "lastLine" INT NOT NULL
+  "isWrittenOut" BOOL NOT NULL
+  "isLiteral" BOOL NOT NULL
 TABLE "mentions"
   "revision" INT NOT NULL
   "package" TEXT NOT NULL

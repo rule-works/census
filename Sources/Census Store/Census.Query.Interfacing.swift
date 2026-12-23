@@ -5,6 +5,7 @@
     import Census_SQL
     public import ISO_9075_Call_Level_Interface
     public import SQL
+    import Time
 
     extension Census.Query {
         public struct Interfacing: Sendable {
@@ -21,6 +22,14 @@
             let held = Census.Interface.Record(interface)
             let later = try Census.Interface.Record.later(than: held).fetch.count(connection)
             guard later == 0 else { return 0 }
+            if let earlier = try Census.Query.Interface(repository: interface.repository).run(connection), earlier.platform == interface.platform {
+                let shifts = interface.shifts(since: earlier).map { Census.Interface.Shift.Record($0, of: interface.repository, at: interface.at) }
+                try Census.Query.Inserting(shifts).run(connection)
+            }
+            try Census.Interface.Shift.Record.all.of(interface.repository)
+                .before(interface.at.advanced(by: .seconds(-Census.Query.Shifting.period)))
+                .delete()
+                .execute(connection)
             try Census.Interface.Record.removal(of: held.repository).execute(connection)
             try Census.Interface.Symbol.Record.removal(of: held.repository).execute(connection)
             try Census.Interface.Record.insertion([held]).execute(connection)

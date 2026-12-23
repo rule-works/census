@@ -30,6 +30,8 @@
             public let result: String
             public let isStored: Bool
             public let hasLogic: Bool
+            public let isWrittenOut: Bool
+            public let isLiteral: Bool
             public let digest: String
             public let condition: String
             public let file: String
@@ -56,6 +58,8 @@
                 self.result = member.result
                 self.isStored = member.isStored
                 self.hasLogic = member.hasLogic
+                self.isWrittenOut = member.isWrittenOut
+                self.isLiteral = member.isLiteral
                 self.digest = member.digest.underlying
                 self.condition = member.condition
                 self.file = member.file.string
@@ -89,6 +93,8 @@
                 result: result,
                 isStored: isStored,
                 hasLogic: hasLogic,
+                isWrittenOut: isWrittenOut,
+                isLiteral: isLiteral,
                 digest: .init(digest),
                 condition: condition,
                 file: file,

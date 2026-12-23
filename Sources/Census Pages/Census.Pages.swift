@@ -44,6 +44,10 @@
                             .filter { held.contains($0.repository.underlying.lowercased()) }
                         worklist.lint = try await store.lint(repository: repository, tool: nil)
                             .filter { held.contains($0.repository.underlying.lowercased()) }
+                        if held.contains(repository.underlying.lowercased()) {
+                            let compiled = try await store.compiled(repository: repository)
+                            if !compiled.isEmpty { worklist.compiled = compiled }
+                        }
                         if input.run == nil { worklist.levels = try await Census.Rules(database).levels(of: repository) }
                     } catch {
                         throw .unreadable
@@ -209,9 +213,10 @@
                         }
                         .sorted { $0.underlying.lowercased().utf8.lexicographicallyPrecedes($1.underlying.lowercased().utf8) }
                     if input.repository != nil, asked.isEmpty { throw .notFound }
+                    let changes = asked.count == 1 && input.repository != nil ? try await Self.stored(try await Census.Store(database).changes(of: asked[0])) : nil
                     return try await Self.stored(
                         try await Census.Store(database).readiness(of: asked).map { readiness in
-                            Census.Readiness(
+                            var shown = Census.Readiness(
                                 repository: readiness.repository,
                                 head: readiness.head,
                                 reasons: readiness.reasons.map {
@@ -219,6 +224,8 @@
                                 },
                                 exceptions: readiness.exceptions
                             )
+                            shown.changes = changes
+                            return shown
                         }
                     )
                 },

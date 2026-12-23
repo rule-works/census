@@ -122,9 +122,13 @@
                     findings: 0,
                     calls: [("Fork.a()", 0)],
                     switches: 1,
-                    measures: [("parse", .wall, 2_000), ("print", .wall, 9)]
+                    measures: [("parse", .wall, 2_000), ("print", .wall, 9), ("Fork", .compile, 700), ("Fork_Tests", .compile, 90)]
                 )
             )
+            func compiled() async throws(ISO.`9075`.Error) -> [String] {
+                try await store.compiled(repository: fork).map { "\($0.platform?.rawValue ?? "") \($0.suite) \($0.value)" }
+            }
+            expect("the compile time of each module is held at the current head", try await compiled(), ["linux Fork 700", "linux Fork_Tests 90"])
             let compared = try await store.comparison(repository: fork)
             expect("the builds are compared by platform", builds(compared), ["linux green 7 red 6"])
             expect(
@@ -146,6 +150,7 @@
             expect("a later sweep of the baseline leaves the counts of the current head", try await store.allocations(repository: fork), allocations)
             expect("a later sweep of the baseline leaves the lint of the current head", try await store.lint(repository: fork), lint)
             expect("a later sweep of the baseline leaves the results of the current head", try await store.results(repository: fork), results)
+            expect("a later sweep of the baseline leaves the compile times of the current head", try await compiled(), ["linux Fork 700", "linux Fork_Tests 90"])
             let again = try await store.comparison(repository: fork)
             expect("a later sweep of the baseline replaces what it measured again", builds(again), ["linux green 8 red 6"])
             expect(

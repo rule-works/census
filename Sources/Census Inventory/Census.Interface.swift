@@ -40,13 +40,24 @@
                     )
                 }
             }
+            let platforms = (record["platforms"].array ?? []).map { platform in
+                let name = Swift.String(platform["name"])
+                return Census.Interface.Symbol(
+                    module: Entry.manifest,
+                    kind: Entry.platform,
+                    name: name,
+                    declaration: name + " " + Swift.String(platform["version"])
+                )
+            }
+            let tools = Swift.String(record["tools"])
+            let required = tools.isEmpty ? [] : [Census.Interface.Symbol(module: Entry.manifest, kind: Entry.tools, name: "swift-tools-version", declaration: tools)]
             self.init(
                 repository: .init(repository),
                 head: head,
                 platform: Swift.String(record["platform"]),
                 run: run,
                 at: at,
-                symbols: symbols
+                symbols: symbols + platforms + required
             )
         }
     }

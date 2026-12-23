@@ -419,7 +419,54 @@
                         line: 2
                     ),
                     member("\(words)Release"),
+                    member("flagged()"), member("twice()"), member("annotated()"), member("listed()"),
+                    .init(
+                        package: package,
+                        target: "Orchard",
+                        owner: "Orchard",
+                        kind: .let,
+                        name: "options",
+                        isStatic: true,
+                        result: "Set<String>",
+                        isStored: true,
+                        file: "Sources/Orchard/Orchard.swift"
+                    ),
+                    .init(
+                        package: package,
+                        target: "Orchard",
+                        owner: "Orchard",
+                        name: "stated()",
+                        isStatic: true,
+                        hasLogic: true,
+                        isWrittenOut: true,
+                        file: "Sources/Orchard/Orchard.swift"
+                    ),
+                    .init(
+                        package: package,
+                        target: "Orchard",
+                        owner: "Orchard",
+                        kind: .let,
+                        name: "flags",
+                        isStatic: true,
+                        isStored: true,
+                        isLiteral: true,
+                        file: "Sources/Orchard/Orchard.swift"
+                    ),
+                    .init(
+                        package: package,
+                        target: "Orchard",
+                        owner: "Orchard",
+                        kind: .let,
+                        name: "clock",
+                        isStatic: true,
+                        result: "Kernel.Clock",
+                        isStored: true,
+                        file: "Sources/Orchard/Orchard.swift"
+                    ),
                 ]
+                facts.calls += [("flagged()", "flags"), ("twice()", "flags"), ("annotated()", "clock"), ("listed()", "options")].map { body, read in
+                    .init(package: package, target: "Orchard", from: "Orchard", member: body, name: read, file: "Sources/Orchard/Orchard.swift")
+                }
                 facts.extensions += [
                     .init(package: package, target: "Orchard", extended: "Kernel.Clock", requirements: "Tick == Orchard", file: "Sources/Orchard/Kernel.Clock.swift"),
                     .init(package: package, target: "Orchard", extended: "Orchard", conformances: ["Kernel.Ticking"], file: "Sources/Orchard/Orchard+Ticking.swift"),
@@ -449,6 +496,10 @@
                     named("failing()", "Kernel", of: "kernel"), named("failing()", "Orchard", of: words, at: .thrown),
                     named("instance()", "Kernel", of: "kernel"), named("witness()", "Kernel", of: "kernel"),
                     named("\(words)Release", "Kernel", of: "kernel"),
+                    named("stated()", "Kernel", of: "kernel"),
+                    named("flagged()", "Kernel", of: "kernel"), named("flagged()", "Orchard", of: words),
+                    named("twice()", "Orchard", of: words), named("twice()", "Orchard", of: words, at: .parameter),
+                    named("annotated()", "Orchard", of: words), named("listed()", "Orchard", of: words),
                     named("sugar()", "Kernel", of: "kernel"), named("tested()", in: "Orchard Tests", "Kernel", of: "kernel"),
                     .init(
                         package: Census.Laws.package("thread"),
@@ -468,7 +519,8 @@
                     a body with logic in a product that names no type of its repository is found, with the highest package \
                     it names, also when it throws an error type of its own; one that names its own type, an instance member \
                     of its own type or of a type nested in it, one in an extension bound to its own type or making it conform, one named for its \
-                    repository, one without logic and one in a test target are not
+                    repository, one without logic and one in a test target are not; a name of its own type that only reads a constant
+                    of a lower or standard type does not count, and a body that only writes a value out with words is none
                     """,
                     top(.product, "orchard"),
                     asking: [.generalBody],
@@ -476,6 +528,8 @@
                         .init(rule: .generalBody, package: orchard, detail: "Orchard: Orchard.general() names at most \(Census.Laws.package("thread").underlying)"),
                         .init(rule: .generalBody, package: orchard, detail: "Orchard: Orchard.failing() names at most \(Census.Laws.package("kernel").underlying)"),
                         .init(rule: .generalBody, package: orchard, detail: "Orchard: Orchard.plain() names no type of a package"),
+                        .init(rule: .generalBody, package: orchard, detail: "Orchard: Orchard.flagged() names at most \(Census.Laws.package("kernel").underlying)"),
+                        .init(rule: .generalBody, package: orchard, detail: "Orchard: Orchard.annotated() names no type of a package"),
                     ]
                 ),
                 .init(
@@ -487,6 +541,8 @@
                         .init(rule: .generalBody, package: orchard, detail: "Orchard: Orchard.general() names at most \(Census.Laws.package("thread").underlying)"),
                         .init(rule: .generalBody, package: orchard, detail: "Orchard: Orchard.failing() names at most \(Census.Laws.package("kernel").underlying)"),
                         .init(rule: .generalBody, package: orchard, detail: "Orchard: Orchard.plain() names no type of a package"),
+                        .init(rule: .generalBody, package: orchard, detail: "Orchard: Orchard.flagged() names at most \(Census.Laws.package("kernel").underlying)"),
+                        .init(rule: .generalBody, package: orchard, detail: "Orchard: Orchard.annotated() names no type of a package"),
                     ]
                 ),
                 .init(

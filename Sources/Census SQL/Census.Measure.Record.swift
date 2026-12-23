@@ -21,7 +21,27 @@
         }
     }
 
+    extension Census.Measure {
+        public init?(_ record: Record) {
+            guard let head = Git.Object.ID(rawValue: record.head), let metric = Metric(rawValue: record.metric) else { return nil }
+            self.init(
+                repository: Census.Repository.ID(record.repository),
+                head: head,
+                platform: Census.Check.Kind(rawValue: record.platform),
+                suite: record.suite,
+                metric: metric,
+                value: Cardinal(UInt(Swift.max(0, record.value))),
+                run: record.run,
+                at: record.at
+            )
+        }
+    }
+
     extension SQL.Where where From == Census.Measure.Record {
+        public func of(_ repository: Census.Repository.ID, metric: Census.Measure.Metric) -> Self {
+            self.where { $0.repository.eq(repository.underlying.lowercased()) && $0.metric.eq(metric.rawValue) }
+        }
+
         public func of(_ repositories: [String], platform: String, metrics: [String]) -> Self {
             self.where { $0.repository.in(repositories) && $0.platform.eq(platform) && $0.metric.in(metrics) }
         }

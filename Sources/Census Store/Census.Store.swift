@@ -114,6 +114,15 @@
             try await Self.read(self, Census.Query.Lints(repository: repository, tool: tool))
         }
 
+        public func compiled(repository: Census.Repository.ID) async throws(ISO.`9075`.Error) -> [Census.Measure] {
+            try await database.read { connection throws(ISO.`9075`.Error) -> [Census.Measure] in
+                try Census.Measure.Record.all.of(repository, metric: .compile).current()
+                    .order { ($0.platform, $0.suite) }
+                    .fetch.all(connection)
+                    .compactMap(Census.Measure.init)
+            }
+        }
+
         public func age(_ question: Census.Age.Question) async throws(ISO.`9075`.Error) -> Census.Age {
             try await Self.read(self, Census.Query.Dating(question: question))
         }
@@ -124,6 +133,10 @@
 
         public func interface(repository: Census.Repository.ID) async throws(ISO.`9075`.Error) -> Census.Interface? {
             try await Self.read(self, Census.Query.Interface(repository: repository))
+        }
+
+        public func changes(of repository: Census.Repository.ID) async throws(ISO.`9075`.Error) -> [Census.Interface.Change]? {
+            try await Self.read(self, Census.Query.Shifting(repository: repository))
         }
 
         public func record(_ harness: Census.Harness) async throws(ISO.`9075`.Error) -> Cardinal {

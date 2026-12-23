@@ -22,7 +22,7 @@
     "tools": [
       {
         "name": "census_worklist",
-        "description": "What there is to do in the fleet: each finding with the action of its rule, by package. A finding shows the verdict stated on it; one that an exception with an open issue holds is apart, under exceptions. heights is the height of each package: 0 when it depends on no package of the fleet, otherwise one more than its highest dependency; a nested package of a product, an instance or a host has its own. For one repository also its latest checks, its lint counts, its row of the inventory, and levels: how many findings and exceptions general body, unlinked parts, body copy, repeated passage, shared passage, lower passage and shared number had in each of its last 20 runs.",
+        "description": "What there is to do in the fleet: each finding with the action of its rule, by package. A finding shows the verdict stated on it; one that an exception with an open issue holds is apart, under exceptions. heights is the height of each package: 0 when it depends on no package of the fleet, otherwise one more than its highest dependency; a nested package of a product, an instance or a host has its own. For one repository also its latest checks, its lint counts, its row of the inventory, and levels: how many findings and exceptions general body, unlinked parts, body copy, repeated passage, shared passage, lower passage and shared number had in each of its last 20 runs. compiled gives, per platform, the milliseconds of CPU time the compiler itself spent on each module in the last sweep that built it.",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -564,7 +564,7 @@
       },
       {
         "name": "census_ready",
-        "description": "Whether each repository is ready for its tag at the head the census read last, what is missing (lint findings, platform checks, validate and allocations; an excepted check without an exception whose issue is open), and its exceptions with their issues.",
+        "description": "Whether each repository is ready for its tag at the head the census read last, what is missing (lint findings, platform checks, validate and allocations; an excepted check without an exception whose issue is open), and its exceptions with their issues. For one repository also changes: what changed in its public interface and in the platforms and tools version of its manifest over the 14 days before its interface was read last, each with whether it breaks a user; empty when nothing did, null when its interface was never read. A new requirement of a protocol counts as an addition.",
         "inputSchema": {
           "type": "object",
           "properties": {

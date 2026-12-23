@@ -321,6 +321,8 @@
                     ("result", .text(member.result)),
                     ("stored", .flag(member.isStored)),
                     ("logic", .flag(member.hasLogic)),
+                    ("written_out", .flag(member.isWrittenOut)),
+                    ("literal", .flag(member.isLiteral)),
                     ("digest", .text(member.digest.underlying)),
                     ("condition", .text(member.condition)),
                     ("file", .text(member.file.string)),

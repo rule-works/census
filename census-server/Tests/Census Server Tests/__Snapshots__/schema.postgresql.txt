@@ -181,6 +181,13 @@ column imports 006 isExported boolean NOT NULL
 column imports 007 attributes text NOT NULL
 column imports 008 condition text NOT NULL
 column imports 009 files integer NOT NULL
+column interfaceShifts 001 repository text NOT NULL
+column interfaceShifts 002 at timestamp with time zone NOT NULL
+column interfaceShifts 003 module text NOT NULL
+column interfaceShifts 004 kind text NOT NULL
+column interfaceShifts 005 name text NOT NULL
+column interfaceShifts 006 declaration text NOT NULL
+column interfaceShifts 007 count integer NOT NULL
 column interfaceSymbols 001 repository text NOT NULL
 column interfaceSymbols 002 ordinal integer NOT NULL
 column interfaceSymbols 003 module text NOT NULL
@@ -294,6 +301,8 @@ column members 021 condition text NOT NULL
 column members 022 file text NOT NULL
 column members 023 line integer NOT NULL
 column members 024 lastLine integer NOT NULL
+column members 025 isWrittenOut boolean NOT NULL DEFAULT false
+column members 026 isLiteral boolean NOT NULL DEFAULT false
 column mentions 001 revision integer NOT NULL
 column mentions 002 package text NOT NULL
 column mentions 003 target text NOT NULL
@@ -666,6 +675,7 @@ index hiddenCountsRepository CREATE INDEX "hiddenCountsRepository" ON public."hi
 index hiddenEntriesRepository CREATE INDEX "hiddenEntriesRepository" ON public."hiddenEntries" USING btree (repository)
 index hopCountsRepository CREATE INDEX "hopCountsRepository" ON public."hopCounts" USING btree (repository)
 index importsPackage CREATE INDEX "importsPackage" ON public.imports USING btree (revision, package, target)
+index interfaceShiftsAt CREATE INDEX "interfaceShiftsAt" ON public."interfaceShifts" USING btree (repository, at)
 index interfaceSymbolsKey CREATE UNIQUE INDEX "interfaceSymbolsKey" ON public."interfaceSymbols" USING btree (repository, ordinal)
 index interfacesKey CREATE UNIQUE INDEX "interfacesKey" ON public.interfaces USING btree (repository)
 index issues_pkey CREATE UNIQUE INDEX issues_pkey ON public.issues USING btree (issue)
