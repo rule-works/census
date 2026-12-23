@@ -10,7 +10,17 @@ import Time
     static let other = Git.Object.ID(rawValue: Swift.String(repeating: "b", count: 40))!
 
     static func check(_ kind: Census.Check.Kind, _ state: Census.Check.State, head: Git.Object.ID = head, at: Int64 = 1) -> Census.Check {
-        .init(repository: "invented/alpha", head: head, kind: kind, state: state, detail: "", run: "", at: .init(secondsSinceUnixEpoch: at))
+        .init(
+            repository: "invented/alpha",
+            head: head,
+            kind: kind,
+            state: state,
+            detail: "",
+            tests: state == .green ? 1 : nil,
+            passed: state == .green ? 1 : nil,
+            run: "",
+            at: .init(secondsSinceUnixEpoch: at)
+        )
     }
 
     static func lint(_ tool: Census.Lint.Tool, _ findings: Cardinal, head: Git.Object.ID = head) -> Census.Lint {
@@ -23,6 +33,38 @@ import Time
 
     static var green: [Census.Check] {
         Census.Check.Kind.allCases.map { check($0, .green) }
+    }
+
+    @Test func `a green build without a test count or a reason is not ready, at its head or an older one`() {
+        func linux(tests: Cardinal? = nil, passed: Cardinal? = nil, untested: Swift.String? = nil, head: Git.Object.ID = Self.head) -> [Census.Check] {
+            Self.green.filter { $0.kind != .linux } + [
+                .init(
+                    repository: "invented/alpha",
+                    head: head,
+                    kind: .linux,
+                    state: .green,
+                    detail: "",
+                    tests: tests,
+                    passed: passed,
+                    untested: untested,
+                    run: "",
+                    at: .init(secondsSinceUnixEpoch: 2)
+                )
+            ]
+        }
+        func missing(_ checks: [Census.Check], earlier: [Census.Check] = []) -> [Swift.String] {
+            Census.Readiness(repository: "invented/alpha", head: Self.head, checks: checks, lint: Self.clean, earlier: earlier).missing
+        }
+        let refused = ["linux: not measured: green without a test count or a reason"]
+        #expect(missing(linux()) == refused)
+        #expect(missing(linux(tests: 0, passed: 0)) == refused)
+        #expect(missing(linux(tests: 2, passed: 1)) == refused)
+        #expect(missing(linux(tests: 2, passed: 2)) == [])
+        #expect(missing(linux(untested: "it declares no test target")) == [])
+        #expect(missing([], earlier: linux(head: Self.other)) == refused)
+        let candidacy = Census.Candidacy(repository: "invented/alpha", head: Self.head, checks: linux(), lint: Self.clean)
+        #expect(candidacy.refused == [])
+        #expect(candidacy.stale == [.linux])
     }
 
     @Test func `a repository on a package cycle is not ready, and names the cycle`() {

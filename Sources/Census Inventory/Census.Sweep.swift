@@ -187,6 +187,8 @@
                             state: .init(result.state),
                             detail: result.detail,
                             tests: result.tests,
+                            passed: result.passed,
+                            untested: result.untested,
                             testSeconds: result.testing,
                             seconds: result.seconds,
                             run: run,

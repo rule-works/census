@@ -23,8 +23,8 @@ extension Census.Readiness.Reason {
 
     public static func unmeasured(_ tool: Census.Lint.Tool) -> Self { .init(kind: .check(.lint), state: .unmeasured, text: "\(tool) not measured") }
 
-    public init(_ state: Census.Check.State, of kind: Census.Check.Kind, text: String) {
-        self.init(kind: .check(kind), state: .init(state), text: text)
+    public init(_ check: Census.Check, text: String) {
+        self.init(kind: .check(check.kind), state: .init(check), text: text)
     }
 }
 

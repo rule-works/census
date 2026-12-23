@@ -38,6 +38,8 @@ column baselineResults 008 testSeconds integer
 column baselineResults 009 seconds integer
 column baselineResults 010 run text NOT NULL
 column baselineResults 011 at timestamp with time zone NOT NULL
+column baselineResults 012 passed integer
+column baselineResults 013 untested text
 column bodyDigests 001 revision integer NOT NULL
 column bodyDigests 002 package text NOT NULL
 column bodyDigests 003 target text NOT NULL
@@ -62,6 +64,9 @@ column checks 005 since timestamp with time zone NOT NULL
 column checks 006 detail text NOT NULL
 column checks 007 run text NOT NULL
 column checks 008 at timestamp with time zone NOT NULL
+column checks 009 tests integer
+column checks 010 passed integer
+column checks 011 untested text
 column conformanceAnswers 001 repository text NOT NULL
 column conformanceAnswers 002 ordinal integer NOT NULL
 column conformanceAnswers 003 target text NOT NULL
@@ -452,6 +457,8 @@ column results 006 detail text NOT NULL
 column results 007 tests integer
 column results 008 testSeconds integer
 column results 009 seconds integer
+column results 010 passed integer
+column results 011 untested text
 column ruleZeros 001 repository text NOT NULL
 column ruleZeros 002 rule text NOT NULL
 column runCatalogue 001 run integer NOT NULL

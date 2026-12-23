@@ -20,8 +20,12 @@ extension Census.Exception.Held {
 
 extension Array where Element == Census.Exception.Held {
     public func excepts(_ repository: Census.Repository.ID, from kind: Census.Check.Kind) -> Bool {
+        excepting(repository, from: kind) != nil
+    }
+
+    public func excepting(_ repository: Census.Repository.ID, from kind: Census.Check.Kind) -> Census.Exception.Held? {
         let key = repository.underlying.lowercased()
-        return contains { $0.isOpen && $0.exception.kind == kind && $0.repository.underlying.lowercased() == key }
+        return first { $0.isOpen && $0.exception.kind == kind && $0.repository.underlying.lowercased() == key }
     }
 }
 

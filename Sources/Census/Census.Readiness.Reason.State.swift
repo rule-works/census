@@ -10,12 +10,13 @@ extension Census.Readiness.Reason {
 }
 
 extension Census.Readiness.Reason.State {
-    init(_ state: Census.Check.State) {
+    init(_ check: Census.Check) {
         self =
-            switch state {
+            switch check.state {
             case .excepted: .excepted
             case .notbuilt, .notrun: .unmeasured
-            case .green, .red, .empty, .offplatform: .red
+            case .green: check.outcome == .notMeasured ? .unmeasured : .red
+            case .red, .empty, .offplatform: .red
             }
     }
 }

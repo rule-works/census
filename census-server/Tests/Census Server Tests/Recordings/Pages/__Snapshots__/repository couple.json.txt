@@ -39,6 +39,11 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
       "state": "red",
       "since": 1795172800,
       "detail": "error: cannot find 'left' in scope",
+      "tests": null,
+      "passed": null,
+      "untested": null,
+      "outcome": "failed",
+      "ground": null,
       "run": "https://invented.example/runs/linux/172800",
       "at": 1795172800
     },
@@ -49,6 +54,11 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
       "state": "red",
       "since": 1795086500,
       "detail": "a test fails",
+      "tests": null,
+      "passed": null,
+      "untested": null,
+      "outcome": "failed",
+      "ground": null,
       "run": "https://invented.example/runs/macos/86500",
       "at": 1795086500
     },
@@ -59,6 +69,14 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
       "state": "excepted",
       "since": 1795086600,
       "detail": "excepted",
+      "tests": null,
+      "passed": null,
+      "untested": null,
+      "outcome": "does-not-apply",
+      "ground": {
+        "cause": "exception",
+        "name": "stack/couple#3"
+      },
       "run": "https://invented.example/runs/windows/86600",
       "at": 1795086600
     },
@@ -69,6 +87,14 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
       "state": "offplatform",
       "since": 1795086700,
       "detail": "it names it nowhere",
+      "tests": null,
+      "passed": null,
+      "untested": null,
+      "outcome": "does-not-apply",
+      "ground": {
+        "cause": "platform",
+        "name": "it names it nowhere"
+      },
       "run": "https://invented.example/runs/embedded/86700",
       "at": 1795086700
     },
@@ -79,6 +105,11 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
       "state": "green",
       "since": 1795086800,
       "detail": "",
+      "tests": 9,
+      "passed": 9,
+      "untested": null,
+      "outcome": "passed",
+      "ground": null,
       "run": "https://invented.example/runs/linux-default/86800",
       "at": 1795086800
     }

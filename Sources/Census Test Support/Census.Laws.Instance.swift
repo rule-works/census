@@ -241,6 +241,7 @@
                         reason: .init(state: state, detail: detail),
                         detail: detail,
                         tests: state == .green ? 9 : nil,
+                        passed: state == .green ? 9 : nil,
                         testSeconds: state == .green ? 3 : nil,
                         seconds: 20,
                         run: run,
@@ -273,7 +274,7 @@
                 kind: .linuxRelease,
                 run: run,
                 at: at,
-                results: both.map { .init(repository: $0, head: Self.head, kind: .linuxRelease, state: .green, detail: "", run: run, at: at) },
+                results: both.map { .init(repository: $0, head: Self.head, kind: .linuxRelease, state: .green, detail: "", tests: 9, passed: 9, run: run, at: at) },
                 lint: [],
                 gates: both.flatMap { repository in
                     [
@@ -394,7 +395,7 @@
                 run: run,
                 at: at,
                 results: heads.map {
-                    .init(repository: lantern, head: $0.0, kind: .macos, state: .green, detail: "its tests pass", tests: $0.1, testSeconds: $0.1, run: run, at: at)
+                    .init(repository: lantern, head: $0.0, kind: .macos, state: .green, detail: "its tests pass", tests: $0.1, passed: $0.1, testSeconds: $0.1, run: run, at: at)
                 },
                 lint: heads.map { .init(repository: lantern, head: $0.0, tool: .swiftLinter, findings: $0.1, run: run, at: at) },
                 measures: heads.flatMap { head, value in

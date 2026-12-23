@@ -180,6 +180,25 @@
                 }
             }
 
+            @Test func `an exception whose issue is in a private repository is named on no public check or result`() async throws {
+                let database = try await Self.database()
+                let store = Census.Store(database)
+                let issue = try #require(Census.Exception.Issue("stack/hush-mint#1"))
+                let slug = try #require(GitHub.Repository.Slug("stack/open-plain"))
+                _ = try await store.state(
+                    [(slug, .init(.init(exceptions: [.init(kind: .windows, issue: issue, who: "law")]), naming: [.exceptions]))],
+                    at: .init(secondsSinceUnixEpoch: 4_500)
+                )
+                _ = try await store.issues([(issue, .open)], at: .init(secondsSinceUnixEpoch: 4_600))
+                _ = try await store.record(.invented(.windows, at: 4_700, checks: [(Self.open, .invented(1), .excepted)]))
+                let pages = Census.Pages(database)
+                let checks = try await pages.checks(.init(repository: Self.open, kind: .windows, state: nil))
+                #expect(checks.map(\.outcome) == [.doesNotApply])
+                #expect(checks.map(\.ground) == [.init(cause: .exception, name: "a private repository is named in it")])
+                let results = try await pages.results(.init(repository: Self.open, kind: .windows, limit: nil))
+                #expect(results.map(\.ground) == checks.map(\.ground))
+            }
+
             @Test func `the growth of a private repository is on no public page, copy or tool, and the signed-in tool shows it`() async throws {
                 let database = try await Self.database()
                 let store = Census.Store(database)

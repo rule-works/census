@@ -16,8 +16,10 @@
         static var gates: [Census.Check.Kind] { Census.Check.Kind.allCases.filter(\.isGate) }
 
         static func candidacy(_ repository: Census.Repository.ID, current: [Census.Check.Kind] = [], red: Census.Check.Kind? = nil, lint findings: Cardinal = 0) -> Census.Candidacy {
-            var checks = gates.map { Census.Check(repository: repository, head: older, kind: $0, state: $0 == red ? .red : .green, detail: "", run: "", at: .init(secondsSinceUnixEpoch: 1)) }
-            checks += current.map { Census.Check(repository: repository, head: head, kind: $0, state: .green, detail: "", run: "", at: .init(secondsSinceUnixEpoch: 2)) }
+            var checks = gates.map {
+                Census.Check(repository: repository, head: older, kind: $0, state: $0 == red ? .red : .green, detail: "", tests: 1, passed: 1, run: "", at: .init(secondsSinceUnixEpoch: 1))
+            }
+            checks += current.map { Census.Check(repository: repository, head: head, kind: $0, state: .green, detail: "", tests: 1, passed: 1, run: "", at: .init(secondsSinceUnixEpoch: 2)) }
             let lint = Census.Lint.Tool.allCases.map {
                 Census.Lint(repository: repository, head: head, tool: $0, findings: $0 == .swiftLinter ? findings : 0, run: "", at: .init(secondsSinceUnixEpoch: 2))
             }

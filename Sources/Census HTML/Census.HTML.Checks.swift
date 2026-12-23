@@ -17,10 +17,13 @@
                     Census.Check.State.allCases.map { state in Swift.String(checks.count { $0.state == state }) + " " + state.description }
                     .joined(separator: ", ") + "."
                 table = Table(
-                    heads: [words.repositoryLabel, words.kindLabel, words.state, words.since, words.head, words.detail],
+                    heads: [words.repositoryLabel, words.kindLabel, words.state, words.outcome, words.since, words.head, words.detail],
                     rows: checks.map { check in
                         Row(
-                            cells: [check.repository.underlying, check.kind.description, check.state.description, Census.HTML.moment(check.since), check.head.description, check.detail],
+                            cells: [
+                                check.repository.underlying, check.kind.description, check.state.description, check.outcome.description, Census.HTML.moment(check.since), check.head.description,
+                                check.detail,
+                            ],
                             link: (0, Census.Pages.address(worklist: check.repository))
                         )
                     }

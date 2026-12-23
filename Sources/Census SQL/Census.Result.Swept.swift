@@ -18,6 +18,8 @@
             public let reason: String
             public let detail: String
             public let tests: Int?
+            public let passed: Int?
+            public let untested: String?
             public let testSeconds: Int?
             public let seconds: Int?
             public let run: String
@@ -45,6 +47,8 @@
                 reason: Reason(rawValue: swept.reason),
                 detail: swept.detail,
                 tests: cardinal(swept.tests),
+                passed: cardinal(swept.passed),
+                untested: swept.untested,
                 testSeconds: cardinal(swept.testSeconds),
                 seconds: cardinal(swept.seconds),
                 run: swept.run,
@@ -91,6 +95,8 @@
                 reason: r.reason,
                 detail: r.detail,
                 tests: r.tests,
+                passed: r.passed,
+                untested: r.untested,
                 testSeconds: r.testSeconds,
                 seconds: r.seconds,
                 run: s.run,

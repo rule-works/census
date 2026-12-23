@@ -48,19 +48,18 @@
                     numbers: [2, 3, 4, 5]
                 )
                 table = Table(
-                    heads: [words.check, words.green, words.red, words.excepted, words.exceptedWithoutAnOpenIssue, words.empty, words.offPlatform, words.notChecked],
+                    heads: [words.check, words.passed, words.buildsOnly, words.doesNotApply, words.failed, words.notMeasured, words.exceptedWithoutAnOpenIssue],
                     rows: status.platforms.map { platform in
                         Row(
                             cells: [
-                                platform.kind.description, Self.number(platform.green), Self.number(platform.red),
-                                Self.number(platform.excepted), Self.number(platform.unexcepted),
-                                Self.number(platform.empty), Self.number(platform.offplatform),
-                                Self.number(platform.unchecked),
+                                platform.kind.description, Self.number(platform.passed), Self.number(platform.buildsOnly),
+                                Self.number(platform.doesNotApply), Self.number(platform.failed), Self.number(platform.notMeasured),
+                                Self.number(platform.unexcepted),
                             ],
                             link: (0, Census.Pages.Page.checks(nil, platform.kind, nil).address)
                         )
                     },
-                    numbers: [1, 2, 3, 4, 5, 6, 7]
+                    numbers: [1, 2, 3, 4, 5, 6]
                 )
                 exceptions = Table(
                     heads: [words.repositoryLabel, words.check, words.issue, words.issueState, words.who],

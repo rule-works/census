@@ -166,6 +166,7 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
 <th scope="col">Repository</th>
 <th scope="col">Kind</th>
 <th scope="col">State</th>
+<th scope="col">Outcome</th>
 <th scope="col">Since</th>
 <th scope="col">Head</th>
 <th scope="col">Detail</th>
@@ -178,6 +179,7 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
 </td>
 <td data-head="Kind">linux</td>
 <td data-head="State">red</td>
+<td data-head="Outcome">failed</td>
 <td data-head="Since">2026-11-20 11:06 UTC</td>
 <td data-head="Head">00000000000000000000000000000000000000f5</td>
 <td data-head="Detail">error: cannot find 'left' in scope</td>
@@ -188,6 +190,7 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
 </td>
 <td data-head="Kind">macos</td>
 <td data-head="State">red</td>
+<td data-head="Outcome">failed</td>
 <td data-head="Since">2026-11-19 11:08 UTC</td>
 <td data-head="Head">00000000000000000000000000000000000000f5</td>
 <td data-head="Detail">a test fails</td>
@@ -198,6 +201,7 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
 </td>
 <td data-head="Kind">windows</td>
 <td data-head="State">excepted</td>
+<td data-head="Outcome">does-not-apply</td>
 <td data-head="Since">2026-11-19 11:10 UTC</td>
 <td data-head="Head">00000000000000000000000000000000000000f5</td>
 <td data-head="Detail">excepted</td>
@@ -208,6 +212,7 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
 </td>
 <td data-head="Kind">embedded</td>
 <td data-head="State">offplatform</td>
+<td data-head="Outcome">does-not-apply</td>
 <td data-head="Since">2026-11-19 11:11 UTC</td>
 <td data-head="Head">00000000000000000000000000000000000000f5</td>
 <td data-head="Detail">it names it nowhere</td>
@@ -218,6 +223,7 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
 </td>
 <td data-head="Kind">linux-default</td>
 <td data-head="State">green</td>
+<td data-head="Outcome">passed</td>
 <td data-head="Since">2026-11-19 11:13 UTC</td>
 <td data-head="Head">00000000000000000000000000000000000000f5</td>
 <td data-head="Detail">

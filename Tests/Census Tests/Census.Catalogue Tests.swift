@@ -100,6 +100,8 @@ import Time
                 state: state,
                 since: .init(secondsSinceUnixEpoch: 0),
                 detail: "",
+                tests: state == .green ? 1 : nil,
+                passed: state == .green ? 1 : nil,
                 run: "",
                 at: .init(secondsSinceUnixEpoch: 0)
             )
@@ -114,8 +116,8 @@ import Time
         )
         #expect(
             status.platforms == [
-                .init(kind: .linux, green: 1, red: 1, excepted: 0, unchecked: 0),
-                .init(kind: .windows, green: 0, red: 0, excepted: 0, unchecked: 1),
+                .init(kind: .linux, passed: 1, failed: 1, notMeasured: 0),
+                .init(kind: .windows, passed: 0, failed: 0, notMeasured: 1),
             ]
         )
     }

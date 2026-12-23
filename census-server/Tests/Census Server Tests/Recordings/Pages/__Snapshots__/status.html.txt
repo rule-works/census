@@ -73,13 +73,12 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
 <thead>
 <tr>
 <th scope="col">Check</th>
-<th scope="col" class="site-number">Green</th>
-<th scope="col" class="site-number">Red</th>
-<th scope="col" class="site-number">Excepted</th>
+<th scope="col" class="site-number">Passed</th>
+<th scope="col" class="site-number">Builds only</th>
+<th scope="col" class="site-number">Does not apply</th>
+<th scope="col" class="site-number">Failed</th>
+<th scope="col" class="site-number">Not measured</th>
 <th scope="col" class="site-number">Excepted without an open issue</th>
-<th scope="col" class="site-number">Empty</th>
-<th scope="col" class="site-number">Off platform</th>
-<th scope="col" class="site-number">Not checked</th>
 </tr>
 </thead>
 <tbody>
@@ -87,145 +86,133 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
 <td data-head="Check">
 <a href="/repositories/checks?kind=linux">linux</a>
 </td>
-<td class="site-number" data-head="Green">1</td>
-<td class="site-number" data-head="Red">1</td>
-<td class="site-number" data-head="Excepted">0</td>
+<td class="site-number" data-head="Passed">1</td>
+<td class="site-number" data-head="Builds only">0</td>
+<td class="site-number" data-head="Does not apply">0</td>
+<td class="site-number" data-head="Failed">1</td>
+<td class="site-number" data-head="Not measured">0</td>
 <td class="site-number" data-head="Excepted without an open issue">0</td>
-<td class="site-number" data-head="Empty">0</td>
-<td class="site-number" data-head="Off platform">0</td>
-<td class="site-number" data-head="Not checked">0</td>
 </tr>
 <tr>
 <td data-head="Check">
 <a href="/repositories/checks?kind=macos">macos</a>
 </td>
-<td class="site-number" data-head="Green">1</td>
-<td class="site-number" data-head="Red">1</td>
-<td class="site-number" data-head="Excepted">0</td>
+<td class="site-number" data-head="Passed">1</td>
+<td class="site-number" data-head="Builds only">0</td>
+<td class="site-number" data-head="Does not apply">0</td>
+<td class="site-number" data-head="Failed">1</td>
+<td class="site-number" data-head="Not measured">0</td>
 <td class="site-number" data-head="Excepted without an open issue">0</td>
-<td class="site-number" data-head="Empty">0</td>
-<td class="site-number" data-head="Off platform">0</td>
-<td class="site-number" data-head="Not checked">0</td>
 </tr>
 <tr>
 <td data-head="Check">
 <a href="/repositories/checks?kind=windows">windows</a>
 </td>
-<td class="site-number" data-head="Green">0</td>
-<td class="site-number" data-head="Red">0</td>
-<td class="site-number" data-head="Excepted">1</td>
+<td class="site-number" data-head="Passed">0</td>
+<td class="site-number" data-head="Builds only">0</td>
+<td class="site-number" data-head="Does not apply">1</td>
+<td class="site-number" data-head="Failed">0</td>
+<td class="site-number" data-head="Not measured">1</td>
 <td class="site-number" data-head="Excepted without an open issue">0</td>
-<td class="site-number" data-head="Empty">0</td>
-<td class="site-number" data-head="Off platform">0</td>
-<td class="site-number" data-head="Not checked">1</td>
 </tr>
 <tr>
 <td data-head="Check">
 <a href="/repositories/checks?kind=embedded">embedded</a>
 </td>
-<td class="site-number" data-head="Green">1</td>
-<td class="site-number" data-head="Red">0</td>
-<td class="site-number" data-head="Excepted">0</td>
+<td class="site-number" data-head="Passed">1</td>
+<td class="site-number" data-head="Builds only">0</td>
+<td class="site-number" data-head="Does not apply">1</td>
+<td class="site-number" data-head="Failed">0</td>
+<td class="site-number" data-head="Not measured">0</td>
 <td class="site-number" data-head="Excepted without an open issue">0</td>
-<td class="site-number" data-head="Empty">0</td>
-<td class="site-number" data-head="Off platform">1</td>
-<td class="site-number" data-head="Not checked">0</td>
 </tr>
 <tr>
 <td data-head="Check">
 <a href="/repositories/checks?kind=linux-release">linux-release</a>
 </td>
-<td class="site-number" data-head="Green">1</td>
-<td class="site-number" data-head="Red">0</td>
-<td class="site-number" data-head="Excepted">0</td>
+<td class="site-number" data-head="Passed">1</td>
+<td class="site-number" data-head="Builds only">0</td>
+<td class="site-number" data-head="Does not apply">0</td>
+<td class="site-number" data-head="Failed">0</td>
+<td class="site-number" data-head="Not measured">0</td>
 <td class="site-number" data-head="Excepted without an open issue">0</td>
-<td class="site-number" data-head="Empty">0</td>
-<td class="site-number" data-head="Off platform">0</td>
-<td class="site-number" data-head="Not checked">0</td>
 </tr>
 <tr>
 <td data-head="Check">
 <a href="/repositories/checks?kind=linux-default">linux-default</a>
 </td>
-<td class="site-number" data-head="Green">1</td>
-<td class="site-number" data-head="Red">0</td>
-<td class="site-number" data-head="Excepted">0</td>
+<td class="site-number" data-head="Passed">1</td>
+<td class="site-number" data-head="Builds only">0</td>
+<td class="site-number" data-head="Does not apply">1</td>
+<td class="site-number" data-head="Failed">0</td>
+<td class="site-number" data-head="Not measured">0</td>
 <td class="site-number" data-head="Excepted without an open issue">0</td>
-<td class="site-number" data-head="Empty">1</td>
-<td class="site-number" data-head="Off platform">0</td>
-<td class="site-number" data-head="Not checked">0</td>
 </tr>
 <tr>
 <td data-head="Check">
 <a href="/repositories/checks?kind=allocations">allocations</a>
 </td>
-<td class="site-number" data-head="Green">0</td>
-<td class="site-number" data-head="Red">1</td>
-<td class="site-number" data-head="Excepted">0</td>
+<td class="site-number" data-head="Passed">0</td>
+<td class="site-number" data-head="Builds only">0</td>
+<td class="site-number" data-head="Does not apply">0</td>
+<td class="site-number" data-head="Failed">1</td>
+<td class="site-number" data-head="Not measured">0</td>
 <td class="site-number" data-head="Excepted without an open issue">0</td>
-<td class="site-number" data-head="Empty">0</td>
-<td class="site-number" data-head="Off platform">0</td>
-<td class="site-number" data-head="Not checked">0</td>
 </tr>
 <tr>
 <td data-head="Check">
 <a href="/repositories/checks?kind=validate">validate</a>
 </td>
-<td class="site-number" data-head="Green">1</td>
-<td class="site-number" data-head="Red">0</td>
-<td class="site-number" data-head="Excepted">0</td>
+<td class="site-number" data-head="Passed">1</td>
+<td class="site-number" data-head="Builds only">0</td>
+<td class="site-number" data-head="Does not apply">0</td>
+<td class="site-number" data-head="Failed">0</td>
+<td class="site-number" data-head="Not measured">0</td>
 <td class="site-number" data-head="Excepted without an open issue">0</td>
-<td class="site-number" data-head="Empty">0</td>
-<td class="site-number" data-head="Off platform">0</td>
-<td class="site-number" data-head="Not checked">0</td>
 </tr>
 <tr>
 <td data-head="Check">
 <a href="/repositories/checks?kind=hops">hops</a>
 </td>
-<td class="site-number" data-head="Green">1</td>
-<td class="site-number" data-head="Red">0</td>
-<td class="site-number" data-head="Excepted">0</td>
+<td class="site-number" data-head="Passed">1</td>
+<td class="site-number" data-head="Builds only">0</td>
+<td class="site-number" data-head="Does not apply">0</td>
+<td class="site-number" data-head="Failed">0</td>
+<td class="site-number" data-head="Not measured">0</td>
 <td class="site-number" data-head="Excepted without an open issue">0</td>
-<td class="site-number" data-head="Empty">0</td>
-<td class="site-number" data-head="Off platform">0</td>
-<td class="site-number" data-head="Not checked">0</td>
 </tr>
 <tr>
 <td data-head="Check">
 <a href="/repositories/checks?kind=hidden">hidden</a>
 </td>
-<td class="site-number" data-head="Green">1</td>
-<td class="site-number" data-head="Red">0</td>
-<td class="site-number" data-head="Excepted">0</td>
+<td class="site-number" data-head="Passed">1</td>
+<td class="site-number" data-head="Builds only">0</td>
+<td class="site-number" data-head="Does not apply">0</td>
+<td class="site-number" data-head="Failed">0</td>
+<td class="site-number" data-head="Not measured">0</td>
 <td class="site-number" data-head="Excepted without an open issue">0</td>
-<td class="site-number" data-head="Empty">0</td>
-<td class="site-number" data-head="Off platform">0</td>
-<td class="site-number" data-head="Not checked">0</td>
 </tr>
 <tr>
 <td data-head="Check">
 <a href="/repositories/checks?kind=readme">readme</a>
 </td>
-<td class="site-number" data-head="Green">0</td>
-<td class="site-number" data-head="Red">1</td>
-<td class="site-number" data-head="Excepted">0</td>
+<td class="site-number" data-head="Passed">0</td>
+<td class="site-number" data-head="Builds only">0</td>
+<td class="site-number" data-head="Does not apply">0</td>
+<td class="site-number" data-head="Failed">1</td>
+<td class="site-number" data-head="Not measured">0</td>
 <td class="site-number" data-head="Excepted without an open issue">0</td>
-<td class="site-number" data-head="Empty">0</td>
-<td class="site-number" data-head="Off platform">0</td>
-<td class="site-number" data-head="Not checked">0</td>
 </tr>
 <tr>
 <td data-head="Check">
 <a href="/repositories/checks?kind=lint">lint</a>
 </td>
-<td class="site-number" data-head="Green">1</td>
-<td class="site-number" data-head="Red">0</td>
-<td class="site-number" data-head="Excepted">0</td>
+<td class="site-number" data-head="Passed">1</td>
+<td class="site-number" data-head="Builds only">0</td>
+<td class="site-number" data-head="Does not apply">0</td>
+<td class="site-number" data-head="Failed">0</td>
+<td class="site-number" data-head="Not measured">0</td>
 <td class="site-number" data-head="Excepted without an open issue">0</td>
-<td class="site-number" data-head="Empty">0</td>
-<td class="site-number" data-head="Off platform">0</td>
-<td class="site-number" data-head="Not checked">0</td>
 </tr>
 </tbody>
 </table>

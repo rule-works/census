@@ -40,7 +40,9 @@
                     let isHeld = try await Self.holds(repository, on: database, in: nil)
                     do throws(ISO.`9075`.Error) {
                         let store = Census.Store(database)
+                        let exceptions = try await store.exceptions(showing: visibilities)
                         worklist.checks = try await store.checks(repository: repository, showing: visibilities, current: true)
+                            .map { Self.withholding(hidden, in: $0.judged(by: exceptions)) }
                         worklist.lint = try await store.lint(repository: repository, showing: visibilities, current: true)
                         if isHeld {
                             let compiled = try await store.compiled(repository: repository)
@@ -72,7 +74,8 @@
                     try await Self.runs(on: database)
                 },
                 checks: { input throws(Census.Absence) in
-                    try await Self.ask(on: database, showing: visibilities, input.repository)
+                    let hidden = try await Self.hidden(on: database, showing: visibilities, asking: input.repository)
+                    let exceptions = try await Self.stored(try await Census.Store(database).exceptions(showing: visibilities))
                     return try await Self.stored(
                         try await Census.Store(database).checks(
                             repository: input.repository,
@@ -82,6 +85,7 @@
                             current: true
                         )
                     )
+                    .map { Self.withholding(hidden, in: $0.judged(by: exceptions)) }
                 },
                 lint: { input throws(Census.Absence) in
                     try await Self.ask(on: database, showing: visibilities, input.repository)
@@ -215,7 +219,7 @@
                                 repository: readiness.repository,
                                 head: readiness.head,
                                 reasons: readiness.reasons.map {
-                                    Self.names(hidden, in: $0.text) ? .init(kind: $0.kind, state: $0.state, text: "a private repository is named in it") : $0
+                                    Self.names(hidden, in: $0.text) ? .init(kind: $0.kind, state: $0.state, text: Self.withheld) : $0
                                 },
                                 exceptions: readiness.exceptions
                             )
@@ -228,9 +232,12 @@
                 results: { input throws(Census.Absence) in
                     try await Self.ask(on: database, showing: visibilities, input.repository)
                     guard try await Self.reveals(input.repository, on: database, showing: visibilities) else { return [] }
+                    let hidden = try await Self.hidden(on: database, showing: visibilities, asking: input.repository)
+                    let exceptions = try await Self.stored(try await Census.Store(database).exceptions(showing: visibilities))
                     return try await Self.stored(
                         try await Census.Store(database).results(repository: input.repository, kind: input.kind, limit: input.limit)
                     )
+                    .map { Self.withholding(hidden, in: $0.judged(by: exceptions)) }
                 },
                 days: { input throws(Census.Absence) in
                     try await Self.ask(on: database, showing: visibilities, input.repository)
@@ -519,6 +526,18 @@
                 return zip(parts, parts.dropFirst()).contains { hidden.contains(Census.Repository.ID("\($0)/\($1)")) }
             }
         }
+
+        static func withholding(_ hidden: Swift.Set<Census.Repository.ID>, in check: Census.Check) -> Census.Check {
+            guard let ground = check.ground, Self.names(hidden, in: ground.name) else { return check }
+            return check.grounded(.init(cause: ground.cause, name: Self.withheld))
+        }
+
+        static func withholding(_ hidden: Swift.Set<Census.Repository.ID>, in result: Census.Result) -> Census.Result {
+            guard let ground = result.ground, Self.names(hidden, in: ground.name) else { return result }
+            return result.grounded(.init(cause: ground.cause, name: Self.withheld))
+        }
+
+        static var withheld: Swift.String { "a private repository is named in it" }
 
         static func catalogue<Database: ISO.`9075`.Database>(
             on database: Database,

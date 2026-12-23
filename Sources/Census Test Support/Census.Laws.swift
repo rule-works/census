@@ -300,6 +300,7 @@
                             state: state,
                             detail: state == .red ? "a test fails: invented" : "invented",
                             tests: 3,
+                            passed: state == .green ? 3 : nil,
                             testSeconds: seconds,
                             run: run,
                             at: at

@@ -16,6 +16,7 @@ extension Census {
         public let beforeAndAfterGutting: Swift.String
         public let budget: Swift.String
         public let buildSeconds: Swift.String
+        public let buildsOnly: Swift.String
         public let burden: Swift.String
         public let byAtom: Swift.String
         // swift-linter:disable:next raw concept
@@ -54,9 +55,8 @@ extension Census {
         public let depth: Swift.String
         public let depthNote: Swift.String
         public let detail: Swift.String
+        public let doesNotApply: Swift.String
         public let embedded: Swift.String
-        public let empty: Swift.String
-        public let excepted: Swift.String
         public let exceptedWithoutAnOpenIssue: Swift.String
         public let exceptions: Swift.String
         public let expected: Swift.String
@@ -64,6 +64,7 @@ extension Census {
         public let extensionsHold: Swift.String
         // swift-linter:disable:next raw concept
         // REASON: a label of the census pages, a word in the page's language, not the value it names; looked at Path.
+        public let failed: Swift.String
         public let file: Swift.String
         public let files: Swift.String
         public let find: Swift.String
@@ -135,16 +136,17 @@ extension Census {
         public let noExceptionIsHeld: Swift.String
         public let noOtherPackageOfTheCatalogue: Swift.String
         public let noPackageMatches: Swift.String
-        public let notChecked: Swift.String
         public let notCounted: Swift.String
         public let notCountedByReason: Swift.String
+        public let notMeasured: Swift.String
         public let notSizedByReason: Swift.String
+        public let outcome: Swift.String
+        public let passed: Swift.String
         public let requestsNotMeasuredByReason: Swift.String
         public let nothingMeasuredYet: Swift.String
         public let notSignedIn: Swift.String
         public let notes: Swift.String
         public let of: Swift.String
-        public let offPlatform: Swift.String
         public let onTheirWay: Swift.String
         public let onTheirWayHold: Swift.String
         public let unclassed: Swift.String

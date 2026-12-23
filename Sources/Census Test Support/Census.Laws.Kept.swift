@@ -41,7 +41,7 @@
                     at: at,
                     jobs: [.init(name: "sweep / Part (one)", part: "one", tested: 1, build: 1, test: 1)],
                     results: checked.map { repository, seconds in
-                        .init(repository: repository, head: head, kind: kind, state: .green, detail: "", testSeconds: seconds, run: run, at: at)
+                        .init(repository: repository, head: head, kind: kind, state: .green, detail: "", tests: 1, passed: 1, testSeconds: seconds, run: run, at: at)
                     },
                     lint: [.init(repository: r[0], head: head, tool: .swiftLinter, measured: true, findings: 1, run: run, at: at)],
                     rules: [.init(repository: r[0], head: head, tool: .swiftLinter, rule: "forwarder", severity: .warning, findings: 1, run: run, at: at)]

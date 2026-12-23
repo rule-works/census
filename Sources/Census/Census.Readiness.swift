@@ -68,23 +68,23 @@ extension Census.Readiness {
             reasons.append(.unmeasured(tool))
         }
         if measured.contains(where: { $0.findings > 0 }) {
-            reasons.append(.init(.red, of: .lint, text: "\(zeroed ? "red, " : "")\(Census.Lint.named(measured))"))
+            reasons.append(.init(kind: .check(.lint), state: .red, text: "\(zeroed ? "red, " : "")\(Census.Lint.named(measured))"))
         }
-        var states: [Census.Check.Kind: Census.Check.State] = [:]
+        var standing: [Census.Check.Kind: Census.Check] = [:]
         for check in checks.sorted(by: { $0.at.seconds < $1.at.seconds }) where check.head == head {
-            if let held = states[check.kind], held.isVerdict, !check.state.isVerdict { continue }
-            states[check.kind] = check.state
+            if let held = standing[check.kind], held.state.isVerdict, !check.state.isVerdict { continue }
+            standing[check.kind] = check
         }
-        var latest: [Census.Check.Kind: Census.Check.State] = [:]
-        for check in earlier.sorted(by: { $0.at.seconds < $1.at.seconds }) where check.state.isVerdict { latest[check.kind] = check.state }
-        states.merge(latest) { atHead, _ in atHead }
+        var latest: [Census.Check.Kind: Census.Check] = [:]
+        for check in earlier.sorted(by: { $0.at.seconds < $1.at.seconds }) where check.state.isVerdict { latest[check.kind] = check }
+        standing.merge(latest) { atHead, _ in atHead }
         for kind in Census.Check.Kind.allCases where kind.isGate {
-            guard let state = states[kind] else {
+            guard let check = standing[kind] else {
                 reasons.append(.unchecked(kind))
                 continue
             }
-            if let text = Census.Check.State.refusal(of: state, kind: kind, repository: repository, exceptions: exceptions) {
-                reasons.append(.init(state, of: kind, text: text))
+            if let text = Census.Check.State.refusal(of: check, exceptions: exceptions) {
+                reasons.append(.init(check, text: text))
             }
         }
         reasons += risen.map { .init(kind: .rule($0.rule), state: .red, text: "red, \($0.detail)") }
@@ -96,18 +96,14 @@ extension Census.Readiness {
 }
 
 extension Census.Check.State {
-    public static func refusal(
-        of state: Self,
-        kind: Census.Check.Kind,
-        repository: Census.Repository.ID,
-        exceptions: [Census.Exception.Held]
-    ) -> String? {
-        if kind == .validate { return state == .green ? nil : state.description }
-        if state.isPassing { return nil }
-        if state == .excepted {
-            return exceptions.excepts(repository, from: kind) ? nil : "exception without an open issue"
+    public static func refusal(of check: Census.Check, exceptions: [Census.Exception.Held]) -> String? {
+        if check.kind == .validate { return check.state == .green ? nil : check.state.description }
+        if check.judged(by: exceptions).outcome.isPassing { return nil }
+        return switch check.state {
+        case .excepted: "exception without an open issue"
+        case .green: "not measured: green without a test count or a reason"
+        case .red, .empty, .offplatform, .notbuilt, .notrun: check.state.description
         }
-        return state.description
     }
 }
 
