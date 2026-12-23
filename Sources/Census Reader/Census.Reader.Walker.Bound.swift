@@ -3,7 +3,6 @@
     internal import SwiftSyntax
 
     extension Census.Reader.Walker {
-        /// The names bound around a reference, so that a local or a member named like a function is not taken for it.
         struct Bound {
             private var held: [SyntaxIdentifier: Swift.Set<Swift.String>] = [:]
         }

@@ -182,7 +182,6 @@
             )
         }
 
-        /// The calls that a free function named as a value stands for: one for each function of the target with that name.
         static func naming(_ files: [(Swift.Int, Swift.String, Census.Reader.Facts?)]) -> [(Swift.Int, Census.Member.Call)] {
             var functions: [Swift.Int: [Swift.String: Swift.Set<Swift.String>]] = [:]
             for (target, _, read) in files {
@@ -213,17 +212,18 @@
             return found
         }
 
-        /// The declarations of a package's targets that its own macros write by their qualified names.
         static func written(_ assembly: Self, _ requirements: [Census.Requirement]) -> Swift.Set<Census.Parts.Written> {
             var reached: [Census.Package.ID: Swift.Set<Package::Package.Target.Name>] = [:]
             var pending: [(Census.Package.ID, Package::Package.Target.Name)] = assembly.sources.indices
                 .filter { assembly.sources[$0].manifest.kind == .macro }
                 .map { (assembly.package($0), assembly.sources[$0].manifest.name) }
+            var needed: [Census.Package.ID: [Package::Package.Target.Name: [Package::Package.Target.Name]]] = [:]
+            for requirement in requirements where requirement.kind == .target {
+                needed[requirement.package, default: [:]][requirement.target, default: []].append(.init(requirement.name))
+            }
             while let (package, target) = pending.popLast() {
                 guard reached[package, default: []].insert(target).inserted else { continue }
-                pending += requirements
-                    .filter { $0.kind == .target && $0.package == package && $0.target == target }
-                    .map { (package, .init($0.name)) }
+                pending += (needed[package]?[target] ?? []).map { (package, $0) }
             }
             var modules: [Census.Package.ID: [Swift.String: Package::Package.Target.Name]] = [:]
             for (index, source) in assembly.sources.enumerated() where source.manifest.kind == .regular {

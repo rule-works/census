@@ -2,7 +2,6 @@
     internal import Census
 
     extension Census.Reader {
-        /// A name written with its module in the text of a string literal, as a macro writes it into its expansion.
         struct Qualified: Hashable, Sendable {
             var module: Swift.String
             var name: Swift.String
