@@ -8,14 +8,33 @@ extension Array where Element == Census.Finding {
         var findings: [Census.Finding] = []
         for (_, group) in held where Set(group.map(\.repository)).count > 1 {
             let sorted = group.sorted { Self.named($0) < Self.named($1) }
+            let written = Dictionary(grouping: sorted, by: \.copy.words)
             for place in sorted {
-                let others = sorted.filter { $0 != place }.map(Self.named)
-                let detail = "\(place.copy.target): \(place.copy.declaration) has the same body as " + others.joined(separator: ", ")
-                let remedy = remedies.remedy(for: .init(place.copy), over: sorted.filter { $0 != place }.map { .init($0.copy) })
-                findings.append(.init(rule: .bodyCopy, package: place.copy.package, detail: detail, remedy: remedy))
+                let same = written[place.copy.words, default: []]
+                let others = same.filter { $0 != place }
+                if Set(same.map(\.repository)).count > 1 {
+                    let detail = "\(place.copy.target): \(place.copy.declaration) has the same body as " + others.map(Self.named).joined(separator: ", ")
+                    let remedy = remedies.remedy(for: .init(place.copy), over: others.map { .init($0.copy) })
+                    findings.append(.init(rule: .bodyCopy, package: place.copy.package, detail: detail, remedy: remedy))
+                    continue
+                }
+                let alike = sorted.filter { $0.copy.words != place.copy.words && $0.repository != place.repository }
+                guard let first = alike.first else { continue }
+                let reason = Self.difference(place.copy, first.copy)
+                let detail =
+                    "\(place.copy.target): \(place.copy.declaration) has the same shape as " + alike.map(Self.named).joined(separator: ", ")
+                    + "; " + reason
+                findings.append(.init(rule: .bodyCopy, package: place.copy.package, detail: detail, remedy: .init(kind: .nothing, named: reason)))
             }
         }
         self = findings
+    }
+
+    static func difference(_ copy: Census.Copy, _ other: Census.Copy) -> String {
+        let all = copy.differences(from: other)
+        guard !all.isEmpty else { return "what differs is not yet read" }
+        let shown = all.prefix(3).joined(separator: ", ")
+        return "differs from the first: " + shown + (all.count > 3 ? " and \(all.count - 3) more" : "")
     }
 
     static func named(_ place: Census.Copy.Place) -> String {

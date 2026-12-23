@@ -18,7 +18,7 @@
             var logic = false
             var writtenOut = false
             var literal = false
-            var digest = ""
+            var digest = Census.Reader.Walker.Digest()
             var passes = ""
         }
     }
@@ -35,7 +35,7 @@
             result = node.signature.returnClause.map { Self.written($0.type) } ?? ""
             logic = Census.Reader.Walker.Logic.holds(node.body?.statements, property: false)
             writtenOut = logic && Census.Reader.Walker.Written.states(node.body?.statements)
-            digest = logic ? Census.Reader.Walker.Digest.of(node.body?.statements) : ""
+            if logic { digest = .init(node.body?.statements, in: node) }
             passes = Census.Reader.Walker.Forwarding.of(node.body?.statements, parameters: names)
         }
 
@@ -48,7 +48,7 @@
             defaults = Self.defaults(list)
             effects(node.signature.effectSpecifiers)
             logic = Census.Reader.Walker.Logic.holds(node.body?.statements, property: false)
-            digest = logic ? Census.Reader.Walker.Digest.of(node.body?.statements) : ""
+            if logic { digest = .init(node.body?.statements, in: node) }
         }
 
         init(_ node: SubscriptDeclSyntax) {
@@ -63,7 +63,7 @@
             stored = false
             logic = Census.Reader.Walker.Logic.holds(Census.Reader.Walker.Logic.getter(node.accessorBlock), property: true)
             writtenOut = logic && Census.Reader.Walker.Written.states(Census.Reader.Walker.Logic.getter(node.accessorBlock))
-            digest = logic ? Census.Reader.Walker.Digest.of(Census.Reader.Walker.Logic.getter(node.accessorBlock)) : ""
+            if logic { digest = .init(Census.Reader.Walker.Logic.getter(node.accessorBlock), in: node) }
         }
 
         init(_ binding: PatternBindingSyntax, in node: VariableDeclSyntax) {
@@ -73,7 +73,7 @@
             logic = Census.Reader.Walker.Logic.holds(body, property: binding.initializer?.value.is(ClosureExprSyntax.self) != true)
             writtenOut = logic && Census.Reader.Walker.Written.states(body)
             literal = node.bindingSpecifier.tokenKind == .keyword(.let) && Census.Reader.Walker.Written.isLiteral(binding.initializer?.value)
-            digest = logic ? Census.Reader.Walker.Digest.of(body) : ""
+            if logic { digest = .init(body, in: binding) }
             passes = stored ? "" : Census.Reader.Walker.Forwarding.of(body, parameters: [])
             if let written = binding.typeAnnotation {
                 result = Self.written(written.type)

@@ -44,9 +44,7 @@
             let digests = Census.Copy.Record.where { $0.revision.in(revisions) && $0.package.in(untaken) }.select { $0.digest }
             let copies = try Census.Copy.Record.where { $0.revision.in(revisions) && $0.digest.in(digests) }
                 .fetch.all(connection, maximum: Census.Bound.run)
-                .map {
-                    Census.Copy(package: .init($0.package), target: .init($0.target), declaration: $0.declaration, digest: .init($0.digest))
-                }
+                .map(\.fact)
             return .init(lower: lower, members: members, declarations: declarations, extensions: extensions, copies: copies)
         }
     }

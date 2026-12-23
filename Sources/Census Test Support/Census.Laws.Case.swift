@@ -673,6 +673,24 @@
             let plum = held("plum", [("f()", "d1"), ("g()", "d2"), ("i()", "d3"), ("j()", "d3")])
             let pear = held("pear", [("h()", "d1")], tested: [("k()", "d2")])
             let (plums, pears) = (Census.Laws.package("plum"), Census.Laws.package("pear"))
+            func written(_ words: String, _ body: String, _ said: [String]) -> Census.Revision.Facts {
+                var facts = held(words, [(body, "e1")])
+                facts.members = facts.members.map {
+                    .init(package: $0.package, target: $0.target, owner: $0.owner, name: $0.name, hasLogic: true, digest: $0.digest, words: said, file: $0.file)
+                }
+                return facts
+            }
+            let (fig, lime) = (written("fig", "a()", ["=", "\"Byte\""]), written("lime", "b()", ["=", "\"Tagged\""]))
+            let (figs, limes) = (Census.Laws.package("fig"), Census.Laws.package("lime"))
+            func shaped(_ package: Census.Package.ID, _ own: String, _ other: String, _ against: String) -> Census.Finding {
+                let reason = "differs from the first: " + against
+                return .init(
+                    rule: .bodyCopy,
+                    package: package,
+                    detail: "\(own) has the same shape as \(other); \(reason)",
+                    remedy: .init(kind: .nothing, named: reason)
+                )
+            }
             return [
                 .init(
                     """
@@ -696,7 +714,17 @@
                         ),
                     ],
                     ordered: false
-                )
+                ),
+                .init(
+                    "bodies of one shape that write another text are no copy: each is found apart, naming what differs, and nothing is called",
+                    fleet([fig, lime]),
+                    asking: [.bodyCopy],
+                    finds: [
+                        shaped(figs, "Fig: Fig.a()", "\(limes.underlying) Lime: Lime.b()", "\"Byte\" against \"Tagged\""),
+                        shaped(limes, "Lime: Lime.b()", "\(figs.underlying) Fig: Fig.a()", "\"Tagged\" against \"Byte\""),
+                    ],
+                    ordered: false
+                ),
             ]
         }
 

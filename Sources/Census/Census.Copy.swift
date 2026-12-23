@@ -9,6 +9,7 @@ extension Census {
         public let target: Package::Package.Target.Name
         public let declaration: String
         public let digest: Census.Member.Digest
+        public var words: [String] = []
     }
 }
 

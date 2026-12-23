@@ -192,6 +192,12 @@
                 guard defaults.count == parameters.count else {
                     throw .column(row.table, row: row.index, "parameter_defaults")
                 }
+                var words: [Swift.String] = []
+                do throws(Census.Inventory.Error) {
+                    words = try row.string("words").split(separator: "\n").map(Swift.String.init)
+                } catch {
+                    // A member with no words, or a document from before them, has no such column.
+                }
                 revisions[index].members.append(
                     .init(
                         package: package,
@@ -215,6 +221,7 @@
                         isWrittenOut: try row.bool("written_out"),
                         isLiteral: try row.bool("literal"),
                         digest: .init(try row.string("digest")),
+                        words: words,
                         condition: try row.string("condition"),
                         file: try row.path("file"),
                         line: try row.line("line"),

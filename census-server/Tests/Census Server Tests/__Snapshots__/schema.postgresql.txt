@@ -43,6 +43,7 @@ column bodyDigests 002 package text NOT NULL
 column bodyDigests 003 target text NOT NULL
 column bodyDigests 004 declaration text NOT NULL
 column bodyDigests 005 digest text NOT NULL
+column bodyDigests 006 words text NOT NULL DEFAULT ''::text
 column bodyPassages 001 revision integer NOT NULL
 column bodyPassages 002 package text NOT NULL
 column bodyPassages 003 target text NOT NULL

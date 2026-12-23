@@ -26,6 +26,7 @@ extension Census {
         public let isWrittenOut: Bool
         public let isLiteral: Bool
         public let digest: Digest
+        public let words: [String]
         public let condition: String
         public let file: Path
         public let line: Text.Line.Number
@@ -54,6 +55,7 @@ extension Census {
             isWrittenOut: Bool = false,
             isLiteral: Bool = false,
             digest: Digest = "",
+            words: [String] = [],
             condition: String = "",
             file: Path,
             line: Text.Line.Number = 1,
@@ -82,6 +84,7 @@ extension Census {
             self.isWrittenOut = isWrittenOut
             self.isLiteral = isLiteral
             self.digest = digest
+            self.words = words
             self.condition = condition
             self.file = file
             self.line = line
