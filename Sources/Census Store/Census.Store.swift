@@ -27,7 +27,7 @@
         static var batch: Int { 500 }
 
         public func install() async throws(SQL.Migrator<Database>.Error) {
-            try await Self.install(self)
+            try await Census_Schema::Census_Schema.migrator(for: Database.self).migrate(database)
         }
 
         public func ingest(_ reading: Census.Run.Reading) async throws(ISO.`9075`.Error) -> Census.Run.Ingestion {
@@ -80,10 +80,6 @@
     }
 
     extension Census.Store {
-        static func install(_ store: Self) async throws(SQL.Migrator<Database>.Error) {
-            try await Census_Schema::Census_Schema.migrator(for: Database.self).migrate(store.database)
-        }
-
         static func read<Transaction: SQL::SQL.Transaction>(
             _ store: Self,
             _ transaction: Transaction
@@ -105,14 +101,17 @@
             kind: Census.Check.Kind? = nil,
             state: Census.Check.State? = nil
         ) async throws(ISO.`9075`.Error) -> [Census.Check] {
-            try await Self.checks(self, repository: repository, kind: kind, state: state)
+            let asked = Census.Pages.Checks.Input(repository: repository, kind: kind, state: state)
+            return try await database.read { connection throws(ISO.`9075`.Error) -> [Census.Check] in
+                try Census.Check.newest(asked, on: connection)
+            }
         }
 
         public func lint(
             repository: Census.Repository.ID? = nil,
             tool: Census.Lint.Tool? = nil
         ) async throws(ISO.`9075`.Error) -> [Census.Lint] {
-            try await Self.lint(self, repository: repository, tool: tool)
+            try await Self.read(self, Census.Query.Lints(repository: repository, tool: tool))
         }
 
         public func age(_ question: Census.Age.Question) async throws(ISO.`9075`.Error) -> Census.Age {
@@ -120,29 +119,29 @@
         }
 
         public func record(_ interface: Census.Interface) async throws(ISO.`9075`.Error) -> Cardinal {
-            try await Self.record(self, interface)
+            try await Self.write(self, Census.Query.Interfacing(interface))
         }
 
         public func interface(repository: Census.Repository.ID) async throws(ISO.`9075`.Error) -> Census.Interface? {
-            try await Self.interface(self, repository: repository)
+            try await Self.read(self, Census.Query.Interface(repository: repository))
         }
 
         public func record(_ harness: Census.Harness) async throws(ISO.`9075`.Error) -> Cardinal {
-            try await Self.record(self, harness)
+            try await Self.write(self, Census.Query.Harnessing(harness))
         }
 
         public func harness(
             repository: Census.Repository.ID? = nil,
             tool: Swift.String? = nil
         ) async throws(ISO.`9075`.Error) -> [Census.Harness.Result] {
-            try await Self.harness(self, repository: repository, tool: tool)
+            try await Self.read(self, Census.Query.Harness(repository: repository, tool: tool))
         }
 
         public func loosenings(
             repository: Census.Repository.ID? = nil,
             limit: Cardinal = Census.Loosening.listed
         ) async throws(ISO.`9075`.Error) -> [Census.Loosening] {
-            try await Self.loosenings(self, repository: repository, limit: limit)
+            try await Self.read(self, Census.Query.Loosenings(repository: repository, limit: limit))
         }
 
         public func sites(
@@ -166,14 +165,14 @@
         }
 
         public func record(_ sweep: Census.Sweep) async throws(ISO.`9075`.Error) -> Census.Sweep.Recorded {
-            try await Self.record(self, Census.Query.Sweeping(sweep, sweeps: Kept.sweeps, summaries: Kept.summaries))
+            try await Self.write(self, Census.Query.Sweeping(sweep, sweeps: Kept.sweeps, summaries: Kept.summaries))
         }
 
         public func record(
             _ header: Census.Sweep.Header,
             parts: @escaping @Sendable (_ each: (Census.Sweep.Part) throws(ISO.`9075`.Error) -> Void) throws(ISO.`9075`.Error) -> Void
         ) async throws(ISO.`9075`.Error) -> Census.Sweep.Recorded {
-            try await Self.record(self, Census.Query.Sweeping(header, sweeps: Kept.sweeps, summaries: Kept.summaries, parts: parts))
+            try await Self.write(self, Census.Query.Sweeping(header, sweeps: Kept.sweeps, summaries: Kept.summaries, parts: parts))
         }
 
         public func sweeps(
@@ -181,7 +180,7 @@
             sweep: Census.Sweep.ID? = nil,
             limit: Cardinal = 60
         ) async throws(ISO.`9075`.Error) -> [Census.Sweep.Held] {
-            try await Self.sweeps(self, kind: kind, sweep: sweep, limit: limit)
+            try await Self.read(self, Census.Query.Sweeps(kind: kind, sweep: sweep, limit: limit))
         }
 
         public func results(
@@ -189,18 +188,18 @@
             kind: Census.Check.Kind? = nil,
             limit: Cardinal? = nil
         ) async throws(ISO.`9075`.Error) -> [Census.Result] {
-            try await Self.results(self, repository: repository, kind: kind, limit: limit)
+            try await Self.read(self, Census.Query.Results(repository: repository, kind: kind, limit: limit))
         }
 
         public func signals(repository: Census.Repository.ID? = nil) async throws(ISO.`9075`.Error) -> [Census.Signal.Found] {
-            try await Self.signals(self, repository: repository)
+            try await Self.read(self, Census.Query.Signals(repository: repository))
         }
 
         public func days(
             repository: Census.Repository.ID,
             kind: Census.Check.Kind? = nil
         ) async throws(ISO.`9075`.Error) -> [Census.Result.Day] {
-            try await Self.days(self, repository: repository, kind: kind)
+            try await Self.read(self, Census.Query.Days(repository: repository, kind: kind))
         }
 
         public func counts(
@@ -208,123 +207,7 @@
             tool: Census.Lint.Tool? = nil,
             rule: Swift.String? = nil
         ) async throws(ISO.`9075`.Error) -> [Census.Lint.Count] {
-            try await Self.counts(self, repository: repository, tool: tool, rule: rule)
-        }
-    }
-
-    extension Census.Store {
-        static func checks(
-            _ store: Self,
-            repository: Census.Repository.ID?,
-            kind: Census.Check.Kind?,
-            state: Census.Check.State?
-        ) async throws(ISO.`9075`.Error) -> [Census.Check] {
-            try await store.database.read { connection throws(ISO.`9075`.Error) -> [Census.Check] in
-                try Census.Query.Checks(.init(repository: repository, kind: kind, state: state)).run(connection)
-            }
-        }
-
-        static func lint(
-            _ store: Self,
-            repository: Census.Repository.ID?,
-            tool: Census.Lint.Tool?
-        ) async throws(ISO.`9075`.Error) -> [Census.Lint] {
-            try await store.database.read { connection throws(ISO.`9075`.Error) -> [Census.Lint] in
-                try Census.Query.Lints(repository: repository, tool: tool).run(connection)
-            }
-        }
-
-        static func record(_ store: Self, _ interface: Census.Interface) async throws(ISO.`9075`.Error) -> Cardinal {
-            try await store.database.write { connection throws(ISO.`9075`.Error) -> Cardinal in
-                try Census.Query.Interfacing(interface).run(connection)
-            }
-        }
-
-        static func interface(_ store: Self, repository: Census.Repository.ID) async throws(ISO.`9075`.Error) -> Census.Interface? {
-            try await store.database.read { connection throws(ISO.`9075`.Error) -> Census.Interface? in
-                try Census.Query.Interface(repository: repository).run(connection)
-            }
-        }
-
-        static func record(_ store: Self, _ harness: Census.Harness) async throws(ISO.`9075`.Error) -> Cardinal {
-            try await store.database.write { connection throws(ISO.`9075`.Error) -> Cardinal in
-                try Census.Query.Harnessing(harness).run(connection)
-            }
-        }
-
-        static func harness(
-            _ store: Self,
-            repository: Census.Repository.ID?,
-            tool: Swift.String?
-        ) async throws(ISO.`9075`.Error) -> [Census.Harness.Result] {
-            try await store.database.read { connection throws(ISO.`9075`.Error) -> [Census.Harness.Result] in
-                try Census.Query.Harness(repository: repository, tool: tool).run(connection)
-            }
-        }
-
-        static func loosenings(
-            _ store: Self,
-            repository: Census.Repository.ID?,
-            limit: Cardinal
-        ) async throws(ISO.`9075`.Error) -> [Census.Loosening] {
-            try await store.database.read { connection throws(ISO.`9075`.Error) -> [Census.Loosening] in
-                try Census.Query.Loosenings(repository: repository, limit: limit).run(connection)
-            }
-        }
-
-        static func record(_ store: Self, _ sweeping: Census.Query.Sweeping) async throws(ISO.`9075`.Error) -> Census.Sweep.Recorded {
-            try await store.database.write { connection throws(ISO.`9075`.Error) -> Census.Sweep.Recorded in
-                try sweeping.run(connection)
-            }
-        }
-
-        static func sweeps(
-            _ store: Self,
-            kind: Census.Check.Kind?,
-            sweep: Census.Sweep.ID?,
-            limit: Cardinal
-        ) async throws(ISO.`9075`.Error) -> [Census.Sweep.Held] {
-            try await store.database.read { connection throws(ISO.`9075`.Error) -> [Census.Sweep.Held] in
-                try Census.Query.Sweeps(kind: kind, sweep: sweep, limit: limit).run(connection)
-            }
-        }
-
-        static func results(
-            _ store: Self,
-            repository: Census.Repository.ID,
-            kind: Census.Check.Kind?,
-            limit: Cardinal?
-        ) async throws(ISO.`9075`.Error) -> [Census.Result] {
-            try await store.database.read { connection throws(ISO.`9075`.Error) -> [Census.Result] in
-                try Census.Query.Results(repository: repository, kind: kind, limit: limit).run(connection)
-            }
-        }
-
-        static func signals(_ store: Self, repository: Census.Repository.ID?) async throws(ISO.`9075`.Error) -> [Census.Signal.Found] {
-            try await store.database.read { connection throws(ISO.`9075`.Error) -> [Census.Signal.Found] in
-                try Census.Query.Signals(repository: repository).run(connection)
-            }
-        }
-
-        static func days(
-            _ store: Self,
-            repository: Census.Repository.ID,
-            kind: Census.Check.Kind?
-        ) async throws(ISO.`9075`.Error) -> [Census.Result.Day] {
-            try await store.database.read { connection throws(ISO.`9075`.Error) -> [Census.Result.Day] in
-                try Census.Query.Days(repository: repository, kind: kind).run(connection)
-            }
-        }
-
-        static func counts(
-            _ store: Self,
-            repository: Census.Repository.ID?,
-            tool: Census.Lint.Tool?,
-            rule: Swift.String?
-        ) async throws(ISO.`9075`.Error) -> [Census.Lint.Count] {
-            try await store.database.read { connection throws(ISO.`9075`.Error) -> [Census.Lint.Count] in
-                try Census.Query.Counts(repository: repository, tool: tool, rule: rule).run(connection)
-            }
+            try await Self.read(self, Census.Query.Counts(repository: repository, tool: tool, rule: rule))
         }
     }
 
@@ -365,7 +248,19 @@
             owner: GitHub.Owner.Login? = nil,
             repository: Census.Repository.ID? = nil
         ) async throws(ISO.`9075`.Error) -> [Census.Placement] {
-            try await Self.placements(self, owner: owner, repository: repository)
+            try await database.read { connection throws(ISO.`9075`.Error) -> [Census.Placement] in
+                let ownerKey = owner?.underlying.lowercased()
+                var nameKey: Swift.String?
+                var named = ownerKey
+                if let repository {
+                    let parts = repository.underlying.lowercased().split(separator: "/", maxSplits: 1).map(Swift.String.init)
+                    guard parts.count == 2, ownerKey == nil || ownerKey == parts[0] else { return [] }
+                    (named, nameKey) = (parts[0], parts[1])
+                }
+                return try Census.Placement.Record.of(owner: named, name: nameKey)
+                    .fetch.all(connection)
+                    .compactMap(Census.Placement.init)
+            }
         }
 
         public func closed() async throws(ISO.`9075`.Error) -> [Census.Placement] {
@@ -451,28 +346,6 @@
 
         public func unused(repository: Census.Repository.ID) async throws(ISO.`9075`.Error) -> Census.Unused? {
             try await Self.read(self, Census.Query.Unused(repository: repository))
-        }
-    }
-
-    extension Census.Store {
-        static func placements(
-            _ store: Self,
-            owner: GitHub.Owner.Login?,
-            repository: Census.Repository.ID?
-        ) async throws(ISO.`9075`.Error) -> [Census.Placement] {
-            try await store.database.read { connection throws(ISO.`9075`.Error) -> [Census.Placement] in
-                let ownerKey = owner?.underlying.lowercased()
-                var nameKey: Swift.String?
-                var named = ownerKey
-                if let repository {
-                    let parts = repository.underlying.lowercased().split(separator: "/", maxSplits: 1).map(Swift.String.init)
-                    guard parts.count == 2, ownerKey == nil || ownerKey == parts[0] else { return [] }
-                    (named, nameKey) = (parts[0], parts[1])
-                }
-                return try Census.Placement.Record.of(owner: named, name: nameKey)
-                    .fetch.all(connection)
-                    .compactMap(Census.Placement.init)
-            }
         }
     }
 #endif
