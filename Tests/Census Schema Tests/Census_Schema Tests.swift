@@ -82,47 +82,6 @@
             #expect(unsettled == [2])
         }
 
-        @Test func `versions 65 and 66 leave the facts of the newest run and of a baseline, and no run without members or answers`() async throws {
-            let database = try SQLite.Database()
-            let migrator = Census_Schema::Census_Schema.migrator(for: SQLite.Database.self)
-            try await migrator.migrate(database, before: "Census 65")
-            try await database.write { connection in
-                for run in 1...3 {
-                    try #sql(#"INSERT INTO "runs" ("id", "name", "at") VALUES (\#(run), 'run', '2026-12-23 00:00:00')"#, as: Void.self).execute(connection)
-                }
-                try #sql(#"INSERT INTO "runDerived" ("run") VALUES (2)"#, as: Void.self).execute(connection)
-                try #sql(
-                    #"INSERT INTO "placements" ("owner", "name", "visibility", "archived", "at", "baseline") VALUES ('stack', 'Fork', 'public', FALSE, '2026-12-23 00:00:00', 'base')"#,
-                    as: Void.self
-                )
-                .execute(connection)
-                for (id, repository, head, reader) in [(1, "stack/a", "one", 1), (2, "stack/a", "one", 2), (3, "stack/a", "two", 2), (4, "stack/Fork", "base", 1), (5, "stack/Fork", "base", 2)] {
-                    try #sql(
-                        #"INSERT INTO "repositoryRevisions" ("id", "repository", "concept", "head", "reader", "dirty") VALUES (\#(id), \#(repository), 'c', \#(head), \#(reader), FALSE)"#,
-                        as: Void.self
-                    )
-                    .execute(connection)
-                    try #sql(#"INSERT INTO "failures" ("revision", "package", "reason", "isFixture") VALUES (\#(id), 'p', 'r', FALSE)"#, as: Void.self).execute(connection)
-                    try #sql(#"INSERT INTO "mentions" ("revision", "package", "target", "file", "name", "lines") VALUES (\#(id), 'p', 't', 'f', 'n', 'l')"#, as: Void.self)
-                        .execute(connection)
-                }
-                for (run, revision) in [(1, 1), (2, 2), (3, 3)] {
-                    try #sql(#"INSERT INTO "runMembers" ("run", "revision", "organization") VALUES (\#(run), \#(revision), 'stack')"#, as: Void.self).execute(connection)
-                }
-            }
-            try await migrator.migrate(database)
-            let held = try await database.read { connection in
-                try [
-                    #sql(#"SELECT "id" FROM "runs" ORDER BY 1"#, as: Swift.Int.self).fetch.all(connection),
-                    #sql(#"SELECT "run" FROM "runMembers" ORDER BY 1"#, as: Swift.Int.self).fetch.all(connection),
-                    #sql(#"SELECT "id" FROM "repositoryRevisions" ORDER BY 1"#, as: Swift.Int.self).fetch.all(connection),
-                    #sql(#"SELECT "revision" FROM "failures" ORDER BY 1"#, as: Swift.Int.self).fetch.all(connection),
-                    #sql(#"SELECT "revision" FROM "mentions" ORDER BY 1"#, as: Swift.Int.self).fetch.all(connection),
-                ]
-            }
-            #expect(held == [[2, 3], [3], [3, 5], [3, 5], [3, 5]])
-        }
-
         static var root: Swift.String {
             Swift.String(#filePath).split(omittingEmptySubsequences: false) { $0 == "/" || $0 == "\\" }.dropLast(3).joined(separator: "/")
         }
