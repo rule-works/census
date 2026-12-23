@@ -1,601 +1,835 @@
 # census
 
-A product of rule-codes (`class: product`).
+A database of facts about a fleet of Swift packages, and the fleet rules asked of it.
 
-census is a database of facts about a fleet of Swift packages, and the fleet rules asked of it. A fact is what one
-revision of one repository declares: its packages, their dependencies, products and targets, and the types its
-targets declare. A fleet rule is a rule that one package cannot decide: it needs another package's facts, or the
-classes of the repositories it takes. A rule that one file or one package decides stays in `rule codes lint`.
+Class: product.
 
-The root package is the census itself and names no database driver. The command is in the nested package
-`census-server`, which does.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
 
-## Get findings
+## Install
 
-Build the command. It needs Swift 6.4, and `git`, `swift` and `gh` (signed in, `gh auth login`) on `PATH`.
+- `.package(url: "https://github.com/rule-works/census", branch: "main")`
+- `.product(name: "Census", package: "census")`
+- `.product(name: "Census SQL", package: "census")`, which needs `traits: ["SQL"]` on the `.package` line
+- `.product(name: "Census Schema", package: "census")`, which needs `traits: ["Schema"]` on the `.package` line
+- `.product(name: "Census Store", package: "census")`, which needs `traits: ["Store"]` on the `.package` line
+- `.product(name: "Census Rules", package: "census")`, which needs `traits: ["Rules"]` on the `.package` line
+- `.product(name: "Census Inventory", package: "census")`, which needs `traits: ["Inventory"]` on the `.package` line
+- `.product(name: "Census Reader", package: "census")`, which needs `traits: ["Reader"]` on the `.package` line
+- `.product(name: "Census Pages", package: "census")`
+- `.product(name: "Census Routing", package: "census")`
+- `.product(name: "Census API", package: "census")`
+- `.product(name: "Census Words", package: "census")`
+- `.product(name: "Census HTML", package: "census")`, which needs `traits: ["HTML"]` on the `.package` line
+- `.product(name: "Census Site", package: "census")`, which needs `traits: ["Site"]` on the `.package` line
+- `.product(name: "Census MCP", package: "census")`, which needs `traits: ["MCP"]` on the `.package` line
+- `.product(name: "Census Refresh", package: "census")`, which needs `traits: ["Refresh"]` on the `.package` line
+- `.product(name: "Census Test Support", package: "census")`
 
-    cd census-server
-    swift build --product census
-    alias census="$(swift build --show-bin-path)/census"    # in a shell that keeps no state, call that path in full
+## Products
 
-Name the database once. It is a SQLite file, created when missing, or a PostgreSQL URL without a password: the
-password is read from `POSTGRES_PASSWORD` (or `DATABASE_PASSWORD`), and a URL that holds one is refused. Every
-command also takes it as `--database`. The schema is installed or migrated by whichever command opens it first.
+- `Census` (library)
+- `Census SQL` (library)
+- `Census Schema` (library)
+- `Census Store` (library)
+- `Census Rules` (library)
+- `Census Inventory` (library)
+- `Census Reader` (library)
+- `Census Pages` (library)
+- `Census Routing` (library)
+- `Census API` (library)
+- `Census Words` (library)
+- `Census HTML` (library)
+- `Census Site` (library)
+- `Census MCP` (library)
+- `Census Refresh` (library)
+- `Census Test Support` (library)
 
-The lasting census is PostgreSQL on this Mac, as the macOS user and with no password. `postgres:///census` names it:
-the server on this machine, reached over its Unix-domain socket as the user the process runs as, the way libpq reads
-a URL with no host. Make it, migrate it, store a run and ask:
+## Traits
 
-    createdb census                                                   # once; it fails when the database exists, which is fine
-    export CENSUS_DATABASE=postgres:///census
-    census runs                                                       # opens and migrates; lists the runs stored so far
-    census ingest --cache ~/.cache/census --control rule-codes
-    census worklist > worklist.jsonl                                  # the latest run's work list, to a file of your choice
+- `SQL`
+- `Schema`
+- `Store`
+- `Rules`
+- `Inventory`
+- `Reader`
+- `ISO_9075`
+- `IETF_RFC_9110`
+- `HTML`
+- `Site`
+- `MCP`
+- `Refresh`
 
-An ingest of the whole fleet at its pushed heads takes about ten minutes, also when little changed: every repository
-is fetched and read again. Its summary counts the packages it found and the packages it read; the difference is its
-failures, stored in the table `failures`.
+## Platforms
 
-Elsewhere: `export CENSUS_DATABASE=$HOME/census.sqlite`, or `postgres://census@host:5432/census POSTGRES_PASSWORD=…`.
+- macOS 27
+- iOS 27
+- tvOS 27
+- watchOS 27
+- visionOS 27
 
-Read a fleet and store it as one run, from exactly one of three places:
+## Interface
 
-    census ingest --cache ~/.cache/census --control invented --account someone        # a fleet over organizations and an account
-    census ingest --cache ~/.cache/census --control rule-codes                 # the fleet in one organization
-    census ingest --cache ~/.cache/census --roster roster.txt invented/alpha   # a roster at its pushed heads
-    census ingest --root ~/fleet                                               # checkouts as they are
-    census ingest --tables ~/runs/monday                                       # a run written earlier as JSON tables
+### Census
 
-Or read for a census elsewhere, without a database: `census read --cache <directory> --heads heads.json --held
-held.json --out <directory>` reads the repositories whose pushed head (the file `rule codes sweep heads` writes) the
-census does not hold (what it answers: `{"reader": 3, "owners": […], "heads": {…}}`) and writes them as `reading-0001.json` and so on, at most
-`--documents` repositories each (10), for that census to store. Each document names its reading (`"reading"`), so
-the census stores the documents of one reading as one run.
+- `Census` (enum)
+- `Census.Absence` (enum)
+- `Census.Access` (enum)
+- `Census.Age` (struct)
+- `Census.Age.Fact` (struct)
+- `Census.Age.Fact.Source` (enum)
+- `Census.Age.Question` (struct)
+- `Census.Allocation` (enum)
+- `Census.Allocation.Count` (struct)
+- `Census.Allocation.Growth` (struct)
+- `Census.Allocation.Growth.Amounts` (struct)
+- `Census.Allocation.Growth.Class` (enum)
+- `Census.Allocation.Uncounted` (struct)
+- `Census.Allocations` (struct)
+- `Census.Body` (struct)
+- `Census.Body.Trial` (struct)
+- `Census.Body.Trial.Kind` (enum)
+- `Census.Body.Uses` (struct)
+- `Census.Bound` (enum)
+- `Census.Burden` (struct)
+- `Census.Burden.Dependency` (struct)
+- `Census.Burden.User` (struct)
+- `Census.Candidacy` (struct)
+- `Census.Candidate` (struct)
+- `Census.Catalogue` (struct)
+- `Census.Catalogue.Entry` (struct)
+- `Census.Catalogue.Licence` (struct)
+- `Census.Catalogue.Order` (enum)
+- `Census.Catalogue.Platform` (enum)
+- `Census.Catalogue.Unclassed` (struct)
+- `Census.Check` (struct)
+- `Census.Check.Kind` (enum)
+- `Census.Check.Request` (struct)
+- `Census.Check.State` (enum)
+- `Census.Comparison` (struct)
+- `Census.Comparison.Build` (struct)
+- `Census.Comparison.Row` (struct)
+- `Census.Conformances` (struct)
+- `Census.Conformances.Answer` (struct)
+- `Census.Copy` (struct)
+- `Census.Copy.Body` (struct)
+- `Census.Copy.Place` (struct)
+- `Census.Coverage` (struct)
+- `Census.Coverage.Function` (struct)
+- `Census.Coverage.Function.Line` (typealias)
+- `Census.Coverage.Function.State` (enum)
+- `Census.Coverage.Lines` (struct)
+- `Census.Declaration` (struct)
+- `Census.Declaration.Kind` (enum)
+- `Census.Declaration.Path` (struct)
+- `Census.Dependency` (struct)
+- `Census.Dependency.Kind` (enum)
+- `Census.Edge` (struct)
+- `Census.Exception` (struct)
+- `Census.Exception.Held` (struct)
+- `Census.Exception.Issue` (struct)
+- `Census.Extension` (struct)
+- `Census.Failure` (struct)
+- `Census.Finding` (struct)
+- `Census.Finding.Count` (struct)
+- `Census.Finding.Level` (struct)
+- `Census.Finding.Move` (struct)
+- `Census.Finding.Move.Level` (enum)
+- `Census.Finding.Remedies` (struct)
+- `Census.Finding.Remedy` (struct)
+- `Census.Finding.Remedy.Kind` (enum)
+- `Census.Findings` (struct)
+- `Census.Graph` (struct)
+- `Census.Growth` (struct)
+- `Census.Growth.Commit` (struct)
+- `Census.Growth.Held` (struct)
+- `Census.Growth.Issue` (struct)
+- `Census.Growth.Target` (struct)
+- `Census.Harness` (struct)
+- `Census.Harness.Result` (struct)
+- `Census.Height` (struct)
+- `Census.Hidden` (enum)
+- `Census.Hidden.Count` (struct)
+- `Census.Hidden.Entry` (struct)
+- `Census.Hidden.Sources` (struct)
+- `Census.Hop` (enum)
+- `Census.Hop.Count` (struct)
+- `Census.Import` (struct)
+- `Census.Interface` (struct)
+- `Census.Interface.Change` (struct)
+- `Census.Interface.Entry` (struct)
+- `Census.Interface.Match` (struct)
+- `Census.Interface.Matches` (struct)
+- `Census.Interface.Shift` (struct)
+- `Census.Interface.Symbol` (struct)
+- `Census.Interface.Tag` (struct)
+- `Census.Judged` (struct)
+- `Census.Kind` (struct)
+- `Census.Kind.Standing` (enum)
+- `Census.Lint` (struct)
+- `Census.Lint.Count` (struct)
+- `Census.Lint.Rules` (struct)
+- `Census.Lint.Severity` (enum)
+- `Census.Lint.Site` (struct)
+- `Census.Lint.Sites` (struct)
+- `Census.Lint.Sites.Kept` (struct)
+- `Census.Lint.Tool` (enum)
+- `Census.Lint.Total` (struct)
+- `Census.Lock` (struct)
+- `Census.Lock.Entry` (struct)
+- `Census.Lock.Report` (struct)
+- `Census.Loosening` (struct)
+- `Census.Measure` (struct)
+- `Census.Measure.Metric` (enum)
+- `Census.Member` (struct)
+- `Census.Member.Call` (struct)
+- `Census.Member.Digest` (typealias)
+- `Census.Member.Kind` (enum)
+- `Census.Member.Use` (struct)
+- `Census.Mention` (struct)
+- `Census.Mention.Report` (struct)
+- `Census.Mention.Use` (struct)
+- `Census.Namesake` (struct)
+- `Census.Nesting` (struct)
+- `Census.Node` (struct)
+- `Census.Package` (struct)
+- `Census.Package.ID` (typealias)
+- `Census.Pages` (struct)
+- `Census.Pages.Interface` (protocol)
+- `Census.Part` (struct)
+- `Census.Part.Users` (struct)
+- `Census.Parts` (struct)
+- `Census.Parts.Written` (struct)
+- `Census.Passage` (struct)
+- `Census.Passage.Digest` (typealias)
+- `Census.Passage.Kind` (enum)
+- `Census.Passage.Lower` (struct)
+- `Census.Passage.Place` (struct)
+- `Census.Placement` (struct)
+- `Census.Placement.Change` (struct)
+- `Census.Placement.Listing` (struct)
+- `Census.Placement.Rename` (struct)
+- `Census.Product` (struct)
+- `Census.Readiness` (struct)
+- `Census.Readiness.Reason` (struct)
+- `Census.Readiness.Reason.Kind` (enum)
+- `Census.Readiness.Reason.State` (enum)
+- `Census.Reference` (struct)
+- `Census.Reference.Declaring` (struct)
+- `Census.Reference.Name` (struct)
+- `Census.Reference.Position` (enum)
+- `Census.Reference.Resolved` (struct)
+- `Census.Reference.Unresolved` (struct)
+- `Census.Repository` (struct)
+- `Census.Repository.Class` (enum)
+- `Census.Repository.ID` (typealias)
+- `Census.Repository.Layer` (enum)
+- `Census.Repository.Statement` (struct)
+- `Census.Repository.Statement.Change` (struct)
+- `Census.Repository.Statement.Field` (enum)
+- `Census.Repository.Statement.Proof` (struct)
+- `Census.Repository.Statement.Proof.Coder` (struct)
+- `Census.Repository.Statement.Refusal` (struct)
+- `Census.Requests` (struct)
+- `Census.Requirement` (struct)
+- `Census.Requirement.Kind` (enum)
+- `Census.Result` (struct)
+- `Census.Result.Day` (struct)
+- `Census.Result.Day.Number` (typealias)
+- `Census.Result.Reason` (enum)
+- `Census.Revision` (struct)
+- `Census.Revision.Exposed` (struct)
+- `Census.Revision.Facts` (struct)
+- `Census.Revision.Facts.Version` (typealias)
+- `Census.Revision.ID` (typealias)
+- `Census.Revision.Owner` (struct)
+- `Census.Role` (struct)
+- `Census.Role.Other` (struct)
+- `Census.Rule` (enum)
+- `Census.Rule.Action` (enum)
+- `Census.Rule.Reading` (struct)
+- `Census.Rule.Reading.Forks` (struct)
+- `Census.Rule.Reading.Population` (struct)
+- `Census.Rule.Reading.Unread` (struct)
+- `Census.Run` (struct)
+- `Census.Run.ID` (typealias)
+- `Census.Run.Ingestion` (struct)
+- `Census.Run.Joining` (enum)
+- `Census.Run.Reading` (struct)
+- `Census.Settled` (struct)
+- `Census.Shape` (struct)
+- `Census.Shape.Bearer` (struct)
+- `Census.Shape.Report` (struct)
+- `Census.Shape.Row` (struct)
+- `Census.Shape.Rows` (struct)
+- `Census.Signal` (enum)
+- `Census.Signal.Action` (enum)
+- `Census.Signal.Found` (struct)
+- `Census.Statements` (struct)
+- `Census.Statements.Exception` (struct)
+- `Census.Statements.Interface` (protocol)
+- `Census.Statements.Refusal` (struct)
+- `Census.Statements.Refusal.Kind` (enum)
+- `Census.Statements.Repository` (struct)
+- `Census.Statements.Stated` (struct)
+- `Census.Statements.Text` (enum)
+- `Census.Statements.Text.Coder` (struct)
+- `Census.Statements.Verdict` (struct)
+- `Census.Status` (struct)
+- `Census.Status.Platform` (struct)
+- `Census.Storage` (struct)
+- `Census.Storage.Table` (struct)
+- `Census.Sweep` (struct)
+- `Census.Sweep.Built` (struct)
+- `Census.Sweep.Built.State` (struct)
+- `Census.Sweep.Header` (struct)
+- `Census.Sweep.Held` (struct)
+- `Census.Sweep.ID` (typealias)
+- `Census.Sweep.Job` (struct)
+- `Census.Sweep.Part` (enum)
+- `Census.Sweep.Plan` (struct)
+- `Census.Sweep.Plan.Part` (struct)
+- `Census.Sweep.Recorded` (struct)
+- `Census.Sweeps` (struct)
+- `Census.Tally` (struct)
+- `Census.Target` (struct)
+- `Census.Testing` (struct)
+- `Census.Testing.Body` (struct)
+- `Census.Testing.Copy` (struct)
+- `Census.Testing.Count` (struct)
+- `Census.Testing.Head` (struct)
+- `Census.Testing.Place` (struct)
+- `Census.Testing.Report` (struct)
+- `Census.Testing.Rule` (enum)
+- `Census.Thinning` (struct)
+- `Census.Thinning.Import` (struct)
+- `Census.Thinning.Import.Repeated` (struct)
+- `Census.Thinning.Import.Repeated.Kind` (enum)
+- `Census.Thinning.Limit` (enum)
+- `Census.Thinning.Repository` (struct)
+- `Census.Thinning.Size` (struct)
+- `Census.Thinning.Target` (struct)
+- `Census.Trait` (struct)
+- `Census.Traits` (struct)
+- `Census.Traits.Derived` (struct)
+- `Census.Traits.Located` (struct)
+- `Census.Traits.Requirement` (struct)
+- `Census.Unused` (struct)
+- `Census.Unused.Names` (struct)
+- `Census.Unused.Symbol` (struct)
+- `Census.Usage` (struct)
+- `Census.Usage.Repository` (struct)
+- `Census.Use` (struct)
+- `Census.Verdict` (struct)
+- `Census.Verdict.Job` (typealias)
+- `Census.Verdict.Judgement` (enum)
+- `Census.Verdict.Report` (enum)
+- `Census.Worklist` (struct)
+- `Census.Worklist.Item` (struct)
+- `Census.Worklist.Item.Source` (enum)
 
-`census moved --heads heads.json --held held.json` names the repositories `census read` would read, and reads none.
-With `--output <file>` it adds `count=` and `names=` to that file, as GitHub's step outputs take them.
+### Census_API
 
-With `--at <owner>/<name>@<commit>` in place of `--heads`, it reads that one repository at that whole commit id: a thin
-fork's baseline. Its document says it is apart (`"apart": true`), so the census keeps it beside the head's record and
-never takes it for the head. The census refuses it unless the commit is the baseline stated of the repository, so state
-the baseline first. Give it a `--cache` of its own.
+- `Census.Pages.Asked` (struct)
+- `Census.Pages.Asked.Router` (struct)
+- `Census.Pages.Asked.Router.Buffer` (typealias)
+- `Census.Pages.Asked.Router.Failure` (typealias)
+- `Census.Pages.Asked.Router.Input` (typealias)
+- `Census.Pages.Asked.Router.Output` (typealias)
+- `Census.Pages.Form` (enum)
 
-- `--cache` reads what is pushed. With `--control`, the fleet is every repository of that organization and of each
-  `--account`, listed on GitHub, archived ones left out: `--control rule-codes` reads the repositories of rule-codes.
-  The token is `GH_TOKEN`, or else what `gh auth token` prints; census holds it in memory and never prints it. A
-  personal account is listed by `gh repo list`: the GitHub client has no request for it yet (rule-codes/github#2). A roster adds to that, or is
-  the fleet alone: the `owner/name` arguments and the lines of `--roster` (an empty line and a line starting with `#`
-  name nothing). Each repository is cloned into `<cache>/<owner>/<name>` at depth 1, or
-  fetched and fast-forwarded there, and then the cache is read. Nothing outside the cache is written, and a clone the
-  roster no longer names is left out of the run. `--remote` replaces `https://github.com/`. A repository that cannot
-  be fetched fails the command after the others were tried. `census fetch` does the fetching alone and prints one line per
-  repository: `{"repository":…,"head":…,"change":"cloned"}`, or `forwarded`, or `unchanged`.
-- `--root` reads a directory of checkouts, for a machine that holds clones already. Give the directory that holds
-  `<owner>/<name>`, so that a repository's path is its name. `--exclude <prefix>` leaves a directory out.
-- Whichever it is, a reading is stored only when every repository in it was clean. One with uncommitted changes
-  fails the command, names the repositories and stores nothing.
-- No checkout is written to: manifests are evaluated by `swift package dump-package` in `--scratch` (a directory
-  under `TMPDIR` unless given), and sources are read by syntax alone. `--jobs` is how much runs at once (4).
-  `--name` names the run; its instant is the clock's when the command starts.
+### Census_HTML
 
-`ingest` prints one line, `{"run":2,"stored":3,"known":661}`: the run's number, the revisions whose facts were
-written, and those stored already, which only joined the run. Then ask:
+- `Census.HTML` (enum)
+- `Census.HTML.Age` (struct)
+- `Census.HTML.Burden` (struct)
+- `Census.HTML.Catalogue` (struct)
+- `Census.HTML.Checks` (struct)
+- `Census.HTML.Comparison` (struct)
+- `Census.HTML.Conformances` (struct)
+- `Census.HTML.Counts` (struct)
+- `Census.HTML.Coverage` (struct)
+- `Census.HTML.Days` (struct)
+- `Census.HTML.Declarations` (struct)
+- `Census.HTML.Document` (struct)
+- `Census.HTML.Entry` (struct)
+- `Census.HTML.Findings` (struct)
+- `Census.HTML.Harness` (struct)
+- `Census.HTML.Interface` (struct)
+- `Census.HTML.Link` (struct)
+- `Census.HTML.Lint` (struct)
+- `Census.HTML.Locks` (struct)
+- `Census.HTML.Loosenings` (struct)
+- `Census.HTML.Namesakes` (struct)
+- `Census.HTML.Placement` (struct)
+- `Census.HTML.Ready` (struct)
+- `Census.HTML.Repository` (struct)
+- `Census.HTML.Results` (struct)
+- `Census.HTML.Roles` (struct)
+- `Census.HTML.Row` (struct)
+- `Census.HTML.Rules` (struct)
+- `Census.HTML.Runs` (struct)
+- `Census.HTML.Settled` (struct)
+- `Census.HTML.Shapes` (struct)
+- `Census.HTML.Status` (struct)
+- `Census.HTML.Sweeps` (struct)
+- `Census.HTML.Table` (struct)
+- `Census.HTML.Thinning` (struct)
+- `Census.HTML.Traits` (struct)
+- `Census.HTML.Unused` (struct)
+- `Census.HTML.Worklist` (struct)
 
-    census findings                      # every rule, of the latest run
-    census findings --rule "duplicate path" --run 1
-    census worklist                      # the same findings as what there is to do, package by package
-    census kinds                         # every kind package, its parent, where it stands, the round it folds in
-    census runs                          # {"run":1,"name":"monday","at":1795800037}, oldest first
-    census tally                         # rows per table, over every revision stored
+### Census_Inventory
 
-`findings` prints one line per finding to standard output, rule by rule, in an order that is the same on every
-engine:
+- `Census.Inventory` (enum)
+- `Census.Inventory.Document` (struct)
+- `Census.Inventory.Error` (enum)
+- `Census.Inventory.Table` (enum)
+- `Census.Inventory.Tables` (struct)
+- `Census.Sweep.Failure` (enum)
+- `Census.Sweep.Work` (struct)
 
-    {"rule":"glue package","package":"invented/alpha","detail":"alpha"}
+### Census_MCP
 
-`package` is the package's path under what was read, and `detail` is what breaks the rule there (the table under
-Rules). Standard error gets one line per rule, `census: duplicate path: 145 findings, 73 packages, 59 details`: a
-package may break a rule several times, and one detail, such as a duplicated path, belongs to several packages. No
-finding prints nothing and exits 0. A command that fails says why on standard error and exits 1; one that is spelled
-wrong exits 64. `census <command> --help` lists every option.
+- `Census.MCP` (enum)
 
-`worklist` is a view over the findings, never a second answer: each line is a finding with the action of its rule,
+### Census_Pages
 
-    {"rule":"kind package","package":"invented/alpha-beta","action":"fold the package into its parent","detail":"invented/alpha"}
+- `Census.Pages.Held` (class)
 
-by package, then by rule, then by detail. Standard error gets a line per rule that found something, then
-`census: kinds: 46 packages: 14 fold, 22 cycle, 10 class`, then `census: 659 items in 227 packages`. `--run` asks an
-earlier run. An action is the rule's and the same for each of its findings (`Census.Rule.Action`); the detail says
-to what.
+### Census_Reader
 
-Nothing a rule finds is stored, so an earlier run answers a rule written later. A run judges a package only when
-its repository has the class of a library, stated or computed; without one every rule answers nothing for that package.
+- `Census.Fetched` (struct)
+- `Census.Fetched.Change` (enum)
+- `Census.Reader` (enum)
+- `Census.Reader.Cache` (struct)
+- `Census.Reader.Candidate` (struct)
+- `Census.Reader.Configuration` (struct)
+- `Census.Reader.Declared` (struct)
+- `Census.Reader.Discovery` (struct)
+- `Census.Reader.Error` (enum)
+- `Census.Reader.Resolution` (struct)
+- `Census.Reader.Resolver` (struct)
+- `Census.Reader.Roster` (struct)
+- `Census.Reader.Summary` (struct)
+- `Census.Reader.Walker` (enum)
 
-## Pages
+### Census_Refresh
 
-What a client may ask is one contract, `Census.Pages`: the work list, the findings, the runs, and the latest checks and
-lint counts of the sweeps. `Census Pages` answers it over the store, leaving out every package, check, lint count, edge and
-count of each repository the inventory does not hold as public: one placed private or internal, and one census holds
-that is not placed at all. `Census Site` serves each answer as a page under `/repositories` and as its JSON
-copy (the same path with `.json`): `/repositories`, `/repositories/<owner>/<name>`,
-`/repositories/findings?rule=package-cycle` and `/repositories/runs`, each with `?run=<number>` for an earlier run,
-and `/repositories/checks?repository=<owner>/<name>&kind=macos&state=red` and
-`/repositories/lint?repository=<owner>/<name>&tool=swift-linter`, each query optional. A check page answers, for each
-repository and kind, the latest check, and then filters it: `state=red` is the repositories whose latest check is red.
-Checks and lint counts are answered only for the repositories the latest run holds, so one retired, renamed or made
-private leaves the pages (with no run stored there are none). The page of one repository also shows its latest checks
-and lint counts. `Census MCP` serves the same answers as the
-tools `census_worklist`, `census_findings`, `census_runs`, `census_checks` and `census_lint`. A JSON copy is
-`{"items": [...]}` (with `"checks"` and `"lint"` for one repository), `{"findings": [...]}`, `{"runs": [...]}`,
-`{"checks": [...]}` or `{"lint": [...]}`, each row as the command prints it. A server composes them with the store it
-opens.
+- `Census.Refresh` (class)
+- `Census.Refresh.Answer` (typealias)
+- `Census.Refresh.Failure` (enum)
+- `Census.Refresh.Held` (struct)
+- `Census.Refresh.Hook` (enum)
+- `Census.Refresh.Hook.Route` (enum)
+- `Census.Refresh.Hook.Route.Router` (struct)
+- `Census.Refresh.Hook.Route.Router.Buffer` (typealias)
+- `Census.Refresh.Hook.Route.Router.Failure` (typealias)
+- `Census.Refresh.Hook.Route.Router.Input` (typealias)
+- `Census.Refresh.Hook.Route.Router.Output` (typealias)
+- `Census.Refresh.Request` (typealias)
+- `Census.Refresh.Room` (struct)
+- `Census.Refresh.Source` (struct)
+- `Census.Sweep.Demand` (struct)
+- `Census.Sweep.Demand.Passed` (struct)
+- `Census.Sweep.Demand.Workflow` (struct)
 
-Every answer says how old it is (`Census.Age`): the run it comes from with its time (the latest, unless a run is named),
-and for one repository the commit and time of its interface, its lint counts and its checks. A tool gives it as a second
-text block `{"as-of": …}`, also as the member `as-of` where the answer is an object; a page and its JSON copy in the
-header `Census-As-Of`, and a page at its foot. Each declaration found also gives the `head` and `at` of the interface it
-was found in: an answer older than the head you work on does not hold that head.
+### Census_Routing
 
-`/repositories/burden?repository=<owner>/<name>` (the tool `census_burden`) is what a library makes its users resolve
-and not build, from the run's manifests as SwiftPM resolves them. Per dependency of the library: its targets that take
-it, the products that reach those targets, and the traits behind which every one takes it (none: unconditional). Per
-user, resolved as a root: the products it takes, the library's traits it has on, the library's dependencies it builds,
-those it resolves and does not build (`unbuilt`), every package it resolves only because of those (`resolved`), and
-those a trait it does not enable keeps away (`kept`). A dependency is resolved when a target takes a product of it with
-no trait condition or under a trait that is on; a product taken by name alone from a package not known keeps every
-dependency. Traits are unified over the graph, and a package asked for no trait has `default`. A root builds all its
-own targets; a package below builds the targets of the products taken from it and what they take. Without a
-repository, the page lists every library one of whose users resolves a package for nothing or is kept from one.
+- `Census.Pages.Page` (enum)
+- `Census.Pages.Page.Router` (struct)
+- `Census.Pages.Page.Router.Body` (typealias)
+- `Census.Pages.Page.Router.Buffer` (typealias)
+- `Census.Pages.Page.Router.Failure` (typealias)
+- `Census.Pages.Page.Router.Input` (typealias)
+- `Census.Pages.Page.Router.Output` (typealias)
+- `Census.Pages.Page.Shown` (struct)
+- `Census.Pages.Page.Shown.Fields` (struct)
+- `Census.Pages.Page.Shown.Fields.Buffer` (typealias)
+- `Census.Pages.Page.Shown.Fields.Failure` (typealias)
+- `Census.Pages.Page.Shown.Fields.Input` (typealias)
+- `Census.Pages.Page.Shown.Fields.Output` (typealias)
+- `Census.Pages.Parameter` (enum)
+- `Census.Pages.Worklist.Address` (struct)
+- `Census.Pages.Worklist.Address.Buffer` (typealias)
+- `Census.Pages.Worklist.Address.Failure` (typealias)
+- `Census.Pages.Worklist.Address.Input` (typealias)
+- `Census.Pages.Worklist.Address.Output` (typealias)
+- `Census.Repository.Segments` (struct)
+- `Census.Repository.Segments.Buffer` (typealias)
+- `Census.Repository.Segments.Failure` (typealias)
+- `Census.Repository.Segments.Input` (typealias)
+- `Census.Repository.Segments.Output` (typealias)
 
-## Placement
+### Census_Rules
 
-census's inventory, the table `placements`, is the one place a repository's data is kept: which organization or
-account holds it, whether it is public or archived, and what is stated of it (`Census.Repository.Statement`): its
-class, the organization it belongs in (`organization`: rule-codes, rule-forks, rule-interfaces or rule-products; its
-owner is where it is held now), the family of its README, the platforms it builds for, its Embedded target, a fork's
-upstream and the version it matches, how its CI runs, and whether it governs how the fleet works (`governs`), which its
-class cannot say: lint is an atom and census a product, and both do. No repository holds a file that states these.
+- `Census.Query` (enum)
+- `Census.Query.Catalogue` (struct)
+- `Census.Query.Classing` (struct)
+- `Census.Query.Clearing` (struct)
+- `Census.Query.Depths` (struct)
+- `Census.Query.Derived` (struct)
+- `Census.Query.Deriving` (struct)
+- `Census.Query.Entries` (struct)
+- `Census.Query.Entry` (struct)
+- `Census.Query.Findings` (struct)
+- `Census.Query.Graph` (struct)
+- `Census.Query.Heights` (struct)
+- `Census.Query.Inserting` (struct)
+- `Census.Query.Judged` (struct)
+- `Census.Query.Kinds` (struct)
+- `Census.Query.Latest` (struct)
+- `Census.Query.Levelling` (struct)
+- `Census.Query.Levels` (struct)
+- `Census.Query.Locks` (struct)
+- `Census.Query.Matches` (struct)
+- `Census.Query.Namesakes` (struct)
+- `Census.Query.Opened` (struct)
+- `Census.Query.Pruning` (struct)
+- `Census.Query.Reading` (struct)
+- `Census.Query.Risen` (struct)
+- `Census.Query.Roles` (struct)
+- `Census.Query.Settled` (struct)
+- `Census.Query.Shapes` (struct)
+- `Census.Query.Shown` (struct)
+- `Census.Query.Stored` (struct)
+- `Census.Query.Structure` (struct)
+- `Census.Query.Thinning` (struct)
+- `Census.Query.Traits` (struct)
+- `Census.Query.Usage` (struct)
+- `Census.Query.Verdicts` (struct)
+- `Census.Rules` (struct)
 
-Of an interface to a vendor's API it holds the vendor (`vendor`, such as Stripe), and of a package whose module other
-software also declares, that software (`clash`, such as Stripe's own iOS SDK). `rule codes readme` writes a sentence for
-each that is stated.
+### Census_SQL
 
-Of a fork it also holds what its latest test run and its README say: how many tests of its upstream ran and how many
-passed (`upstream-tests`, `upstream-passing`, `Census.Repository.Statement.Proof`), and the accepted differences
-(`differences`), one text each. `census fork --repository <owner>/<name> --tests <count> --passing <count> --readme
-README.md` states them and keeps what else is stated: the counts are the test run's, given by who ran it, and the
-differences are the items of the list under the README's heading "What differs …" or "Accepted differences"
-(`Census.Repository.Statement.differences(readme:)`). A README without that heading states none. Like `census
-latest` it stores the fork in the database, or with `--out` writes a listing for `census post --kind placement`. A
-placement's JSON row names each of these only where it is held.
+- `Census.Allocation.Count.Record` (struct)
+- `Census.Allocation.Growth.Record` (struct)
+- `Census.Allocation.Uncounted.Record` (struct)
+- `Census.Body.Record` (struct)
+- `Census.Candidate.Record` (struct)
+- `Census.Candidate.Statement` (typealias)
+- `Census.Catalogue.Record` (struct)
+- `Census.Catalogue.Row` (struct)
+- `Census.Catalogue.Row.Statement` (typealias)
+- `Census.Check.Later` (enum)
+- `Census.Check.Latest` (struct)
+- `Census.Check.Record` (struct)
+- `Census.Check.Request.Record` (struct)
+- `Census.Comparison.Result` (struct)
+- `Census.Comparison.Row.Record` (struct)
+- `Census.Comparison.Side` (struct)
+- `Census.Conformances.Answer.Record` (struct)
+- `Census.Conformances.Record` (struct)
+- `Census.Copy.Placed` (struct)
+- `Census.Copy.Record` (struct)
+- `Census.Coverage.Function.Record` (struct)
+- `Census.Coverage.Record` (struct)
+- `Census.Declaration.Layout` (struct)
+- `Census.Declaration.Record` (struct)
+- `Census.Declaration.Written` (struct)
+- `Census.Dependency.Record` (struct)
+- `Census.Edge.Record` (struct)
+- `Census.Edge.Statement` (typealias)
+- `Census.Exception.Issue.Record` (struct)
+- `Census.Extension.Record` (struct)
+- `Census.Failure.Record` (struct)
+- `Census.Finding.Level.Record` (struct)
+- `Census.Finding.Record` (struct)
+- `Census.Finding.Statement` (typealias)
+- `Census.Finding.Stored` (struct)
+- `Census.Growth.Target.Record` (struct)
+- `Census.Harness.Result.Record` (struct)
+- `Census.Height.Record` (struct)
+- `Census.Height.Taken` (struct)
+- `Census.Hidden.Count.Record` (struct)
+- `Census.Hidden.Entry.Record` (struct)
+- `Census.Hop.Count.Record` (struct)
+- `Census.Import.Record` (struct)
+- `Census.Interface.Match.Record` (struct)
+- `Census.Interface.Record` (struct)
+- `Census.Interface.Shift.Net` (struct)
+- `Census.Interface.Shift.Record` (struct)
+- `Census.Interface.Symbol.Record` (struct)
+- `Census.Interface.Tag.Entry` (struct)
+- `Census.Interface.Tag.Record` (struct)
+- `Census.Lint.Count.Record` (struct)
+- `Census.Lint.Later` (enum)
+- `Census.Lint.Record` (struct)
+- `Census.Lint.Site.Record` (struct)
+- `Census.Lint.Sites.Kept.Record` (struct)
+- `Census.Lint.Sites.Tally` (struct)
+- `Census.Lint.Total.Record` (struct)
+- `Census.Lint.Total.Summed` (struct)
+- `Census.Lock.Listed` (struct)
+- `Census.Lock.Record` (struct)
+- `Census.Loosening.Record` (struct)
+- `Census.Measure.Record` (struct)
+- `Census.Member.Call.Record` (struct)
+- `Census.Member.Record` (struct)
+- `Census.Member.Use.Record` (struct)
+- `Census.Mention.Record` (struct)
+- `Census.Namesake.Alike` (enum)
+- `Census.Namesake.Atom` (enum)
+- `Census.Namesake.Membership` (enum)
+- `Census.Namesake.Nested` (struct)
+- `Census.Namesake.Record` (struct)
+- `Census.Nesting.Record` (struct)
+- `Census.Nesting.Statement` (typealias)
+- `Census.Node.Record` (struct)
+- `Census.Node.Statement` (typealias)
+- `Census.Package.Record` (struct)
+- `Census.Parts.Record` (struct)
+- `Census.Passage.Placed` (struct)
+- `Census.Passage.Record` (struct)
+- `Census.Placement.Departure` (struct)
+- `Census.Placement.Record` (struct)
+- `Census.Product.Record` (struct)
+- `Census.Reference.Record` (struct)
+- `Census.Reference.Resolved.Record` (struct)
+- `Census.Requirement.Record` (struct)
+- `Census.Result.Day.Record` (struct)
+- `Census.Result.Ranked` (struct)
+- `Census.Result.Record` (struct)
+- `Census.Result.Swept` (struct)
+- `Census.Result.Timed` (struct)
+- `Census.Revision.Other` (enum)
+- `Census.Revision.Record` (struct)
+- `Census.Role.Other.Record` (struct)
+- `Census.Role.Record` (struct)
+- `Census.Rule.Counted` (struct)
+- `Census.Rule.Declared` (struct)
+- `Census.Rule.Downstream` (struct)
+- `Census.Rule.Edge` (struct)
+- `Census.Rule.Held` (enum)
+- `Census.Rule.Holder` (enum)
+- `Census.Rule.Known` (struct)
+- `Census.Rule.Origin` (enum)
+- `Census.Rule.Own` (struct)
+- `Census.Rule.Parallel` (struct)
+- `Census.Rule.Reading.Counted` (struct)
+- `Census.Rule.Reading.Failed` (struct)
+- `Census.Rule.Reading.Stated` (struct)
+- `Census.Rule.Spread` (struct)
+- `Census.Rule.Takes` (struct)
+- `Census.Rule.Takes.Taking` (enum)
+- `Census.Rule.Zero` (struct)
+- `Census.Run.Derived` (struct)
+- `Census.Run.Member` (struct)
+- `Census.Run.Record` (struct)
+- `Census.Run.Unsettled` (struct)
+- `Census.Settled.Record` (struct)
+- `Census.Shape.Record` (struct)
+- `Census.Shape.Unread` (struct)
+- `Census.Signal.Earlier` (enum)
+- `Census.Signal.Judged` (struct)
+- `Census.Signal.Record` (struct)
+- `Census.Signal.Unsteady` (struct)
+- `Census.Signal.Usual` (struct)
+- `Census.Sweep.Job.Record` (struct)
+- `Census.Sweep.Keeping` (struct)
+- `Census.Sweep.Kept` (struct)
+- `Census.Sweep.Other` (enum)
+- `Census.Sweep.Plan.Part.Record` (struct)
+- `Census.Sweep.Plan.Part.Repository` (struct)
+- `Census.Sweep.Plan.Record` (struct)
+- `Census.Sweep.Record` (struct)
+- `Census.Target.Record` (struct)
+- `Census.Testing.Below` (enum)
+- `Census.Testing.Body.Record` (struct)
+- `Census.Testing.Count.Record` (struct)
+- `Census.Thinning.Import.Record` (struct)
+- `Census.Thinning.Library` (struct)
+- `Census.Thinning.Target.Record` (struct)
+- `Census.Trait.Record` (struct)
+- `Census.Traits.Provided` (enum)
+- `Census.Traits.Provider` (enum)
+- `Census.Traits.Row` (enum)
+- `Census.Traits.Row.Dependency` (struct)
+- `Census.Traits.Row.Export` (struct)
+- `Census.Traits.Row.Product` (struct)
+- `Census.Traits.Row.Requirement` (struct)
+- `Census.Traits.Row.Target` (struct)
+- `Census.Traits.Row.Trait` (struct)
+- `Census.Unused.Record` (struct)
+- `Census.Unused.Symbol.Record` (struct)
+- `Census.Use.Record` (struct)
+- `Census.Use.Statement` (typealias)
+- `Census.Verdict.Record` (struct)
 
-A thin fork also states its baseline (`baseline`): the whole commit id of the untouched upstream commit it was measured
-at before gutting. What a sweep measures at that commit (builds and tests, lint, allocations, hops, and the timed
-measures below) is kept as the baseline and changes nothing census holds of the current head; a fork never checked at
-another commit still stands at its baseline, and has it on both sides. A reading of that commit is kept beside the runs
-and joins none, and pruning leaves it. State the baseline first: a sweep recorded before is not looked through again. A
-baseline stated anew, or cleared, drops what was measured at the one before. `census comparison --repository
-<owner>/<name>`, the tool `census_comparison`, `/packages/<owner>/<name>/comparison` and the fork's own page set the
-two sides beside each other (`Census.Comparison`).
+### Census_Schema
 
-A benchmark or an evaluation reaches census in a sweep's record, under `measures` (`Census.Measure`). `census record`
-takes them from `measures-*.jsonl`, one line per repository:
+- `Census_Schema` (enum)
 
-    {"owner":"stack","name":"alpha","sha":"<commit>","measures":[{"suite":"parse","metric":"wall","value":1250000}]}
+### Census_Site
 
-A value is a whole number in its metric's unit: `wall` and `cpu` in nanoseconds, `allocations` as a count, and `score` in
-millionths of the full score. The platform is the sweep's.
+- `Census.Site` (struct)
+- `Census.Site.Answer` (typealias)
 
-`census place` lists where every repository of some owners is held: those `--owners` names, else those the inventory
-holds, as `--inventory` (rule.codes' public placement) serves them. It asks GitHub's GraphQL API for each repository's
-visibility and whether it is archived; it clones and reads no repository, and states nothing of any. An account's
-private repositories are listed only for the account signed in; `--public` lists the public ones alone. It stores the
-listing in the database, or with `--out` writes it to a file for `census post --kind placement`, which sends it to
-`<census>/placement`. A listing keeps what the inventory states of a repository, but where its row states something;
-only a listing that states `"complete": true` (not `--public`) takes out a repository of its owners that it does not
-list; a listing without `placements` is refused. A listing that states `"public": true` (each one `census place` writes)
-names every public repository of its owners: one held as public that it leaves out is held as private from then on, with
-all that was stated of it, and is public again once it is listed again; an owner it lists nothing of keeps its rows. One
-a listing lists under another of its owners keeps what was stated of it (`Census.Store.place(_:)`). A repository taken
-out, or of an owner the listing names as gone, is not removed: its row is kept with what was stated of it and the time
-it left, no page or tool lists it, and its statement returns when a listing or `census_state` places it again. A listing
-holds GitHub's number for each repository (`id`), which a rename or a transfer keeps: a repository listed under a new
-name with the number of a held one keeps what was stated of it, and its former name; one moved to another owner of the
-listing under the same name keeps it too. `census_state` with `formerly` moves what was stated under the former name to
-the new one, also when a listing placed the new name first; what the new name's row states wins. A listing or a
-`census_state` that finds a held row this version cannot read (a class, layer or kind of check it does not know) writes
-nothing and names the row. What is stated of a repository is written by `Census.Store.state(_:placing:at:)`, which a
-server mounts as the tool `census_state` for those who may write it. `Census.Statements` is the contract of the writes,
-which `Census Refresh` answers over a database. `Census.MCP.tools(_:)` derives the tools of either contract: the reads
-from `Census.Pages`, and `census_state` and `census_verdict` from `Census.Statements`. In a row of `census_state`, a
-field left out keeps its value and one stated as null, or as an empty text, clears it (`JSON.Change`).
+### Census_Store
 
-    census place --out placement.json                          # then: census post --kind placement placement.json
-    census place --public --owners rule-codes --out placement.json
+- `Census.Query.Allocating` (struct)
+- `Census.Query.Allocations` (struct)
+- `Census.Query.Basing` (struct)
+- `Census.Query.Built` (struct)
+- `Census.Query.Candidacy` (struct)
+- `Census.Query.Carrying` (struct)
+- `Census.Query.Checking` (struct)
+- `Census.Query.Cleaning` (struct)
+- `Census.Query.Comparison` (struct)
+- `Census.Query.Concealed` (struct)
+- `Census.Query.Conceals` (struct)
+- `Census.Query.Conformances` (struct)
+- `Census.Query.Conforming` (struct)
+- `Census.Query.Counts` (struct)
+- `Census.Query.Coverage` (struct)
+- `Census.Query.Covering` (struct)
+- `Census.Query.Dating` (struct)
+- `Census.Query.Days` (struct)
+- `Census.Query.Departures` (struct)
+- `Census.Query.Disclosed` (struct)
+- `Census.Query.Exceptions` (struct)
+- `Census.Query.Expiring` (struct)
+- `Census.Query.Growing` (struct)
+- `Census.Query.Harness` (struct)
+- `Census.Query.Harnessing` (struct)
+- `Census.Query.Heads` (struct)
+- `Census.Query.Hiding` (struct)
+- `Census.Query.Hopping` (struct)
+- `Census.Query.Ingesting` (struct)
+- `Census.Query.Interface` (struct)
+- `Census.Query.Interfacing` (struct)
+- `Census.Query.Inventory` (struct)
+- `Census.Query.Issuing` (struct)
+- `Census.Query.Joining` (struct)
+- `Census.Query.Judging` (struct)
+- `Census.Query.Leaving` (struct)
+- `Census.Query.Linting` (struct)
+- `Census.Query.Lints` (struct)
+- `Census.Query.Loosening` (struct)
+- `Census.Query.Loosenings` (struct)
+- `Census.Query.Measuring` (struct)
+- `Census.Query.Mentions` (struct)
+- `Census.Query.Newest` (struct)
+- `Census.Query.Outdating` (struct)
+- `Census.Query.Parting` (struct)
+- `Census.Query.Placed` (struct)
+- `Census.Query.Placing` (struct)
+- `Census.Query.Proceeding` (struct)
+- `Census.Query.Readiness` (struct)
+- `Census.Query.Recalling` (struct)
+- `Census.Query.Repositories` (struct)
+- `Census.Query.Requested` (struct)
+- `Census.Query.Requesting` (struct)
+- `Census.Query.Requests` (struct)
+- `Census.Query.Resetting` (struct)
+- `Census.Query.Results` (struct)
+- `Census.Query.Retaining` (struct)
+- `Census.Query.Ruling` (struct)
+- `Census.Query.Runs` (struct)
+- `Census.Query.Settling` (struct)
+- `Census.Query.Shifting` (struct)
+- `Census.Query.Signalling` (struct)
+- `Census.Query.Signals` (struct)
+- `Census.Query.Sites` (struct)
+- `Census.Query.Stamping` (struct)
+- `Census.Query.Standing` (struct)
+- `Census.Query.Stating` (struct)
+- `Census.Query.Storing` (struct)
+- `Census.Query.Summarizing` (struct)
+- `Census.Query.Superseding` (struct)
+- `Census.Query.Sweeping` (struct)
+- `Census.Query.Sweeps` (struct)
+- `Census.Query.Tagged` (struct)
+- `Census.Query.Tagging` (struct)
+- `Census.Query.Tally` (struct)
+- `Census.Query.Tested` (struct)
+- `Census.Query.Testing` (struct)
+- `Census.Query.Trimming` (struct)
+- `Census.Query.Unlinting` (struct)
+- `Census.Query.Unsettling` (struct)
+- `Census.Query.Unused` (struct)
+- `Census.Query.Unusing` (struct)
+- `Census.Query.Writing` (struct)
+- `Census.Store` (struct)
+- `Census.Store.Kept` (enum)
 
-`Census.Pages(_:showing:)` answers every page and tool for the repositories of the visibilities it is told to show, public alone unless
-the composition names more: `/repositories/placement` (`?owner=<login>`), its JSON copy `{"placement": [...]}`, the
-tool `census_placement`, and the page of one repository, which shows its placement and answers for a public
-repository that no run holds. A repository not shown is not found, exactly as one that is not placed. A server that
-answers the people allowed to see every repository builds a second `Census.Pages` that shows them, and mounts its
-`Census.MCP.server(_:version:)` where only they are answered; that one also answers repositories no placement holds.
+### Census_Words
 
-Sweep on demand (`Census.Sweep.Demand` of `Census Refresh`) starts the sweep workflows of the controlling
-organization's `.github` for its public repositories whose gate checks are older than their head, keeps each start,
-and starts no workflow again while a start of it is outstanding.
+- `Census.Words` (struct)
 
-A sweep is one workflow run that builds and tests every repository of the fleet on one kind of build (`linux`,
-`macos`, `windows`, `embedded`, `linux-release`, `linux-default`), and on some Linux sweeps counts each repository's
-lint findings. `Census.Refresh.swept(_:)` takes its record (`Census.Sweep(parsing:organization:)` reads it, naming
-each repository under the control organization) and `Census.Store.record(_:)` keeps a check per repository, head
-and kind (green, red, excepted, empty, offplatform, notbuilt or notrun), and a measured lint count per repository, head
-and tool, the repository lowercased. `empty` says the check had nothing to judge, and `offplatform` that the package is
-not for the check's platform: both pass, and neither is an exception. A row is replaced by a sweep that finished at the
-same time or later, and kept against an earlier one; a `notbuilt` or `notrun` check, which says nothing of the head,
-never replaces a verdict, and is always replaced by one. So records may arrive in any order and one sent twice changes
-nothing. A check's `since` is when its present state began.
+## Operations
 
-An exception is held only with an open issue that ends it. `census_state` states a repository's exceptions, each a kind
-of check, an issue (`owner/name#number`) and who states it, with the time it was stated (`Census.Exception`). The server
-reads the state of each exception's issue from GitHub on its timer and keeps it. An `excepted` check passes readiness
-and candidacy only while an exception of that repository and kind has an issue GitHub last read as open; otherwise it
-is missing as an exception without an open issue. `census_status` counts those apart, and it and `census_ready` list
-each exception with its issue. A record that names a private repository is stored like any other; the public pages leave it
-out.
+### `Census.Pages`
 
-The readiness of one repository names what changed in its public interface, each change breaking or not
-(`Census.Interface.Change`). `census interface` reads the interface of a checkout. With `--tag` the record is the
-baseline: census keeps one per repository and compares each later head with it, whenever it was read. A later reading
-of a tag takes its place. While no tag is held, the readings of the last 14 days are compared. `tag` in the readiness
-names the baseline, and is null without one.
+- `worklist(run:repository:)`: `GET /`
+- `findings(run:rule:)`: `GET /`
+- `runs()`: `GET /`
+- `checks(repository:kind:state:)`: `GET /`
+- `lint(repository:tool:)`: `GET /`
+- `rules(repository:tool:rule:)`: `GET /`
+- `sweeps(kind:sweep:limit:)`: `GET /`
+- `plans()`: `GET /`
+- `harness(repository:tool:)`: `GET /`
+- `loosenings(repository:)`: `GET /`
+- `sites(repository:tool:rule:limit:after:)`: `GET /`
+- `mentions(module:name:limit:after:)`: `GET /`
+- `traits(run:repository:)`: `GET /`
+- `burden(run:repository:)`: `GET /`
+- `counts(repository:)`: `GET /`
+- `ready(repository:)`: `GET /`
+- `results(repository:kind:limit:)`: `GET /`
+- `days(repository:kind:)`: `GET /`
+- `catalogue(stated:name:)`: `GET /`
+- `entry(repository:)`: `GET /`
+- `status()`: `GET /`
+- `placement(owner:repository:)`: `GET /`
+- `thinning(run:repository:)`: `GET /`
+- `shapes(run:repository:)`: `GET /`
+- `locks(run:repository:)`: `GET /`
+- `namesakes(run:atom:)`: `GET /`
+- `settled(run:repository:)`: `GET /`
+- `roles(run:role:)`: `GET /`
+- `symbols(repository:)`: `GET /`
+- `declarations(words:limit:)`: `GET /`
+- `coverage(repository:)`: `GET /`
+- `conformances(repository:)`: `GET /`
+- `tests(repository:)`: `GET /`
+- `comparison(repository:)`: `GET /`
+- `unused(repository:)`: `GET /`
 
-`Census Refresh` keeps a server's census fresh, and reads no repository itself: reading needs git, a Swift
-toolchain and far more processor than serving does, so a reader on another machine does it. The server answers what
-it holds (`Census.Refresh.held()`: its reader's version, the owners it reads and the head of each repository in its latest run), and
-stores the documents a reader sends (`received(_:)`) as a run that carries every other repository of the latest run
-over (`Census.Store.ingest(carrying:within:)`), so nothing is read twice. The documents of one reading are one run: a
-document that names the reading of the latest run joins it (`Census.Store.ingest(_:joining:)`), and a document sent
-again changes nothing. The server stores one document at a time. A document not stored within 25 seconds
-(`deadline:`) of its arrival is answered with a failure, and its store is cancelled: it ends after the statement that
-runs, rolled back, before the next document is stored. So a reader that sends it again does not add to a slow store.
-The database copies the carried members and counts what each run holds; only a few rows a document come back. After a push its organization webhook names
-(`Census.Refresh.Hook`, signed with HMAC-SHA-256), and on a timer after it listed the organization's
-repositories, public and private, it only starts the reader: a workflow of the organization's `.github` repository. The reader is
-`census read`: it compares the fleet's pushed heads with what the server holds, reads what differs, and writes
-documents (`Census.Inventory.Document`, the JSON tables in one object with the reader's version) of a few
-repositories each, fewer where their sources hold many facts, so that each is stored in time. So a missed push, a reader that failed and a server that holds nothing yet are mended by the next
-start, and once every document is stored nothing differs. A document of another reader's version, of a repository
-outside the organization, or read with uncommitted changes is refused whole.
-**One copy of the facts.** The store holds the facts of the newest run's revisions and of each stated baseline, and of
-nothing else (`Census.Query.Superseding`): a repository read again, at a new head or by a new reader version, takes the
-place of its earlier reading in the same transaction. So the size follows the size of the fleet, never the number of
-pushes or of reader versions, and reading the whole fleet again adds no second copy. Of an earlier run only what was
-derived of it is held: its findings, catalogue, heights and levels, for the newest 30 runs (`keeping:`,
-`Census.Store.prune(keeping:)`). A question that needs facts (traits, burden, thinning, shapes, locks, namesakes, roles)
-is answered of the newest run alone and has no answer of an earlier one.
+### `Census.Statements`
 
-**A bound in bytes.** A server gives `Census.Refresh` its room (`within:`): a bound in bytes and how to measure what the
-database holds. From the bound on, every document is answered with status 507 and nothing of it is written, so what
-shares the disk with census can still write. From three quarters of the bound on, a document starts what makes room, at most once an
-hour, and is itself still stored: census removes what it no longer holds (`Census.Store.clean(keeping:)`), and the
-server gives the disk space back, since a deleted row leaves its file as large as it was. Both are the server's to run
-(`reclaim:`), on a connection that may take longer than one request. While the size cannot be measured, documents are
-answered with 503. The page of the sweeps
-shows the bound and the size, and its JSON copy also the bytes, rows and dead rows of each table.
-
-**A month of history.** Checks, lint counts, loosenings, check requests and the plans of sweeps are held for 30 days
-(`Census.Query.Expiring`, after each sweep). Beyond that a repository keeps the newest check and the newest verdict of
-each kind, the newest count of each lint tool, and the counts of the newest head at which every tool found nothing.
-
-What a sweep leaves is kept small by statements the database runs whole. After a sweep is recorded,
-`Census.Query.Retaining` removes, with one statement per table, the results that a newer kept sweep supersedes (ranked
-by `row_number`, kept with `NOT EXISTS`), and the jobs and lint totals of the sweeps it does not keep: each statement
-finds the day of the latest sweep of each kind itself. `Census.Query.Summarizing` writes a kind's day as one
-`INSERT … SELECT` over a common table expression, with the lower median by `row_number`. `Census.Query.Signalling`
-clears a kind's signals and derives them again with one `INSERT … SELECT`, with the upper median of the seven days
-before. The reads a page asks, such as
-the newest sweeps, the heads of the newest run and the newest run itself, are narrow statements of the columns used.
+- `state(repositories:)`
+- `judge(verdicts:)`
 
 ## Laws
 
-- **Facts are stored once per revision.** A revision is a repository at a commit. Ingesting a commit that is stored
-  writes nothing and only adds the revision to the new run. A dirty revision (uncommitted changes when read) is not
-  its commit's: the store keeps it anew each time, and the command refuses it.
-- **A run is the revisions read together**, one per repository. Every rule is asked of one run, the latest unless
-  another is named. An earlier run keeps the answers that were derived of it, not its facts.
-- **Nothing cross-package is stored.** A finding `(rule, package, detail)` is an answer computed per run, never a row
-  of a table: a row of the rule's one statement, or, for `package cycle`, `kind package` and `lower namespace`, what `Census.Graph`, a
-  pure function, makes of the rows of its statements. A new rule over the facts stored needs no migration and
-  answers over the newest run already stored.
-  Two rules are judged when a reading is assembled, where its full facts are (`Census.Run.Reading(judging:)`):
-  `general body` and `unlinked parts` read members and resolved references, which are too large to send or to store. So
-  a revision's facts carry what the two find (the tables `general_bodies` and `parts`), a document keeps that when it
-  drops the rest, the store keeps it per revision, and each rule's statement reads it per run. The users of a part are
-  the targets of that reading that name its types. `body copy`
-  compares across repositories, so the store keeps one digest per body with logic of at least 40 tokens, per
-  revision, and the rule compares the digests of a run. The four rules of passages do the same with a digest of each
-  run of statements of at least 30 words in a body, and each long number a declaration writes (the table `passages`).
-- **Only what a rule reads is stored.** A reading holds every fact of its sources, and the JSON tables keep them
-  whole; the store keeps what the rules ask of. A rule that needs a fact the store does not keep comes with a
-  migration that adds it and a bump of the reader version, so the next run reads every repository again.
-- **Every other class is the inventory's.** A library is an `atom`, a `standard`, a `composition`, `extensions` or
-  `pre-institute` (on its way to rule.codes); every other repository is `control`, `fork`, `product`, `instance`,
-  `host`, `house`, `film`, `statute`, `statute-composition` or `none`. A stored revision takes the class the inventory
-  states of its repository when it is stored, and again whenever the inventory changes, so an earlier run is asked
-  with today's class. The reader reads no class.
-- **Nobody states atom or composition.** census computes them for each run before it derives anything else
-  (`Census.Query.Classing`): a library that takes only atoms is an `atom`, every other is a `composition`, and
-  `standard-library-extensions` counts as an atom. `census_state` refuses either word. What was stated until schema
-  version 64 is kept in the table `placementClasses`.
-- **The rules judge libraries.** A repository of a library class is judged (`general body` judges products, instances
-  and hosts instead; `unlinked parts` judges atoms and compositions alone; `body copy` and the four rules of passages judge every class). A repository of any other class, and one
-  that states no class and ships no library, is stored and not judged, and a dependency on it is
-  no finding (but for `private dependency`, which asks the placement).
-- **Every repository has a height, by the rule of a library's depth.** It is 0 when a package takes no package of the
-  fleet, otherwise one more than the highest it takes. A nested package of a product, an instance or a host has its own.
-  The catalogue and the work list give it as `heights`.
-- **A finding ends in a repair or in a better rule.** `census_verdict` states what will be done with a finding of
-  general body, unlinked parts, body copy or a rule of passages, or with a repository of `census_thinning`; the finding counts until it is gone. An exception names an open
-  issue and who gave it: the finding stands apart while the issue is open, and counts again when it is closed.
-- **Unlinked parts and body copy make a repository red only after zero.** A repository the rule once found nothing in
-  is not ready while such a finding has no verdict. Only a revision that the current reader version read counts as zero. General body and the four rules of passages are counted and never make a repository red. The work
-  list of a repository gives the counts of the last 20 runs as `levels`.
-- **A package's depth is derived per run, never stored.** It is 0 when the package takes no library of the run, and
-  otherwise one more than the deepest library it takes, over every edge, gated or not. Packages on a cycle share one
-  depth. No edge is judged for its direction.
-- **A nested package is judged for what it takes, not for what it is called.** `private dependency` asks every
-  package of a repository, nested or not. Every other rule asks root packages alone.
-- **A test fixture is never judged.** A package under a directory named `Tests` in its repository is stored, and no
-  rule asks it.
-- **One model.** The core's values are the only statement of a fact. The reader produces them, the store's records and
-  the JSON tables are written from them, and text is made of them only there, once at each edge.
-- **The tables are read strictly.** A row that lacks a column, holds another kind of value there, or names a package or
-  repository the run does not hold is an error that names the table, the row and the column.
-- **The reader refuses what is no revision.** A repository without a commit, and a package that lies in no repository,
-  is an error that names it: exclude its path to read the rest.
-- **One write.** An ingest is one transaction: a failure leaves no run and no fact.
-- **A read is one snapshot.** On PostgreSQL each read of the store is a transaction at `REPEATABLE READ`
-  (rule-codes/postgresql begins every read so): it answers what was committed when it began, a write that commits
-  while it runs stays out of it, and a read inside a write sees that write. The leaf's laws ask this of PostgreSQL;
-  SQLite, with one connection, gives it by itself.
-- **Time and identifiers are inputs.** A run's name and instant are given by the command, which reads the clock; the
-  root reads none. A run's number and each revision's number are the next integer in the store.
-- **One answer on every engine.** The store's laws (`Census.Laws.violations(of:)`) and each rule's
-  (`Census.Laws.Case.all`) are functions of any ISO 9075 database: the root runs them on SQLite in memory, the leaf on
-  a SQLite file and on PostgreSQL. A rule's statement orders nothing, because a text `ORDER BY` follows the
-  collation a database was made with; `Census.Rule.ordered(_:)` orders the findings by their bytes.
-
-## Rules
-
-| `Census.Rule` | Finds | Detail |
-| --- | --- | --- |
-| `package cycle` | a library's root package on a cycle of edges, gated or not | the next package on the cycle: of the libraries it takes on the cycle, the first by its path's bytes |
-| `duplicate path` | a key, a nested path with the requirements of the extension that declares it, that the root packages of two or more libraries declare (a typealias counts, a macro does not): on each that does not claim it, and on each that does when two or more claim it | the path, with ` where <requirements>` when it has some |
-| `kind package` | a kind that folds | the parent |
-| `lower namespace` | a public type (no typealias, no macro) a library's root package declares inside a type that a library below it declares, where the package declares no type at that enclosing path, its name does not claim the type's path, the type's last name is not the package's concept (a capability, `Binary.Formatter` in `formatter`), the package is not named under that library (a kind or a publication, `iso-80000-1` under `iso`), and no other library it takes reaches that library: the lower library could hold the type without a cycle. The census holds no type references, so every library the package takes counts as one the type may need | the path, then `belongs in` and the repository that declares the enclosing type |
-| `general body` | a body that holds logic (a function, initializer, subscript, computed property or closure-valued member, not empty, not sugar in the meaning of the lint rule `method sugar`, not only assignments of names and literals) in a product, instance or host, its nested packages included, outside test targets, whose resolved references name no type a package of its repository declares. A type named only as what the body throws does not count. A body counts as its repository's own when it is an instance member of a type its repository declares (it runs on `self`), when the extension that holds it makes such a type conform or binds a generic parameter to one, or when its name begins with the repository's name. A name of its own that a body writes only to read a constant of a lower or standard type (a static `let` of one value: a literal, or a value of a written type the repository does not declare; not a list) does not count. A body that is one value written out with words (a construction, a literal or a macro holding a string with a letter, with no choice, closure or call on a value) states the product's own names and is no finding. It is judged when the reading that holds the revision is assembled | the target and the declaration, then the highest package it names: the one that reaches the most of the others through the types each names |
-| `unlinked parts` | a library target of an atom or a composition whose declarations fall into more than one part. A node is a type the target declares (a namespace, with no member and no link, left out), a type of the package that it extends, an extension of a type from outside the package, or a free function; two nodes are linked where one names the other's type in a signature, a stored property or a body, and where both name the same type of the package. A typealias declared in a type or an extension is a member of it. Nesting is no link, and a type from outside the package (the standard library's included) links nothing. Two kinds of part are placed where the organization page puts them and stand apart from nothing: a part of types nested in the type the repository's name claims that needs no package the other parts do not, and the parts of a target of glue, when every part extends types of one and the same package or is nested in such an extension. A finding never says split: it ends when the part is split off, when the missing link is made, or when the rule is improved | the target, the number of parts, and for each part its declarations and the targets of the reading that name its types |
-| `body copy` | a body with logic of at least 40 tokens that is a copy of a body in another repository of the run: the same after only two replacements, a name bound in the body or its signature by the place it first appears at, and the names of the declaration's own enclosing type, its namespaces included, by one mark; every other type name, text, number and called or free name counts. Bodies that are the same only when names and literals are replaced too have the same shape: each is found apart, with what differs, and its remedy is `none`. A test target is not read | the target and the declaration, then every other place: package, target and declaration |
-| `repeated passage` | a body that holds a run of statements which another body of its repository holds. A run is the fewest whole statements, one after another in one block, that make 30 words. A word is a token; a name with the names after its dots is one word, replaced by the place it first appears at in the run. A literal, an argument's label, a member of `self` and a type named by one word are kept. A run of short statements that are all alike, or all but one (`var a = 0` three times), is none. A test target is not read | the target and the declaration, then the other places (package, target and declaration): the first four and how many more |
-| `shared passage` | the same between two repositories of which neither takes the other, also not through a third | the same |
-| `lower passage` | the same between a package and one it takes, also through others: the upper body alone is found, since it could call what the lower package has | the target and the declaration, then each place in a package it takes |
-| `shared number` | a declaration that writes a number in base 16 that a declaration of another repository writes too, when it has at least 8 digits after its zeros and at least 5 different ones: such a number belongs to one algorithm (a hash, a checksum, a generator) | the target, the declaration and the number, then every other place |
-| `glue package` | a library whose root package declares a public member and no public type, typealias or macro but enums without cases | the concept its name claims |
-| `unread manifest` | a manifest of a library that did not evaluate, outside a test fixture | why |
-| `private dependency` | a package of a public repository, root or nested, not a test fixture, that declares a dependency on a repository that is not public, also when only its tests take it | the dependency's repository |
-| `frozen layout change` | a `@frozen` struct or enum whose layout differs from the layout census held when it was frozen | the path, then the layout it was frozen with and the layout it has now |
-| `unconditioned trait dependency` | a package and a trait of it where a dependency is taken only by targets the trait gates (its sources, or a target that ships in no product and is taken only under the trait), and some source or test target takes it without `condition: .when(traits:)` for the trait (I7). A report: it gates nothing yet | the trait, then each such dependency with the targets that take it without the condition |
-| `forwarded declaration` | a public function or value whose whole body is one call, with only its own values as arguments, to one public declaration of a lower package, and that exactly one other package uses | what it passes on to and its one user |
-| `relayed dependency` | a dependency whose package gives the consumer nothing of its own: what the consumer names is declared by one package below it | the dependency and the package below |
-| `single user` | a declaration that exactly one other package uses and its own package does not | the declaration and the user |
-| `unreached declaration` | a declaration that no other package uses, their tests included, and its own package uses only in its tests or not at all | the declaration |
-
-**The use graph** (`Census.Usage`, the last four rules) only counts: no run stores its findings, none stands in the
-work list, so none turns a repository red or makes a job, and `census findings --rule "single user"` computes them
-when asked. The server's pages say they are not read there: the four load every use of a run, about a minute over 675
-repositories in a debug build, which storing a sweep cannot wait for. Each finding carries its move as data (`Census.Finding.Move`): the declaration, its file and line, what replaces
-it, the users to change, and a level, `warning` in a standard or an atom and `error` elsewhere. A use is read by name
-and can only be overcounted on purpose: a member counts as used by every target that writes its base name and can see
-it. Nothing is said about a type alias, a nested type that may be an associated type's witness,
-a witness or a requirement of a protocol, a name a result builder, a property wrapper or a
-macro writes, an initializer, a subscript, a stored property, an operator or a case. A repository a current reader has
-not read, or whose manifest does not evaluate, makes no finding about itself or about what it takes. A fork, a
-repository of `rule-forks` and one that is not public count as users and are never named.
-
-- **An edge.** A package takes a library when a regular target of it, not `… Test Support`, takes a product of that
-  library. It is gated when every such target dependency names a trait, ungated otherwise. What only tests take is no
-  edge.
-- **What a package declares** is the public types, typealiases and macros of a library's root package in the regular
-  targets, not `… Test Support`, that a library product ships, directly or through target dependencies; a macro or
-  plugin target ships nothing it depends on.
-- **A name claims a path** when the path's leading components, read whole from the first, have the concept the
-  repository's name claims: `swift-x-y` claims `X.Y` and `X.Y.Z`, not `X`; `swift-iso-9945` claims `ISO.9945`, and
-  `swift-rfc-3986` does not claim `IETF.RFC.3986`. `swift-x-standard` claims `X.Standard`, not `X`. One leading
-  `swift-` is no part of the concept, so a name without it claims what the name with it claims: `x-y` claims `X.Y`,
-  and `buffer` claims `Buffer`. A standards package's name starts with its authority, so `ietf-rfc-3986` claims
-  `IETF.RFC.3986`, `iso-32000` claims `ISO.32000` and `microsoft-windows-32` claims `Microsoft.Windows.32`.
-- **A kind folds in rounds.** A kind is a library of any class but `standard`, no glue, whose root package declares
-  its own concept under the concept of a library it takes, its parent. `Census.Graph` judges the kinds in passes, in
-  the order of their paths' bytes, on the ungated edges with the kinds folded so far merged into their parents: a
-  kind stands on `cycle` when another of its dependencies reaches its parent, else on `class` when its parent is an
-  atom and another is no atom, else it folds in this pass's round. A kind that cannot fold, or is held in its parent, is no finding;
-  glue never stands as a package, and one with no public member is not found here.
-- **What a composition needs.** A package outside the fleet counts when a regular target, not `… Test Support`, takes
-  a product of a dependency that names a repository the run does not place; what only a macro target takes, as
-  swift-syntax, does not. A platform framework is a module in `Census.Import.frameworks`: the frameworks of Apple's
-  SDKs but `Foundation`, with `MachO` and `os`, held in the source so that a run answers the same on a machine with no
-  SDK. An import of one, unless the target takes a dependency of that module's name (the fleet's own `Kernel`), counts
-  in the primary target, the shipped target with the concept its repository's name claims, and in every shipped target
-  when the package has no primary target; in a target beside a primary target it is platform glue, which is a target
-  of whatever class its package has.
-- **What one package decides is `rule codes lint`'s.** Strata, a missing primary product, product names, untraited
-  secondary dependencies and a top-level type's owner are asked by the lint, so census asks only what needs the
-  fleet.
-- **A rule states its cases itself.** There is no list of exceptions: a finding is fixed, or the rule is made exact.
-
-### Frozen types
-
-`@frozen` says a type is designed to stay as it is. census holds each public type's layout across runs, in the table
-`layouts`: a struct's stored instance properties as `name: Type`, an enum's cases with their associated values, in the
-order they are declared. An enum without cases is a namespace and has no layout. A clean head that keeps a layout
-counts one head more; one that changes it starts again from that head, unless the type was and is `@frozen`: then
-census keeps the layout it was frozen with, and `frozen layout change` holds until the layout is restored or
-`@frozen` is removed. To change a frozen type on purpose, remove `@frozen`, push, and freeze it again once census has
-read it unfrozen.
-
-`Census.Settled` asks the other way round: each public struct or enum with cases of a library's shipped targets that
-is not `@frozen` and kept its layout over `Census.Settled.heads` heads in a row (5). It is a question, never a finding:
-freeze the type, or write a line comment that starts with `UNFROZEN:` before it, with the reason it stays open
-(`// UNFROZEN: a registry that gains codes.`). census reads that comment and no longer lists the type. The page is
-`/repositories/settled?repository=<owner>/<name>`, the tool `census_settled`.
-
-A dependency is matched to a repository by the `owner/name` its URL ends in; a path or registry dependency, and a
-dependency on a repository the run did not read, is no finding. So a manifest that still names a repository where it
-was, after the repository moved, names a repository the run did not read: the edge is seen again when the manifest
-names the new place. `private dependency` matches a dependency to a repository by the placement, as GitHub compares
-names.
-
-## Targets
-
-| Target | Role | Holds |
-| --- | --- | --- |
-| `Census` | core | the values: `Repository`, `Placement` with its `Listing` and `Owners`, `Revision` with its `Metadata` and `Facts`, `Check`, `Lint`, `Sweep`, `Package`, `Product`, `Target`, `Declaration`, `Extension`, `Member`, `Import`, `Reference`, `Run`, `Run.Reading`, `Rule` and its `Action`, `Finding` and its `Count`, `Worklist`, `Kind` and its `Standing`, `Graph`, `Tally` |
-| `Census SQL` | rows and statements | a `Record` per table, `Rule.statement(for:in:)`, the one query of each rule a statement answers, and `Graph.nodes(of:)`, `edges(of:)` and `candidates(of:)`. It runs nothing |
-| `Census Schema` | the migrator | `Census_Schema.migrator(for:)`: one migration per version, as `#sql`, naming no row type |
-| `Census Store` | the store | `Census.Store` over any ISO 9075 database: `install`, `ingest`, `runs`, `tally`, `record` (a sweep), `checks`, `lint` |
-| `Census Rules` | use case | `Census.Rules` over any ISO 9075 reader: `findings(of:in:)`, `kinds(in:)` |
-| `Census Reader` | adapter | `Census.Reader`: reads checkouts by syntax alone (git, `swift package dump-package`, swift-syntax) into a `Run.Reading`; `Census.Reader.Cache` and `Roster`: the clones of a roster at their pushed heads |
-| `Census Inventory` | adapter | the JSON tables as an export and import format, a sweep's record (`Census.Sweep(parsing:organization:)`, over the type `Sweep.Record` of rule-codes/sweep, which `rule` writes its lines with; a record that lacks a key is refused with its name), and `JSON(_:)`, the line a command prints for a finding, an item of the work list, a kind, a run, an ingestion, a tally, a check and a lint count |
-| `Census Test Support` | fixtures and laws | `Run.Reading.sound`, `.unsound` and what the rules find in it, each in every `Census.Laws.Form`; `Census.Laws` for any database |
-| `Census Server`, in `census-server` | composition | `Census.Server.Database`, `Session`, `Source`, `Clock`, and the commands, `Census.Server.CLI` |
-| `census-server`, in `census-server` | executable | `main`, the product `census` |
-
-```swift
-let session = try await Census.Server.Session(.sqlite(file))          // the leaf: opens and migrates
-let reading = try await Census.Server.Source.checkouts(root: fleet, excluded: [])
-    .reading(name: "monday", at: Census.Server.Clock.now(), scratch: scratch, fanout: .init(jobs: 4))
-let ingestion = try await session.ingest(reading)
-let findings = try await session.findings(of: [.duplicatePath], in: ingestion.run)
-let worklist = Census.Worklist(try await session.findings(in: ingestion.run))
-```
-
-In the root the same is `Census.Store(database)`, `Census.Reader.reading` and `Census.Rules(database)`, over a
-database the caller opened.
-
-## What is stored
-
-Schema version 54 adds, per revision, everything the reader sees of the revision's code, so that a question about
-code no other package can reach is answered from the store: `writtenDeclarations` (every declaration, at every access
-level), `members`, `extensions`, `memberUses`, `memberCalls`, `typeReferences` and `resolvedReferences`. Each
-declaration, member and extension holds its first and last line. A use, call or reference that occurs more than once
-is one row with its count. A resolved reference is as the reading that stored the revision resolved it. Pruning removes
-these rows with their revision, and `Census.Store.reading(of:in:)` reads a revision back. `declarations` stays the
-public ones alone, which the rules join on.
-Schema version 46 adds `vendor` and `clash` to `placements` and `placementDepartures`, null where they are not stated.
-Schema version 51 adds `names` to both: the words that name a private repository in a text. No public page holds them.
-Schema version 45 adds `governs` to `placements` and `placementDepartures`, null where it is not stated.
-Schema version 27 adds `organization`, `tests`, `passing` and `differences` (the text of a JSON array)
-to `placements`.
-Schema version 23 adds `isFrozen`, `staysUnfrozen` and `layout` to `declarations`, and the table `layouts`: one row
-per type of a repository, keyed by repository, package, path and requirements, with the layout census holds, whether
-it was frozen, the last head read, how many heads in a row held the layout, and since when. It names no revision or
-run, so pruning leaves it; a type a repository no longer declares loses its row at the next clean head.
-Schema version 12 drops the layer: a revision keeps the class it states, one that stated only a layer gets the
-class it maps to, `library` is no class, and `layer`, `destination` and the table `governed` are dropped.
-Schema version 11 adds `placements`: one row per repository, unique by owner (lowercased) and name, with its
-visibility, whether it is archived, and its class; it names no run, so pruning leaves it.
-Schema version 3 adds `checks` and `lint`, what the sweeps found, unique by repository, head and kind (or tool), and
-indexed on repository, kind (or tool) and `at` for the latest of each. They name no revision or run: pruning leaves
-them, and `Census.Query.Expiring` holds them for a month. Version 2: `repositoryRevisions`, `runs`, `runMembers`, and per revision `packages`, `packageDependencies`,
-`packageTraits`, `products`, `targets`, `targetDependencies`, `imports`, `declarations` (the tables' `types`, the
-public ones alone), `failures`. A target holds how many public members it declares (its column `members`),
-which the glue rule asks. A
-revision's row holds the class the inventory states of its repository (`class`) and the `reader` version that read it. Where a checkout was hosted, its
-`origin` and `organization`, is no fact of its commit: a run's member row holds it, lowercased as GitHub compares
-names, and the rules place a library through it. A list (parameters, defaults, generics, traits and the like) is the
-text of a JSON array. A declaration holds the `requirements` of the extension that declares it.
-Derived at ingest because a rule joins on them: `packageDependencies.repository`; `concept` on a revision, a
-target and a declaration, `enclosing` on a declaration, the concept of the path around it, and `claimed`,
-whether its repository's name claims its path; `exposed` on a target, whether a library product ships it; and
-`isFixture` on a package and on a failure. A target, a product, a trait and a dependency are unique by revision,
-package and name (identity).
-
-`Census.Revision.Facts.version` is the reader version, 24 since a member keeps the one call its body passes on to, and bare and key-path uses are read. A clean revision is one repository at one head read by one
-version, so bump it in the commit that changes a fact, how one is read, or a column derived at ingest: the next run
-reads every repository again, and each new reading takes the place of the old one.
-Unresolved references are a run's and are not stored (the written references they come from are); a reading carries
-them so the tables can be written out whole.
-
-The schema and the rules keep to what SQLite and PostgreSQL both do. One thing in the schema is in both engines and
-not in ISO 9075: the unique index on a clean revision's repository, head and reader is partial (`WHERE NOT "dirty"`).
-Text is compared byte for byte, never by `LIKE`, whose case rules differ between the two.
-Version 62 had emptied the seven tables of version 52 after three readings of the fleet filled the server's disk.
-`Sources/Census Schema/Migrations.lock` holds each version's SHA-256: a test refuses a locked version that changed,
-and one the lock does not name. The first version, "Census 59", makes the whole schema at once: an empty database
-gets every table and index from it, and a database that never reached Census 59 cannot be opened. The schema
-each engine makes is recorded in `__Snapshots__` (SQLite in `Census Schema Tests`, PostgreSQL in the leaf's tests)
-and compared by a test, which writes what it found and fails once when the schema changes: the new snapshot goes in
-that commit.
-
-No read plan of this rule set's statements has been checked. Over 675 repositories and 809 packages read from clones,
-a debug build stored the run in a new SQLite file in 13 minutes and answered `census worklist` in 1.1 s; that run
-was not stored in PostgreSQL.
-
-`Census.Inventory.Tables(directory:)` reads a run written by `Census.Reader.run`. A run written by
-census before these columns lacks `where_clause` on types,
-`parameter_names` and `parameter_defaults` on members and `member` on references: add them.
-A dotted path is split at every dot but a type's last name; a member whose types do not count to its `parameters` is
-refused. One written before the last lines also lacks `last_line` on types,
-extensions and members.
-
-## What the census takes from rule.codes, and what it stands in for
-
-Nothing here is a second implementation of something a rule.codes package has. A fact's fields are rule.codes types
-where one exists: `Package.Name`, `Product.Name`, `Target.Name` (package); `Target.Kind`, `Product.Kind` and a
-dependency's `Identity` (package-manager); `Version.Tools`; `Text.Line.Number`; `Path`; `Cardinal`;
-`Git.Object.ID`; `GitHub.Repository.Slug`, read from a remote by its own `init?(remote:)`, and `GitHub.Owner.Login`;
-`Package.Concept`, the concept a package's, a product's, a target's and a type's name claim; `Time.Instant`. Metadata
-is read by yaml. Git is git's `Git.Client`,
-JSON json, files file-system, arguments command, the databases sqlite and postgresql
-behind the ISO 9075 call-level interface, and the clock kernel's.
-
-Two things are stand-ins, each marked where it is declared with what must change and where:
-
-| Stand-in | Goes when |
-| --- | --- |
-| `Census.Access` | the access-level enum of rule-codes/lint (`Lint.Visibility`) is in a target without SwiftSyntax |
-| `Census.Package.Dependency.Kind` | rule.codes' SwiftPM standard makes its dependency source kind public, with a local repository told from a remote one |
-
-One reading of a remote is the census's own, in `Census Reader`: `GitHub.Repository.Slug.init?(mirror:)` reads a
-`file://` URL or an absolute path by its last two segments, for a cache whose `--remote` names a directory of mirrors
-laid out as GitHub lays out repositories. A remote on any other host than github.com names no repository.
-
-What rule.codes lacks, and the census does without rather than build:
-
-- git's `fetch` takes no depth, so a clone that is fetched grows by the commits pushed since; and nothing in
-  `Git.Client` asks a remote which branch is its default, so a clone follows the branch it was made at.
-- `Command.main` prints a command's failure on standard output. The commands say theirs on standard error and leave
-  through `Command.Error.exit`.
-
-## Tests
-
-The root's tests run on SQLite in memory, a test-only dependency, in under a second after the build: `swift test`.
-The reader and the cache each have a test from end to end, on repositories made by `git init` in a temporary
-directory; they run `git` and `swift package dump-package` and reach no network. The laws of the rules are asked of
-invented fleets in one organization. The leaf's tests, and how to run the
-laws on PostgreSQL, are in `census-server/README.md`. Fixtures are invented: never copy a name from a real run into
-this repository.
-
-What census answers is held by recorded answers in `census-server/Tests/Census Server Tests/Recordings`: `Tools`
-(every reading tool as a signed-in person sees it, one accepted and one refused call of each writing tool, and the
-list of tools), `Pages` (every page and its JSON copy as the public sees it, without styles and scripts) and
-`Commands` (every reading command with its output and exit code, and the help of every command). They are asked of one
-invented store, `Census.Laws.Instance`, on SQLite and on PostgreSQL. A tool without a recording is red; a page or a
-command without one does not compile. Where a change of an answer is meant, record again in `census-server`, read the
-difference, and say in the commit why it changed:
-
-    SWIFT_SNAPSHOT_RECORD=all swift test --filter "Recordings Tests"
-
-## Not here yet
-
-- Contracts (`@Interface`), HTTP and MCP.
+- `Census.Laws.comparison(on:)`
+- `Census.Laws.computed(on:)`
+- `Census.Laws.exceptions(on:)`
+- `Census.Laws.growth(on:)`
+- `Census.Laws.interface(on:)`
+- `Census.Laws.linked(on:)`
+- `Census.Laws.lint(on:)`
+- `Census.Laws.locks(on:)`
+- `Census.Laws.matches(on:)`
+- `Census.Laws.measures(on:)`
+- `Census.Laws.namesakes(on:)`
+- `Census.Laws.packages(on:)`
+- `Census.Laws.placed(on:)`
+- `Census.Laws.plans(on:)`
+- `Census.Laws.publicity(on:)`
+- `Census.Laws.recall(of:)`
+- `Census.Laws.renames(on:)`
+- `Census.Laws.reports(on:)`
+- `Census.Laws.requested(on:)`
+- `Census.Laws.restated(on:)`
+- `Census.Laws.retaining(on:)`
+- `Census.Laws.roles(on:)`
+- `Census.Laws.shapes(on:)`
+- `Census.Laws.signalling(on:)`
+- `Census.Laws.sites(on:)`
+- `Census.Laws.tagged(on:)`
+- `Census.Laws.usage(on:)`
+- `Census.Laws.violations(of:)`
+- `Census.Laws.violations(of:on:)`
