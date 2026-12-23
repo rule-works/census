@@ -42,5 +42,7 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
   ],
   "hops": [],
   "hidden": [],
-  "entries": []
+  "entries": [],
+  "growth": [],
+  "unsized": []
 }

@@ -24,24 +24,35 @@
             let hopRows: [Census.Hop.Count.Record]
             let hiddenRows: [Census.Hidden.Count.Record]
             let entryRows: [Census.Hidden.Entry.Record]
+            let growthRows: [Census.Allocation.Growth.Record]
             if let name {
                 countRows = try Census.Allocation.Count.Record.of(name).fetch.all(connection)
                 uncountedRows = try Census.Allocation.Uncounted.Record.of(name).fetch.all(connection)
                 hopRows = try Census.Hop.Count.Record.of(name).fetch.all(connection)
                 hiddenRows = try Census.Hidden.Count.Record.of(name).fetch.all(connection)
                 entryRows = try Census.Hidden.Entry.Record.of(name).fetch.all(connection)
+                growthRows = try Census.Allocation.Growth.Record.all.of(name).fetch.all(connection)
             } else {
                 countRows = try Census.Allocation.Count.Record.fetch.all(connection)
                 uncountedRows = try Census.Allocation.Uncounted.Record.fetch.all(connection)
                 hopRows = try Census.Hop.Count.Record.fetch.all(connection)
                 hiddenRows = try Census.Hidden.Count.Record.fetch.all(connection)
                 entryRows = []
+                growthRows = try Census.Allocation.Growth.Record.fetch.all(connection)
             }
             let counts = countRows.compactMap(Census.Allocation.Count.init)
             let uncounted = uncountedRows.compactMap(Census.Allocation.Uncounted.init)
             func precedes(_ first: [Swift.String], _ second: [Swift.String]) -> Swift.Bool {
                 for (a, b) in zip(first, second) where a != b { return a.utf8.lexicographicallyPrecedes(b.utf8) }
                 return false
+            }
+            let order = Census.Allocation.Growth.Class.allCases
+            let growth = growthRows.compactMap { Census.Allocation.Growth($0) }.sorted {
+                if $0.grows != $1.grows { return order.firstIndex(of: $0.grows) ?? 0 > order.firstIndex(of: $1.grows) ?? 0 }
+                return precedes([$0.repository.underlying, $0.target, $0.call], [$1.repository.underlying, $1.target, $1.call])
+            }
+            let unsized = growthRows.compactMap { Census.Allocation.Uncounted(unsized: $0) }.sorted {
+                precedes([$0.repository.underlying, $0.target, $0.declaration], [$1.repository.underlying, $1.target, $1.declaration])
             }
             return Census.Allocations(
                 counts: counts.sorted { precedes([$0.repository.underlying, $0.target, $0.call], [$1.repository.underlying, $1.target, $1.call]) },
@@ -54,7 +65,9 @@
                 },
                 entries: entryRows.compactMap(Census.Hidden.Entry.init).sorted {
                     precedes([$0.lines.first ?? "", $0.function], [$1.lines.first ?? "", $1.function])
-                }
+                },
+                growth: growth,
+                unsized: unsized
             )
         }
     }

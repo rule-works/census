@@ -20,6 +20,8 @@
             var entries: [Census.Hidden.Entry] = []
             var loosenings: [Census.Loosening] = []
             var measures: [Census.Measure] = []
+            var growth: [Census.Allocation.Growth] = []
+            var unsized: [Census.Allocation.Uncounted] = []
 
             init(_ header: Census.Sweep.Header) {
                 self.header = header
@@ -42,9 +44,11 @@
 
                 case .check(let check): gates.append(check)
 
-                case .allocations(_, let lines, let declarations):
+                case .allocations(_, let lines, let declarations, let grown, let left):
                     counts += lines
                     uncounted += declarations
+                    growth += grown
+                    unsized += left
 
                 case .hops(_, let counted): hops += counted
 
@@ -80,7 +84,9 @@
                     hidden: hidden,
                     entries: entries,
                     loosenings: loosenings,
-                    measures: measures
+                    measures: measures,
+                    growth: growth,
+                    unsized: unsized
                 )
             }
         }

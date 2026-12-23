@@ -20,6 +20,7 @@ extension Census {
         // swift-linter:disable:next raw concept
         // REASON: a label of the census pages, a word in the page's language, not the value it names; looked at GitHub.Repository.Slug.
         public let byRepository: Swift.String
+        public let bytes: Swift.String
         public let call: Swift.String
         public let calls: Swift.String
         public let canChangeExecutor: Swift.String
@@ -72,6 +73,9 @@ extension Census {
         public let function: Swift.String
         public let functions: Swift.String
         public let green: Swift.String
+        public let growth: Swift.String
+        public let growthNote: Swift.String
+        public let grows: Swift.String
         public let guest: Swift.String
         public let harness: Swift.String
         public let head: Swift.String
@@ -133,6 +137,7 @@ extension Census {
         public let notChecked: Swift.String
         public let notCounted: Swift.String
         public let notCountedByReason: Swift.String
+        public let notSizedByReason: Swift.String
         public let nothingMeasuredYet: Swift.String
         public let notSignedIn: Swift.String
         public let notes: Swift.String

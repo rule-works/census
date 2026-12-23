@@ -69,7 +69,9 @@ answered
   ],
   "hops": [],
   "hidden": [],
-  "entries": []
+  "entries": [],
+  "growth": [],
+  "unsized": []
 }
 {
   "as-of": {
@@ -122,7 +124,9 @@ answered
   ],
   "hops": [],
   "hidden": [],
-  "entries": []
+  "entries": [],
+  "growth": [],
+  "unsized": []
 }
 {
   "as-of": {

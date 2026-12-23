@@ -67,7 +67,7 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
 <a href="/repositories/counts.json?repository=stack/pair">JSON</a>
 </nav>
 <h1>Allocation counts of stack/pair</h1>
-<p>2 calls counted: 1 held, 1 over; 1 declarations not counted.</p>
+<p>2 calls counted: 1 held, 1 over; 1 declarations not counted. 0 calls measured at two sizes: 0 grow more than linearly.</p>
 <table class="site-table">
 <thead>
 <tr>
@@ -144,6 +144,22 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
 <td data-head="Expected">0</td>
 <td data-head="State">held</td>
 </tr>
+</tbody>
+</table>
+<h2>Growth with the input</h2>
+<p>What each public call that takes a collection or a string allocated at n elements and at 2n, in one run: constant, linear, or more than linear (rule codes allocations).</p>
+<table class="site-table">
+<thead>
+<tr>
+<th scope="col">Repository</th>
+<th scope="col">Target</th>
+<th scope="col">Call</th>
+<th scope="col">Grows</th>
+<th scope="col">Count</th>
+<th scope="col">Bytes</th>
+</tr>
+</thead>
+<tbody>
 </tbody>
 </table>
 <h2>Hops</h2>
