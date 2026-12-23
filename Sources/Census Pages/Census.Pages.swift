@@ -214,7 +214,9 @@
                             Census.Readiness(
                                 repository: readiness.repository,
                                 head: readiness.head,
-                                missing: readiness.missing.map { Self.names(hidden, in: $0) ? "\($0.prefix { $0 != ":" }): a private repository is named in it" : $0 },
+                                reasons: readiness.reasons.map {
+                                    Self.names(hidden, in: $0.text) ? .init(kind: $0.kind, state: $0.state, text: "a private repository is named in it") : $0
+                                },
                                 exceptions: readiness.exceptions
                             )
                         }

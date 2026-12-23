@@ -22,6 +22,7 @@ extension Census.Check {
         case watchos
         case visionos
         case lint
+        case growth
     }
 }
 
@@ -40,7 +41,7 @@ extension Bool {
         self =
             switch kind {
             case .linux, .macos, .windows, .embedded, .linuxRelease, .linuxDefault, .ios, .tvos, .watchos, .visionos: true
-            case .allocations, .validate, .hops, .hidden, .interface, .coverage, .conformances, .settings, .readme, .lint: false
+            case .allocations, .validate, .hops, .hidden, .interface, .coverage, .conformances, .settings, .readme, .lint, .growth: false
             }
     }
 
@@ -48,7 +49,7 @@ extension Bool {
         self =
             switch kind {
             case .linux, .macos, .windows, .embedded, .linuxRelease, .linuxDefault, .allocations, .validate: true
-            case .hops, .hidden, .interface, .coverage, .conformances, .settings, .readme, .ios, .tvos, .watchos, .visionos, .lint: false
+            case .hops, .hidden, .interface, .coverage, .conformances, .settings, .readme, .ios, .tvos, .watchos, .visionos, .lint, .growth: false
             }
     }
 }

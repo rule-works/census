@@ -569,6 +569,12 @@ TABLE "targetDependencies"
   "provider" TEXT
   "platforms" TEXT NOT NULL
   "traits" TEXT NOT NULL
+TABLE "targetLines"
+  "repository" TEXT NOT NULL
+  "head" TEXT NOT NULL
+  "target" TEXT NOT NULL
+  "lines" INT NOT NULL
+  "at" TIMESTAMP NOT NULL
 TABLE "targets"
   "revision" INT NOT NULL
   "package" TEXT NOT NULL

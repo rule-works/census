@@ -447,6 +447,13 @@
             {"declarations":2,"met":1,"elsewhere":0,"unmet":1,"obligations":2,"tests":2,"strays":0}
             """
 
+        static let growth = """
+            {"target":"Alpha","lines":151},
+            {"commit":"000000000000000000000000000000000000000b","parents":["000000000000000000000000000000000000000a"],"targets":["Alpha"],"issues":[{"issue":"stack/alpha#4","state":"closed"}]},
+            {"commit":"000000000000000000000000000000000000000a","parents":[],"targets":["Alpha"],"issues":[]},
+            {"package":"alpha","targets":1,"commits":2,"judged":true,"allowance":50}
+            """
+
         static let generatedCoverage = """
             {"target": "Alpha", "function": "Alpha.run()", "file": "Sources/Alpha/Alpha.swift", "line": 3, "count": 2, "state": "executed"},
             {"target": "Alpha", "function": "Alpha.stop()", "file": "Sources/Alpha/Alpha.swift", "line": 9, "count": 0, "state": "never executed"},
@@ -512,6 +519,33 @@
             try await Census.Store(database).install()
             let cut = Self.tests.split(separator: "\n").dropLast().joined(separator: "\n").dropLast()
             await #expect(throws: Census.Refresh.Failure.self) { try await Self.refresh(over: database).tested(Self.report("stack/alpha", String(cut))) }
+        }
+
+        @Test func `a record of growth is compared with the count held before it`() async throws {
+            let database = try SQLite.Database()
+            try await Census.Store(database).install()
+            _ = try await Census.Store(database).record(
+                Census.Growth(
+                    repository: "stack/alpha",
+                    head: .invented(0xa),
+                    run: "https://invented.example/runs/3",
+                    at: .init(secondsSinceUnixEpoch: 1_000),
+                    isJudged: true,
+                    allowance: 50,
+                    targets: [.init(name: "Alpha", lines: 100)],
+                    commits: []
+                )
+            )
+            let check = try await Self.refresh(over: database).grown(Self.report("stack/alpha", Self.growth))
+            #expect(check.state == .red)
+            #expect(check.detail.hasPrefix("Alpha grew from 100 to 151 lines, more than 50 (commit 000000000000 names the closed issue stack/alpha#4). "))
+        }
+
+        @Test func `a record of growth that does not say what a target may grow is refused`() async throws {
+            let database = try SQLite.Database()
+            try await Census.Store(database).install()
+            let cut = Self.growth.replacing(#","allowance":50"#, with: "")
+            await #expect(throws: Census.Refresh.Failure.self) { try await Self.refresh(over: database).grown(Self.report("stack/alpha", cut)) }
         }
 
         @Test func `an unused record is kept as the repository's unused names`() async throws {
