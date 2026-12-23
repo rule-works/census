@@ -196,7 +196,6 @@
                 do throws(Census.Inventory.Error) {
                     words = try row.string("words").split(separator: "\n").map(Swift.String.init)
                 } catch {
-                    // A member with no words, or a document from before them, has no such column.
                 }
                 revisions[index].members.append(
                     .init(
