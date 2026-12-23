@@ -44,12 +44,9 @@ extension Census.Server {
 }
 
 extension Census.Server.Settings {
-    /// The settings in GitHub's answers: `main` is protected when its rules forbid deletion and a push that is no
-    /// fast-forward, and the tags when an active ruleset targets them. Secret scanning is not known when the answer
-    /// holds no security and analysis.
     public init(
         rules: [GitHub.Ruleset.Rule],
-        rulesets: [GitHub.Ruleset],
+        rulesets: [GitHub.Ruleset.Detail],
         reporting: GitHub.Repository.Reporting,
         security: GitHub.Repository.Security?,
         description: Swift.String? = "",
@@ -58,7 +55,7 @@ extension Census.Server.Settings {
         let types = Swift.Set(rules.map(\.type))
         self.init(
             main: types.contains("deletion") && types.contains("non_fast_forward"),
-            tags: rulesets.contains { $0.target == "tag" && $0.enforcement == "active" },
+            tags: rulesets.contains(where: Self.protectsTags),
             reporting: reporting.isEnabled,
             scanning: security?.isScanning,
             described: description.map { !$0.allSatisfy(\.isWhitespace) } ?? false,
@@ -66,8 +63,26 @@ extension Census.Server.Settings {
         )
     }
 
-    /// Whether the four settings `Apply` sets are known to be set.
-    public var isSet: Swift.Bool { main && tags && reporting && scanning == true }
+    public static func protectsTags(_ ruleset: GitHub.Ruleset.Detail) -> Swift.Bool {
+        ruleset.target == "tag" && ruleset.enforcement == "active" && ruleset.include.contains("~ALL") && ruleset.exclude.isEmpty
+            && ["creation", "update", "deletion"].allSatisfy(ruleset.rules.contains) && ruleset.bypass == "never"
+    }
+
+    func set(of repository: GitHub.Repository.Slug, github: GitHub.Repositories) async -> [Swift.String] {
+        var failures: [Swift.String] = []
+        func attempt(_ what: Swift.String, _ write: () async throws(GitHub.Failure) -> Void) async {
+            do throws(GitHub.Failure) { try await write() } catch { failures.append("\(what) could not be set: \(error)") }
+        }
+        if !reporting {
+            await attempt("private vulnerability reporting") { () async throws(GitHub.Failure) in try await github.report(repository) }
+        }
+        if scanning != true {
+            await attempt("secret scanning") { () async throws(GitHub.Failure) in
+                try await github.update(repository, .init(security: .init(isScanning: true)))
+            }
+        }
+        return failures
+    }
 
     /// What is not set, in words; nothing when all four are, or when secret scanning is not known and the other three
     /// are.
