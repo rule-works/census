@@ -102,7 +102,7 @@ extension Census.Check.Kind {
         switch kind {
         case .linuxRelease, .allocations, .validate, .readme, .interface, .coverage, .conformances, .hidden: self = .linuxRelease
         case .linuxDefault, .windows, .embedded: self = kind
-        case .linux, .lint, .macos, .hops, .settings, .growth, .ios, .tvos, .watchos, .visionos: return nil
+        case .linux, .lint, .macos, .hops, .settings, .growth, .replay, .ios, .tvos, .watchos, .visionos: return nil
         }
     }
 }
