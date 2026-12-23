@@ -18,7 +18,7 @@ OPTIONS:
 census roles --database DATABASE
 exited(code: 0)
 --- standard output
-{"role":"couple","stated":null,"holder":"stack/couple","class":"composition","description":"Couple, invented.","others":[]}
+{"role":"couple","stated":null,"holder":"stack/couple","class":"atom","description":"Couple, invented.","others":[]}
 {"role":"flame","stated":null,"holder":"stack/flame","class":"standard","description":null,"others":[]}
 {"role":"lamp","stated":null,"holder":"stack/lamp","class":"composition","description":null,"others":[]}
 {"role":"pair","stated":"pairs","holder":"stack/pair","class":"atom","description":"Pair, invented.","others":[{"repository":"acme/hidden-ledger","path":"Pair","kind":"struct"},{"repository":"acme/orchard","path":"Pair","kind":"struct"}]}

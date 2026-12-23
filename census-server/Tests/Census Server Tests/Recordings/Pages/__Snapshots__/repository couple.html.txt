@@ -89,13 +89,13 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
 <td data-head="Visibility">public</td>
 <td data-head="Archived">
 </td>
-<td data-head="Class">composition</td>
+<td data-head="Class">atom</td>
 <td data-head="Depth">1</td>
 </tr>
 </tbody>
 </table>
 <h2>Work list</h2>
-<p>6 items in 2 packages. 1 more are excepted while their issue is open.</p>
+<p>4 items in 2 packages. 1 more are excepted while their issue is open.</p>
 <table class="site-table">
 <thead>
 <tr>
@@ -107,26 +107,6 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
 </tr>
 </thead>
 <tbody>
-<tr>
-<td data-head="Package">
-<a href="/repositories/stack/couple">stack/couple</a>
-</td>
-<td data-head="Rule or signal">class placement</td>
-<td data-head="Action">state the class it can have: it needs nothing beyond that class</td>
-<td data-head="Detail">atom</td>
-<td data-head="Verdict">
-</td>
-</tr>
-<tr>
-<td data-head="Package">
-<a href="/repositories/stack/couple">stack/couple</a>
-</td>
-<td data-head="Rule or signal">class difference</td>
-<td data-head="Action">change the stated class, or repair the dependency that decides, so the class stated is the class computed</td>
-<td data-head="Detail">composition stated, atom computed: takes only atoms: stack/pair</td>
-<td data-head="Verdict">
-</td>
-</tr>
 <tr>
 <td data-head="Package">
 <a href="/repositories/stack/couple">stack/couple</a>

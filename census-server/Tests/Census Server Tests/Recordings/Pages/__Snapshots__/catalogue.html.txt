@@ -94,6 +94,12 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
 <tbody>
 <tr>
 <td data-head="Package">
+<a href="/packages/stack/couple">couple</a>
+</td>
+<td data-head="What it is">Couple, invented.</td>
+</tr>
+<tr>
+<td data-head="Package">
 <a href="/packages/stack/pair">pair</a>
 </td>
 <td data-head="What it is">Two values as one.</td>
@@ -133,12 +139,6 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
 </tr>
 </thead>
 <tbody>
-<tr>
-<td data-head="Package">
-<a href="/packages/stack/couple">couple</a>
-</td>
-<td data-head="What it is">Couple, invented.</td>
-</tr>
 <tr>
 <td data-head="Package">
 <a href="/packages/stack/lamp">lamp</a>

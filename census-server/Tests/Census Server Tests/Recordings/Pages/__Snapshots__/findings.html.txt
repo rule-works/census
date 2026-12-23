@@ -84,12 +84,6 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
 <a href="/repositories/findings?rule=unread-manifest">unread manifest (1)</a>
 </li>
 <li>
-<a href="/repositories/findings?rule=class-placement">class placement (1, 1 packages not read)</a>
-</li>
-<li>
-<a href="/repositories/findings?rule=class-difference">class difference (1, 1 packages not read)</a>
-</li>
-<li>
 <a href="/repositories/findings?rule=standard-dependency">standard dependency (0, 1 packages not read)</a>
 </li>
 <li>
@@ -174,20 +168,6 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
 <a href="/repositories/stack/couple">stack/couple/Broken</a>
 </td>
 <td data-head="Detail">invented: the manifest does not evaluate</td>
-</tr>
-<tr>
-<td data-head="Rule">class placement</td>
-<td data-head="Package">
-<a href="/repositories/stack/couple">stack/couple</a>
-</td>
-<td data-head="Detail">atom</td>
-</tr>
-<tr>
-<td data-head="Rule">class difference</td>
-<td data-head="Package">
-<a href="/repositories/stack/couple">stack/couple</a>
-</td>
-<td data-head="Detail">composition stated, atom computed: takes only atoms: stack/pair</td>
 </tr>
 <tr>
 <td data-head="Rule">duplicate downstream</td>

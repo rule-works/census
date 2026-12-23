@@ -387,6 +387,11 @@ TABLE "partedTargets"
   "package" TEXT NOT NULL
   "target" TEXT NOT NULL
   "parts" TEXT NOT NULL
+TABLE "placementClasses"
+  "owner" TEXT NOT NULL
+  "name" TEXT NOT NULL
+  "class" TEXT NOT NULL
+  "at" TIMESTAMP NOT NULL
 TABLE "placementDepartures"
   "owner" TEXT NOT NULL
   "name" TEXT NOT NULL

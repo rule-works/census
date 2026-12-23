@@ -345,6 +345,10 @@ column partedTargets 001 revision integer NOT NULL
 column partedTargets 002 package text NOT NULL
 column partedTargets 003 target text NOT NULL
 column partedTargets 004 parts text NOT NULL
+column placementClasses 001 owner text NOT NULL
+column placementClasses 002 name text NOT NULL
+column placementClasses 003 class text NOT NULL
+column placementClasses 004 at timestamp with time zone NOT NULL
 column placementDepartures 001 owner text NOT NULL
 column placementDepartures 002 name text NOT NULL
 column placementDepartures 003 visibility text NOT NULL

@@ -160,7 +160,12 @@ answered
     {
       "rule": "general body",
       "read": 2,
-      "unread": []
+      "unread": [
+        {
+          "reason": "no class is stated for its repository",
+          "packages": 2
+        }
+      ]
     }
   ]
 }
@@ -345,7 +350,7 @@ answered
     "archived": false,
     "description": "Two values as one.",
     "statement": {
-      "class": "atom",
+      "class": null,
       "governs": null,
       "readme": "A",
       "vendor": null,
@@ -374,7 +379,8 @@ answered
       ]
     },
     "depth": 0,
-    "id": 101
+    "id": 101,
+    "computed": "atom"
   },
   "exceptions": [
     {

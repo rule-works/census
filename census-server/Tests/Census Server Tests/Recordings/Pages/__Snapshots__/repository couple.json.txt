@@ -7,16 +7,6 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
 {
   "items": [
     {
-      "source": "class placement",
-      "package": "stack/couple",
-      "detail": "atom"
-    },
-    {
-      "source": "class difference",
-      "package": "stack/couple",
-      "detail": "composition stated, atom computed: takes only atoms: stack/pair"
-    },
-    {
       "source": "body copy",
       "package": "stack/couple",
       "detail": "Couple: Couple.copied() has the same body as stack/pair Pair: Pair.copied()",
@@ -131,7 +121,7 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
     "archived": false,
     "description": null,
     "statement": {
-      "class": "composition",
+      "class": null,
       "governs": null,
       "readme": null,
       "vendor": null,
@@ -167,7 +157,8 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
       "former": []
     },
     "depth": 1,
-    "id": null
+    "id": null,
+    "computed": "atom"
   },
   "exceptions": [
     {

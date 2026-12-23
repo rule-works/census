@@ -1,4 +1,4 @@
-{"repositories":[{"repository":"stack/lamp","class":"composition","role":"light","platforms":["linux"]},{"repository":"stack/wick","class":"atom","visibility":"public"}]}
+{"repositories":[{"repository":"stack/lamp","class":"standard","role":"light","platforms":["linux"]},{"repository":"stack/wick","class":"standard","visibility":"public"}]}
 answered
 {
   "stated": 2
@@ -19,7 +19,7 @@ answered
     "archived": false,
     "description": null,
     "statement": {
-      "class": "atom",
+      "class": "standard",
       "governs": null,
       "readme": null,
       "vendor": null,
@@ -42,7 +42,8 @@ answered
       "former": []
     },
     "depth": null,
-    "id": null
+    "id": null,
+    "computed": null
   }
 ]
 {
@@ -71,7 +72,7 @@ answered
     "archived": false,
     "description": null,
     "statement": {
-      "class": "composition",
+      "class": null,
       "governs": null,
       "readme": "E",
       "vendor": "Couple",
@@ -94,7 +95,8 @@ answered
       "former": []
     },
     "depth": 1,
-    "id": null
+    "id": null,
+    "computed": "atom"
   }
 ]
 {
@@ -213,7 +215,8 @@ answered
       "former": []
     },
     "depth": null,
-    "id": null
+    "id": null,
+    "computed": null
   }
 ]
 {
@@ -378,7 +381,8 @@ answered
       "former": []
     },
     "depth": null,
-    "id": null
+    "id": null,
+    "computed": null
   }
 ]
 {
@@ -526,7 +530,7 @@ answered
     "archived": false,
     "description": null,
     "statement": {
-      "class": "composition",
+      "class": null,
       "governs": null,
       "readme": "E",
       "vendor": null,
@@ -559,7 +563,8 @@ answered
       "former": []
     },
     "depth": 1,
-    "id": null
+    "id": null,
+    "computed": "atom"
   }
 ]
 {
@@ -653,7 +658,7 @@ answered
     "archived": true,
     "description": null,
     "statement": {
-      "class": "atom",
+      "class": "standard",
       "governs": null,
       "readme": null,
       "vendor": null,
@@ -678,7 +683,8 @@ answered
       ]
     },
     "depth": null,
-    "id": null
+    "id": null,
+    "computed": null
   }
 ]
 {
@@ -716,8 +722,14 @@ refused
   "error": "invalid arguments: at repositories[0].formerly, byte 61: Type mismatch: expected owner/name, got \"pair\""
 }
 
-{"repositories":[{"repository":"stack/nowhere","class":"atom"}]}
+{"repositories":[{"repository":"stack/nowhere","class":"standard"}]}
 refused
 {
   "error": "census's inventory holds none of stack/nowhere; say where each is held: its visibility and whether it is archived"
+}
+
+{"repositories":[{"repository":"stack/pair","class":"atom"},{"repository":"stack/couple","class":"composition"}]}
+refused
+{
+  "error": "stack/pair, stack/couple states atom or composition, and census computes that class from what a library takes; state no class of it"
 }

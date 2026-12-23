@@ -173,7 +173,7 @@
                     types: (0..<types).map { ["Fork", .init("T\($0)")] }
                 )
             }
-            try await state("stack/held", .init(class: .atom))
+            try await state("stack/held", .init(class: .standard))
             _ = try await store.ingest(reading("current", [facts(after, targets: 1, types: 2, dependencies: [slug("held")])]))
             let outside: [GitHub.Repository.Slug] = [.init(owner: "outside", name: "one"), .init(owner: "outside", name: "two")]
             _ = try await store.ingest(reading("baseline", [facts(before, targets: 3, types: 5, dependencies: outside)]), carrying: nil)
