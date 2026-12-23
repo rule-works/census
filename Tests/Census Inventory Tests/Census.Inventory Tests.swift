@@ -227,6 +227,14 @@
             #expect(reading.revisions[0].members.map(\.defaults) == [["[:]", "", "0"]])
         }
 
+        @Test func `a comma or a bracket in a backticked name splits no list of types`() throws {
+            var text = Self.text
+            text[.members] =
+                #"[{"package":"invented/swift-alpha","target":"Alpha","owner":"Alpha","in_extension":true,"kind":"func","name":"beta(_:_:)","access":"public","static":true,"mutating":false,"async":false,"throws":"","generic_parameters":"","parameters":2,"parameter_types":"`draws once, when a > b`.Count, Int","parameter_names":"count,limit","parameter_defaults":"\n","result":"","stored":false,"logic":false,"written_out":false,"literal":false,"digest":"","condition":"","file":"Sources/Alpha/Alpha.swift","line":10,"last_line":10}]"#
+            let reading = try Census.Run.Reading(Census.Inventory.Tables(text: text), name: "invented", at: .init(secondsSinceUnixEpoch: 0))
+            #expect(reading.revisions[0].members.map(\.parameters) == [["`draws once, when a > b`.Count", "Int"]])
+        }
+
         @Test func `a member whose types do not count to its parameters is refused`() throws {
             var text = Self.text
             text[.members] =

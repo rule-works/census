@@ -27,7 +27,7 @@
             let total = try symbols.fetch.count(connection)
             let run = try Census.Query.Shown().run(connection) ?? Census.Run.ID(0)
             let matches = try Census.Interface.Match.Record.matching(symbols, in: run, limit: limit)
-                .fetch.all(connection)
+                .fetch.all(connection, maximum: Census.Bound.run)
                 .map(Census.Interface.Match.init)
             let left = Swift.UInt(Swift.max(0, Swift.Int(clamping: total) - matches.count))
             return Census.Interface.Matches(words: words, matches: matches, left: Cardinal(left))

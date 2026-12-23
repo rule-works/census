@@ -34,9 +34,9 @@
             }
             let measures = try Census.Comparison.Row.Record
                 .of(name, formerly: former, baseline: baseline.description, revisions: (before: before, after: current?.0))
-                .fetch.all(connection)
-            let based = try Census.Comparison.Result.of(names, at: baseline.description).fetch.all(connection)
-            let swept = try Census.Result.Swept.of(repository: name, kind: nil, newest: 1).fetch.all(connection)
+                .fetch.all(connection, maximum: Census.Bound.run)
+            let based = try Census.Comparison.Result.of(names, at: baseline.description).fetch.all(connection, maximum: Census.Bound.run)
+            let swept = try Census.Result.Swept.of(repository: name, kind: nil, newest: 1).fetch.all(connection, maximum: Census.Bound.run)
             return Census.Comparison(
                 repository: repository,
                 baseline: baseline,

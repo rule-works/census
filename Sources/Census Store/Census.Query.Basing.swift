@@ -23,7 +23,7 @@
             let named = Swift.Set(sweep.repositories.map { $0.underlying.lowercased() }).sorted()
             var baselines: [Swift.String: Swift.String] = [:]
             try named.forEach(maximum: SQL::SQL.Batch.maximum) { chunk throws(ISO.`9075`.Error) in
-                for (repository, baseline) in try Census.Placement.Record.baselines(of: Swift.Array(chunk)).fetch.all(connection) {
+                for (repository, baseline) in try Census.Placement.Record.baselines(of: Swift.Array(chunk)).fetch.all(connection, maximum: Census.Bound.fleet) {
                     baselines[repository] = baseline
                 }
             }
@@ -36,7 +36,7 @@
                 try Census.Query.Proceeding().run(connection)
                 let standing = Swift.Set(measured.repositories.map { $0.underlying.lowercased() }).sorted()
                 moved = Swift.Set(
-                    try Census.Check.Record.elsewhere(of: standing, than: standing.compactMap { baselines[$0] }).fetch.all(connection)
+                    try Census.Check.Record.elsewhere(of: standing, than: standing.compactMap { baselines[$0] }).fetch.all(connection, maximum: Census.Bound.fleet)
                 )
                 var results: [Swift.String: Census.Comparison.Result] = [:]
                 for result in measured.results.map(Census.Comparison.Result.init) { results["\(result.repository) \(result.head)"] = result }

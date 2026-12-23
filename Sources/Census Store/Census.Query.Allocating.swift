@@ -26,10 +26,10 @@
             guard !named.isEmpty else { return }
             let repositories = Swift.Array(named).sorted()
             try Census.Query.Proceeding().run(connection)
-            var later = Swift.Set(try Census.Allocation.Count.Record.later(than: sweep.at, in: repositories).fetch.all(connection))
-            later.formUnion(try Census.Allocation.Uncounted.Record.later(than: sweep.at, in: repositories).fetch.all(connection))
-            later.formUnion(try Census.Allocation.Growth.Record.later(than: sweep.at, in: repositories).fetch.all(connection))
-            later.formUnion(try Census.Check.Record.later(than: sweep.at, kind: .allocations, in: repositories).fetch.all(connection))
+            var later = Swift.Set(try Census.Allocation.Count.Record.later(than: sweep.at, in: repositories).fetch.all(connection, maximum: Census.Bound.fleet))
+            later.formUnion(try Census.Allocation.Uncounted.Record.later(than: sweep.at, in: repositories).fetch.all(connection, maximum: Census.Bound.fleet))
+            later.formUnion(try Census.Allocation.Growth.Record.later(than: sweep.at, in: repositories).fetch.all(connection, maximum: Census.Bound.fleet))
+            later.formUnion(try Census.Check.Record.later(than: sweep.at, kind: .allocations, in: repositories).fetch.all(connection, maximum: Census.Bound.fleet))
             let fresh = repositories.filter { !later.contains($0) }
             guard !fresh.isEmpty else { return }
             let kept = Swift.Set(fresh)

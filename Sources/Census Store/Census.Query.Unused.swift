@@ -21,7 +21,7 @@
             let first = try Census.Unused.Record.of(key).fetch.one(connection)
             guard let held = first, let head = Git.Object.ID(rawValue: held.head) else { return nil }
             let symbols = try Census.Unused.Symbol.Record.ordered(of: key)
-                .fetch.all(connection)
+                .fetch.all(connection, maximum: Census.Bound.source)
                 .map(Census.Unused.Symbol.init)
             return Census.Unused(
                 repository: repository,

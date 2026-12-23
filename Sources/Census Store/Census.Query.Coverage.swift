@@ -24,7 +24,7 @@
                 let state = Census.Check.State(rawValue: held.state)
             else { return nil }
             let functions = try Census.Coverage.Function.Record.ordered(of: key)
-                .fetch.all(connection)
+                .fetch.all(connection, maximum: Census.Bound.source)
                 .compactMap(Census.Coverage.Function.init)
             return Census.Coverage(
                 repository: repository,

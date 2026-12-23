@@ -30,7 +30,7 @@
             }
             var levels: [Census.Finding.Level.Record] = []
             var zeros: [Census.Rule.Zero] = []
-            let repositories = try Census.Revision.Record.classes(in: run).fetch.all(connection)
+            let repositories = try Census.Revision.Record.classes(in: run).fetch.all(connection, maximum: Census.Bound.run)
             for (repository, stated, reader) in repositories {
                 for (rule, count) in counts[repository] ?? [:] {
                     levels.append(.init(run: run, repository: repository, rule: rule, findings: count.findings, exceptions: count.exceptions))
@@ -40,7 +40,7 @@
                     if counts[repository]?[rule]?.findings ?? 0 == 0 { zeros.append(.init(repository: repository, rule: rule)) }
                 }
             }
-            let held = try Census.Rule.Zero.fetch.all(connection)
+            let held = try Census.Rule.Zero.fetch.all(connection, maximum: Census.Bound.run)
             let known = Swift.Set(held)
             try Census.Finding.Level.Record.removal(of: run).execute(connection)
             try Census.Query.Inserting(levels).run(connection)

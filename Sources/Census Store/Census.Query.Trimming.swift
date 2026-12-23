@@ -24,10 +24,10 @@
         public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) {
             try Census.Query.Proceeding().run(connection)
             var held: [Swift.Int: Swift.Int] = [:]
-            for (run, revisions) in try Census.Run.Member.holdings.fetch.all(connection) {
+            for (run, revisions) in try Census.Run.Member.holdings.fetch.all(connection, maximum: Census.Bound.run) {
                 if let run { held[run] = revisions }
             }
-            let runs = try Census.Run.Record.newest.fetch.all(connection)
+            let runs = try Census.Run.Record.newest.fetch.all(connection, maximum: Census.Bound.run)
             var kept = 0
             var holding = 0
             for run in runs {
@@ -46,7 +46,7 @@
                 try Census.Run.Record.removal(before: Census.Run.ID(oldest)).execute(connection)
             }
             try Census.Query.Proceeding().run(connection)
-            let orphans = try Census.Revision.Record.orphans.fetch.all(connection)
+            let orphans = try Census.Revision.Record.orphans.fetch.all(connection, maximum: Census.Bound.run)
             try orphans.forEach(maximum: SQL::SQL.Batch.maximum) { chunk throws(ISO.`9075`.Error) in
                 let listed = Swift.Array(chunk)
                 try Census.Query.Proceeding().run(connection)

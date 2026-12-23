@@ -16,11 +16,11 @@
     extension Census.Query.Exceptions: SQL::SQL.Transaction {
         public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> [Census.Exception.Held] {
             var states: [Swift.String: GitHub.Issue.State] = [:]
-            for row in try Census.Exception.Issue.Record.fetch.all(connection) {
+            for row in try Census.Exception.Issue.Record.fetch.all(connection, maximum: Census.Bound.fleet) {
                 states[row.issue.lowercased()] = GitHub.Issue.State(rawValue: row.state)
             }
             var held: [Census.Exception.Held] = []
-            for row in try Census.Placement.Record.where({ $0.exceptions.isNot(nil) }).fetch.all(connection) {
+            for row in try Census.Placement.Record.where({ $0.exceptions.isNot(nil) }).fetch.all(connection, maximum: Census.Bound.fleet) {
                 guard let placement = Census.Placement(row) else { continue }
                 let repository = Census.Repository.ID(placement.repository.description)
                 for exception in placement.statement.exceptions {

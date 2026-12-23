@@ -21,10 +21,10 @@
 
     extension Census.Query.Reading: SQL::SQL.Transaction {
         public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> [Census.Rule.Reading] {
-            var packages = try Census.Rule.Reading.packages(of: run, hiding: hidden).fetch.all(connection).map { Census.Rule.Reading.Population($0) }
-            let failed = try Census.Rule.Reading.failures(of: run, hiding: hidden).fetch.all(connection)
+            var packages = try Census.Rule.Reading.packages(of: run, hiding: hidden).fetch.all(connection, maximum: Census.Bound.run).map { Census.Rule.Reading.Population($0) }
+            let failed = try Census.Rule.Reading.failures(of: run, hiding: hidden).fetch.all(connection, maximum: Census.Bound.run)
             packages += failed.map { Census.Rule.Reading.Population(unread: $0) }
-            let forks = try Census.Rule.Reading.forks(of: run, hiding: hidden).fetch.all(connection).map { Census.Rule.Reading.Forks($0) }
+            let forks = try Census.Rule.Reading.forks(of: run, hiding: hidden).fetch.all(connection, maximum: Census.Bound.run).map { Census.Rule.Reading.Forks($0) }
             return rules.map { Census.Rule.Reading($0, packages: packages, forks: forks) }
         }
     }

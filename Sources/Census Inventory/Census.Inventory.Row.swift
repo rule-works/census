@@ -108,18 +108,21 @@
             guard !text.isEmpty else { return [] }
             var parts: [Swift.String] = []
             var depth = 0
+            var isQuoted = false
             var start = text.startIndex
             var index = text.startIndex
             var previous: Character?
             while index < text.endIndex {
                 let character = text[index]
                 switch character {
+                case "`": isQuoted.toggle()
+                case _ where isQuoted: break
                 case "(", "[", "<": depth += 1
                 case ")", "]": depth -= 1
                 case ">" where previous != "-": depth -= 1
                 default: break
                 }
-                if depth == 0, text[index...].hasPrefix(separator) {
+                if depth == 0, !isQuoted, text[index...].hasPrefix(separator) {
                     parts.append(Swift.String(text[start..<index]))
                     index = text.index(index, offsetBy: separator.count)
                     start = index

@@ -20,7 +20,7 @@
         public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> [Census.Repository.ID] {
             let latest = try Census.Run.Record.latest.fetch.one(connection).flatMap { $0 }
             guard let asked = run?.underlying ?? latest else { return [] }
-            return try Census.Revision.Record.repositories(in: Census.Run.ID(asked)).fetch.all(connection).map { Census.Repository.ID($0) }
+            return try Census.Revision.Record.repositories(in: Census.Run.ID(asked)).fetch.all(connection, maximum: Census.Bound.fleet).map { Census.Repository.ID($0) }
         }
     }
 #endif
