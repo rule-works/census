@@ -30,9 +30,9 @@
             _ = try await store.record(.invented(at: start + 3 * day, checks: [(tau, heads[3], .notrun)], lint: counted(heads[3], 1)))
             let shown = (try await store.checks(repository: tau), try await store.lint(repository: tau, tool: nil))
             func held() async throws(ISO.`9075`.Error) -> (checks: [String], lint: [String]) {
-                try await database.read { connection throws(ISO.`9075`.Error) in
-                    let checks = try Census.Check.Record.of(heads: heads.map(\.description)).select { $0.head }.fetch.all(connection)
-                    let lint = try Census.Lint.Record.of(heads: heads.map(\.description)).select { $0.head }.fetch.all(connection)
+                try await database.read { connection throws(ISO.`9075`.Error) -> (checks: [String], lint: [String]) in
+                    let checks = try Census.Check.Record.of(heads: heads.map(\.description)).fetch.all(connection, maximum: Census.Bound.run).map(\.head)
+                    let lint = try Census.Lint.Record.of(heads: heads.map(\.description)).fetch.all(connection, maximum: Census.Bound.run).map(\.head)
                     return (Set(checks).sorted(), Set(lint).sorted())
                 }
             }

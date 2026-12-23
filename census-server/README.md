@@ -80,7 +80,9 @@ of reading the 227 MB of tables; storing the same run again writes no fact and t
 
 The suite `Request Growth Tests` fills the store with 1024 rows in each table, then with 2048, asks each page and each
 reading tool, and writes one line per request to the file `CENSUS_GROWTH` names: the allocations and the bytes at both
-sizes, or why the request was not measured. It runs only in release on Linux, by itself:
+sizes, or why the request was not measured. A column that says how many entries an answer writes for one row, as
+`count` of `interfaceShifts` does, is pinned to 1: filled with the number of its row, it would make the answer itself
+grow with the square of the rows. It runs only in release on Linux, by itself:
 
     CENSUS_GROWTH=$PWD/requests.jsonl POSTGRES_HOST=localhost … swift test -c release --filter "Request Growth Tests"
     census report --kind requests --memory <bytes> --at-once <number> --repository rule-works/census \
