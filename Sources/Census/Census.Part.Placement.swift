@@ -6,6 +6,7 @@ extension Census.Part {
     @Memberwise
     struct Placement {
         let repository: Census.Repository.ID
+        let package: Census.Package.ID
         let declared: Set<Census.Declaration.Path>
         let types: Set<String>
         let extended: Set<Census.Declaration.Path>
@@ -39,6 +40,7 @@ extension Census.Part.Placement {
             var extends = false
             for key in keys {
                 if let found = Self.peers(of: key, in: placement) {
+                    if found == [placement.package], Self.isKind(key, in: placement) { continue }
                     peers.formUnion(found)
                     extends = true
                 } else if !Self.isKind(key, in: placement) {

@@ -19,7 +19,9 @@
                 _ words: Swift.String,
                 _ types: [Census.Declaration.Path],
                 extending extensions: [Extension] = [],
-                needing needed: [(from: Census.Declaration.Path, peer: Swift.String)] = []
+                needing needed: [(from: Census.Declaration.Path, peer: Swift.String)] = [],
+                using used: [(from: Census.Declaration.Path, type: Census.Declaration.Path)] = [],
+                opening opened: [Census.Declaration.Path] = []
             ) -> Census.Revision.Facts {
                 let target: Package::Package.Target.Name = "Parts"
                 let file = Path.invented("Sources/Parts/Parts.swift")
@@ -28,10 +30,11 @@
                 facts.declarations += extensions.filter { $0.peer == words }.map {
                     .init(package: package(words), target: "Peer", path: $0.type, kind: .enum, file: file)
                 }
+                facts.declarations += opened.map { .init(package: package(words), target: "Peer", path: $0, kind: .enum, file: file) }
                 facts.members = (types + extensions.map(\.type)).map { owner in
                     .init(package: package(words), target: target, owner: owner, kind: .var, name: "value", file: file)
                 }
-                facts.extensions = extensions.map { .init(package: package(words), target: target, extended: $0.type, file: file) }
+                facts.extensions = (extensions.map(\.type) + opened).map { .init(package: package(words), target: target, extended: $0, file: file) }
                 func named(_ from: Census.Declaration.Path, _ position: Census.Reference.Position, _ type: Census.Declaration.Path, _ peer: Swift.String) {
                     resolved.append(
                         .init(
@@ -48,6 +51,8 @@
                 for each in types { named(each, .stored, "Value", "elsewhere") }
                 for each in extensions { named(each.type, .extension, each.type, each.peer) }
                 for each in needed { named(each.from, .stored, "Value", each.peer) }
+                for each in used { named(each.from, .stored, each.type, words) }
+                for each in opened { named(types[0], .extension, each, words) }
                 return facts
             }
             let right: [Census.Revision.Facts] = [
@@ -61,6 +66,13 @@
                     "http-router",
                     ["HTTP.Query.Form", "HTTP.Body.Form"],
                     extending: [("HTTP.Query", "http-router"), ("HTTP.Body", "http-router")]
+                ),
+                made(
+                    "melon",
+                    ["Melon.Key"],
+                    extending: [("Values", "dependency"), ("Context", "dependency")],
+                    using: [("Values", "Melon.Key")],
+                    opening: ["Melon"]
                 ),
             ]
             let wrong: [Census.Revision.Facts] = [

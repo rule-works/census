@@ -160,6 +160,7 @@ extension Array where Element == Census.Parts {
         }
         let placement = Census.Part.Placement(
             repository: facts.revision.repository.id,
+            package: package,
             declared: declared,
             types: types,
             extended: Set(facts.extensions.filter { $0.package == package && $0.target == target.name }.map(\.extended)),
