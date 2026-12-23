@@ -55,73 +55,78 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
 <input value="stack" type="hidden" name="organization">
 <input class="site-field" aria-label="Find a package by name, description or product" placeholder="Find a package by name, description or product" value type="search" name="name"> <button class="site-action" type="submit">Find</button>
 </form>
-<p class="site-soft">
+<nav class="site-chips" aria-label="Packages">
 <a href="/packages">All</a>
-<span> · <a href="/packages?class=atom">Atoms</a>
-</span>
-<span> · <a href="/packages?class=standard">Standards</a>
-</span>
-<span> · <a href="/packages?class=composition">Compositions</a>
-</span>
-<span> · <strong>stack</strong>
-</span>
-</p>
+<a href="/packages?class=atom">Atoms</a>
+<a href="/packages?class=standard">Standards</a>
+<a href="/packages?class=composition">Compositions</a>
+<a aria-current="page" href="/packages?organization=stack">stack</a>
+</nav>
 <section>
 <h2>stack</h2>
-<table class="site-table">
-<thead>
-<tr>
-<th scope="col">Package</th>
-<th scope="col">What it is</th>
-<th scope="col">Library and version</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td data-head="Package">
-<a href="/packages/stack/couple">couple</a>
-</td>
-<td data-head="What it is">
-</td>
-<td data-head="Library and version">
-</td>
-</tr>
-<tr>
-<td data-head="Package">
-<a href="/packages/stack/flame">flame</a>
-</td>
-<td data-head="What it is">
-</td>
-<td data-head="Library and version">
-</td>
-</tr>
-<tr>
-<td data-head="Package">
-<a href="/packages/stack/lamp">lamp</a>
-</td>
-<td data-head="What it is">
-</td>
-<td data-head="Library and version">
-</td>
-</tr>
-<tr>
-<td data-head="Package">
-<a href="https://github.com/stack/lantern">lantern</a>
-</td>
-<td data-head="What it is">
-</td>
-<td data-head="Library and version">https://github.com/elsewhere/lantern 1.4.2</td>
-</tr>
-<tr>
-<td data-head="Package">
-<a href="/packages/stack/pair">pair</a>
-</td>
-<td data-head="What it is">Two values as one.</td>
-<td data-head="Library and version">
-</td>
-</tr>
-</tbody>
-</table>
+<ul class="site-gallery">
+<li>
+<a class="site-tile" href="/packages/stack/couple">
+<pre class="site-frame" aria-hidden="true">
+<code>.package(
+  url: "https://github.com/stack/couple",
+  branch: "main"
+)</code>
+</pre>
+<strong>couple</strong>
+<span class="site-facts">stack</span>
+</a>
+</li>
+<li>
+<a class="site-tile" href="/packages/stack/flame">
+<pre class="site-frame" aria-hidden="true">
+<code>.package(
+  url: "https://github.com/stack/flame",
+  branch: "main"
+)</code>
+</pre>
+<strong>flame</strong>
+<span class="site-facts">stack</span>
+</a>
+</li>
+<li>
+<a class="site-tile" href="/packages/stack/lamp">
+<pre class="site-frame" aria-hidden="true">
+<code>.package(
+  url: "https://github.com/stack/lamp",
+  branch: "main"
+)</code>
+</pre>
+<strong>lamp</strong>
+<span class="site-facts">stack</span>
+</a>
+</li>
+<li>
+<a class="site-tile" href="https://github.com/stack/lantern">
+<pre class="site-frame" aria-hidden="true">
+<code>.package(
+  url: "https://github.com/stack/lantern",
+  branch: "main"
+)</code>
+</pre>
+<strong>lantern</strong>
+<span class="site-facts">replaces elsewhere/lantern · 1.4.2</span>
+</a>
+</li>
+<li>
+<a class="site-tile" href="/packages/stack/pair">
+<pre class="site-frame" aria-hidden="true">
+<code>.package(
+  url: "https://github.com/stack/pair",
+  branch: "main"
+)</code>
+</pre>
+<strong>pair</strong>
+<span class="site-facts">stack</span>
+<span class="site-about">Two values as one.</span>
+</a>
+</li>
+</ul>
 </section>
 <p class="site-soft">
 <a href="/packages/status">How the packages stand</a>: their number by class, their depth and their checks.</p>

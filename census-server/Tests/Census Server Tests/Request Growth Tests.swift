@@ -39,7 +39,10 @@
             let growth = PostgreSQL.Fill.Growth(
                 target: "Census Server",
                 columns: [.init(name: "repository", value: "stack/pair"), .init(name: "head", value: String(repeating: "f5", count: 20))],
-                pins: [.init(table: "runs", column: "id", value: "1000000")]
+                pins: [
+                    .init(table: "runs", column: "id", value: "1000000"),
+                    .init(table: "interfaceShifts", column: "count", value: "1"),
+                ]
             )
             let lines = try await growth.lines(
                 on: database,

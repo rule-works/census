@@ -71,7 +71,7 @@
                 let pages = try await Self.pages()
                 let site = Census.Site(pages: pages)
                 let copy = await `Census.Site Tests`.get("/packages/stack/alpha/interface.json", from: site)
-                let stated = try #require(copy?.headers[.init(unchecked: "Census-As-Of")].first?.rawValue)
+                let stated = try #require(copy?.headers[.init(unchecked: "Census-As-Of")].first?.text)
                 #expect(stated.contains(Self.head))
                 let page = `Census.Site Tests`.text(await `Census.Site Tests`.get("/packages/stack/alpha/interface", from: site))
                 #expect(page.contains("interface at commit 000000000000, 1970-01-01 01:00 UTC."))
