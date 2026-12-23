@@ -1,4 +1,5 @@
 #if Store
+    public import GitHub
     import Product_Macro
     public import Tagged
     public import Census
@@ -13,19 +14,22 @@
             public let repository: Census.Repository.ID?
             public let tool: Census.Lint.Tool?
             public let rule: Swift.String?
+            @Default(Swift.Set<GitHub.Repository.Visibility>.every) public let visibilities: Swift.Set<GitHub.Repository.Visibility>
+            @Default(false) public let isCurrent: Swift.Bool
         }
     }
 
     extension Census.Query.Counts: SQL::SQL.Transaction {
         public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> [Census.Lint.Count] {
-            let rows: [Census.Lint.Count.Record] =
-                if let repository {
-                    try Census.Lint.Count.Record.of(repository: repository.underlying.lowercased()).fetch.all(connection, maximum: Census.Bound.fleet)
-                } else if let rule {
-                    try Census.Lint.Count.Record.of(rule: rule).fetch.all(connection, maximum: Census.Bound.fleet)
-                } else {
-                    try Census.Lint.Count.Record.fetch.all(connection, maximum: Census.Bound.fleet)
-                }
+            let visibilities = visibilities
+            let run = isCurrent ? try Census.Query.Current.run(on: connection) : nil
+            let name = repository?.underlying.lowercased()
+            let rows = try Census.Lint.Count.Record.all
+                .where { if let name { $0.repository.eq(name) } }
+                .where { if let rule { $0.rule.eq(rule) } }
+                .where { if let run { $0.repository.held(in: run) } }
+                .where { if !visibilities.isEvery { $0.repository.shown(to: visibilities) } }
+                .fetch.all(connection, maximum: Census.Bound.fleet)
             return
                 rows
                 .compactMap(Census.read)

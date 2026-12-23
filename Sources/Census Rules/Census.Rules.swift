@@ -1,6 +1,7 @@
 #if Rules
     public import Cardinal
     public import Census
+    public import GitHub
     import Census_SQL
     public import ISO_9075_Call_Level_Interface
     import SQL
@@ -94,9 +95,10 @@
         public func matches(
             of words: [Swift.String],
             hiding hidden: [Census.Repository.ID] = [],
+            showing visibilities: Swift.Set<GitHub.Repository.Visibility> = .every,
             limit: Cardinal = Census.Interface.Matches.bound
         ) async throws(ISO.`9075`.Error) -> Census.Interface.Matches {
-            try await Self.matches(self, of: words, hiding: hidden, limit: limit)
+            try await Self.matches(self, of: words, hiding: hidden, showing: visibilities, limit: limit)
         }
 
         public func verdicts() async throws(ISO.`9075`.Error) -> [Census.Verdict] {
@@ -179,10 +181,11 @@
             _ rules: Self,
             of words: [Swift.String],
             hiding hidden: [Census.Repository.ID],
+            showing visibilities: Swift.Set<GitHub.Repository.Visibility>,
             limit: Cardinal
         ) async throws(ISO.`9075`.Error) -> Census.Interface.Matches {
             try await rules.database.read { connection throws(ISO.`9075`.Error) -> Census.Interface.Matches in
-                try Census.Query.Matches(words: words, hiding: hidden, limit: limit).run(connection)
+                try Census.Query.Matches(words: words, hiding: hidden, showing: visibilities, limit: limit).run(connection)
             }
         }
 

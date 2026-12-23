@@ -1,4 +1,5 @@
 #if Store
+    public import GitHub
     import Tagged
     public import Census
     import Census_Rules
@@ -10,17 +11,27 @@
     extension Census.Check {
         public static func newest(
             _ asked: Census.Pages.Checks.Input,
-            on connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable
+            on connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable,
+            showing visibilities: Swift.Set<GitHub.Repository.Visibility> = .every,
+            current isCurrent: Swift.Bool = false
         ) throws(ISO.`9075`.Error) -> [Self] {
             let (kind, state) = (asked.kind, asked.state)
-            let rows = try Census.Check.Record.latest(asked).fetch.all(connection, maximum: Census.Bound.fleet)
+            let run = isCurrent ? try Census.Query.Current.run(on: connection) : nil
+            let rows = try Census.Check.Record.latest(asked)
+                .where { if let run { $0.repository.held(in: run) } }
+                .where { if !visibilities.isEvery { $0.repository.shown(to: visibilities) } }
+                .fetch.all(connection, maximum: Census.Bound.fleet)
             var latest: [Swift.String: Census.Check] = [:]
             for check in rows.compactMap({ row in try? row.value() }) {
                 latest["\(check.repository.underlying)\u{0}\(check.kind.rawValue)"] = check
             }
             if kind == nil || kind == .lint {
                 var standing: [Swift.String: [Census.Lint]] = [:]
-                for count in try Census.Lint.Record.standing(repository: asked.repository).fetch.all(connection, maximum: Census.Bound.fleet).compactMap(Census.read) {
+                let counts = try Census.Lint.Record.standing(repository: asked.repository)
+                    .where { if let run { $0.repository.held(in: run) } }
+                    .where { if !visibilities.isEvery { $0.repository.shown(to: visibilities) } }
+                    .fetch.all(connection, maximum: Census.Bound.fleet)
+                for count in counts.compactMap(Census.read) {
                     standing[count.repository.underlying, default: []].append(count)
                 }
                 for (name, counts) in standing {
