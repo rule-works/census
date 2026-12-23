@@ -13,10 +13,7 @@ import Testing
 
     @Test func `the settings are green only when main and the tags are protected and both features are on`() {
         let rules = [GitHub.Ruleset.Rule(type: "deletion", ruleset: 1), GitHub.Ruleset.Rule(type: "non_fast_forward", ruleset: 1)]
-        let rulesets = [
-            GitHub.Ruleset(id: 1, name: "main", target: "branch", enforcement: "active"),
-            GitHub.Ruleset(id: 2, name: "tags", target: "tag", enforcement: "evaluate"),
-        ]
+        let rulesets = [Self.tags(enforcement: "evaluate")]
         let settings = Census.Server.Settings(
             rules: rules,
             rulesets: rulesets,
@@ -33,9 +30,37 @@ import Testing
         #expect(!Census.Server.Settings(rules: [], rulesets: rulesets, reporting: .init(isEnabled: true), security: nil).main)
     }
 
+    static func tags(
+        id: UInt64 = 2,
+        enforcement: String = "active",
+        include: [String] = ["~ALL"],
+        exclude: [String] = [],
+        rules: [String] = ["creation", "update", "deletion"],
+        bypass: String? = "never"
+    ) -> GitHub.Ruleset.Detail {
+        .init(id: id, target: "tag", enforcement: enforcement, include: include, exclude: exclude, rules: rules, bypass: bypass)
+    }
+
+    @Test func `the tags are protected when one ruleset covers every tag, forbids all three and cannot be passed`() {
+        func protected(_ rulesets: [GitHub.Ruleset.Detail]) -> Bool {
+            Census.Server.Settings(rules: [], rulesets: rulesets, reporting: .init(isEnabled: true), security: nil).tags
+        }
+        let passed = Self.tags(bypass: "always")
+        #expect(protected([Self.tags()]))
+        #expect(!protected([]))
+        #expect(!protected([passed]))
+        #expect(!protected([Self.tags(bypass: "pull_requests_only")]))
+        #expect(!protected([Self.tags(bypass: nil)]))
+        #expect(protected([passed, Self.tags()]))
+        #expect(!protected([Self.tags(rules: ["creation", "deletion"])]))
+        #expect(!protected([Self.tags(include: ["refs/tags/v*"])]))
+        #expect(!protected([Self.tags(exclude: ["refs/tags/v0*"])]))
+        #expect(!protected([Self.tags(enforcement: "disabled")]))
+    }
+
     @Test func `secret scanning GitHub does not tell of is not known, and not red`() {
         let rules = [GitHub.Ruleset.Rule(type: "deletion", ruleset: 1), GitHub.Ruleset.Rule(type: "non_fast_forward", ruleset: 1)]
-        let rulesets = [GitHub.Ruleset(id: 2, name: "tags", target: "tag", enforcement: "active")]
+        let rulesets = [Self.tags()]
         let settings = Census.Server.Settings(rules: rules, rulesets: rulesets, reporting: .init(isEnabled: true), security: nil, description: "A package.")
         #expect(settings.scanning == nil)
         let line = settings.line(owner: "invented", name: "a", sha: sha)
@@ -79,7 +104,7 @@ import Testing
 
     @Test func `a repository with no description is red`() {
         let rules = [GitHub.Ruleset.Rule(type: "deletion", ruleset: 1), GitHub.Ruleset.Rule(type: "non_fast_forward", ruleset: 1)]
-        let rulesets = [GitHub.Ruleset(id: 2, name: "tags", target: "tag", enforcement: "active")]
+        let rulesets = [Self.tags()]
         for description in [nil, "", "  "] as [String?] {
             let settings = Census.Server.Settings(
                 rules: rules, rulesets: rulesets, reporting: .init(isEnabled: true), security: .init(isScanning: true), description: description
@@ -175,11 +200,9 @@ import Testing
 }
 
 extension `Census.Server.CLI.Settings Tests` {
-    /// GitHub as the settings are asked of it and written to it, for repositories that start with nothing set. A
-    /// ruleset of the organization holds for every repository.
+    /// GitHub as the settings are asked of it and written to it, for repositories that start with nothing set.
     actor Hub {
-        var rulesets: [String: [GitHub.Ruleset]] = [:]
-        var rules: [String: [String]] = [:]
+        var rulesets: [String: [GitHub.Ruleset.Detail]] = [:]
         var reporting: Set<String> = []
         var scanning: Set<String> = []
         var writes: [String] = []
@@ -197,7 +220,6 @@ extension `Census.Server.CLI.Settings Tests` {
                 return Self.reply(.forbidden, .object([("message", .string("Resource not accessible"))]))
             }
             let owner = parts[1]
-            if parts[0] == "orgs" { return ruled(request, at: owner, parts: Array(parts.dropFirst(2))) }
             let name = "\(owner)/\(parts[2])"
             switch parts.dropFirst(3).first {
             case nil:
@@ -209,42 +231,41 @@ extension `Census.Server.CLI.Settings Tests` {
                 return Self.reply(.ok, .object([("enabled", .bool(reporting.contains(name)))]))
 
             case "rules":
-                let held = (rules[name] ?? []) + (rules[owner] ?? [])
-                return Self.reply(.ok, .array(held.map { .object([("type", .string($0)), ("ruleset_id", .number(1))]) }))
+                return Self.reply(.ok, .array([]))
 
-            case "rulesets":
-                return ruled(request, at: name, parts: Array(parts.dropFirst(3)), parent: reference.hasSuffix("=true") ? owner : nil)
+            case "rulesets" where !write:
+                let held = rulesets[name] ?? []
+                guard parts.count > 4 else { return Self.reply(.ok, .array(held.map(Self.summary))) }
+                guard let one = held.first(where: { String($0.id) == parts[4] }) else {
+                    return Self.reply(.notFound, .object([("message", .string("Not Found"))]))
+                }
+                return Self.reply(.ok, Self.detail(one))
 
             default:
                 return Self.reply(.notFound, .object([("message", .string("Not Found"))]))
             }
         }
 
-        func ruled(_ request: HTTP.Router.Request, at place: String, parts: [String], parent: String? = nil) -> HTTP.Router.Response {
-            if request.method == .get {
-                let held = (rulesets[place] ?? []) + (parent.flatMap { rulesets[$0] } ?? [])
-                return Self.reply(
-                    .ok,
-                    .array(
-                        held.map {
-                            .object([
-                                ("id", .number(Int($0.id))), ("name", .string($0.name)), ("target", .string($0.target)), ("enforcement", .string($0.enforcement)),
-                            ])
-                        }
-                    )
-                )
-            }
-            guard let content = request.content, let draft = try? GitHub.Ruleset.Draft.coder.parse(content.span) else {
-                return Self.reply(.badRequest, .object([("message", .string("Bad"))]))
-            }
-            let id = parts.count > 1 ? UInt64(parts[1]) ?? 0 : UInt64((rulesets[place] ?? []).count + 1)
-            rulesets[place, default: []].removeAll { $0.id == id }
-            rulesets[place, default: []].append(.init(id: id, name: draft.name, target: draft.target, enforcement: draft.enforcement))
-            if draft.target == "branch" { rules[place] = draft.rules }
-            return Self.reply(.ok, .object([("id", .number(Int(id)))]))
+        func hold(_ ruleset: GitHub.Ruleset.Detail, at name: String) { rulesets[name, default: []].append(ruleset) }
+
+        static func summary(_ ruleset: GitHub.Ruleset.Detail) -> JSON {
+            .object([
+                ("id", .number(Int(ruleset.id))), ("name", .string("rules")), ("target", .string(ruleset.target)),
+                ("enforcement", .string(ruleset.enforcement)),
+            ])
         }
 
-        func hold(_ ruleset: GitHub.Ruleset, at place: String) { rulesets[place, default: []].append(ruleset) }
+        static func detail(_ ruleset: GitHub.Ruleset.Detail) -> JSON {
+            let names = JSON.object([
+                ("include", .array(ruleset.include.map { .string($0) })), ("exclude", .array(ruleset.exclude.map { .string($0) })),
+            ])
+            return .object([
+                ("id", .number(Int(ruleset.id))), ("target", .string(ruleset.target)), ("enforcement", .string(ruleset.enforcement)),
+                ("conditions", .object([("ref_name", names)])),
+                ("rules", .array(ruleset.rules.map { .object([("type", .string($0))]) })),
+                ("current_user_can_bypass", .string(ruleset.bypass ?? "always")),
+            ])
+        }
 
         static func reply(_ status: IETF.RFC.`9110`.Status, _ body: JSON) -> HTTP.Router.Response {
             `Census.Server Tests`.answer(status, body)
@@ -276,61 +297,43 @@ extension `Census.Server.CLI.Settings Tests` {
         }
     }
 
-    func read(_ repository: String, applying: inout Census.Server.Settings.Apply?, _ hub: Hub) async -> JSON {
+    func read(_ repository: String, applying: Bool, _ hub: Hub) async -> JSON {
         let parts: [String] = repository.split { $0 == "/" }.map { String($0) }
         return await Census.Server.CLI.Settings.line(
             of: .init(owner: parts[0], name: parts[1], sha: sha),
-            applying: &applying,
+            applying: applying,
             github: GitHub.API(sending: { request in await hub.answer(request) })
         ) { _ in .standard }
     }
 
-    @Test func `apply sets what a repository lacks on the repository, and a second run writes nothing`() async {
+    @Test func `each ruleset of the tags is read itself, and one without a bypass protects them beside one with`() async {
         let hub = Hub()
-        var none: Census.Server.Settings.Apply?
-        let before = await read("rule-works/a", applying: &none, hub)
+        await hub.hold(Self.tags(bypass: "always"), at: "rule-works/a")
+        #expect(Bool(await read("rule-works/a", applying: false, hub)["tags"]) == false)
+        await hub.hold(Self.tags(id: 3), at: "rule-works/a")
+        #expect(Bool(await read("rule-works/a", applying: false, hub)["tags"]) == true)
+    }
+
+    @Test func `apply sets reporting and scanning, writes no ruleset, and a second run writes nothing`() async {
+        let hub = Hub()
+        let before = await read("rule-works/a", applying: false, hub)
         #expect(String(before["state"]) == "red")
         #expect(await hub.writes.isEmpty)
 
-        var applying: Census.Server.Settings.Apply? = .init(organizations: ["rule-codes"])
-        let line = await read("rule-works/a", applying: &applying, hub)
-        #expect(String(line["state"]) == "green")
-        #expect(String(line["detail"]) == "main and tags protected, private vulnerability reporting and secret scanning on")
+        let line = await read("rule-works/a", applying: true, hub)
+        #expect(String(line["state"]) == "red")
+        #expect(String(line["detail"]) == "main is not protected, tags are not protected")
         let writes = await hub.writes
-        #expect(
-            writes == [
-                "POST /repos/rule-works/a/rulesets", "POST /repos/rule-works/a/rulesets",
-                "PUT /repos/rule-works/a/private-vulnerability-reporting", "PATCH /repos/rule-works/a",
-            ]
-        )
-        #expect(String(await read("rule-works/a", applying: &applying, hub)["state"]) == "green")
+        #expect(writes == ["PUT /repos/rule-works/a/private-vulnerability-reporting", "PATCH /repos/rule-works/a"])
+        _ = await read("rule-works/a", applying: true, hub)
         #expect(await hub.writes == writes)
     }
 
-    @Test func `apply protects an organization once, with rulesets of its own`() async {
-        let hub = Hub()
-        var applying: Census.Server.Settings.Apply? = .init(organizations: ["rule-codes"])
-        for repository in ["rule-codes/a", "rule-codes/b"] {
-            #expect(String(await read(repository, applying: &applying, hub)["state"]) == "green")
-        }
-        #expect(await hub.writes.filter { $0.hasSuffix("rulesets") } == ["POST /orgs/rule-codes/rulesets", "POST /orgs/rule-codes/rulesets"])
-    }
-
-    @Test func `a ruleset that holds for nothing is replaced, not made twice`() async {
-        let hub = Hub()
-        await hub.hold(.init(id: 7, name: "Protected main", target: "branch", enforcement: "disabled"), at: "rule-works/a")
-        var applying: Census.Server.Settings.Apply? = .init(organizations: [])
-        #expect(String(await read("rule-works/a", applying: &applying, hub)["state"]) == "green")
-        #expect(await hub.writes.first == "PUT /repos/rule-works/a/rulesets/7")
-    }
-
-    @Test func `a setting GitHub refuses is red and named, and the others are set`() async {
+    @Test func `a setting GitHub refuses is red and named, and the other is set`() async {
         let hub = Hub(refusing: "/private-vulnerability-reporting")
-        var applying: Census.Server.Settings.Apply? = .init(organizations: [])
-        let line = await read("rule-works/a", applying: &applying, hub)
+        let line = await read("rule-works/a", applying: true, hub)
         #expect(String(line["state"]) == "red")
         #expect(String(line["detail"]).contains("private vulnerability reporting could not be set"))
-        #expect(Bool(line["main"]) == true)
         #expect(Bool(line["scanning"]) == true)
     }
 }
