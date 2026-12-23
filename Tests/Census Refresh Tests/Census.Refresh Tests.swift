@@ -713,6 +713,31 @@
             #expect(try await Census.Store(database).sweeps().isEmpty)
         }
 
+        @Test func `a sweep leaves out a repository that moved to an owner the census does not hold, however late it is named`() async throws {
+            let database = try SQLite.Database()
+            try await Census.Store(database).install()
+            try await Self.place(["stack/r140"], on: database)
+            _ = try await Census.Store(database).state(
+                [(GitHub.Repository.Slug, Census.Repository.Statement)](),
+                renaming: [.init(of: try #require(.init("stack/r140")), to: try #require(.init("elsewhere/r140")))],
+                at: .init(secondsSinceUnixEpoch: 1_796_000_000)
+            )
+            let refresh = Self.refresh(over: database)
+            let recorded = try await refresh.swept(Self.large(150))
+            #expect(recorded.left == ["stack/r140"])
+            #expect(recorded.results == 149)
+            let store = Census.Store(database)
+            #expect(try await store.checks().allSatisfy { $0.repository != "stack/r140" && $0.repository != "elsewhere/r140" })
+            #expect(try await store.lint().allSatisfy { $0.repository != "stack/r140" && $0.repository != "elsewhere/r140" })
+            #expect(try await store.counts().allSatisfy { $0.repository != "elsewhere/r140" })
+            #expect(try await store.results(repository: "elsewhere/r140").isEmpty)
+            #expect(try await store.results(repository: "stack/r149").count == 1)
+            let direct = Self.large(150, late: [.init(check: .init(name: "r140", owner: "elsewhere", sha: .invented(10), state: .notrun, detail: ""), key: "")])
+            await #expect(throws: Census.Refresh.Failure.refused("elsewhere/r140 is no repository of this census")) {
+                try await refresh.swept(direct)
+            }
+        }
+
         @Test func `a sweep that names a private repository is recorded like any other, and no sweep is not`() async throws {
             let database = try SQLite.Database()
             try await Census.Store(database).install()

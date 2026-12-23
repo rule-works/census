@@ -59,6 +59,8 @@
                 case .loosenings(_, let found): loosenings += found
 
                 case .measures(_, let found): measures += found
+
+                case .left: break
                 }
             }
 
@@ -96,7 +98,7 @@
         var follows: Swift.Bool {
             switch self {
             case .allocations, .hops, .hidden: true
-            case .result, .lint, .check, .loosenings, .measures: false
+            case .result, .lint, .check, .loosenings, .measures, .left: false
             }
         }
     }

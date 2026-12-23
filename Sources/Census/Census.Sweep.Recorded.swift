@@ -7,5 +7,6 @@ extension Census.Sweep {
         public let checks: Cardinal
         public let lint: Cardinal
         @Default(0) public let results: Cardinal
+        @Default([]) public let left: [Census.Repository.ID]
     }
 }
