@@ -15,6 +15,7 @@ import Operation
 import Operation_Walk
 import Path
 import Product_Macro
+import Sweep
 import Tagged
 import Thread
 import Time
@@ -114,6 +115,13 @@ extension Census.Server.CLI.Record {
                 }
                 return values
             }
+            func lines<Line: JSON.Coded>(_ prefix: Swift.String, _ suffix: Swift.String = ".jsonl") async throws(Census.Server.Error) -> [Line] {
+                var lines: [Line] = []
+                for line in try await each(prefix, suffix) {
+                    do throws(JSON.Error) { lines.append(try Line(json: line)) } catch { throw .configuration("a line of \(prefix)*\(suffix) in --work is refused: \(error)") }
+                }
+                return lines
+            }
             let finished = Self.text(now)
             let sweep = Census.Sweep.Work(
                 platform: platform,
@@ -128,26 +136,26 @@ extension Census.Server.CLI.Record {
                 lintID: lintID.isEmpty && names.contains("lintid") ? try await Self.word(in: "\(directory.string)/lintid") : lintID,
                 plan: try await object("plan.json"),
                 heads: try await object("heads.json").array ?? [],
-                results: try await each("results-", ".jsonl"),
-                timings: try await each("timing-", ".json"),
-                toolchains: try await each("toolchain-", ".json"),
+                results: try await lines("results-"),
+                timings: try await lines("timing-", ".json"),
+                toolchains: try await lines("toolchain-", ".json"),
                 jobs: await Self.jobs(of: run),
-                lint: try await each("lint-", ".jsonl"),
-                allocations: try await each("allocations-", ".jsonl"),
-                validate: try await each("validate-", ".jsonl"),
-                hops: try await each("hops-", ".jsonl"),
-                hidden: try await each("hidden-", ".jsonl"),
-                readme: try await each("readme-", ".jsonl"),
-                interface: try await each("interface-", ".jsonl"),
-                coverage: try await each("coverage-", ".jsonl"),
-                conformances: try await each("conformances-", ".jsonl"),
-                settings: try await each("settings-", ".jsonl"),
-                expectations: try await each("expectations-", ".jsonl"),
-                measures: try await each("measures-", ".jsonl")
+                lint: try await lines("lint-"),
+                allocations: try await lines("allocations-"),
+                validate: try await lines("validate-"),
+                hops: try await lines("hops-"),
+                hidden: try await lines("hidden-"),
+                readme: try await lines("readme-"),
+                interface: try await lines("interface-"),
+                coverage: try await lines("coverage-"),
+                conformances: try await lines("conformances-"),
+                settings: try await lines("settings-"),
+                expectations: try await lines("expectations-"),
+                measures: try await lines("measures-")
             )
             let lost = sweep.lost
             guard lost.isEmpty else {
-                let names = lost.prefix(10).map { "\(Swift.String($0["owner"]))/\(Swift.String($0["name"]))" }.joined(separator: ", ")
+                let names = lost.prefix(10).map { "\($0.owner)/\($0.name)" }.joined(separator: ", ")
                 throw .configuration("\(lost.count) results match no tested repository of the plan, so the record would lose them: \(names)")
             }
             let name = "records/\(sweep.kind)/\(Self.stamp(now))-\(run.split(separator: "/").last.map(Swift.String.init) ?? "run").json"
@@ -159,7 +167,7 @@ extension Census.Server.CLI.Record {
             }
             let record = JSON(record: sweep.kept)
             let posted = JSON(record: sweep)
-            if sweep.probe, let missing = Self.unmatched(sweep.results, in: record) {
+            if sweep.probe, let missing = Self.unmatched(sweep.results, in: sweep.outcomes) {
                 throw .configuration("the record holds no result of rule with the detail \"\(missing)\": census made its own in its place")
             }
             let statePath = "\(branch.string)/state/\(platform).json"
@@ -211,19 +219,10 @@ extension Census.Server.CLI.Record {
         }
     }
 
-    static func unmatched(_ results: [JSON], in record: JSON) -> Swift.String? {
-        let recorded = record["results"].array ?? []
-        for result in results {
-            let detail = Swift.String(result["detail"])
-            let name = Swift.String(result["name"])
-            let owner = Swift.String(result["owner"])
-            let matches = recorded.filter {
-                let holder = Swift.String($0["owner"])
-                return Swift.String($0["name"]) == name && Swift.String($0["detail"]) == detail && !holder.isEmpty && (owner.isEmpty || holder == owner)
-            }
-            if matches.count != 1 { return detail }
-        }
-        return nil
+    static func unmatched(_ results: [Sweep::Sweep.Result], in recorded: [Sweep::Sweep.Result]) -> Swift.String? {
+        results.first { result in
+            recorded.count { $0.name == result.name && $0.detail == result.detail && !$0.owner.isEmpty && $0.owner == result.owner } != 1
+        }?.detail
     }
 
     static func stamp(_ instant: Time.Instant) -> Swift.String {

@@ -59,6 +59,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/package", branch: "main"),
         .package(url: "https://github.com/rule-codes/path", branch: "main"),
         .package(url: "https://github.com/rule-codes/product", branch: "main", traits: ["Macro"]),
+        .package(url: "https://github.com/rule-codes/sweep", branch: "main"),
         .package(url: "https://github.com/rule-codes/tagged", branch: "main"),
         .package(url: "https://github.com/rule-codes/time", branch: "main"),
         .package(url: "https://github.com/rule-codes/text", branch: "main"),
@@ -190,6 +191,7 @@ let package = Package(
                 .product(name: "Time", package: "time"),
                 .product(name: "IETF RFC 3339", package: "ietf-rfc-3339"),
                 .product(name: "Product Macro", package: "product"),
+                .product(name: "Sweep", package: "sweep"),
             ]
         ),
         .target(
@@ -467,6 +469,7 @@ let package = Package(
                 .product(name: "Path", package: "path"),
                 .product(name: "Time", package: "time"),
                 .product(name: "IETF RFC 3339", package: "ietf-rfc-3339"),
+                .product(name: "Sweep", package: "sweep"),
             ]
         ),
         .testTarget(
@@ -508,6 +511,7 @@ let package = Package(
                 .product(name: "Tagged", package: "tagged"),
                 .product(name: "Text", package: "text"),
                 .product(name: "Time", package: "time"),
+                .product(name: "Sweep", package: "sweep"),
             ]
         ),
         .testTarget(
@@ -539,6 +543,7 @@ let package = Package(
                 .product(name: "SQLite SQL", package: "sqlite"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Tagged", package: "tagged"),
+                .product(name: "Sweep", package: "sweep"),
             ]
         ),
         .testTarget(

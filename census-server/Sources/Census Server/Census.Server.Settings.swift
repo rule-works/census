@@ -1,6 +1,7 @@
 public import Census
+public import Git
 public import GitHub
-public import JSON
+public import Sweep
 
 extension Census.Server {
     /// What GitHub says of five settings of a repository: whether a description is set, whether `main` and the tags are protected, and whether
@@ -85,7 +86,7 @@ extension Census.Server.Settings {
     /// The line of the check settings for the repository `owner`/`name` at `sha`: green when all that is known is set, red
     /// with what is not. When secret scanning is not known, the detail says so and its field is null.
     /// `failures` says what could not be set, and makes the line red.
-    public func line(owner: Swift.String, name: Swift.String, sha: Swift.String, failures: [Swift.String] = []) -> JSON {
+    public func line(owner: Swift.String, name: Swift.String, sha: Git.Object.ID, failures: [Swift.String] = []) -> Sweep::Sweep.Settings {
         let missing = self.missing
         var detail: [Swift.String]
         if !missing.isEmpty {
@@ -97,13 +98,10 @@ extension Census.Server.Settings {
         }
         if scanning == nil { detail.append("secret scanning is not known") }
         detail += failures
-        return .object([
-            ("name", .string(name)), ("owner", .string(owner)), ("sha", .string(sha)),
-            ("state", .string(missing.isEmpty && failures.isEmpty ? "green" : "red")),
-            ("detail", .string(detail.joined(separator: ", "))),
-            ("main", .bool(main)), ("tags", .bool(tags)), ("reporting", .bool(reporting)), ("scanning", scanning.map(JSON.bool) ?? .null), ("described", .bool(described)),
-            ("ci", workflow.map { .string($0.rawValue) } ?? .null),
-        ])
+        return .init(
+            check: .init(name: name, owner: owner, sha: sha, state: missing.isEmpty && failures.isEmpty ? .green : .red, detail: detail.joined(separator: ", ")),
+            standing: .init(main: main, tags: tags, reporting: reporting, scanning: scanning, described: described, ci: workflow?.rawValue)
+        )
     }
 
     /// The start of the `.github/workflows/ci.yml` of a package repository whose class is integrated: it calls the
@@ -164,11 +162,8 @@ extension Census.Server.Settings {
     }
 
     /// The line of a repository GitHub did not answer about: the check did not run.
-    public static func notrun(owner: Swift.String, name: Swift.String, sha: Swift.String, detail: Swift.String) -> JSON {
-        .object([
-            ("name", .string(name)), ("owner", .string(owner)), ("sha", .string(sha)), ("state", .string("notrun")),
-            ("detail", .string(Swift.String(detail.prefix(300)))),
-        ])
+    public static func notrun(owner: Swift.String, name: Swift.String, sha: Git.Object.ID, detail: Swift.String) -> Sweep::Sweep.Settings {
+        .init(check: .init(name: name, owner: owner, sha: sha, state: .notrun, detail: Swift.String(detail.prefix(300))))
     }
 
     /// Slice `slice` of `names`, sorted and read in `slices` slices: every `slices`-th name, so that the slices

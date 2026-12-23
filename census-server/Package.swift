@@ -42,6 +42,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/http-client", branch: "main", traits: ["Socket"]),
         .package(url: "https://github.com/rule-codes/process", branch: "main"),
         .package(url: "https://github.com/rule-codes/operation", branch: "main", traits: [.defaults, "Walk"]),
+        .package(url: "https://github.com/rule-codes/sweep", branch: "main"),
         .package(url: "https://github.com/rule-codes/tagged", branch: "main"),
         .package(url: "https://github.com/rule-codes/time", branch: "main"),
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
@@ -106,6 +107,7 @@ let package = Package(
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
                 .product(name: "Product Macro", package: "product"),
+                .product(name: "Sweep", package: "sweep"),
             ]
         ),
         .executableTarget(
@@ -162,6 +164,7 @@ let package = Package(
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
                 .product(name: "Compiler", package: "compiler"),
                 .product(name: "Compiler Symbol Graph", package: "compiler-symbol-graph"),
+                .product(name: "Sweep", package: "sweep"),
             ],
             exclude: ["__Snapshots__", "Recordings"]
         ),

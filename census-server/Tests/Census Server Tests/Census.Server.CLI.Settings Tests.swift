@@ -1,15 +1,17 @@
 import Census
 @testable import Census_Server
+import Git
 import GitHub
 import HTTP
 import HTTP_Router
 import HTTP_Router_Interface
 import IETF_RFC_9110
 import JSON
+import Sweep
 import Testing
 
 @Suite struct `Census.Server.CLI.Settings Tests` {
-    let sha = "0123456789abcdef0123456789abcdef01234567"
+    let sha = Git.Object.ID(rawValue: "0123456789abcdef0123456789abcdef01234567")!
 
     @Test func `the settings are green only when main and the tags are protected and both features are on`() {
         let rules = [GitHub.Ruleset.Rule(type: "deletion", ruleset: 1), GitHub.Ruleset.Rule(type: "non_fast_forward", ruleset: 1)]
@@ -26,10 +28,10 @@ import Testing
         )
         #expect(settings == .init(main: true, tags: false, reporting: true, scanning: false))
         let line = settings.line(owner: "invented", name: "a", sha: sha)
-        #expect(String(line["state"]) == "red")
-        #expect(String(line["detail"]) == "tags are not protected, secret scanning is off")
+        #expect(line.check.state == .red)
+        #expect(line.check.detail == "tags are not protected, secret scanning is off")
         let whole = Census.Server.Settings(main: true, tags: true, reporting: true, scanning: true).line(owner: "invented", name: "a", sha: sha)
-        #expect(String(whole["state"]) == "green")
+        #expect(whole.check.state == .green)
         #expect(!Census.Server.Settings(rules: [], rulesets: rulesets, reporting: .init(isEnabled: true), security: nil).main)
     }
 
@@ -39,18 +41,18 @@ import Testing
         let settings = Census.Server.Settings(rules: rules, rulesets: rulesets, reporting: .init(isEnabled: true), security: nil, description: "A package.")
         #expect(settings.scanning == nil)
         let line = settings.line(owner: "invented", name: "a", sha: sha)
-        #expect(String(line["state"]) != "red")
-        #expect(!String(line["detail"]).contains("secret scanning is off"))
-        #expect(String(line["detail"]).contains("secret scanning is not known"))
+        #expect(line.check.state != .red)
+        #expect(!line.check.detail.contains("secret scanning is off"))
+        #expect(line.check.detail.contains("secret scanning is not known"))
     }
 
     @Test func `each repository of heads.json is read at the owner its line names`() {
         let document: JSON = .array([
-            .object([("name", .string("stripe")), ("owner", .string("rule-interfaces")), ("sha", .string(sha))]),
-            .object([("name", .string("json")), ("sha", .string(sha))]),
+            .object([("name", .string("stripe")), ("owner", .string("rule-interfaces")), ("sha", .string(sha.description))]),
+            .object([("name", .string("json")), ("sha", .string(sha.description))]),
         ])
         let heads = Census.Server.CLI.Settings.heads(owner: "rule-codes", document)
-        #expect(heads["rule-interfaces/stripe"]?.sha == sha)
+        #expect(heads["rule-interfaces/stripe"]?.sha == sha.description)
         #expect(heads["rule-codes/json"]?.owner == "rule-codes")
     }
 
@@ -58,8 +60,8 @@ import Testing
         let heads = Census.Server.CLI.Settings.heads(
             owner: "rule-codes",
             .array([
-                .object([("name", .string("github")), ("owner", .string("rule-interfaces")), ("sha", .string(sha))]),
-                .object([("name", .string("github")), ("sha", .string(sha))]),
+                .object([("name", .string("github")), ("owner", .string("rule-interfaces")), ("sha", .string(sha.description))]),
+                .object([("name", .string("github")), ("sha", .string(sha.description))]),
             ])
         )
         func chosen(_ only: [String]) -> [String] {
@@ -85,19 +87,19 @@ import Testing
                 rules: rules, rulesets: rulesets, reporting: .init(isEnabled: true), security: .init(isScanning: true), description: description
             )
             let line = settings.line(owner: "invented", name: "a", sha: sha)
-            #expect(String(line["state"]) == "red")
-            #expect(String(line["detail"]) == "the repository has no description")
+            #expect(line.check.state == .red)
+            #expect(line.check.detail == "the repository has no description")
         }
         let described = Census.Server.Settings(
             rules: rules, rulesets: rulesets, reporting: .init(isEnabled: true), security: .init(isScanning: true), description: "A package."
         )
-        #expect(String(described.line(owner: "invented", name: "a", sha: sha)["state"]) == "green")
+        #expect(described.line(owner: "invented", name: "a", sha: sha).check.state == .green)
     }
 
     @Test func `a repository GitHub did not answer about is not run`() {
         let line = Census.Server.Settings.notrun(owner: "invented", name: "a", sha: sha, detail: "GitHub did not answer")
-        #expect(String(line["state"]) == "notrun")
-        #expect(String(line["sha"]) == sha)
+        #expect(line.check.state == .notrun)
+        #expect(line.check.sha == sha)
         #expect(String(line["owner"]) == "invented")
     }
 
@@ -161,16 +163,16 @@ import Testing
     }
 
     @Test func `a missing or different ci.yml is red, and one that was not read is not`() {
-        func line(_ workflow: Census.Server.Settings.Workflow?) -> JSON {
+        func line(_ workflow: Census.Server.Settings.Workflow?) -> Sweep::Sweep.Settings {
             Census.Server.Settings(main: true, tags: true, reporting: true, scanning: true, workflow: workflow).line(owner: "invented", name: "a", sha: sha)
         }
-        #expect(String(line(.standard)["state"]) == "green")
-        #expect(String(line(nil)["state"]) == "green")
-        #expect(String(line(.missing)["state"]) == "red")
-        #expect(String(line(.missing)["detail"]) == "no ci.yml")
-        #expect(String(line(.differs)["state"]) == "red")
-        #expect(String(line(.differs)["detail"]) == "ci.yml differs from the standard one")
-        #expect(String(line(.differs)["ci"]) == "differs")
+        #expect(line(.standard).check.state == .green)
+        #expect(line(nil).check.state == .green)
+        #expect(line(.missing).check.state == .red)
+        #expect(line(.missing).check.detail == "no ci.yml")
+        #expect(line(.differs).check.state == .red)
+        #expect(line(.differs).check.detail == "ci.yml differs from the standard one")
+        #expect(line(.differs).standing?.ci == "differs")
     }
 }
 
@@ -276,7 +278,7 @@ extension `Census.Server.CLI.Settings Tests` {
         }
     }
 
-    func read(_ repository: String, applying: inout Census.Server.Settings.Apply?, _ hub: Hub) async -> JSON {
+    func read(_ repository: String, applying: inout Census.Server.Settings.Apply?, _ hub: Hub) async -> Sweep::Sweep.Settings? {
         let parts: [String] = repository.split { $0 == "/" }.map { String($0) }
         return await Census.Server.CLI.Settings.line(
             of: .init(owner: parts[0], name: parts[1], sha: sha),
@@ -289,13 +291,13 @@ extension `Census.Server.CLI.Settings Tests` {
         let hub = Hub()
         var none: Census.Server.Settings.Apply?
         let before = await read("rule-works/a", applying: &none, hub)
-        #expect(String(before["state"]) == "red")
+        #expect(before?.check.state == .red)
         #expect(await hub.writes.isEmpty)
 
         var applying: Census.Server.Settings.Apply? = .init(organizations: ["rule-codes"])
         let line = await read("rule-works/a", applying: &applying, hub)
-        #expect(String(line["state"]) == "green")
-        #expect(String(line["detail"]) == "main and tags protected, private vulnerability reporting and secret scanning on")
+        #expect(line?.check.state == .green)
+        #expect(line?.check.detail == "main and tags protected, private vulnerability reporting and secret scanning on")
         let writes = await hub.writes
         #expect(
             writes == [
@@ -303,7 +305,7 @@ extension `Census.Server.CLI.Settings Tests` {
                 "PUT /repos/rule-works/a/private-vulnerability-reporting", "PATCH /repos/rule-works/a",
             ]
         )
-        #expect(String(await read("rule-works/a", applying: &applying, hub)["state"]) == "green")
+        #expect(await read("rule-works/a", applying: &applying, hub)?.check.state == .green)
         #expect(await hub.writes == writes)
     }
 
@@ -311,7 +313,7 @@ extension `Census.Server.CLI.Settings Tests` {
         let hub = Hub()
         var applying: Census.Server.Settings.Apply? = .init(organizations: ["rule-codes"])
         for repository in ["rule-codes/a", "rule-codes/b"] {
-            #expect(String(await read(repository, applying: &applying, hub)["state"]) == "green")
+            #expect(await read(repository, applying: &applying, hub)?.check.state == .green)
         }
         #expect(await hub.writes.filter { $0.hasSuffix("rulesets") } == ["POST /orgs/rule-codes/rulesets", "POST /orgs/rule-codes/rulesets"])
     }
@@ -320,7 +322,7 @@ extension `Census.Server.CLI.Settings Tests` {
         let hub = Hub()
         await hub.hold(.init(id: 7, name: "Protected main", target: "branch", enforcement: "disabled"), at: "rule-works/a")
         var applying: Census.Server.Settings.Apply? = .init(organizations: [])
-        #expect(String(await read("rule-works/a", applying: &applying, hub)["state"]) == "green")
+        #expect(await read("rule-works/a", applying: &applying, hub)?.check.state == .green)
         #expect(await hub.writes.first == "PUT /repos/rule-works/a/rulesets/7")
     }
 
@@ -328,9 +330,9 @@ extension `Census.Server.CLI.Settings Tests` {
         let hub = Hub(refusing: "/private-vulnerability-reporting")
         var applying: Census.Server.Settings.Apply? = .init(organizations: [])
         let line = await read("rule-works/a", applying: &applying, hub)
-        #expect(String(line["state"]) == "red")
-        #expect(String(line["detail"]).contains("private vulnerability reporting could not be set"))
-        #expect(Bool(line["main"]) == true)
-        #expect(Bool(line["scanning"]) == true)
+        #expect(line?.check.state == .red)
+        #expect(line?.check.detail.contains("private vulnerability reporting could not be set") == true)
+        #expect(line?.standing?.main == true)
+        #expect(line?.standing?.scanning == true)
     }
 }

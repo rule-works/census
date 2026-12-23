@@ -5,11 +5,13 @@
     import Census_Pages
     import Census_Store
     import Census_Test_Support
+    import Git
     import GitHub
     import JSON
     import Model_Context_Protocol_Server
     import SQLite
     import SQLite_SQL
+    import Sweep
     import Testing
     import Time
 
@@ -28,8 +30,15 @@
                     )
                 )
                 let commit = "00000000000000000000000000000000000000c1"
-                let finding = try JSON.parse(
-                    #"{"name": "alpha", "owner": "stack", "commit": "\#(commit)", "file": "Tests/Alpha Tests/Alpha Tests.swift", "line": 12, "kind": "expectation", "test": "adds", "named": false}"#
+                let finding = Sweep::Sweep.Loosening(
+                    name: "alpha",
+                    owner: "stack",
+                    commit: try #require(Git.Object.ID(rawValue: commit)),
+                    file: try #require(Git.Path(rawValue: "Tests/Alpha Tests/Alpha Tests.swift")),
+                    line: 12,
+                    kind: "expectation",
+                    test: "adds",
+                    named: false
                 )
                 let work = Census.Sweep.Work(
                     platform: "linux",

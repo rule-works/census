@@ -1,6 +1,7 @@
 import Byte
 public import Census
 public import Command
+import Git
 import GitHub
 import HTTP
 import HTTP_Client
@@ -10,6 +11,7 @@ import IETF_RFC_9110
 public import JSON
 import Path
 import Product_Macro
+import Sweep
 
 extension Census.Server.CLI {
     /// `census settings`: the check settings of one slice of a sweep's repositories, read back from GitHub, and with
@@ -126,9 +128,13 @@ extension Census.Server.CLI.Settings {
                         await Self.file(path, owner: head.owner, name: head.name, sha: sha, http: http)
                     }
                 }
-                counts[Swift.String(line["state"]), default: 0] += 1
-                lines += line.serialize() + "\n"
-                print("\(head.repository): settings \(Swift.String(line["state"])) (\(Swift.String(line["detail"])))")
+                guard let line else {
+                    print("\(head.repository): its commit is not known, so it has no line")
+                    continue
+                }
+                counts[line.check.state.rawValue, default: 0] += 1
+                lines += line.json.serialize() + "\n"
+                print("\(head.repository): settings \(line.check.state) (\(line.check.detail))")
             }
             try await Census.Server.CLI.Read.write(Swift.Array(lines.utf8), to: "\(directory.string)/settings-1.jsonl")
             print("settings of \(names.count) repositories: \(counts.keys.sorted().map { "\($0) \(counts[$0] ?? 0)" }.joined(separator: ", "))")
@@ -176,20 +182,22 @@ extension Census.Server.CLI.Settings {
 
     /// The line of the repository `head` names, from what `github` answers; notrun when it does not. With `applying`,
     /// what the repository lacks is set first and its settings are read again. A head without a commit is read at the
-    /// head of main. `workflow` says how its `ci.yml` stands at a commit.
+    /// head of main; one whose commit stays unknown has no line. `workflow` says how its `ci.yml` stands at a commit.
     static func line(
         of head: Head,
         applying: inout Census.Server.Settings.Apply?,
         github: GitHub.API,
         workflow: (Swift.String) async -> Census.Server.Settings.Workflow?
-    ) async -> JSON {
+    ) async -> Sweep::Sweep.Settings? {
+        var commit = Git.Object.ID(rawValue: head.sha)
         guard let repository = GitHub.Repository.Slug(head.repository) else {
-            return Census.Server.Settings.notrun(owner: head.owner, name: head.name, sha: head.sha, detail: "\(head.repository) is no repository")
+            return commit.map { Census.Server.Settings.notrun(owner: head.owner, name: head.name, sha: $0, detail: "\(head.repository) is no repository") }
         }
-        var sha = head.sha
         do throws(GitHub.Failure) {
-            if sha.isEmpty { sha = "\(try await github.branches.head(repository, name: "main").commit)" }
-            let file = await workflow(sha)
+            let sha: Git.Object.ID
+            if let commit { sha = commit } else { sha = try await github.branches.head(repository, name: "main").commit }
+            commit = sha
+            let file = await workflow(sha.description)
             var settings = try await Self.read(repository, workflow: file, github: github.repositories)
             var failures: [Swift.String] = []
             if applying != nil, !settings.isSet {
@@ -198,7 +206,7 @@ extension Census.Server.CLI.Settings {
             }
             return settings.line(owner: head.owner, name: head.name, sha: sha, failures: failures)
         } catch {
-            return Census.Server.Settings.notrun(owner: head.owner, name: head.name, sha: sha, detail: "GitHub did not answer about \(repository): \(error)")
+            return commit.map { Census.Server.Settings.notrun(owner: head.owner, name: head.name, sha: $0, detail: "GitHub did not answer about \(repository): \(error)") }
         }
     }
 
