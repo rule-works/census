@@ -21,7 +21,6 @@
         }
     }
 
-
     extension SQL.Where where From == Census.Measure.Record {
         public func of(_ repository: Census.Repository.ID, metric: Census.Measure.Metric) -> Self {
             self.where { $0.repository.eq(repository.underlying.lowercased()) && $0.metric.eq(metric.rawValue) }
