@@ -20,6 +20,7 @@
             try Census.Catalogue.Record.removal(before: oldest).execute(connection)
             try Census.Finding.Stored.removal(before: oldest).execute(connection)
             try Census.Height.Record.removal(before: oldest).execute(connection)
+            try Census.Namesake.Stored.removal(before: oldest).execute(connection)
             try Census.Finding.Level.Record.removal(before: oldest).execute(connection)
             try Census.Run.Derived.removal(before: oldest).execute(connection)
         }

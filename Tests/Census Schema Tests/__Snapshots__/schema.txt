@@ -542,6 +542,13 @@ TABLE "runMembers"
   "revision" INT NOT NULL
   "origin" TEXT
   "organization" TEXT NOT NULL
+TABLE "runNamesakes"
+  "run" INT NOT NULL
+  "atom" TEXT NOT NULL
+  "repository" TEXT NOT NULL
+  "path" TEXT NOT NULL
+  "kind" TEXT NOT NULL
+  "sharesShape" BOOL NOT NULL
 TABLE "runUnsettled"
   "run" INT NOT NULL
 TABLE "runs"
