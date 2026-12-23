@@ -1,6 +1,6 @@
 import Census
 import Git
-import GitHub
+import GitHub_API
 import HTTP_Router_Interface
 import IETF_RFC_9110
 import JSON

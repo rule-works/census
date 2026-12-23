@@ -1,4 +1,4 @@
-import GitHub
+import GitHub_API
 import Package
 import Package_Manager_Model
 public import Tagged

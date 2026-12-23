@@ -1,7 +1,7 @@
 #if Store && Rules
     import Cardinal
     public import Census
-    import GitHub
+    import GitHub_API
     import Tagged
 
     extension Census.Run.Reading {

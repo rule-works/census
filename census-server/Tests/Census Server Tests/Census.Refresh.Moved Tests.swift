@@ -3,7 +3,7 @@ import Census_Refresh
 import Census_Store
 import Census_Test_Support
 import Git
-import GitHub
+import GitHub_API
 import HTTP_Client
 import IETF_RFC_9110
 import JSON

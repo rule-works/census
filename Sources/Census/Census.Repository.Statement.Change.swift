@@ -1,5 +1,5 @@
 import Cardinal
-import GitHub
+import GitHub_API
 import JSON
 
 extension Census.Repository.Statement {

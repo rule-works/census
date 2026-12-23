@@ -3,7 +3,7 @@
     public import SQL
     import SQL_Macros
     public import Tagged
-    import GitHub
+    import GitHub_API
 
     extension Census.Rule {
         public static func statement(

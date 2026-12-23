@@ -1,7 +1,7 @@
 #if Store
     public import Cardinal
     public import Census
-    public import GitHub
+    public import GitHub_API
     public import ISO_9075_Call_Level_Interface
     public import SQL
     public import Time

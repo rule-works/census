@@ -5,7 +5,7 @@
     import Census_Schema
     import Census_SQL
     import Git
-    public import GitHub
+    public import GitHub_API
     public import ISO_9075_Call_Level_Interface
     public import SQL
     import SQL_Macros

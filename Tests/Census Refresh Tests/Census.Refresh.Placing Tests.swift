@@ -5,7 +5,7 @@
     import Census_SQL
     import Census_Store
     import Census_Test_Support
-    import GitHub
+    import GitHub_API
     import ISO_9075_Call_Level_Interface
     import JSON
     import SQL

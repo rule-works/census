@@ -4,7 +4,7 @@
     import Census_Rules
     import Census_Store
     import Census_Test_Support
-    import GitHub
+    import GitHub_API
     import Package
     import Path
     import SQLite

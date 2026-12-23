@@ -3,7 +3,7 @@
     public import Census
     import Census_Rules
     import Census_Store
-    public import GitHub
+    public import GitHub_API
     public import ISO_9075_Call_Level_Interface
     import Tagged
     public import Time

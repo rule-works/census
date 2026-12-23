@@ -2,7 +2,7 @@ import Byte
 import Census
 import Command
 import Git
-import GitHub
+import GitHub_API
 import HTTP
 import HTTP_Client
 import HTTP_Client_Network

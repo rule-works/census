@@ -2,7 +2,7 @@
     import Census
     import Census_Refresh
     import Census_Store
-    import GitHub
+    import GitHub_API
     import ISO_9075_Call_Level_Interface
     import JSON
     import SQLite

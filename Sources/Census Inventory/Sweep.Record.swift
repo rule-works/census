@@ -2,7 +2,7 @@
     import Cardinal
     import Census
     import Git
-    import GitHub
+    import GitHub_API
     import IETF_RFC_3339
     import JSON
     import Sweep

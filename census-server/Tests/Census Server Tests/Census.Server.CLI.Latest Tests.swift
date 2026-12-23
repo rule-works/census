@@ -2,7 +2,7 @@ import Census
 import Census_Inventory
 import Census_Server
 import Census_Store
-import GitHub
+import GitHub_API
 import JSON
 import Process
 import SQLite

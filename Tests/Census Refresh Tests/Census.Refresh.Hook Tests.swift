@@ -4,7 +4,7 @@
     import Coder
     import Dependency
     import Dependency_Test_Support
-    import GitHub
+    import GitHub_API
     import HTTP
     import HTTP_Router
     import HTTP_Router_Dependency

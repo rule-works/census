@@ -1,5 +1,5 @@
 import Census
-import GitHub
+import GitHub_API
 import Package_Manager_Model
 import Tagged
 import Testing

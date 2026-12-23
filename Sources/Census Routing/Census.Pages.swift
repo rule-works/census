@@ -1,6 +1,6 @@
 #if IETF_RFC_9110
     public import Census
-    public import GitHub
+    public import GitHub_API
 
     extension Census.Pages {
         public static var root: Swift.String {

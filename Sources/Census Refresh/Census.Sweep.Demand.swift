@@ -2,7 +2,7 @@
     public import Census
     import Census_Store
     import Git
-    public import GitHub
+    public import GitHub_API
     public import ISO_9075_Call_Level_Interface
     import Product_Macro
     public import Time

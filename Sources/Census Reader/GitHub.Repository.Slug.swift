@@ -1,5 +1,5 @@
 #if Reader
-    internal import GitHub
+    internal import GitHub_API
 
     extension GitHub.Repository.Slug {
         init?(mirror remote: some Swift.StringProtocol) {

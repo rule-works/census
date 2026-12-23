@@ -1,7 +1,7 @@
 #if Rules
     public import Cardinal
     public import Census
-    public import GitHub
+    public import GitHub_API
     import Census_SQL
     public import ISO_9075_Call_Level_Interface
     import SQL
