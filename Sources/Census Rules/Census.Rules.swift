@@ -25,6 +25,12 @@
             try await Self.findings(self, of: rules, in: run)
         }
 
+        public func usage(
+            from index: Census.Usage.Index = .init()
+        ) async throws(ISO.`9075`.Error) -> (run: Census.Run.ID, index: Census.Usage.Index)? {
+            try await Self.usage(self, from: index)
+        }
+
         public func reading(
             of rules: [Census.Rule] = Census.Rule.allCases,
             in run: Census.Run.ID? = nil,
@@ -133,6 +139,16 @@
                     return stored + (try Census.Query.Findings(of: counted, in: run).run(connection))
                 }
                 return try Census.Query.Findings(of: asked, in: run).run(connection)
+            }
+        }
+
+        static func usage(
+            _ rules: Self,
+            from index: Census.Usage.Index
+        ) async throws(ISO.`9075`.Error) -> (run: Census.Run.ID, index: Census.Usage.Index)? {
+            try await rules.database.read { connection throws(ISO.`9075`.Error) -> (run: Census.Run.ID, index: Census.Usage.Index)? in
+                guard let run = try Census.Query.Latest().run(connection) else { return nil }
+                return (run, try Census.Query.Usage(of: run, from: index).run(connection))
             }
         }
 
