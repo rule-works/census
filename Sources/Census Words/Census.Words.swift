@@ -65,6 +65,8 @@ extension Census {
         // swift-linter:disable:next raw concept
         // REASON: a label of the census pages, a word in the page's language, not the value it names; looked at Path.
         public let failed: Swift.String
+        // swift-linter:disable:next raw concept
+        // REASON: a label of the census pages, a word in the page's language, not the value it names; looked at Path.
         public let file: Swift.String
         public let files: Swift.String
         public let find: Swift.String

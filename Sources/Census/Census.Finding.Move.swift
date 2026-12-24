@@ -1,3 +1,5 @@
+public import Git
+import Git_JSON
 public import JSON
 import JSON_Macros
 import Product_Macro
@@ -7,7 +9,7 @@ extension Census.Finding {
     @Memberwise
     public struct Move: Hashable, Sendable {
         public let declaration: String
-        public let file: String
+        public let file: Git.Path?
         public let line: Int
         public let replacement: String
         public let users: [String]

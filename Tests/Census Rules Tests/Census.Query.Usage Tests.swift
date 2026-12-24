@@ -14,7 +14,7 @@
 
         static func written(_ findings: [Census.Finding]) -> [String] {
             findings.map { finding in
-                let move = finding.move.map { "\($0.declaration) | \($0.file):\($0.line) | \($0.replacement) | \($0.users) | \($0.level)" } ?? ""
+                let move = finding.move.map { "\($0.declaration) | \($0.file.map { "\($0)" } ?? ""):\($0.line) | \($0.replacement) | \($0.users) | \($0.level)" } ?? ""
                 return "\(finding.rule) | \(finding.package) | \(finding.detail) | \(move)"
             }
             .sorted()

@@ -1,3 +1,4 @@
+import Git
 import Package
 import Package_Manager_Model
 import Tagged
@@ -75,7 +76,7 @@ extension Census.Usage.Digest {
                     last: path.last,
                     depth: UInt32(clamping: declaration.path.components.count),
                     kind: declaration.kind,
-                    file: writer.symbol(declaration.file),
+                    file: writer.symbol(declaration.file.rawValue),
                     line: UInt32(clamping: declaration.line)
                 )
             )
@@ -111,7 +112,7 @@ extension Census.Usage.Digest {
                     base: writer.symbol(base),
                     chain: isPassing ? writer.symbol(String(parts[0])) : nil,
                     passed: isPassing ? writer.symbol(String(parts[1])) : nil,
-                    file: writer.symbol(member.file),
+                    file: writer.symbol(member.file.rawValue),
                     line: UInt32(clamping: member.line),
                     kind: member.kind,
                     access: member.access,
@@ -152,8 +153,8 @@ extension Census.Usage.Digest {
         symbols = writer.symbols
     }
 
-    static func isWithin(_ from: String, _ path: String) -> Bool {
-        guard from.utf8.starts(with: path.utf8) else { return false }
-        return from.utf8.count == path.utf8.count || from.utf8.dropFirst(path.utf8.count).first == UInt8(ascii: ".")
+    static func isWithin(_ from: String, _ outer: String) -> Bool {
+        guard from.utf8.starts(with: outer.utf8) else { return false }
+        return from.utf8.count == outer.utf8.count || from.utf8.dropFirst(outer.utf8.count).first == UInt8(ascii: ".")
     }
 }
