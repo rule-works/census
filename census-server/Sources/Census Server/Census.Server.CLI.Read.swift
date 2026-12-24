@@ -1,4 +1,5 @@
 import Async_Fanout
+import Byte
 public import Census
 import Census_Inventory
 import Census_Reader
@@ -205,7 +206,7 @@ extension Census.Server.CLI.Read {
                 // A piece's name sorts before the name of the rest, so post sends it first.
                 var name = "reading-" + padded(offset + 1, to: 4)
                 if case .piece(let number) = document.cut { name += "-" + padded(number, to: 4) }
-                try await Self.write(Census.Inventory.Document.bytes(of: document), to: "\(directory.string)/\(name).json")
+                try await Self.write([Swift.UInt8](bitPatterns: Census.Inventory.Document.bytes(of: document)), to: "\(directory.string)/\(name).json")
                 written += 1
             }
         }

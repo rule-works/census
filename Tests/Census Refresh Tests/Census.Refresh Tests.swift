@@ -2,7 +2,6 @@
     import Byte
     import Cardinal
     import Census
-    import Census_Inventory
     import Census_Rules
     import Census_Store
     import Census_Test_Support
@@ -21,6 +20,7 @@
     import Testing
     import Time
 
+    @testable import Census_Inventory
     @testable import Census_Refresh
 
     @Suite struct `Census.Refresh Tests` {
@@ -144,7 +144,7 @@
             #expect(try await refresh.held().owners == ["rule-codes", "rule-forks", "rule-interfaces", "rule-works"])
             let before = try #require(Git.Object.ID(rawValue: String(repeating: "a", count: 40)))
             let after = try #require(Git.Object.ID(rawValue: String(repeating: "b", count: 40)))
-            func document(_ commit: Git.Object.ID, apart: Bool, types: [Census.Declaration.Path]) -> [UInt8] {
+            func document(_ commit: Git.Object.ID, apart: Bool, types: [Census.Declaration.Path]) -> [Byte] {
                 let facts = Census.Revision.Facts.invented(
                     organization: "rule-forks",
                     name: "outside",
@@ -277,6 +277,47 @@
             #expect(one.flatMap(\.revisions) == reading.revisions)
         }
 
+        @Test func `a document keeps its rows as the bytes that came, and a row is read when it is asked`() throws {
+            let bytes = Census.Inventory.Document.bytes(of: .init(Self.fleet))
+            let document = try Census.Inventory.Document(parsing: bytes)
+            for table in Census.Inventory.Table.allCases {
+                guard case .written = document.tables.rows[table] else {
+                    Issue.record("\(table) was read before its rows were asked")
+                    continue
+                }
+            }
+            #expect(Census.Inventory.Document.bytes(of: document) == bytes)
+        }
+
+        @Test(arguments: [
+            (#""types":[{"id":1},]"#, "a comma without a row"), (#""types":[{"id":1} {"id":2}]"#, "rows without a comma"),
+            (#""types":[{"id":tru}]"#, "a word that is no value"), (#""types":{}"#, "a table that is no array"), (#""types":[]} {"#, "text after the document"),
+        ])
+        func `a document that is not well formed is refused`(_ member: String, _ fault: Comment) {
+            #expect(throws: Census.Inventory.Error.self, fault) {
+                let document = try Census.Inventory.Document(parsing: [Byte](utf8: "{\"reader\":1,\(member)}"))
+                _ = try Census.Run.Reading(document.tables, name: "invented", at: .init(secondsSinceUnixEpoch: 0))
+            }
+        }
+
+        @Test func `a document waits unread while another is stored`() async throws {
+            let database = try SQLite.Database()
+            try await Census.Store(database).install()
+            let refresh = Self.refresh(over: database)
+            // SAFETY: a lock, because the task's end is noted in a defer, which cannot await an actor.
+            let answered = Mutex(false)
+            await refresh.enter()
+            let received = Task {
+                defer { answered.withLock { $0 = true } }
+                return try await refresh.received([Byte](utf8: "not json"))
+            }
+            while await refresh.waiting.isEmpty, !answered.withLock({ $0 }) { await Task.yield() }
+            #expect(!answered.withLock { $0 })
+            await refresh.leave()
+            await #expect(throws: Census.Refresh.Failure.self) { try await received.value }
+            #expect(await !refresh.storing)
+        }
+
         @Test func `documents that name no reading are a run each, each carrying the others`() async throws {
             let database = try SQLite.Database()
             try await Census.Store(database).install()
@@ -394,8 +435,8 @@
             await #expect(throws: Census.Refresh.Failure.self) {
                 try await refresh.received(Census.Inventory.Document.bytes(of: .init(elsewhere)))
             }
-            await #expect(throws: Census.Refresh.Failure.self) { try await refresh.received(Array("not json".utf8)) }
-            await #expect(throws: Census.Refresh.Failure.self) { try await refresh.received(Array(#"{"reader":\#(Census.Revision.Facts.version.underlying)}"#.utf8)) }
+            await #expect(throws: Census.Refresh.Failure.self) { try await refresh.received([Byte](utf8: "not json")) }
+            await #expect(throws: Census.Refresh.Failure.self) { try await refresh.received([Byte](utf8: #"{"reader":\#(Census.Revision.Facts.version.underlying)}"#)) }
             #expect(try await Census.Store(database).runs().isEmpty)
         }
 

@@ -45,34 +45,10 @@
             let apart = try Census.Query.Standing(reading).run(connection)
             var joined: [Census.Run.Member] = []
             var already = 0
-            var revisions: [Census.Revision.Record] = []
-            var packages: [Census.Package.Record] = []
-            var dependencies: [Census.Dependency.Record] = []
-            var products: [Census.Product.Record] = []
-            var targets: [Census.Target.Record] = []
-            var declarations: [Census.Declaration.Record] = []
-            var traits: [Census.Trait.Record] = []
-            var requirements: [Census.Requirement.Record] = []
-            var imports: [Census.Import.Record] = []
-            var failures: [Census.Failure.Record] = []
-            var locks: [Census.Lock.Record] = []
-            var bodies: [Census.Body.Record] = []
-            var parted: [Census.Parts.Record] = []
-            var copies: [Census.Copy.Record] = []
-            var passages: [Census.Passage.Record] = []
-            var mentions: [Census.Mention.Record] = []
-            var tracked: [Census.Query.Tracking.Revision] = []
-            var written: [Census.Declaration.Written] = []
-            var membered: [Census.Member.Record] = []
-            var extensions: [Census.Extension.Record] = []
-            var uses: [Census.Member.Use.Record] = []
-            var calls: [Census.Member.Call.Record] = []
-            var references: [Census.Reference.Record] = []
-            var resolved: [Census.Reference.Resolved.Record] = []
+            var fresh: [Fresh] = []
             var referred: [Census.Package.ID: [Census.Reference.Resolved]] = [:]
             for reference in reading.resolved { referred[reference.package, default: []].append(reference) }
             var seen: Set<Int> = []
-            var completed: [Census.Revision.Record] = []
             for facts in reading.revisions {
                 let key = Key(facts.revision)
                 if !facts.revision.dirty, let id = known[key] {
@@ -98,65 +74,7 @@
                 let revision = Census.Revision.ID(id)
                 let stands = !apart.contains(facts.revision.repository.id.underlying.lowercased())
                 if stands { joined.append(.init(run: run.id, revision: revision, repository: facts.revision.repository)) }
-                let stored = Census.Revision.Record(facts, id: revision)
-                if waiting == nil { revisions.append(stored) } else { completed.append(stored) }
-                packages += facts.packages.map { .init($0, of: facts.revision.repository.id, revision: revision) }
-                dependencies += facts.dependencies.map { .init($0, revision: revision) }
-                products += facts.products.map { .init($0, revision: revision) }
-                let exposed = facts.exposed
-                var members: [Census.Revision.Exposed: UInt] = [:]
-                for member in facts.members where member.access == .public {
-                    members[.init(package: member.package, target: member.target), default: 0] += 1
-                }
-                targets += facts.targets.map {
-                    let key = Census.Revision.Exposed(package: $0.package, target: $0.name)
-                    return .init($0, revision: revision, exposed: exposed.contains(key), members: Cardinal(members[key] ?? 0))
-                }
-                var owned: [Census.Revision.Owner: [Census.Member]] = [:]
-                for member in facts.members {
-                    owned[.init(package: member.package, target: member.target, path: member.owner), default: []].append(member)
-                }
-                let declared: [Census.Declaration.Record] = facts.declarations
-                    .filter { $0.access == .public }
-                    .map {
-                        let key = Census.Revision.Owner(package: $0.package, target: $0.target, path: $0.path)
-                        let members = owned[key] ?? []
-                        return .init(
-                            $0,
-                            revision: revision,
-                            repository: facts.revision.repository.id,
-                            shape: Census.Shape.text(of: $0, members: members),
-                            layout: $0.hasLayout ? $0.layout(of: members) : ""
-                        )
-                    }
-                declarations += declared
-                if !facts.revision.dirty, stands {
-                    tracked.append(
-                        .init(
-                            repository: facts.revision.repository.id,
-                            head: stored.head,
-                            declarations: declared.filter(\.hasLayout),
-                            failed: Swift.Set(facts.failures.map(\.package.underlying))
-                        )
-                    )
-                }
-                traits += facts.traits.map { .init($0, revision: revision) }
-                requirements += facts.requirements.map { .init($0, revision: revision) }
-                imports += facts.imports.map { .init($0, revision: revision) }
-                locks += facts.locks.map { .init($0, revision: revision) }
-                bodies += facts.bodies.map { .init($0, revision: revision) }
-                parted += facts.parts.map { .init($0, revision: revision) }
-                copies += [Census.Copy](copied: facts).map { .init($0, revision: revision) }
-                passages += facts.passages.map { .init($0, revision: revision) }
-                mentions += facts.mentions.map { .init($0, revision: revision) }
-                failures += facts.failures.map { .init($0, revision: revision, repository: facts.revision.repository.id) }
-                written += facts.declarations.map { .init($0, revision: revision) }
-                membered += facts.members.map { .init($0, revision: revision) }
-                extensions += facts.extensions.map { .init($0, revision: revision) }
-                uses += [Census.Member.Use](counted: facts.uses).map { .init($0, revision: revision) }
-                calls += [Census.Member.Call](counted: facts.calls).map { .init($0, revision: revision) }
-                references += [Census.Reference](counted: facts.references).map { .init($0, revision: revision) }
-                resolved += [Census.Reference.Resolved](counted: facts.packages.flatMap { referred[$0.id] ?? [] }).map { .init($0, revision: revision) }
+                fresh.append(.init(facts: facts, revision: revision, stands: stands, waits: waiting != nil))
             }
 
             try Census.Query.Proceeding().run(connection)
@@ -165,34 +83,84 @@
             } else {
                 try Census.Query.Leaving(run.id, repositories: reading.revisions.map { $0.revision.repository.id.underlying }.filter { !apart.contains($0.lowercased()) }).run(connection)
             }
-            try Census.Query.Storing(revisions).run(connection)
-            for stored in completed { try Census.Revision.Record.completing(stored).execute(connection) }
-            if let first = (revisions + completed).map(\.id).min() { try Census.Query.Stamping(from: Census.Revision.ID(first)).run(connection) }
+            try Self.store(fresh.filter { !$0.waits }, on: connection) {
+                [$0]
+            } as: {
+                Census.Revision.Record($0.facts, id: $1)
+            }
+            for new in fresh where new.waits { try Census.Revision.Record.completing(.init(new.facts, id: new.revision)).execute(connection) }
+            if let first = fresh.map(\.revision.underlying).min() { try Census.Query.Stamping(from: .init(first)).run(connection) }
             try Census.Query.Storing(joined).run(connection)
-            try Census.Query.Storing(packages).run(connection)
-            try Census.Query.Storing(dependencies).run(connection)
-            try Census.Query.Storing(products).run(connection)
-            try Census.Query.Storing(targets).run(connection)
-            try Census.Query.Storing(declarations).run(connection)
-            try Census.Query.Storing(traits).run(connection)
-            try Census.Query.Storing(requirements).run(connection)
-            try Census.Query.Storing(imports).run(connection)
-            try Census.Query.Storing(failures).run(connection)
-            try Census.Query.Storing(locks).run(connection)
-            try Census.Query.Storing(bodies).run(connection)
-            try Census.Query.Storing(parted).run(connection)
-            try Census.Query.Storing(copies).run(connection)
-            try Census.Query.Storing(passages).run(connection)
-            try Census.Query.Storing(mentions).run(connection)
-            try Census.Query.Storing(written).run(connection)
-            try Census.Query.Storing(membered).run(connection)
-            try Census.Query.Storing(extensions).run(connection)
-            try Census.Query.Storing(uses).run(connection)
-            try Census.Query.Storing(calls).run(connection)
-            try Census.Query.Storing(references).run(connection)
-            try Census.Query.Storing(resolved).run(connection)
+            try Self.store(fresh, on: connection) { fresh in
+                fresh.facts.packages.map { ($0, fresh.facts.revision.repository.id) }
+            } as: {
+                Census.Package.Record($0.0, of: $0.1, revision: $1)
+            }
+            try Self.store(fresh, on: connection, \.facts.dependencies) { Census.Dependency.Record($0, revision: $1) }
+            try Self.store(fresh, on: connection, \.facts.products) { Census.Product.Record($0, revision: $1) }
+            for new in fresh { try Census.Query.Storing([Census.Target.Record](new)).run(connection) }
+            var tracked: [Census.Query.Tracking.Revision] = []
+            for new in fresh {
+                let declared = [Census.Declaration.Record](new)
+                try Census.Query.Storing(declared).run(connection)
+                if let revision = Census.Query.Tracking.Revision(new, declaring: declared) { tracked.append(revision) }
+            }
+            try Self.store(fresh, on: connection, \.facts.traits) { Census.Trait.Record($0, revision: $1) }
+            try Self.store(fresh, on: connection, \.facts.requirements) { Census.Requirement.Record($0, revision: $1) }
+            try Self.store(fresh, on: connection, \.facts.imports) { Census.Import.Record($0, revision: $1) }
+            try Self.store(fresh, on: connection) { fresh in
+                fresh.facts.failures.map { ($0, fresh.facts.revision.repository.id) }
+            } as: {
+                Census.Failure.Record($0.0, revision: $1, repository: $0.1)
+            }
+            try Self.store(fresh, on: connection, \.facts.locks) { Census.Lock.Record($0, revision: $1) }
+            try Self.store(fresh, on: connection, \.facts.bodies) { Census.Body.Record($0, revision: $1) }
+            try Self.store(fresh, on: connection, \.facts.parts) { Census.Parts.Record($0, revision: $1) }
+            try Self.store(fresh, on: connection) {
+                [Census.Copy](copied: $0.facts)
+            } as: {
+                Census.Copy.Record($0, revision: $1)
+            }
+            try Self.store(fresh, on: connection, \.facts.passages) { Census.Passage.Record($0, revision: $1) }
+            try Self.store(fresh, on: connection, \.facts.mentions) { Census.Mention.Record($0, revision: $1) }
+            try Self.store(fresh, on: connection, \.facts.declarations) { Census.Declaration.Written($0, revision: $1) }
+            try Self.store(fresh, on: connection, \.facts.members) { Census.Member.Record($0, revision: $1) }
+            try Self.store(fresh, on: connection, \.facts.extensions) { Census.Extension.Record($0, revision: $1) }
+            try Self.store(fresh, on: connection) {
+                [Census.Member.Use](counted: $0.facts.uses)
+            } as: {
+                Census.Member.Use.Record($0, revision: $1)
+            }
+            try Self.store(fresh, on: connection) {
+                [Census.Member.Call](counted: $0.facts.calls)
+            } as: {
+                Census.Member.Call.Record($0, revision: $1)
+            }
+            try Self.store(fresh, on: connection) {
+                [Census.Reference](counted: $0.facts.references)
+            } as: {
+                Census.Reference.Record($0, revision: $1)
+            }
+            try Self.store(fresh, on: connection) { fresh in
+                [Census.Reference.Resolved](counted: fresh.facts.packages.flatMap { referred[$0.id] ?? [] })
+            } as: {
+                Census.Reference.Resolved.Record($0, revision: $1)
+            }
             try Census.Query.Tracking(tracked, at: run.at).run(connection)
-            return .init(run: run.id, stored: Cardinal(UInt(revisions.count + completed.count)), known: Cardinal(UInt(already)))
+            return .init(run: run.id, stored: Cardinal(UInt(fresh.count)), known: Cardinal(UInt(already)))
+        }
+
+        static func store<Fact, Row: SQL::SQL.Table & Sendable>(
+            _ fresh: [Fresh],
+            on connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable,
+            _ facts: (Fresh) -> [Fact],
+            as row: (Fact, Census.Revision.ID) -> Row
+        ) throws(ISO.`9075`.Error) where Row.QueryOutput == Row {
+            for new in fresh {
+                try facts(new).forEach(maximum: SQL::SQL.Batch.maximum) { chunk throws(ISO.`9075`.Error) in
+                    try Census.Query.Storing(chunk.map { row($0, new.revision) }).run(connection)
+                }
+            }
         }
     }
 #endif

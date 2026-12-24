@@ -1,7 +1,7 @@
 #if Inventory
     public import Census
     public import File_System
-    public import JSON
+    import JSON
     import Tagged
     import Cardinal
     import Git
@@ -14,7 +14,7 @@
 
     extension Census.Inventory {
         @frozen public struct Tables: Sendable {
-            @usableFromInline var rows: [Table: [JSON]]
+            @usableFromInline var rows: [Table: Rows]
         }
     }
 
@@ -28,7 +28,7 @@
                 } catch {
                     throw .malformed(table, "\(error)")
                 }
-                rows[table] = try Self.rows(of: document, in: table)
+                rows[table] = .read(try Self.rows(of: document, in: table))
             }
         }
 
@@ -47,13 +47,7 @@
                 } catch {
                     throw .unreadable(table, "\(error)")
                 }
-                let document: JSON
-                do throws(JSON.Error) {
-                    document = try JSON.parse(bytes)
-                } catch {
-                    throw .malformed(table, "\(error)")
-                }
-                rows[table] = try Self.rows(of: document, in: table)
+                rows[table] = .written(bytes, 0..<bytes.count)
             }
         }
 
@@ -62,10 +56,13 @@
         }
 
         static func bytes(_ tables: Self, of table: Census.Inventory.Table) -> [Swift.UInt8] {
+            if case .written(let document, let range) = tables.rows[table] { return document[range].map(\.bitPattern) + [0x0A] }
             var bytes: [Swift.UInt8] = [0x5B]
-            for (offset, row) in (tables.rows[table] ?? []).enumerated() {
-                bytes.append(contentsOf: offset == 0 ? [0x0A] : [0x2C, 0x0A])
-                bytes.append(contentsOf: row.serialize(as: [Swift.UInt8].self))
+            if case .read(let rows) = tables.rows[table] {
+                for (offset, row) in rows.enumerated() {
+                    bytes.append(contentsOf: offset == 0 ? [0x0A] : [0x2C, 0x0A])
+                    bytes.append(contentsOf: row.serialize(as: [Swift.UInt8].self))
+                }
             }
             bytes.append(contentsOf: [0x0A, 0x5D, 0x0A])
             return bytes
@@ -461,7 +458,7 @@
             rows[.failures] = revisions.flatMap(\.failures).sorted { $0.package.underlying < $1.package.underlying }.map { failure in
                 JSON([("package", .text(failure.package.underlying)), ("reason", .text(failure.reason))])
             }
-            self.init(rows: rows)
+            self.init(rows: rows.mapValues { .read($0) })
         }
     }
 #endif
