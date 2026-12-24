@@ -21,7 +21,7 @@ extension Census.Original {
     public func missing(at moment: Time.Instant) -> [Census.Check.Kind] {
         kinds.filter { kind in
             guard let held = measured.first(where: { $0.kind == kind }) else { return true }
-            return !held.isSettled && held.at.seconds + Self.retry <= moment.seconds
+            return held.isUnnamed || (held.isUnmeasured && held.at.seconds + Self.retry <= moment.seconds)
         }
     }
 }
@@ -38,11 +38,7 @@ extension [Census.Check.Kind] {
 }
 
 extension Census.Result {
-    var isSettled: Bool {
-        switch state {
-        case .green, .red: unpassed != nil
-        case .excepted, .empty, .offplatform: true
-        case .notbuilt, .notrun: false
-        }
-    }
+    var isUnnamed: Bool { [.green, .red].contains(state) && unpassed == nil }
+
+    var isUnmeasured: Bool { [.notbuilt, .notrun].contains(state) }
 }
