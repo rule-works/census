@@ -29,7 +29,7 @@
             guard
                 let (repository, read) = try await store.heads().min(by: { $0.key.underlying < $1.key.underlying }),
                 let head = Git.Object.ID(rawValue: read),
-                let slug = GitHub.Repository.Slug(repository.underlying)
+                let slug = GitHub.API.Repository.Slug(repository.underlying)
             else {
                 return [.init(law: "a sound reading holds a head", expected: "a head", actual: "none")]
             }

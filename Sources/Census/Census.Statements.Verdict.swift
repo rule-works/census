@@ -10,7 +10,7 @@ extension Census.Statements {
     @Coded(nulls: .omitted)
     public struct Verdict: Hashable, Sendable {
         public var report: Census.Verdict.Report
-        public var repository: GitHub.Repository.Slug?
+        public var repository: GitHub.API.Repository.Slug?
         @Named("path") public var type: String?
         public var kind: String?
         public var shape: String?

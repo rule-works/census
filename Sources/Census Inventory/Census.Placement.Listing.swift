@@ -15,8 +15,8 @@
             }
             guard document.isObject, let listed = document["owners"].array else { throw .placement("no owners") }
             guard let seconds = Int64(document["at"]) else { throw .placement("no time it was listed") }
-            func logins(_ values: [JSON]) throws(Census.Inventory.Error) -> [GitHub.Owner.Login] {
-                var logins: [GitHub.Owner.Login] = []
+            func logins(_ values: [JSON]) throws(Census.Inventory.Error) -> [GitHub.API.Owner.Login] {
+                var logins: [GitHub.API.Owner.Login] = []
                 for value in values {
                     let login = Swift.String(value)
                     guard value.isString, !login.isEmpty else { throw .placement("an owner is no login") }
@@ -31,13 +31,13 @@
             guard let rows = document["placements"].array else { throw .placement("no placements") }
             var placements: [Census.Placement] = []
             for (index, row) in rows.enumerated() {
-                guard let repository = GitHub.Repository.Slug(Swift.String(row["repository"])) else {
+                guard let repository = GitHub.API.Repository.Slug(Swift.String(row["repository"])) else {
                     throw .placement("placement \(index) names no owner/name")
                 }
                 guard named.contains(repository.owner.underlying.lowercased()) else {
                     throw .placement("\(repository) is of an owner the listing does not name")
                 }
-                guard let visibility = GitHub.Repository.Visibility(rawValue: Swift.String(row["visibility"])) else {
+                guard let visibility = GitHub.API.Repository.Visibility(rawValue: Swift.String(row["visibility"])) else {
                     throw .placement("\(repository) has no visibility this census knows")
                 }
                 guard let archived = Bool(row["archived"]) else { throw .placement("\(repository) does not say whether it is archived") }

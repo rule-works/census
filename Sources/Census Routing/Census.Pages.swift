@@ -16,7 +16,7 @@
             name: Swift.String? = nil,
             platform: Census.Catalogue.Platform? = nil,
             order: Census.Catalogue.Order? = nil,
-            organization: GitHub.Owner.Login? = nil
+            organization: GitHub.API.Owner.Login? = nil
         ) -> Swift.String {
             Page.catalogue(stated, name, .init(organization: organization, platform: platform, order: order == .name ? nil : order)).address
         }

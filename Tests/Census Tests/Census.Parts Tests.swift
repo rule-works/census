@@ -24,7 +24,7 @@ import Testing
         _ calls: [Census.Member.Call] = [],
         written: Set<String> = []
     ) throws -> [[String]] {
-        let slug = GitHub.Repository.Slug(owner: "invented", name: "swift-alpha")
+        let slug = GitHub.API.Repository.Slug(owner: "invented", name: "swift-alpha")
         let commit = try #require(Git.Object.ID(rawValue: Swift.String(repeating: "0", count: 40)))
         let facts = Census.Revision.Facts(
             revision: .init(repository: .init(id: .init(slug.description), origin: slug, organization: "invented"), commit: commit),

@@ -78,7 +78,7 @@ extension Census.Server.CLI.Place {
     public mutating func run() async throws(Command::Command.Error) {
         do throws(Census.Server.Error) {
             let http = HTTP.Client.network(limit: 33_554_432, timeout: .seconds(120))
-            let named = owners.split(separator: ",").map { GitHub.Owner.Login(Swift.String($0)) }
+            let named = owners.split(separator: ",").map { GitHub.API.Owner.Login(Swift.String($0)) }
             let listing = try await Census.Server.Placement.listing(
                 owners: named.isEmpty ? try await Census.Server.Placement.owners(from: inventory, http: http) : named,
                 public: `public`,

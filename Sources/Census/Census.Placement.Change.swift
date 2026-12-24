@@ -4,8 +4,8 @@ import Product_Macro
 extension Census.Placement {
     @Memberwise
     public struct Change: Hashable, Sendable {
-        public let repository: GitHub.Repository.Slug
-        public let visibility: GitHub.Repository.Visibility?
+        public let repository: GitHub.API.Repository.Slug
+        public let visibility: GitHub.API.Repository.Visibility?
         public let archived: Bool?
     }
 }

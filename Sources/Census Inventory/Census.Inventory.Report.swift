@@ -294,7 +294,7 @@
                 targets: Swift.Set((line["targets"].array ?? []).map { Swift.String($0) }),
                 issues: (line["issues"].array ?? []).compactMap { named in
                     guard let issue = Census.Exception.Issue(Swift.String(named["issue"])) else { return nil }
-                    return .init(issue, state: GitHub.Issue.State(rawValue: Swift.String(named["state"])))
+                    return .init(issue, state: GitHub.API.Issue.State(rawValue: Swift.String(named["state"])))
                 }
             )
         }

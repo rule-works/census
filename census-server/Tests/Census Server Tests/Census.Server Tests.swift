@@ -184,10 +184,10 @@ import Time
         return response
     }
 
-    static func answer(_ status: IETF.RFC.`9110`.Status, page: GitHub.Owner.Repositories.Page) -> HTTP.Router.Response {
+    static func answer(_ status: IETF.RFC.`9110`.Status, page: GitHub.API.Owner.Repositories.Page) -> HTTP.Router.Response {
         var bytes: [Swift.UInt8] = []
         do throws(JSON.Error) {
-            try GitHub.Owner.Repositories.Page.coder.serialize(page, into: &bytes)
+            try GitHub.API.Owner.Repositories.Page.coder.serialize(page, into: &bytes)
         } catch {
             return Self.answer(IETF.RFC.`9110`.Status(500), .object([("message", .string("\(error)"))]))
         }
@@ -222,19 +222,19 @@ import Time
         #expect(listed.map(\.description) == ["invented/alpha", "invented/gamma", "invented/epsilon"])
     }
 
-    static func owner(_ request: HTTP.Router.Request, pages: [Swift.String?: GitHub.Owner.Repositories.Page]) -> HTTP.Router.Response {
+    static func owner(_ request: HTTP.Router.Request, pages: [Swift.String?: GitHub.API.Owner.Repositories.Page]) -> HTTP.Router.Response {
         guard
             let content = request.content,
-            let asked = try? GitHub.Owner.Repositories.coder.parse(content.span)
+            let asked = try? GitHub.API.Owner.Repositories.coder.parse(content.span)
         else { return Self.answer(.badRequest, .object([("message", .string("Bad"))])) }
-        let none = GitHub.Owner.Repositories.Page(kind: nil, total: 0, entries: [], next: nil)
+        let none = GitHub.API.Owner.Repositories.Page(kind: nil, total: 0, entries: [], next: nil)
         guard asked.owner == "invented" else { return Self.answer(.ok, page: none) }
-        let empty = GitHub.Owner.Repositories.Page(kind: .user, total: 3, entries: [], next: nil)
+        let empty = GitHub.API.Owner.Repositories.Page(kind: .user, total: 3, entries: [], next: nil)
         return Self.answer(.ok, page: pages[asked.after] ?? empty)
     }
 
     @Test func `a repository is placed where GitHub holds it, page by page, and an owner GitHub does not know is gone`() async throws {
-        let first = GitHub.Owner.Repositories.Page(
+        let first = GitHub.API.Owner.Repositories.Page(
             kind: .user,
             total: 3,
             entries: [
@@ -243,7 +243,7 @@ import Time
             ],
             next: "c1"
         )
-        let second = GitHub.Owner.Repositories.Page(
+        let second = GitHub.API.Owner.Repositories.Page(
             kind: .user,
             total: 3,
             entries: [.init(id: 3, name: "gamma", visibility: .public, archived: false, description: nil)],

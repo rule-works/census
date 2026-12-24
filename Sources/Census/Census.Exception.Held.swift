@@ -10,7 +10,7 @@ extension Census.Exception {
     public struct Held: Hashable, Sendable {
         public let repository: Census.Repository.ID
         public let exception: Census.Exception
-        public let state: GitHub.Issue.State?
+        public let state: GitHub.API.Issue.State?
     }
 }
 

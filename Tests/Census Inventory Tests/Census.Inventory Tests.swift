@@ -331,8 +331,8 @@
         @Test func `an owner GitHub no longer knows leaves the inventory, even in a listing of public repositories`() async throws {
             let store = Census.Store(try SQLite.Database())
             try await store.install()
-            let alpha = GitHub.Repository.Slug(owner: "renamed", name: "alpha")
-            let beta = GitHub.Repository.Slug(owner: "renamed", name: "beta")
+            let alpha = GitHub.API.Repository.Slug(owner: "renamed", name: "alpha")
+            let beta = GitHub.API.Repository.Slug(owner: "renamed", name: "beta")
             let placed = [alpha, beta].map { Census.Placement(repository: $0, visibility: .public, archived: false) }
             _ = try await store.state([(beta, .init(class: .standard))], placing: placed, at: .init(secondsSinceUnixEpoch: 1))
             let listing = try Census.Placement.Listing(

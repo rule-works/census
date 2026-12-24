@@ -49,7 +49,7 @@
             for revision in `Census.Refresh Tests`.fleet.revisions { names.insert(revision.revision.repository.id.underlying) }
             var placements: [Census.Placement] = []
             for name in names.sorted() {
-                guard let slug = GitHub.Repository.Slug(name) else { continue }
+                guard let slug = GitHub.API.Repository.Slug(name) else { continue }
                 placements.append(Census.Placement(repository: slug, visibility: .public, archived: false, description: description))
             }
             return .init(

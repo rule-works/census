@@ -34,7 +34,7 @@ import Time
         Census.Check.Kind.allCases.map { check($0, $0 == .windows ? state : .green, head: head) }
     }
 
-    static func held(_ state: GitHub.Issue.State?, kind: Census.Check.Kind = .windows) -> Census.Exception.Held {
+    static func held(_ state: GitHub.API.Issue.State?, kind: Census.Check.Kind = .windows) -> Census.Exception.Held {
         .init(
             repository: "Invented/Alpha",
             exception: .init(kind: kind, issue: issue, who: "cloud-1427", at: .init(secondsSinceUnixEpoch: 1)),
@@ -43,7 +43,7 @@ import Time
     }
 
     @Test func `an issue is written owner/name#number`() {
-        #expect(Self.issue.repository == GitHub.Repository.Slug(owner: "invented", name: "alpha"))
+        #expect(Self.issue.repository == GitHub.API.Repository.Slug(owner: "invented", name: "alpha"))
         #expect(Self.issue.number.underlying == 7)
         #expect(Self.issue.description == "invented/alpha#7")
         for text in ["invented/alpha", "invented/alpha#", "invented/alpha#0", "invented#7", "invented/alpha#x"] {
@@ -98,8 +98,8 @@ import Time
         #expect(Self.check(.windows, .excepted).judged(by: []).outcome == .notMeasured)
     }
 
-    @Test(arguments: [nil, GitHub.Issue.State.closed])
-    func `an excepted check without an exception whose issue is open is not ready`(state: GitHub.Issue.State?) {
+    @Test(arguments: [nil, GitHub.API.Issue.State.closed])
+    func `an excepted check without an exception whose issue is open is not ready`(state: GitHub.API.Issue.State?) {
         for exceptions in [[], [Self.held(state)], [Self.held(.open, kind: .linux)]] {
             let readiness = Census.Readiness(
                 repository: "invented/alpha",

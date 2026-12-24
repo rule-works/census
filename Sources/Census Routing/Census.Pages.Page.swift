@@ -26,7 +26,7 @@
             case ready(Census.Repository.ID?)
             case results(Census.Repository.ID, Census.Check.Kind?, Cardinal?)
             case days(Census.Repository.ID, Census.Check.Kind?)
-            case placement(GitHub.Owner.Login?)
+            case placement(GitHub.API.Owner.Login?)
             case thinning(Census.Run.ID?, Census.Repository.ID?)
             case shapes(Census.Run.ID?, Census.Repository.ID?)
             case locks(Census.Run.ID?, Census.Repository.ID?)

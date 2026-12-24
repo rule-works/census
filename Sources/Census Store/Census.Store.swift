@@ -79,7 +79,7 @@
 
         public func repositories(
             in run: Census.Run.ID? = nil,
-            showing visibilities: Swift.Set<GitHub.Repository.Visibility> = .every
+            showing visibilities: Swift.Set<GitHub.API.Repository.Visibility> = .every
         ) async throws(ISO.`9075`.Error) -> [Census.Repository.ID] {
             try await Self.read(self, Census.Query.Repositories(in: run, showing: visibilities))
         }
@@ -106,7 +106,7 @@
             repository: Census.Repository.ID? = nil,
             kind: Census.Check.Kind? = nil,
             state: Census.Check.State? = nil,
-            showing visibilities: Swift.Set<GitHub.Repository.Visibility> = .every,
+            showing visibilities: Swift.Set<GitHub.API.Repository.Visibility> = .every,
             current isCurrent: Swift.Bool = false
         ) async throws(ISO.`9075`.Error) -> [Census.Check] {
             let asked = Census.Pages.Checks.Input(repository: repository, kind: kind, state: state)
@@ -118,7 +118,7 @@
         public func lint(
             repository: Census.Repository.ID? = nil,
             tool: Census.Lint.Tool? = nil,
-            showing visibilities: Swift.Set<GitHub.Repository.Visibility> = .every,
+            showing visibilities: Swift.Set<GitHub.API.Repository.Visibility> = .every,
             current isCurrent: Swift.Bool = false
         ) async throws(ISO.`9075`.Error) -> [Census.Lint] {
             try await Self.read(self, Census.Query.Lints(repository: repository, tool: tool, visibilities: visibilities, isCurrent: isCurrent))
@@ -160,7 +160,7 @@
         public func harness(
             repository: Census.Repository.ID? = nil,
             tool: Swift.String? = nil,
-            showing visibilities: Swift.Set<GitHub.Repository.Visibility> = .every
+            showing visibilities: Swift.Set<GitHub.API.Repository.Visibility> = .every
         ) async throws(ISO.`9075`.Error) -> [Census.Harness.Result] {
             try await Self.read(self, Census.Query.Harness(repository: repository, tool: tool, visibilities: visibilities))
         }
@@ -168,7 +168,7 @@
         public func loosenings(
             repository: Census.Repository.ID? = nil,
             limit: Cardinal = Census.Loosening.listed,
-            showing visibilities: Swift.Set<GitHub.Repository.Visibility> = .every
+            showing visibilities: Swift.Set<GitHub.API.Repository.Visibility> = .every
         ) async throws(ISO.`9075`.Error) -> [Census.Loosening] {
             try await Self.read(self, Census.Query.Loosenings(repository: repository, limit: limit, visibilities: visibilities))
         }
@@ -222,7 +222,7 @@
 
         public func signals(
             repository: Census.Repository.ID? = nil,
-            showing visibilities: Swift.Set<GitHub.Repository.Visibility> = .every,
+            showing visibilities: Swift.Set<GitHub.API.Repository.Visibility> = .every,
             current isCurrent: Swift.Bool = false
         ) async throws(ISO.`9075`.Error) -> [Census.Signal.Found] {
             try await Self.read(self, Census.Query.Signals(repository: repository, visibilities: visibilities, isCurrent: isCurrent))
@@ -239,7 +239,7 @@
             repository: Census.Repository.ID? = nil,
             tool: Census.Lint.Tool? = nil,
             rule: Swift.String? = nil,
-            showing visibilities: Swift.Set<GitHub.Repository.Visibility> = .every,
+            showing visibilities: Swift.Set<GitHub.API.Repository.Visibility> = .every,
             current isCurrent: Swift.Bool = false
         ) async throws(ISO.`9075`.Error) -> [Census.Lint.Count] {
             try await Self.read(
@@ -257,9 +257,9 @@
         }
 
         public func notice(
-            _ event: GitHub.Webhook.Repository,
+            _ event: GitHub.API.Webhook.Repository,
             answered answer: Census.Placement.Answer,
-            owners: [GitHub.Owner.Login],
+            owners: [GitHub.API.Owner.Login],
             at: Time.Instant
         ) async throws(ISO.`9075`.Error) -> Swift.Result<Swift.Bool, Census.Repository.Statement.Refusal> {
             try await Self.write(self, Census.Query.Noticing(event, answered: answer, owners: owners, at: at))
@@ -278,7 +278,7 @@
         }
 
         public func state(
-            _ changes: [(GitHub.Repository.Slug, Census.Repository.Statement.Change)],
+            _ changes: [(GitHub.API.Repository.Slug, Census.Repository.Statement.Change)],
             placing placements: [Census.Placement.Change] = [],
             renaming renames: [Census.Placement.Rename] = [],
             at: Time.Instant
@@ -287,7 +287,7 @@
         }
 
         public func state(
-            _ statements: [(GitHub.Repository.Slug, Census.Repository.Statement)],
+            _ statements: [(GitHub.API.Repository.Slug, Census.Repository.Statement)],
             placing placements: [Census.Placement] = [],
             renaming renames: [Census.Placement.Rename] = [],
             at: Time.Instant
@@ -296,9 +296,9 @@
         }
 
         public func placements(
-            owner: GitHub.Owner.Login? = nil,
+            owner: GitHub.API.Owner.Login? = nil,
             repository: Census.Repository.ID? = nil,
-            showing visibilities: Swift.Set<GitHub.Repository.Visibility> = .every
+            showing visibilities: Swift.Set<GitHub.API.Repository.Visibility> = .every
         ) async throws(ISO.`9075`.Error) -> [Census.Placement] {
             try await database.read { connection throws(ISO.`9075`.Error) -> [Census.Placement] in
                 let ownerKey = owner?.underlying.lowercased()
@@ -318,7 +318,7 @@
         }
 
         public func closed() async throws(ISO.`9075`.Error) -> [Census.Placement] {
-            let visible = GitHub.Repository.Visibility.public.rawValue
+            let visible = GitHub.API.Repository.Visibility.public.rawValue
             return try await database.read { connection throws(ISO.`9075`.Error) -> [Census.Placement] in
                 try Census.Placement.Record.where { $0.visibility.neq(visible) }
                     .order { ($0.owner, $0.name) }
@@ -327,20 +327,20 @@
             }
         }
 
-        public func concealed(showing visibilities: Swift.Set<GitHub.Repository.Visibility>) async throws(ISO.`9075`.Error) -> [Census.Repository.ID] {
+        public func concealed(showing visibilities: Swift.Set<GitHub.API.Repository.Visibility>) async throws(ISO.`9075`.Error) -> [Census.Repository.ID] {
             try await Self.read(self, Census.Query.Concealed(showing: visibilities)).map { Census.Repository.ID($0) }
         }
 
         public func conceals(
             _ repository: Census.Repository.ID,
-            showing visibilities: Swift.Set<GitHub.Repository.Visibility>
+            showing visibilities: Swift.Set<GitHub.API.Repository.Visibility>
         ) async throws(ISO.`9075`.Error) -> Swift.Bool {
             try await Self.read(self, Census.Query.Conceals(repository, showing: visibilities))
         }
 
         public func disclosed(
             _ names: [Swift.String],
-            showing visibilities: Swift.Set<GitHub.Repository.Visibility>
+            showing visibilities: Swift.Set<GitHub.API.Repository.Visibility>
         ) async throws(ISO.`9075`.Error) -> Swift.Set<Swift.String> {
             Swift.Set(try await Self.read(self, Census.Query.Disclosed(names, showing: visibilities)))
         }
@@ -351,7 +351,7 @@
 
         public func allocations(
             repository: Census.Repository.ID? = nil,
-            showing visibilities: Swift.Set<GitHub.Repository.Visibility> = .every,
+            showing visibilities: Swift.Set<GitHub.API.Repository.Visibility> = .every,
             current isCurrent: Swift.Bool = false
         ) async throws(ISO.`9075`.Error) -> Census.Allocations {
             try await Self.read(self, Census.Query.Allocations(repository: repository, visibilities: visibilities, isCurrent: isCurrent))
@@ -361,11 +361,11 @@
             try await Self.read(self, Census.Query.Comparison(of: repository))
         }
 
-        public func exceptions(showing visibilities: Swift.Set<GitHub.Repository.Visibility> = .every) async throws(ISO.`9075`.Error) -> [Census.Exception.Held] {
+        public func exceptions(showing visibilities: Swift.Set<GitHub.API.Repository.Visibility> = .every) async throws(ISO.`9075`.Error) -> [Census.Exception.Held] {
             try await Self.read(self, Census.Query.Exceptions(showing: visibilities))
         }
 
-        public func issues(_ states: [(Census.Exception.Issue, GitHub.Issue.State)], at: Time.Instant) async throws(ISO.`9075`.Error) -> Swift.Int {
+        public func issues(_ states: [(Census.Exception.Issue, GitHub.API.Issue.State)], at: Time.Instant) async throws(ISO.`9075`.Error) -> Swift.Int {
             try await Self.write(self, Census.Query.Issuing(states, at: at))
         }
 

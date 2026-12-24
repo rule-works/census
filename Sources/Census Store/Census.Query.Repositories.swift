@@ -11,9 +11,9 @@
         public struct Repositories: Sendable {
             public let run: Census.Run.ID?
 
-            public let visibilities: Swift.Set<GitHub.Repository.Visibility>
+            public let visibilities: Swift.Set<GitHub.API.Repository.Visibility>
 
-            public init(in run: Census.Run.ID?, showing visibilities: Swift.Set<GitHub.Repository.Visibility> = .every) {
+            public init(in run: Census.Run.ID?, showing visibilities: Swift.Set<GitHub.API.Repository.Visibility> = .every) {
                 self.run = run
                 self.visibilities = visibilities
             }

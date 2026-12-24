@@ -266,7 +266,7 @@ extension Census.Server.CLI.Post {
         _ body: [Swift.UInt8],
         to address: Swift.String,
         content: Swift.String,
-        identity: GitHub.Workflow.Identity.Request?,
+        identity: GitHub.API.Workflow.Identity.Request?,
         secret: Swift.String?,
         http: HTTP.Client,
         pauses: [Swift.Int]
@@ -317,8 +317,8 @@ extension Census.Server.CLI.Post {
         throw .configuration(failure)
     }
 
-    static func request() -> GitHub.Workflow.Identity.Request? {
-        typealias Request = GitHub.Workflow.Identity.Request
+    static func request() -> GitHub.API.Workflow.Identity.Request? {
+        typealias Request = GitHub.API.Workflow.Identity.Request
         guard let address = Environment.read(Request.address), let bearer = Environment.read(Request.bearer), !address.isEmpty, !bearer.isEmpty else {
             return nil
         }
@@ -329,11 +329,11 @@ extension Census.Server.CLI.Post {
     static func answer(
         to message: IETF.RFC.`9110`.Message.Request<[Byte]>,
         for audience: Swift.String,
-        identity: GitHub.Workflow.Identity.Request?,
+        identity: GitHub.API.Workflow.Identity.Request?,
         http: HTTP.Client
     ) async throws(Census.Server.Error) -> IETF.RFC.`9110`.Message.Response<[Byte]> {
         let client: HTTP.Client
-        do throws(GitHub.Failure) {
+        do throws(GitHub.API.Failure) {
             client = try await identity?.client(for: audience, over: http) ?? http
         } catch {
             throw .configuration("GitHub gave no identity token: \(error)")

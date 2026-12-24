@@ -27,9 +27,9 @@
         }
 
         @Test func `a push to a repository's default branch names it, public or private`() {
-            #expect(Census.Refresh.Hook.pushed(Self.push()) == GitHub.Repository.Slug("stack/buffer"))
+            #expect(Census.Refresh.Hook.pushed(Self.push()) == GitHub.API.Repository.Slug("stack/buffer"))
             #expect(Census.Refresh.Hook.pushed(Self.push(ref: "refs/heads/other")) == nil)
-            #expect(Census.Refresh.Hook.pushed(Self.push(private: true)) == GitHub.Repository.Slug("stack/buffer"))
+            #expect(Census.Refresh.Hook.pushed(Self.push(private: true)) == GitHub.API.Repository.Slug("stack/buffer"))
             #expect(Census.Refresh.Hook.pushed(Array("not json".utf8)) == nil)
         }
 

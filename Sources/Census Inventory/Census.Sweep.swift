@@ -13,7 +13,7 @@
     extension Census.Sweep {
         public init(
             parsing bytes: [Swift.UInt8],
-            organization: GitHub.Owner.Login,
+            organization: GitHub.API.Owner.Login,
             renamed: [Swift.String: Census.Repository.ID] = [:]
         ) throws(Census.Inventory.Error) {
             self = try bytes.span.bytes { (span: borrowing Swift.Span<Byte>) throws(Census.Inventory.Error) -> Self in
@@ -21,7 +21,7 @@
             }
         }
 
-        init(reading span: borrowing Swift.Span<Byte>, organization: GitHub.Owner.Login, renamed: [Swift.String: Census.Repository.ID] = [:]) throws(Census.Inventory.Error) {
+        init(reading span: borrowing Swift.Span<Byte>, organization: GitHub.API.Owner.Login, renamed: [Swift.String: Census.Repository.ID] = [:]) throws(Census.Inventory.Error) {
             let header = try Self.header(reading: span)
             var results: [Census.Result] = []
             var lint: [Census.Lint] = []
@@ -129,7 +129,7 @@
         public static func parts<Written: Swift.Error>(
             reading span: borrowing Swift.Span<Byte>,
             header: Header,
-            organization: GitHub.Owner.Login,
+            organization: GitHub.API.Owner.Login,
             renamed: [Swift.String: Census.Repository.ID] = [:],
             leaving: Swift.Set<Swift.String> = [],
             _ each: (Part) throws(Written) -> Void

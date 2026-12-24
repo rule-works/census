@@ -11,13 +11,13 @@
         public struct Matches: Sendable {
             public let words: [Swift.String]
             public let hidden: [Swift.String]
-            public let visibilities: Swift.Set<GitHub.Repository.Visibility>
+            public let visibilities: Swift.Set<GitHub.API.Repository.Visibility>
             public let limit: Cardinal
 
             public init(
                 words: [Swift.String],
                 hiding hidden: [Census.Repository.ID] = [],
-                showing visibilities: Swift.Set<GitHub.Repository.Visibility> = .every,
+                showing visibilities: Swift.Set<GitHub.API.Repository.Visibility> = .every,
                 limit: Cardinal = Census.Interface.Matches.bound
             ) {
                 self.words = words

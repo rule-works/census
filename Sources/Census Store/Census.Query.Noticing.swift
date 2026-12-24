@@ -10,15 +10,15 @@
 
     extension Census.Query {
         public struct Noticing: Sendable {
-            public let event: GitHub.Webhook.Repository
+            public let event: GitHub.API.Webhook.Repository
             public let answer: Census.Placement.Answer
             public let owners: Swift.Set<Swift.String>
             public let at: Time.Instant
 
             public init(
-                _ event: GitHub.Webhook.Repository,
+                _ event: GitHub.API.Webhook.Repository,
                 answered answer: Census.Placement.Answer,
-                owners: [GitHub.Owner.Login],
+                owners: [GitHub.API.Owner.Login],
                 at: Time.Instant
             ) {
                 self.event = event
@@ -53,7 +53,7 @@
     }
 
     extension Census.Query.Noticing {
-        func holds(_ repository: GitHub.Repository.Slug) -> Swift.Bool { owners.contains(repository.owner.underlying.lowercased()) }
+        func holds(_ repository: GitHub.API.Repository.Slug) -> Swift.Bool { owners.contains(repository.owner.underlying.lowercased()) }
 
         func settle(_ held: inout Census.Query.Inventory, _ departures: inout Census.Query.Departures) {
             let key = self.key(in: held)

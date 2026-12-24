@@ -46,9 +46,9 @@
             Dictionary(reading.revisions.map { ($0.revision.repository.id, $0.revision.commit.rawValue) }, uniquingKeysWith: { first, _ in first })
         }
 
-        static func place(_ repositories: [Census.Repository.ID], _ visibility: GitHub.Repository.Visibility = .public, on database: SQLite.Database) async throws {
-            let slugs = repositories.compactMap { GitHub.Repository.Slug($0.underlying) }
-            let statements: [(GitHub.Repository.Slug, Census.Repository.Statement)] = slugs.map { ($0, .init()) }
+        static func place(_ repositories: [Census.Repository.ID], _ visibility: GitHub.API.Repository.Visibility = .public, on database: SQLite.Database) async throws {
+            let slugs = repositories.compactMap { GitHub.API.Repository.Slug($0.underlying) }
+            let statements: [(GitHub.API.Repository.Slug, Census.Repository.Statement)] = slugs.map { ($0, .init()) }
             let placed: [Census.Placement] = slugs.map { .init(repository: $0, visibility: visibility, archived: false) }
             _ = try await Census.Store(database).state(statements, placing: placed, at: .init(secondsSinceUnixEpoch: 1_795_000_000))
         }
@@ -162,7 +162,7 @@
             #expect(try await refresh.held().heads.isEmpty)
 
             let store = Census.Store(database)
-            let slug = GitHub.Repository.Slug(owner: "rule-forks", name: "outside")
+            let slug = GitHub.API.Repository.Slug(owner: "rule-forks", name: "outside")
             _ = try await store.state(
                 [(slug, .init(stating: .init(class: .fork, baseline: before)))],
                 placing: [.init(repository: slug, visibility: .public, archived: false)],
@@ -826,7 +826,7 @@
             try await Census.Store(database).install()
             try await Self.place(["stack/r140"], on: database)
             _ = try await Census.Store(database).state(
-                [(GitHub.Repository.Slug, Census.Repository.Statement)](),
+                [(GitHub.API.Repository.Slug, Census.Repository.Statement)](),
                 renaming: [.init(of: try #require(.init("stack/r140")), to: try #require(.init("elsewhere/r140")))],
                 at: .init(secondsSinceUnixEpoch: 1_796_000_000)
             )
@@ -1024,7 +1024,7 @@
             let database = try SQLite.Database()
             try await Census.Store(database).install()
             let refresh = Self.refresh(over: database)
-            let keys = GitHub.Workflow.Identity.Keys(
+            let keys = GitHub.API.Workflow.Identity.Keys(
                 over: .answered { _ in .init(status: .notFound, headers: [], content: []) },
                 now: { .init(secondsSinceUnixEpoch: 1_800_000_000) }
             )

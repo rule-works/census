@@ -36,7 +36,7 @@
                 revision: .init(
                     repository: .init(
                         id: .init(found.repository),
-                        origin: member.origin.flatMap { GitHub.Repository.Slug($0) },
+                        origin: member.origin.flatMap { GitHub.API.Repository.Slug($0) },
                         organization: .init(member.organization)
                     ),
                     commit: commit,

@@ -9,9 +9,9 @@
 
     extension Census.Query {
         public struct Concealed: Sendable {
-            public let visibilities: Swift.Set<GitHub.Repository.Visibility>
+            public let visibilities: Swift.Set<GitHub.API.Repository.Visibility>
 
-            public init(showing visibilities: Swift.Set<GitHub.Repository.Visibility>) {
+            public init(showing visibilities: Swift.Set<GitHub.API.Repository.Visibility>) {
                 self.visibilities = visibilities
             }
         }
@@ -20,7 +20,7 @@
     extension Census.Query.Concealed: SQL::SQL.Transaction {
         public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> [Swift.String] {
             guard !visibilities.isEvery else { return [] }
-            let others = Swift.Set<GitHub.Repository.Visibility>.every.subtracting(visibilities)
+            let others = Swift.Set<GitHub.API.Repository.Visibility>.every.subtracting(visibilities)
             var hidden = try Census.Placement.Record.slugs(of: others).fetch.all(connection, maximum: Census.Bound.fleet)
             guard !visibilities.contains(.private) else { return hidden }
             hidden += try Census.Revision.Record

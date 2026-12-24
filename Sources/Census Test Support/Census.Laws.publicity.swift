@@ -23,8 +23,8 @@
                 return [.init(law: "the schema installs", expected: "no error", actual: "\(error)")]
             }
             func placed(
-                _ slug: GitHub.Repository.Slug,
-                _ visibility: GitHub.Repository.Visibility = .public,
+                _ slug: GitHub.API.Repository.Slug,
+                _ visibility: GitHub.API.Repository.Visibility = .public,
                 stating statement: Census.Repository.Statement = .init()
             ) -> Census.Placement {
                 .init(repository: slug, visibility: visibility, archived: false, description: "Invented.", statement: statement)
@@ -42,7 +42,7 @@
             }
             let alpha = slug("alpha")
             let beta = slug("beta")
-            let other = GitHub.Repository.Slug(owner: "elsewhere", name: "other")
+            let other = GitHub.API.Repository.Slug(owner: "elsewhere", name: "other")
             let stated = Census.Repository.Statement(class: .atom, role: "kept")
             let all = [placed(other), placed(alpha, stating: stated), placed(beta)]
             try await list(all, at: 1, public: true)

@@ -184,7 +184,7 @@
                 let database = try await Self.database()
                 let store = Census.Store(database)
                 let issue = try #require(Census.Exception.Issue("stack/hush-mint#1"))
-                let slug = try #require(GitHub.Repository.Slug("stack/open-plain"))
+                let slug = try #require(GitHub.API.Repository.Slug("stack/open-plain"))
                 _ = try await store.state(
                     [(slug, .init(.init(exceptions: [.init(kind: .windows, issue: issue, who: "law")]), naming: [.exceptions]))],
                     at: .init(secondsSinceUnixEpoch: 4_500)

@@ -79,7 +79,7 @@
             return facts
         }
 
-        static func slug(_ repository: Census.Repository.ID) -> GitHub.Repository.Slug {
+        static func slug(_ repository: Census.Repository.ID) -> GitHub.API.Repository.Slug {
             let parts = repository.underlying.split(separator: "/").map(String.init)
             return .init(owner: .init(parts.first ?? ""), name: .init(parts.last ?? ""))
         }

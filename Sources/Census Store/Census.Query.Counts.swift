@@ -14,7 +14,7 @@
             public let repository: Census.Repository.ID?
             public let tool: Census.Lint.Tool?
             public let rule: Swift.String?
-            @Default(Swift.Set<GitHub.Repository.Visibility>.every) public let visibilities: Swift.Set<GitHub.Repository.Visibility>
+            @Default(Swift.Set<GitHub.API.Repository.Visibility>.every) public let visibilities: Swift.Set<GitHub.API.Repository.Visibility>
             @Default(false) public let isCurrent: Swift.Bool
         }
     }

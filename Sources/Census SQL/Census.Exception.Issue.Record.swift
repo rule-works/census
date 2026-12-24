@@ -12,7 +12,7 @@
             public let state: String
             public let at: Time.Instant
 
-            public init(_ issue: Census.Exception.Issue, state: GitHub.Issue.State, at: Time.Instant) {
+            public init(_ issue: Census.Exception.Issue, state: GitHub.API.Issue.State, at: Time.Instant) {
                 self.issue = issue.description
                 self.state = state.rawValue
                 self.at = at
@@ -22,7 +22,7 @@
 
     extension Census.Exception.Issue.Record {
         public static var opened: some SQL::SQL.Statement<String> {
-            Self.where { $0.state.eq(GitHub.Issue.State.open.rawValue) }.select { $0.issue.lower() }
+            Self.where { $0.state.eq(GitHub.API.Issue.State.open.rawValue) }.select { $0.issue.lower() }
         }
 
         public static func upsertion(_ rows: [Self]) -> SQL::SQL.Insert<Self, ()> {

@@ -9,7 +9,7 @@
     import Time
 
     extension Census.Harness {
-        public init(parsing bytes: [Swift.UInt8], organization: GitHub.Owner.Login) throws(Census.Inventory.Error) {
+        public init(parsing bytes: [Swift.UInt8], organization: GitHub.API.Owner.Login) throws(Census.Inventory.Error) {
             let record: JSON
             do throws(JSON.Error) {
                 record = try JSON.parse(Swift.String(decoding: bytes, as: Swift.UTF8.self))

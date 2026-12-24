@@ -185,9 +185,9 @@ extension Census.Server.CLI.Read {
 
 extension Census.Server.CLI.Read {
     /// The repository and the whole commit id `text` names as owner/name@commit; nil when it names none.
-    static func named(_ text: Swift.String) -> (repository: GitHub.Repository.Slug, commit: Git.Object.ID)? {
+    static func named(_ text: Swift.String) -> (repository: GitHub.API.Repository.Slug, commit: Git.Object.ID)? {
         let parts = text.split(separator: "@", omittingEmptySubsequences: false).map(Swift.String.init)
-        guard parts.count == 2, let repository = GitHub.Repository.Slug(parts[0]), let commit = Git.Object.ID(rawValue: parts[1]) else { return nil }
+        guard parts.count == 2, let repository = GitHub.API.Repository.Slug(parts[0]), let commit = Git.Object.ID(rawValue: parts[1]) else { return nil }
         return (repository, commit)
     }
 

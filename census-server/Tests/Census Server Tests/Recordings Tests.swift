@@ -34,7 +34,7 @@ import Time
 @Suite(.timeLimit(.minutes(5))) struct `Recordings Tests` {
     typealias Instance = Census.Laws.Instance
 
-    static let everyone: Set<GitHub.Repository.Visibility> = [.public, .private, .internal]
+    static let everyone: Set<GitHub.API.Repository.Visibility> = [.public, .private, .internal]
 
     static func filled<Database: ISO.`9075`.Database>(_ database: Database) async throws -> Database {
         try await Census.Store(database).install()

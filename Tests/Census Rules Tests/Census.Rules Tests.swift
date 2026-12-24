@@ -333,7 +333,7 @@
             let database = try SQLite.Database()
             let store = Census.Store(database)
             try await store.install()
-            let slug = GitHub.Repository.Slug(owner: "stack-forks", name: "swift-tagged")
+            let slug = GitHub.API.Repository.Slug(owner: "stack-forks", name: "swift-tagged")
             let upstream = "https://github.com/outside/swift-tagged"
             let fork = Census.Revision.Facts.invented(
                 organization: "stack-forks",
@@ -375,7 +375,7 @@
             let database = try SQLite.Database()
             let store = Census.Store(database)
             try await store.install()
-            let slug = GitHub.Repository.Slug(owner: "stack-forks", name: "swift-tagged")
+            let slug = GitHub.API.Repository.Slug(owner: "stack-forks", name: "swift-tagged")
             let upstream = "https://github.com/outside/swift-tagged"
             let fork = Census.Revision.Facts.invented(
                 organization: "stack-forks",
@@ -418,14 +418,14 @@
             let store = Census.Store(database)
             try await store.install()
 
-            let alphaSlug = GitHub.Repository.Slug(owner: "stack", name: "alpha")
-            let betaSlug = GitHub.Repository.Slug(owner: "stack", name: "beta")
-            let outsideSlug = GitHub.Repository.Slug(owner: "outside", name: "swift-tagged")
-            let forkSlug = GitHub.Repository.Slug(owner: "stack-forks", name: "swift-tagged")
-            let booksSlug = GitHub.Repository.Slug(owner: "acme", name: "books")
-            let catalogSlug = GitHub.Repository.Slug(owner: "acme", name: "catalog")
-            let nlBooksSlug = GitHub.Repository.Slug(owner: "acme", name: "nl.books")
-            let hostSlug = GitHub.Repository.Slug(owner: "acme", name: "acme-host")
+            let alphaSlug = GitHub.API.Repository.Slug(owner: "stack", name: "alpha")
+            let betaSlug = GitHub.API.Repository.Slug(owner: "stack", name: "beta")
+            let outsideSlug = GitHub.API.Repository.Slug(owner: "outside", name: "swift-tagged")
+            let forkSlug = GitHub.API.Repository.Slug(owner: "stack-forks", name: "swift-tagged")
+            let booksSlug = GitHub.API.Repository.Slug(owner: "acme", name: "books")
+            let catalogSlug = GitHub.API.Repository.Slug(owner: "acme", name: "catalog")
+            let nlBooksSlug = GitHub.API.Repository.Slug(owner: "acme", name: "nl.books")
+            let hostSlug = GitHub.API.Repository.Slug(owner: "acme", name: "acme-host")
 
             let alpha = Census.Revision.Facts.invented(
                 organization: "stack",
@@ -524,7 +524,7 @@
                 .init(package: "acme/acme-host", target: "Acme Host", kind: .product, name: "Catalog Store", provider: "catalog"),
             ]
 
-            let gammaSlug = GitHub.Repository.Slug(owner: "carol", name: "gamma")
+            let gammaSlug = GitHub.API.Repository.Slug(owner: "carol", name: "gamma")
             let statute = Census.Revision.Facts.invented(
                 organization: "acme",
                 name: "statute",

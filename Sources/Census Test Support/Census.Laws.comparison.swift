@@ -73,7 +73,7 @@
                 }
             }
             func state(_ repository: Census.Repository.ID, _ statement: Census.Repository.Statement) async throws(ISO.`9075`.Error) {
-                guard let slug = GitHub.Repository.Slug(repository.underlying) else { return }
+                guard let slug = GitHub.API.Repository.Slug(repository.underlying) else { return }
                 let stated = try await store.state(
                     [(slug, .init(stating: statement))],
                     placing: [.init(repository: slug, visibility: .public, archived: false)],
@@ -162,7 +162,7 @@
             expect("an earlier sweep of the baseline leaves what is held", try await store.comparison(repository: fork), again)
 
             func reading(_ name: String, _ facts: [Census.Revision.Facts]) -> Census.Run.Reading { .init(name: name, at: at(4_000), revisions: facts) }
-            func facts(_ head: Git.Object.ID, targets: Int, types: Int, dependencies: [GitHub.Repository.Slug]) -> Census.Revision.Facts {
+            func facts(_ head: Git.Object.ID, targets: Int, types: Int, dependencies: [GitHub.API.Repository.Slug]) -> Census.Revision.Facts {
                 library(
                     .fork,
                     "fork",
@@ -175,7 +175,7 @@
             }
             try await state("stack/held", .init(class: .standard))
             _ = try await store.ingest(reading("current", [facts(after, targets: 1, types: 2, dependencies: [slug("held")])]))
-            let outside: [GitHub.Repository.Slug] = [.init(owner: "outside", name: "one"), .init(owner: "outside", name: "two")]
+            let outside: [GitHub.API.Repository.Slug] = [.init(owner: "outside", name: "one"), .init(owner: "outside", name: "two")]
             _ = try await store.ingest(carrying: reading("baseline", [facts(before, targets: 3, types: 5, dependencies: outside)]))
             expect("a reading of the baseline joins no run", try await store.heads()[fork], after.description)
             let structure: [Census.Measure.Metric] = [.files, .targets, .types, .dependencies]
@@ -191,7 +191,7 @@
             _ = try await store.record(sweep(other, at: 6_000, head: after, tests: 1, findings: 9, calls: [("Fork.a()", 9)], switches: 9, measures: [("parse", .wall, 9)]))
             expect("another fork's measures are in no comparison but its own", try await store.comparison(repository: fork), whole)
 
-            if let old = GitHub.Repository.Slug(fork.underlying), let new = GitHub.Repository.Slug("stack/renamed") {
+            if let old = GitHub.API.Repository.Slug(fork.underlying), let new = GitHub.API.Repository.Slug("stack/renamed") {
                 _ = try await store.state([(new, .init(.init(), naming: []))], renaming: [.init(of: old, to: new)], at: at(7_000))
                 let renamed = try await store.comparison(repository: "stack/renamed")
                 expect("a renamed fork keeps its baseline", builds(renamed), ["linux green 8 - -"])

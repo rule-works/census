@@ -9,19 +9,19 @@
     }
 
     extension Census.Refresh.Hook {
-        public static let signature = GitHub.Webhook.Signature.field.description
-        public static let event = GitHub.Webhook.Event.field.description
+        public static let signature = GitHub.API.Webhook.Signature.field.description
+        public static let event = GitHub.API.Webhook.Event.field.description
 
         public static func verifies(_ signature: Swift.String, body: [Swift.UInt8], secret: Swift.String) -> Swift.Bool {
-            GitHub.Webhook.Signature.verifies(signature, body: body, secret: secret)
+            GitHub.API.Webhook.Signature.verifies(signature, body: body, secret: secret)
         }
 
         public static func signature(of body: [Swift.UInt8], secret: Swift.String) -> Swift.String {
-            GitHub.Webhook.Signature(of: body, secret: secret).text
+            GitHub.API.Webhook.Signature(of: body, secret: secret).text
         }
 
-        public static func pushed(_ body: [Swift.UInt8]) -> GitHub.Repository.Slug? {
-            guard let push = GitHub.Webhook.Push(body), push.isDefault else { return nil }
+        public static func pushed(_ body: [Swift.UInt8]) -> GitHub.API.Repository.Slug? {
+            guard let push = GitHub.API.Webhook.Push(body), push.isDefault else { return nil }
             return push.repository
         }
     }

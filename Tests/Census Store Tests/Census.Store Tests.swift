@@ -58,8 +58,8 @@
         @Test func `a repository that leaves the inventory leaves its lint counts, on SQLite`() async throws {
             let store = Census.Store(try SQLite.Database())
             try await store.install()
-            let kept = GitHub.Repository.Slug(owner: "invented", name: "Kept")
-            let moved = GitHub.Repository.Slug(owner: "invented", name: "moved")
+            let kept = GitHub.API.Repository.Slug(owner: "invented", name: "Kept")
+            let moved = GitHub.API.Repository.Slug(owner: "invented", name: "moved")
             let placed = [kept, moved].map { Census.Placement(repository: $0, visibility: .public, archived: false) }
             _ = try await store.place(.init(owners: ["invented"], placements: placed, at: .init(secondsSinceUnixEpoch: 1), complete: true))
             let lint: [(Census.Repository.ID, Git.Object.ID, Census.Lint.Tool, Cardinal)] = ["invented/kept", "invented/moved"].map {
@@ -161,7 +161,7 @@
         @Test func `two heads counted at one time have one newest lint count, and a comparison takes its value and its head from that one`() async throws {
             let store = Census.Store(try SQLite.Database())
             try await store.install()
-            let slug = try #require(GitHub.Repository.Slug("stack/alpha"))
+            let slug = try #require(GitHub.API.Repository.Slug("stack/alpha"))
             _ = try await store.state(
                 [(slug, .init(stating: .init(baseline: .invented(9))))],
                 placing: [.init(repository: slug, visibility: .public, archived: false)],
@@ -256,7 +256,7 @@
         @Test func `the organization of a repository and a fork's proof and differences are kept`() async throws {
             let store = Census.Store(try SQLite.Database())
             try await store.install()
-            let fork = GitHub.Repository.Slug(owner: "invented-forks", name: "outside-alpha")
+            let fork = GitHub.API.Repository.Slug(owner: "invented-forks", name: "outside-alpha")
             let stated = Census.Repository.Statement(
                 class: .fork,
                 upstream: "https://github.com/outside/alpha",
@@ -277,7 +277,7 @@
         @Test func `a platform package keeps its layer, and only a change that names the layer as none makes it none`() async throws {
             let store = Census.Store(try SQLite.Database())
             try await store.install()
-            let posix = GitHub.Repository.Slug(owner: "invented", name: "posix")
+            let posix = GitHub.API.Repository.Slug(owner: "invented", name: "posix")
             let stated = Census.Repository.Statement(class: .standard, organization: "invented", layer: .retry)
             let placed = Census.Placement(repository: posix, visibility: .public, archived: false)
             #expect(try await store.state([(posix, stated)], placing: [placed], at: .init(secondsSinceUnixEpoch: 1)) == .success(1))
@@ -293,7 +293,7 @@
         @Test func `a change that names only platforms keeps the class that was stated`() async throws {
             let store = Census.Store(try SQLite.Database())
             try await store.install()
-            let alpha = GitHub.Repository.Slug(owner: "invented", name: "alpha")
+            let alpha = GitHub.API.Repository.Slug(owner: "invented", name: "alpha")
             let placed = Census.Placement(repository: alpha, visibility: .public, archived: false)
             let classing = Census.Repository.Statement.Change(.init(class: .standard), naming: [.class])
             #expect(try await store.state([(alpha, classing)], placing: [.init(placed)], at: .init(secondsSinceUnixEpoch: 1)) == .success(1))
@@ -305,7 +305,7 @@
         @Test func `a change that names the class with no value clears it and keeps the rest`() async throws {
             let store = Census.Store(try SQLite.Database())
             try await store.install()
-            let alpha = GitHub.Repository.Slug(owner: "invented", name: "alpha")
+            let alpha = GitHub.API.Repository.Slug(owner: "invented", name: "alpha")
             let placed = Census.Placement(repository: alpha, visibility: .public, archived: false)
             let stated = Census.Repository.Statement(class: .standard, platforms: ["linux"])
             #expect(try await store.state([(alpha, stated)], placing: [placed], at: .init(secondsSinceUnixEpoch: 1)) == .success(1))
@@ -317,7 +317,7 @@
         @Test func `a listing that states only some fields keeps every other stated field`() async throws {
             let store = Census.Store(try SQLite.Database())
             try await store.install()
-            let alpha = GitHub.Repository.Slug(owner: "invented", name: "alpha")
+            let alpha = GitHub.API.Repository.Slug(owner: "invented", name: "alpha")
             let stated = Census.Repository.Statement(class: .standard, readme: "D", platforms: ["apple", "linux"], embeddedTarget: "Alpha", role: "typed statements")
             let placed = Census.Placement(repository: alpha, visibility: .public, archived: false)
             #expect(try await store.state([(alpha, stated)], placing: [placed], at: .init(secondsSinceUnixEpoch: 1)) == .success(1))
@@ -330,8 +330,8 @@
         @Test func `a listing keeps what the inventory states, and only a complete one removes a repository`() async throws {
             let store = Census.Store(try SQLite.Database())
             try await store.install()
-            let alpha = GitHub.Repository.Slug(owner: "invented", name: "alpha")
-            let beta = GitHub.Repository.Slug(owner: "invented", name: "beta")
+            let alpha = GitHub.API.Repository.Slug(owner: "invented", name: "alpha")
+            let beta = GitHub.API.Repository.Slug(owner: "invented", name: "beta")
             let stated = Census.Repository.Statement(class: .standard, readme: "E", platforms: ["apple", "linux"], embeddedTarget: "Alpha")
             let placed = Census.Placement(repository: alpha, visibility: .public, archived: false, description: "First description.")
             #expect(try await store.state([(alpha, stated)], at: .init(secondsSinceUnixEpoch: 1)) == .failure(.init(unplaced: ["invented/alpha"])))
@@ -353,10 +353,10 @@
         @Test func `a repository that leaves a listing is hidden, and its statement returns when it is listed again`() async throws {
             let store = Census.Store(try SQLite.Database())
             try await store.install()
-            let alpha = GitHub.Repository.Slug(owner: "invented", name: "alpha")
-            let beta = GitHub.Repository.Slug(owner: "invented", name: "beta")
+            let alpha = GitHub.API.Repository.Slug(owner: "invented", name: "alpha")
+            let beta = GitHub.API.Repository.Slug(owner: "invented", name: "beta")
             let issue = try #require(Census.Exception.Issue("invented/alpha#7"))
-            let former = GitHub.Repository.Slug(owner: "invented", name: "old-alpha")
+            let former = GitHub.API.Repository.Slug(owner: "invented", name: "old-alpha")
             var stated = Census.Repository.Statement(
                 class: .standard,
                 platforms: ["linux"],
@@ -387,8 +387,8 @@
         @Test func `a repository renamed before formerly is stated keeps its statement under the new name`() async throws {
             let store = Census.Store(try SQLite.Database())
             try await store.install()
-            let former = GitHub.Repository.Slug(owner: "invented", name: "old-alpha")
-            let alpha = GitHub.Repository.Slug(owner: "invented", name: "alpha")
+            let former = GitHub.API.Repository.Slug(owner: "invented", name: "old-alpha")
+            let alpha = GitHub.API.Repository.Slug(owner: "invented", name: "alpha")
             let placed = Census.Placement(repository: former, visibility: .public, archived: false)
             let stated = Census.Repository.Statement(class: .standard, platforms: ["linux"])
             #expect(try await store.state([(former, stated)], placing: [placed], at: .init(secondsSinceUnixEpoch: 1)) == .success(1))
@@ -405,7 +405,7 @@
         @Test func `a repository moved to another owner keeps its statement when the listing states its README family`() async throws {
             let store = Census.Store(try SQLite.Database())
             try await store.install()
-            let alpha = GitHub.Repository.Slug(owner: "invented", name: "alpha")
+            let alpha = GitHub.API.Repository.Slug(owner: "invented", name: "alpha")
             let placed = Census.Placement(repository: alpha, visibility: .public, archived: false)
             let stated = Census.Repository.Statement(class: .standard, platforms: ["apple", "linux"])
             #expect(try await store.state([(alpha, stated)], placing: [placed], at: .init(secondsSinceUnixEpoch: 1)) == .success(1))
@@ -417,8 +417,8 @@
         @Test func `a repository renamed within its owner is known by GitHub's number and keeps its statement`() async throws {
             let store = Census.Store(try SQLite.Database())
             try await store.install()
-            let alpha = GitHub.Repository.Slug(owner: "invented", name: "alpha")
-            let beta = GitHub.Repository.Slug(owner: "invented", name: "beta")
+            let alpha = GitHub.API.Repository.Slug(owner: "invented", name: "alpha")
+            let beta = GitHub.API.Repository.Slug(owner: "invented", name: "beta")
             let first = Census.Placement(repository: alpha, visibility: .public, archived: false, id: 5)
             _ = try await store.place(.init(owners: ["invented"], placements: [first], at: .init(secondsSinceUnixEpoch: 1), complete: true))
             #expect(try await store.state([(alpha, Census.Repository.Statement(class: .standard))], at: .init(secondsSinceUnixEpoch: 2)) == .success(1))
@@ -434,8 +434,8 @@
             let database = try SQLite.Database()
             let store = Census.Store(database)
             try await store.install()
-            let alpha = GitHub.Repository.Slug(owner: "invented", name: "alpha")
-            let beta = GitHub.Repository.Slug(owner: "invented", name: "beta")
+            let alpha = GitHub.API.Repository.Slug(owner: "invented", name: "alpha")
+            let beta = GitHub.API.Repository.Slug(owner: "invented", name: "beta")
             let placed = [alpha, beta].map { Census.Placement(repository: $0, visibility: .public, archived: false) }
             let stated = Census.Repository.Statement(class: .standard, platforms: ["linux"])
             #expect(try await store.state([(alpha, stated), (beta, stated)], placing: placed, at: .init(secondsSinceUnixEpoch: 1)) == .success(2))
@@ -464,7 +464,7 @@
             var reading = Census.Run.Reading.sound
             for index in reading.revisions.indices { reading.revisions[index].class = nil }
             let first = try #require(reading.revisions.first).revision.repository.id
-            let slug = try #require(GitHub.Repository.Slug(first.underlying))
+            let slug = try #require(GitHub.API.Repository.Slug(first.underlying))
             let placed = Census.Placement(repository: slug, visibility: .public, archived: false)
             _ = try await store.state([(slug, .init(class: .standard))], placing: [placed], at: .init(secondsSinceUnixEpoch: 1))
             _ = try await store.ingest(reading)

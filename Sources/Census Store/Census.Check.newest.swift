@@ -12,7 +12,7 @@
         public static func newest(
             _ asked: Census.Pages.Checks.Input,
             on connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable,
-            showing visibilities: Swift.Set<GitHub.Repository.Visibility> = .every,
+            showing visibilities: Swift.Set<GitHub.API.Repository.Visibility> = .every,
             current isCurrent: Swift.Bool = false
         ) throws(ISO.`9075`.Error) -> [Self] {
             let (kind, state) = (asked.kind, asked.state)

@@ -1,7 +1,7 @@
 #if Reader
     internal import GitHub_API
 
-    extension GitHub.Repository.Slug {
+    extension GitHub.API.Repository.Slug {
         init?(mirror remote: some Swift.StringProtocol) {
             var text = Swift.Substring(remote)
             if text.hasPrefix("file://") { text = text.dropFirst("file://".count) }

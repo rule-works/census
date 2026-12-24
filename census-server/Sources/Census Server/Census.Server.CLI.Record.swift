@@ -236,12 +236,12 @@ extension Census.Server.CLI.Record {
         IETF.RFC.`3339`.DateTime(time: Calendar.Gregorian.Moment(instant)).description
     }
 
-    static func jobs(of address: Swift.String) async -> [GitHub.Workflow.Run.Job] {
+    static func jobs(of address: Swift.String) async -> [GitHub.API.Workflow.Run.Job] {
         let parts = address.split(separator: "/")
         guard
             parts.count >= 6, parts[parts.count - 2] == "runs",
             let id = Swift.UInt64(parts[parts.count - 1]),
-            let repository = GitHub.Repository.Slug("\(parts[parts.count - 5])/\(parts[parts.count - 4])")
+            let repository = GitHub.API.Repository.Slug("\(parts[parts.count - 5])/\(parts[parts.count - 4])")
         else {
             Census.Server.CLI.say("::warning::\(address) is no workflow run: the record holds no jobs")
             return []
@@ -253,7 +253,7 @@ extension Census.Server.CLI.Record {
         guard let limit = Operation.Walk.Limit(pages: 10, items: 1_000) else { return [] }
         do {
             let github = try Census.Server.Token(token).api(over: .network(limit: 33_554_432, timeout: .seconds(60)))
-            return try await GitHub.Workflows.Jobs.walk(on: github.workflows, from: .init(repository: repository, run: .init(id)), limit: limit)
+            return try await GitHub.API.Workflows.Jobs.walk(on: github.workflows, from: .init(repository: repository, run: .init(id)), limit: limit)
         } catch {
             Census.Server.CLI.say("::warning::the run's jobs could not be read: \(error)")
             return []

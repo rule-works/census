@@ -28,7 +28,7 @@
             func placed(
                 _ name: Swift.String,
                 _ id: Swift.Int,
-                _ visibility: GitHub.Repository.Visibility = .public,
+                _ visibility: GitHub.API.Repository.Visibility = .public,
                 archived: Swift.Bool = false,
                 stating statement: Census.Repository.Statement = .init()
             ) -> Census.Placement {
@@ -36,10 +36,10 @@
                 return .init(repository: .init(owner: .init(parts[0]), name: .init(parts[1])), visibility: visibility, archived: archived, description: "Invented.", statement: statement, id: id)
             }
             func event(
-                _ action: GitHub.Webhook.Repository.Action,
+                _ action: GitHub.API.Webhook.Repository.Action,
                 _ placement: Census.Placement,
                 from former: Swift.String? = nil
-            ) -> GitHub.Webhook.Repository {
+            ) -> GitHub.API.Webhook.Repository {
                 .init(
                     action: action,
                     id: .init(Swift.UInt64(placement.id ?? 0)),
@@ -51,7 +51,7 @@
                 )
             }
             @discardableResult
-            func notice(_ event: GitHub.Webhook.Repository, _ answer: Census.Placement.Answer) async throws(ISO.`9075`.Error) -> Swift.Bool {
+            func notice(_ event: GitHub.API.Webhook.Repository, _ answer: Census.Placement.Answer) async throws(ISO.`9075`.Error) -> Swift.Bool {
                 seconds += 10
                 let noticed = try await store.notice(event, answered: answer, owners: [organization, "sister"], at: .init(secondsSinceUnixEpoch: seconds))
                 return noticed == .success(true)
@@ -78,7 +78,7 @@
             expect("the same event again changes nothing", try await notice(event(.created, alpha), .found(alpha)), false)
             expect("and leaves what was there", try await held(1), [alpha])
             _ = try await store.state([(alpha.repository, stated)], at: .init(secondsSinceUnixEpoch: seconds))
-            for (action, archived) in [(GitHub.Webhook.Repository.Action.archived, true), (.unarchived, false)] {
+            for (action, archived) in [(GitHub.API.Webhook.Repository.Action.archived, true), (.unarchived, false)] {
                 let now = placed("\(home)/alpha", 1, archived: archived)
                 try await notice(event(action, now), .found(now))
                 expect("a repository \(action) keeps its statement", try await held(1), [placed("\(home)/alpha", 1, archived: archived, stating: stated)])

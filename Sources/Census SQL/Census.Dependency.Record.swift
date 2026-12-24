@@ -27,7 +27,7 @@
                 location = dependency.location
                 requirement = dependency.requirement
                 traits = Census.Stored.list(dependency.traits)
-                repository = GitHub.Repository.Slug(dependency)?.description.lowercased()
+                repository = GitHub.API.Repository.Slug(dependency)?.description.lowercased()
                 conditions = Census.Stored.list(dependency.conditions)
             }
         }
