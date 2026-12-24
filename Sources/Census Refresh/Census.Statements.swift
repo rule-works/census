@@ -50,6 +50,15 @@
                     } catch {
                         throw Census.Statements.Refusal(error, writing: "census's verdicts", in: "census_verdict", say: say)
                     }
+                },
+                launched: { input throws(Census.Statements.Refusal) in
+                    do throws(ISO.`9075`.Error) {
+                        let at = try await Census.Store(database).launched(input.repository)
+                        return .init(repository: input.repository, launched: at != nil, at: at)
+                    } catch {
+                        say("census_launched: census could not be read: \(error)")
+                        throw .init(kind: .passing, reason: "census could not be read just now; try again")
+                    }
                 }
             )
         }

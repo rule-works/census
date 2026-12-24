@@ -72,6 +72,14 @@
                 ],
                 "States the verdict on types that census_namesakes or census_shapes lists, on findings of the rules general body, unlinked parts, body copy, repeated passage, shared passage, lower passage and shared number, on repositories census_thinning lists, and on a conformance census_conformances lists, in the place of an earlier verdict on the same thing: for a conformance, a refusal, which makes the check pass once every finding and unasked conformance of the repository is refused; for a type, a duplicate with the job that removes it, or different in meaning; for a finding, the repair, a wrong rule with what improves it, or an exception with the open issue that ends it. Each with its reason."
             ),
+            ModelContextProtocol.Server.Tool.Description(
+                Census.Statements.Launched.self,
+                name: "launched",
+                prefix: "census",
+                environment: .unmodified,
+                members: ["repository": "owner/name of the product."],
+                "Whether a product has had its public launch, and when: launched is true only where the owner has recorded its launch, and false for every other name, one census does not know included. No tool records a launch: the owner does, with `census launch`."
+            ),
         ]
     }
 #endif

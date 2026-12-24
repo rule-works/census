@@ -1807,6 +1807,27 @@
           "destructiveHint": false,
           "openWorldHint": false
         }
+      },
+      {
+        "name": "census_launched",
+        "description": "Whether a product has had its public launch, and when: launched is true only where the owner has recorded its launch, and false for every other name, one census does not know included. No tool records a launch: the owner does, with `census launch`.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "repository": {
+              "type": "string",
+              "description": "owner/name of the product."
+            }
+          },
+          "required": [
+            "repository"
+          ]
+        },
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "openWorldHint": false
+        }
       }
     ]
   }

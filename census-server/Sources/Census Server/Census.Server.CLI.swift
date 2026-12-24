@@ -27,6 +27,7 @@ extension Census.Server {
         case fork(Fork)
         case settings(Settings)
         case trial(Trial)
+        case launch(Launch)
 
         public static var configuration: Command::Command.Configuration {
             .init(
@@ -182,6 +183,12 @@ extension Census.Server {
                         initial: { .init() },
                         map: Self.tally
                     )
+                    Command::Command.Subcommand.Case(
+                        "launch",
+                        help: .init(abstract: "Record that a product has had its public launch. The owner's command."),
+                        initial: { .init() },
+                        map: Self.launch
+                    )
                 }
             }
         }
@@ -255,6 +262,10 @@ extension Census.Server {
             case .tally(var command):
                 try await command.run()
                 self = .tally(command)
+
+            case .launch(var command):
+                try await command.run()
+                self = .launch(command)
 
             case .record(var command):
                 try await command.run()

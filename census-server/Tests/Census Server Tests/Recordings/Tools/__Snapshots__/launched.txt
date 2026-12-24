@@ -1,0 +1,19 @@
+{"repository":"stack/pair"}
+answered
+{
+  "repository": "stack/pair",
+  "launched": false
+}
+
+{"repository":"stack/nowhere"}
+answered
+{
+  "repository": "stack/nowhere",
+  "launched": false
+}
+
+{}
+refused
+{
+  "error": "invalid arguments: at byte 2: Missing required key: 'repository'"
+}

@@ -277,6 +277,19 @@
             try await Self.write(self, Census.Query.Judging(verdicts, at: at))
         }
 
+        public func launch(_ repository: GitHub.API.Repository.Slug, at: Time.Instant) async throws(ISO.`9075`.Error) -> Time.Instant? {
+            guard let placement = try await placements(repository: .init("\(repository)")).first, placement.statement.class == .product else { return nil }
+            let kept = Census.Launch.Record.keeping(.init(repository: "\(placement.repository)".lowercased(), at: at))
+            if try await launched(repository) == nil { try await database.write { connection throws(ISO.`9075`.Error) in try kept.execute(connection) } }
+            return try await launched(repository)
+        }
+
+        public func launched(_ repository: GitHub.API.Repository.Slug) async throws(ISO.`9075`.Error) -> Time.Instant? {
+            guard let placement = try await placements(repository: .init("\(repository)")).first else { return nil }
+            let names = ["\(placement.repository)".lowercased()] + placement.statement.former.map { $0.lowercased() }
+            return try await database.read { connection throws(ISO.`9075`.Error) in try Census.Launch.Record.first(of: names).fetch.one(connection) }
+        }
+
         public func state(
             _ changes: [(GitHub.API.Repository.Slug, Census.Repository.Statement.Change)],
             placing placements: [Census.Placement.Change] = [],

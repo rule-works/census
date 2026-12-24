@@ -223,6 +223,8 @@ column interfaces 005 at timestamp with time zone NOT NULL
 column issues 001 issue text NOT NULL
 column issues 002 state text NOT NULL
 column issues 003 at timestamp with time zone NOT NULL
+column launches 001 repository text NOT NULL
+column launches 002 at timestamp with time zone NOT NULL
 column layouts 001 repository text NOT NULL
 column layouts 002 package text NOT NULL
 column layouts 003 path text NOT NULL
@@ -683,6 +685,7 @@ constraint failures failures_revision_fkey FOREIGN KEY (revision) REFERENCES "re
 constraint generalBodies generalBodies_revision_fkey FOREIGN KEY (revision) REFERENCES "repositoryRevisions"(id) ON DELETE CASCADE
 constraint imports imports_revision_fkey FOREIGN KEY (revision) REFERENCES "repositoryRevisions"(id) ON DELETE CASCADE
 constraint issues issues_pkey PRIMARY KEY (issue)
+constraint launches launches_pkey PRIMARY KEY (repository)
 constraint layouts layouts_pkey PRIMARY KEY (repository, package, path, requirements)
 constraint locks locks_revision_fkey FOREIGN KEY (revision) REFERENCES "repositoryRevisions"(id) ON DELETE CASCADE
 constraint memberCalls memberCallsDistinct_revision_fkey FOREIGN KEY (revision) REFERENCES "repositoryRevisions"(id) ON DELETE CASCADE
@@ -751,6 +754,7 @@ index interfaceTagEntriesKey CREATE UNIQUE INDEX "interfaceTagEntriesKey" ON pub
 index interfaceTagsKey CREATE UNIQUE INDEX "interfaceTagsKey" ON public."interfaceTags" USING btree (repository)
 index interfacesKey CREATE UNIQUE INDEX "interfacesKey" ON public.interfaces USING btree (repository)
 index issues_pkey CREATE UNIQUE INDEX issues_pkey ON public.issues USING btree (issue)
+index launches_pkey CREATE UNIQUE INDEX launches_pkey ON public.launches USING btree (repository)
 index layouts_pkey CREATE UNIQUE INDEX layouts_pkey ON public.layouts USING btree (repository, package, path, requirements)
 index lintKey CREATE UNIQUE INDEX "lintKey" ON public.lint USING btree (repository, head, tool)
 index lintLatest CREATE INDEX "lintLatest" ON public.lint USING btree (repository, tool, at)

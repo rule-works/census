@@ -15,6 +15,7 @@ extension `Recordings Tests` {
         ("worklist", ["{}", one, other, closed, none, #"{"run":1}"#, #"{"run":99}"#]),
         ("findings", ["{}", #"{"rule":"general body"}"#, #"{"run":1}"#, #"{"run":99}"#, #"{"rule":"no rule"}"#]),
         ("runs", ["{}"]),
+        ("launched", [#"{"repository":"stack/pair"}"#, #"{"repository":"stack/nowhere"}"#, "{}"]),
         ("checks", ["{}", one, #"{"kind":"windows"}"#, #"{"state":"red"}"#, none, #"{"kind":"no kind"}"#]),
         ("lint", ["{}", other, #"{"tool":"swiftlint"}"#]),
         ("rules", ["{}", other, #"{"rule":"forwarder"}"#, #"{"tool":"swift-format"}"#]),
@@ -206,7 +207,8 @@ extension `Recordings Tests` {
         case .latest: ("latest", [], .fork(.init()))
         case .fork: ("fork", [], .settings(.init()))
         case .settings: ("settings", [], .trial(.init()))
-        case .trial: ("trial", [], nil)
+        case .trial: ("trial", [], .launch(.init()))
+        case .launch: ("launch", [asked[0] + ["--repository", "stack/unknown"], asked[0] + ["--repository", "unknown"], []], nil)
         }
     }
 }

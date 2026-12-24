@@ -58,6 +58,8 @@ SUBCOMMANDS:
                             or of the requests of a server, from its --json
                             lines.
   tally                     Print how many rows each table holds.
+  launch                    Record that a product has had its public launch. The
+                            owner's command.
 
   See 'census help <subcommand>' for detailed help.
 --- standard error

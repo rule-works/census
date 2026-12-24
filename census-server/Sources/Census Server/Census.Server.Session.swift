@@ -2,6 +2,7 @@ public import Cardinal
 public import Census
 import Census_Rules
 import Census_Store
+public import GitHub_API
 public import ISO_9075_Call_Level_Interface
 import PostgreSQL
 import PostgreSQL_SQL
@@ -10,6 +11,7 @@ import SQL_Migrations
 import SQLite
 import SQLite_SQL
 public import Tagged
+public import Time
 
 extension Census.Server {
     public struct Session: Swift.Sendable {
@@ -124,6 +126,10 @@ extension Census.Server.Session {
 
     public func tally() async throws(Census.Server.Error) -> Census.Tally {
         try await Self.tally(on: database)
+    }
+
+    public func launch(_ repository: GitHub.API.Repository.Slug, at: Time.Instant) async throws(Census.Server.Error) -> Time.Instant? {
+        try await Self.launch(repository, at: at, on: database)
     }
 
     public func place(_ listing: Census.Placement.Listing) async throws(Census.Server.Error) -> Cardinal {
@@ -278,6 +284,18 @@ extension Census.Server.Session {
     static func placements<Database: ISO.`9075`.Database>(on database: Database) async throws(Census.Server.Error) -> [Census.Placement] {
         do throws(ISO.`9075`.Error) {
             return try await Census.Store(database).placements()
+        } catch {
+            throw .database("\(error)")
+        }
+    }
+
+    static func launch<Database: ISO.`9075`.Database>(
+        _ repository: GitHub.API.Repository.Slug,
+        at: Time.Instant,
+        on database: Database
+    ) async throws(Census.Server.Error) -> Time.Instant? {
+        do throws(ISO.`9075`.Error) {
+            return try await Census.Store(database).launch(repository, at: at)
         } catch {
             throw .database("\(error)")
         }

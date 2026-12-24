@@ -250,6 +250,9 @@ TABLE "issues"
   "issue" TEXT NOT NULL
   "state" TEXT NOT NULL
   "at" TIMESTAMP NOT NULL
+TABLE "launches"
+  "repository" TEXT NOT NULL
+  "at" TIMESTAMP NOT NULL
 TABLE "layouts"
   "repository" TEXT NOT NULL
   "package" TEXT NOT NULL
