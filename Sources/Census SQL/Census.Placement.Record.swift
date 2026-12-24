@@ -79,7 +79,7 @@
 
     extension Census.Placement {
         public init?(_ record: Record) {
-            guard let visibility = GitHub.Repository.Visibility(rawValue: record.visibility) else { return nil }
+            guard let visibility = GitHub.API.Repository.Visibility(rawValue: record.visibility) else { return nil }
             var stated: Census.Repository.Class?
             if let word = record.class {
                 guard let named = Census.Repository.Class(rawValue: word) else { return nil }
@@ -143,7 +143,7 @@
                 }
             }
             self.init(
-                repository: GitHub.Repository.Slug(owner: .init(record.owner), name: .init(record.name)),
+                repository: GitHub.API.Repository.Slug(owner: .init(record.owner), name: .init(record.name)),
                 visibility: visibility,
                 archived: record.archived,
                 description: record.description,
@@ -291,7 +291,7 @@
 
     extension Census.Placement.Record {
         public static var unnamed: some SQL::SQL.Statement<String> {
-            let shown = GitHub.Repository.Visibility.public.rawValue
+            let shown = GitHub.API.Repository.Visibility.public.rawValue
             return Self.where { $0.visibility.neq(shown) }
                 .select { placement in (placement.owner + "/" + placement.name).lower() }
         }

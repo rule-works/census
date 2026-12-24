@@ -83,7 +83,7 @@
     }
 
     extension Census.Refresh {
-        public func pushed(_ repository: GitHub.Repository.Slug) {
+        public func pushed(_ repository: GitHub.API.Repository.Slug) {
             guard holds(.init(repository.description)) else { return }
             signal.yield()
         }
@@ -369,7 +369,7 @@
 
         func checked(
             _ span: borrowing Swift.Span<Byte>,
-            organization: GitHub.Owner.Login,
+            organization: GitHub.API.Owner.Login,
             renamed: [Swift.String: Census.Repository.ID],
             leaving: Swift.Set<Swift.String>
         ) throws(Census.Refresh.Failure) -> (Census.Sweep.Header, [Census.Repository.ID]) {
@@ -600,7 +600,7 @@
         }
 
         public func state(
-            _ changes: [(GitHub.Repository.Slug, Census.Repository.Statement.Change)],
+            _ changes: [(GitHub.API.Repository.Slug, Census.Repository.Statement.Change)],
             placing placements: [Census.Placement.Change] = [],
             renaming renames: [Census.Placement.Rename] = [],
             at: Time.Instant
@@ -657,7 +657,7 @@
             _ issues: [Census.Exception.Issue],
             of source: Source,
             say: @Sendable (Swift.String) -> Void
-        ) async -> [(Census.Exception.Issue, GitHub.Issue.State)] {
+        ) async -> [(Census.Exception.Issue, GitHub.API.Issue.State)] {
             let github: GitHub.API
             do throws(Census.Refresh.Failure) {
                 github = try source.api { reason in .issues(reason) }
@@ -665,9 +665,9 @@
                 say("census: the issues of exceptions could not be read: \(error)")
                 return []
             }
-            var read: [(Census.Exception.Issue, GitHub.Issue.State)] = []
+            var read: [(Census.Exception.Issue, GitHub.API.Issue.State)] = []
             for issue in issues {
-                do throws(GitHub.Failure) {
+                do throws(GitHub.API.Failure) {
                     read.append((issue, try await github.issues.read(issue.repository, number: issue.number.underlying).state))
                 } catch {
                     say("census: issue \(issue) could not be read: \(Self.text(error, reading: "issue \(issue)"))")
@@ -682,7 +682,7 @@
         }
 
         static func issues<Database: ISO.`9075`.Database>(
-            _ states: [(Census.Exception.Issue, GitHub.Issue.State)],
+            _ states: [(Census.Exception.Issue, GitHub.API.Issue.State)],
             at: Time.Instant,
             on database: Database
         ) async throws(ISO.`9075`.Error) -> Swift.Int {
@@ -730,7 +730,7 @@
         }
 
         static func state<Database: ISO.`9075`.Database>(
-            _ changes: [(GitHub.Repository.Slug, Census.Repository.Statement.Change)],
+            _ changes: [(GitHub.API.Repository.Slug, Census.Repository.Statement.Change)],
             placing placements: [Census.Placement.Change],
             renaming renames: [Census.Placement.Rename],
             at: Time.Instant,
@@ -847,21 +847,21 @@
             try await Census.Store(database).piece(reading, number: number)
         }
 
-        static func listing(_ source: Source) async throws(Census.Refresh.Failure) -> [GitHub.Repository.Slug] {
-            var repositories: [GitHub.Repository.Slug] = []
+        static func listing(_ source: Source) async throws(Census.Refresh.Failure) -> [GitHub.API.Repository.Slug] {
+            var repositories: [GitHub.API.Repository.Slug] = []
             for owner in source.owners { repositories += try await listing(owner, of: source) }
             return repositories
         }
 
-        static func listing(_ owner: GitHub.Owner.Login, of source: Source) async throws(Census.Refresh.Failure) -> [GitHub.Repository.Slug] {
-            guard let size = GitHub.Page.Size(rawValue: 100), let limit = Operation.Walk.Limit(pages: 100, items: 10_000)
+        static func listing(_ owner: GitHub.API.Owner.Login, of source: Source) async throws(Census.Refresh.Failure) -> [GitHub.API.Repository.Slug] {
+            guard let size = GitHub.API.Page.Size(rawValue: 100), let limit = Operation.Walk.Limit(pages: 100, items: 10_000)
             else { throw .listing("the listing's limits are out of range") }
             let github = try source.api { reason in .listing(reason) }
-            let request = GitHub.Organization.Repositories(organization: .init(owner.underlying), type: .all, page: .first, size: size)
+            let request = GitHub.API.Organization.Repositories(organization: .init(owner.underlying), type: .all, page: .first, size: size)
             do {
-                let summaries = try await GitHub.Traversal.walk(
+                let summaries = try await GitHub.API.Traversal.walk(
                     github.organizations,
-                    GitHub.Organizations.Repositories.self,
+                    GitHub.API.Organizations.Repositories.self,
                     from: request,
                     limit: limit,
                     duplicate: .first,
@@ -870,18 +870,18 @@
                 return
                     summaries
                     .filter { !$0.archived && !$0.disabled }
-                    .map { GitHub.Repository.Slug(owner: owner, name: $0.name) }
+                    .map { GitHub.API.Repository.Slug(owner: owner, name: $0.name) }
             } catch {
                 throw .listing("cannot list the repositories of \(owner): \(error)")
             }
         }
 
-        static let waiting: Swift.Set<GitHub.Workflow.Run.Status> = [.requested, .queued, .pending, .waiting]
+        static let waiting: Swift.Set<GitHub.API.Workflow.Run.Status> = [.requested, .queued, .pending, .waiting]
 
         static func waits(_ source: Source) async throws(Census.Refresh.Failure) -> Swift.Bool {
-            guard let size = GitHub.Page.Size(rawValue: 20) else { throw .start("the page size is out of range") }
+            guard let size = GitHub.API.Page.Size(rawValue: 20) else { throw .start("the page size is out of range") }
             let github = try source.api { reason in .start(reason) }
-            do throws(GitHub.Failure) {
+            do throws(GitHub.API.Failure) {
                 let runs = try await github.workflows.runs(.init(repository: source.workflows, workflow: .file(source.workflow), size: size))
                 return runs.items.contains { $0.status.map(waiting.contains) ?? false }
             } catch {
@@ -891,14 +891,14 @@
 
         static func start(_ source: Source) async throws(Census.Refresh.Failure) {
             let github = try source.api { reason in .start(reason) }
-            do throws(GitHub.Failure) {
+            do throws(GitHub.API.Failure) {
                 try await github.workflows.dispatch(source.workflows, workflow: .file(source.workflow), .init(branch: "main"))
             } catch {
                 throw .start(Self.text(error, reading: "the dispatch"))
             }
         }
 
-        static func text(_ failure: GitHub.Failure, reading what: Swift.String) -> Swift.String {
+        static func text(_ failure: GitHub.API.Failure, reading what: Swift.String) -> Swift.String {
             switch failure {
             case .refused(_, let status): "GitHub answered \(status.code)"
             case .unreadable: "GitHub's answer to \(what) could not be read"

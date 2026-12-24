@@ -70,7 +70,7 @@
     }
 
     extension Sweep::Sweep.Job {
-        init(_ job: GitHub.Workflow.Run.Job) {
+        init(_ job: GitHub.API.Workflow.Run.Job) {
             self.init(
                 name: job.name,
                 queued: job.queued?.description,
@@ -82,7 +82,7 @@
             )
         }
 
-        static func word(of conclusion: GitHub.Workflow.Run.Job.Conclusion) -> Swift.String {
+        static func word(of conclusion: GitHub.API.Workflow.Run.Job.Conclusion) -> Swift.String {
             switch conclusion {
             case .success: "success"
             case .failure: "failure"

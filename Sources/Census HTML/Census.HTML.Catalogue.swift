@@ -17,8 +17,8 @@
             let name: Swift.String?
             let platform: Census.Catalogue.Platform?
             let order: Census.Catalogue.Order
-            let organizations: [GitHub.Owner.Login]
-            let organization: GitHub.Owner.Login?
+            let organizations: [GitHub.API.Owner.Login]
+            let organization: GitHub.API.Owner.Login?
             let members: [Census.Placement]
             let examples: [Census.Repository.ID: HTML::HTML.Site.Code]
 
@@ -29,8 +29,8 @@
                 name: Swift.String? = nil,
                 platform: Census.Catalogue.Platform? = nil,
                 order: Census.Catalogue.Order = .name,
-                organizations: [GitHub.Owner.Login] = [],
-                organization: GitHub.Owner.Login? = nil,
+                organizations: [GitHub.API.Owner.Login] = [],
+                organization: GitHub.API.Owner.Login? = nil,
                 members: [Census.Placement] = [],
                 examples: [Census.Repository.ID: HTML::HTML.Site.Code] = [:],
                 words: Census.Words = .english
@@ -137,14 +137,14 @@
             catalogue.whole.entries.count { $0.class == stated }
         }
 
-        public static func organizations(of found: [Census.Placement]) -> [GitHub.Owner.Login] {
+        public static func organizations(of found: [Census.Placement]) -> [GitHub.API.Owner.Login] {
             var seen: Swift.Set<Swift.String> = []
             return found.map(\.organization)
                 .filter { seen.insert($0.underlying.lowercased()).inserted }
                 .sorted { $0.underlying.lowercased().utf8.lexicographicallyPrecedes($1.underlying.lowercased().utf8) }
         }
 
-        public static func members(of found: [Census.Placement], in organization: GitHub.Owner.Login, name: Swift.String?) -> [Census.Placement] {
+        public static func members(of found: [Census.Placement], in organization: GitHub.API.Owner.Login, name: Swift.String?) -> [Census.Placement] {
             let asked = name.map { $0.lowercased() }.flatMap { $0.isEmpty ? nil : $0 }
             return found.filter { placement in
                 guard placement.belongs(in: organization) else { return false }

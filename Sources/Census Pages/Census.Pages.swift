@@ -11,7 +11,7 @@
     extension Census.Pages {
         public init<Database: ISO.`9075`.Database>(
             _ database: Database,
-            showing visibilities: Swift.Set<GitHub.Repository.Visibility> = [.public],
+            showing visibilities: Swift.Set<GitHub.API.Repository.Visibility> = [.public],
             measuring storage: (@Sendable () async -> Census.Storage?)? = nil,
             now: (@Sendable () -> Time.Instant)? = nil,
             keeping age: Swift.Duration = .seconds(60)
@@ -438,9 +438,9 @@
     extension Census.Pages {
         static func placements<Database: ISO.`9075`.Database>(
             on database: Database,
-            owner: GitHub.Owner.Login?,
+            owner: GitHub.API.Owner.Login?,
             repository: Census.Repository.ID?,
-            showing shown: Swift.Set<GitHub.Repository.Visibility>
+            showing shown: Swift.Set<GitHub.API.Repository.Visibility>
         ) async throws(Census.Absence) -> [Census.Placement] {
             return try await Self.stored(try await Census.Store(database).placements(owner: owner, repository: repository, showing: shown))
         }
@@ -468,7 +468,7 @@
 
         static func ask<Database: ISO.`9075`.Database>(
             on database: Database,
-            showing shown: Swift.Set<GitHub.Repository.Visibility>,
+            showing shown: Swift.Set<GitHub.API.Repository.Visibility>,
             _ repository: Census.Repository.ID?
         ) async throws(Census.Absence) {
             guard let repository else { return }
@@ -477,7 +477,7 @@
 
         static func hidden<Database: ISO.`9075`.Database>(
             on database: Database,
-            showing shown: Swift.Set<GitHub.Repository.Visibility>,
+            showing shown: Swift.Set<GitHub.API.Repository.Visibility>,
             asking repository: Census.Repository.ID? = nil
         ) async throws(Census.Absence) -> Swift.Set<Census.Repository.ID> {
             try await Self.ask(on: database, showing: shown, repository)
@@ -487,7 +487,7 @@
         static func reveals<Database: ISO.`9075`.Database>(
             _ repository: Census.Repository.ID,
             on database: Database,
-            showing shown: Swift.Set<GitHub.Repository.Visibility>
+            showing shown: Swift.Set<GitHub.API.Repository.Visibility>
         ) async throws(Census.Absence) -> Swift.Bool {
             guard !shown.contains(.private) else { return true }
             let named = [repository.underlying]
@@ -496,7 +496,7 @@
 
         static func disclosed<Database: ISO.`9075`.Database>(
             on database: Database,
-            showing shown: Swift.Set<GitHub.Repository.Visibility>,
+            showing shown: Swift.Set<GitHub.API.Repository.Visibility>,
             runs: [Swift.String]
         ) async throws(Census.Absence) -> Swift.Set<Swift.String>? {
             guard !shown.contains(.private) else { return nil }
@@ -590,14 +590,14 @@
         static func signals<Database: ISO.`9075`.Database>(
             on database: Database,
             of repository: Census.Repository.ID?,
-            showing shown: Swift.Set<GitHub.Repository.Visibility>
+            showing shown: Swift.Set<GitHub.API.Repository.Visibility>
         ) async throws(Census.Absence) -> [Census.Signal.Found] {
             return try await Self.stored(try await Census.Store(database).signals(repository: repository, showing: shown, current: true))
         }
 
         static func shown<Database: ISO.`9075`.Database>(
             on database: Database,
-            showing visibilities: Swift.Set<GitHub.Repository.Visibility>
+            showing visibilities: Swift.Set<GitHub.API.Repository.Visibility>
         ) async throws(Census.Absence) -> Swift.Set<Swift.String> {
             let repositories = try await Self.stored(try await Census.Store(database).repositories(showing: visibilities))
             return Swift.Set(repositories.map { $0.underlying.lowercased() })

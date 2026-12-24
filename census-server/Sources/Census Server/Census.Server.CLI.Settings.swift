@@ -155,10 +155,10 @@ extension Census.Server.CLI.Settings {
         workflow: (Swift.String) async -> Census.Server.Settings.Workflow?
     ) async -> Sweep::Sweep.Settings? {
         var commit = Git.Object.ID(rawValue: head.sha)
-        guard let repository = GitHub.Repository.Slug(head.repository) else {
+        guard let repository = GitHub.API.Repository.Slug(head.repository) else {
             return commit.map { Census.Server.Settings.notrun(owner: head.owner, name: head.name, sha: $0, detail: "\(head.repository) is no repository") }
         }
-        do throws(GitHub.Failure) {
+        do throws(GitHub.API.Failure) {
             let sha: Git.Object.ID
             if let commit { sha = commit } else { sha = try await github.branches.head(repository, name: "main").commit }
             commit = sha

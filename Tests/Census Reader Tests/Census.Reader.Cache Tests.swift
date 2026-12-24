@@ -24,20 +24,20 @@
         }
 
         @Test func `a local mirror stands for the repository its last two segments name, and no other host does`() {
-            #expect(GitHub.Repository.Slug(mirror: "file:///invented/remotes/invented/swift-alpha.git") == .init(owner: "invented", name: "swift-alpha"))
-            #expect(GitHub.Repository.Slug(mirror: "/invented/remotes/invented/swift-alpha/") == .init(owner: "invented", name: "swift-alpha"))
-            #expect(GitHub.Repository.Slug(mirror: #"file://D:\invented\remotes/invented/swift-alpha.git"#) == .init(owner: "invented", name: "swift-alpha"))
-            #expect(GitHub.Repository.Slug(mirror: #"D:\invented\remotes\invented\swift-alpha\"#) == .init(owner: "invented", name: "swift-alpha"))
-            #expect(GitHub.Repository.Slug(mirror: "https://invented.example/invented/swift-alpha.git") == nil)
-            #expect(GitHub.Repository.Slug(mirror: "/swift-alpha.git") == nil)
-            #expect(GitHub.Repository.Slug(origin: "https://invented.example/invented/swift-alpha.git") == nil)
-            #expect(GitHub.Repository.Slug(origin: "git@github.com:invented/swift-alpha.git") == .init(owner: "invented", name: "swift-alpha"))
+            #expect(GitHub.API.Repository.Slug(mirror: "file:///invented/remotes/invented/swift-alpha.git") == .init(owner: "invented", name: "swift-alpha"))
+            #expect(GitHub.API.Repository.Slug(mirror: "/invented/remotes/invented/swift-alpha/") == .init(owner: "invented", name: "swift-alpha"))
+            #expect(GitHub.API.Repository.Slug(mirror: #"file://D:\invented\remotes/invented/swift-alpha.git"#) == .init(owner: "invented", name: "swift-alpha"))
+            #expect(GitHub.API.Repository.Slug(mirror: #"D:\invented\remotes\invented\swift-alpha\"#) == .init(owner: "invented", name: "swift-alpha"))
+            #expect(GitHub.API.Repository.Slug(mirror: "https://invented.example/invented/swift-alpha.git") == nil)
+            #expect(GitHub.API.Repository.Slug(mirror: "/swift-alpha.git") == nil)
+            #expect(GitHub.API.Repository.Slug(origin: "https://invented.example/invented/swift-alpha.git") == nil)
+            #expect(GitHub.API.Repository.Slug(origin: "git@github.com:invented/swift-alpha.git") == .init(owner: "invented", name: "swift-alpha"))
         }
 
         @Test func `a clone is made shallow at the remote's head, left when nothing moved, and fast-forwarded when it did`() async throws {
             try await File.Directory.temporary { scratch in
                 let remotes = File.Directory(try Fleet.path("\(scratch.path.string)/remotes"))
-                let slug: GitHub.Repository.Slug = .init(owner: "invented", name: "swift-alpha")
+                let slug: GitHub.API.Repository.Slug = .init(owner: "invented", name: "swift-alpha")
                 _ = try Fleet.repository(slug, holding: [("alpha.txt", "one\n")], under: remotes, suffix: ".git")
                 let remote = try Fleet.path("\(remotes.path.string)/\(slug).git")
                 let git = Git.Client()
@@ -55,7 +55,7 @@
                 let clone = try Fleet.path("\(cache.directory.string)/\(slug)")
                 #expect(try git.count(of: "HEAD", at: clone) == 1)
                 #expect(try git.status(at: clone).isEmpty)
-                #expect(GitHub.Repository.Slug(origin: try git.remote("origin", at: clone)) == slug)
+                #expect(GitHub.API.Repository.Slug(origin: try git.remote("origin", at: clone)) == slug)
                 #expect(try await cache.fetch(roster, fanout: fanout) == [.init(repository: slug, head: first, change: .unchanged)])
 
                 try File(try Fleet.path("\(remote.string)/alpha.txt")).write.atomic("three\n")
@@ -72,7 +72,7 @@
         @Test func `a repository is fetched at a commit named, though its branch moved on`() throws {
             try File.Directory.temporary { scratch in
                 let remotes = File.Directory(try Fleet.path("\(scratch.path.string)/remotes"))
-                let slug: GitHub.Repository.Slug = .init(owner: "invented", name: "swift-alpha")
+                let slug: GitHub.API.Repository.Slug = .init(owner: "invented", name: "swift-alpha")
                 let first = try Fleet.repository(slug, holding: [("alpha.txt", "one\n")], under: remotes, suffix: ".git")
                 let remote = try Fleet.path("\(remotes.path.string)/\(slug).git")
                 let git = Git.Client()

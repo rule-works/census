@@ -20,7 +20,7 @@
             public let form: Form
             @Default(nil) public let order: Census.Catalogue.Order?
             @Default(nil) public let platform: Census.Catalogue.Platform?
-            @Default(nil) public let organization: GitHub.Owner.Login?
+            @Default(nil) public let organization: GitHub.API.Owner.Login?
         }
     }
 

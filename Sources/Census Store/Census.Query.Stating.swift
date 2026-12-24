@@ -10,13 +10,13 @@
 
     extension Census.Query {
         public struct Stating: Sendable {
-            public let changes: [(GitHub.Repository.Slug, Census.Repository.Statement.Change)]
+            public let changes: [(GitHub.API.Repository.Slug, Census.Repository.Statement.Change)]
             public let placements: [Census.Placement.Change]
             public let renames: [Census.Placement.Rename]
             public let at: Time.Instant
 
             public init(
-                _ changes: [(GitHub.Repository.Slug, Census.Repository.Statement.Change)],
+                _ changes: [(GitHub.API.Repository.Slug, Census.Repository.Statement.Change)],
                 placing placements: [Census.Placement.Change] = [],
                 renaming renames: [Census.Placement.Rename] = [],
                 at: Time.Instant
@@ -31,7 +31,7 @@
 
     extension Census.Query.Stating {
         public init(
-            _ statements: [(GitHub.Repository.Slug, Census.Repository.Statement)],
+            _ statements: [(GitHub.API.Repository.Slug, Census.Repository.Statement)],
             placing placements: [Census.Placement] = [],
             renaming renames: [Census.Placement.Rename] = [],
             at: Time.Instant
@@ -39,7 +39,7 @@
             self.init(statements.map { ($0.0, .init($0.1)) }, placing: placements.map(Census.Placement.Change.init), renaming: renames, at: at)
         }
 
-        static func key(_ repository: GitHub.Repository.Slug) -> Swift.String {
+        static func key(_ repository: GitHub.API.Repository.Slug) -> Swift.String {
             "\(repository.owner.underlying.lowercased())/\(repository.name.underlying.lowercased())"
         }
     }
@@ -85,7 +85,7 @@
             var unplaced: [Swift.String] = []
             var open: [Swift.String] = []
             var computed: [Swift.String] = []
-            var unclassed: [GitHub.Repository.Slug] = []
+            var unclassed: [GitHub.API.Repository.Slug] = []
             for (repository, change) in changes {
                 let key = Self.key(repository)
                 let base: Census.Placement

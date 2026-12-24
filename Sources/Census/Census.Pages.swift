@@ -64,7 +64,7 @@ extension Census {
             func catalogue(stated: Census.Repository.Class?, name: Swift.String?) async throws(Census.Absence) -> Census.Catalogue
             func entry(repository: Census.Repository.ID) async throws(Census.Absence) -> Census.Catalogue.Entry
             func status() async throws(Census.Absence) -> Census.Status
-            func placement(owner: GitHub.Owner.Login?, repository: Census.Repository.ID?) async throws(Census.Absence) -> [Census.Placement]
+            func placement(owner: GitHub.API.Owner.Login?, repository: Census.Repository.ID?) async throws(Census.Absence) -> [Census.Placement]
             func thinning(run: Census.Run.ID?, repository: Census.Repository.ID?) async throws(Census.Absence) -> Census.Thinning
             func shapes(run: Census.Run.ID?, repository: Census.Repository.ID?) async throws(Census.Absence) -> Census.Shape.Report
             func locks(run: Census.Run.ID?, repository: Census.Repository.ID?) async throws(Census.Absence) -> Census.Lock.Report

@@ -205,7 +205,7 @@
 
         static func privateDependency(in run: Census.Run.ID) -> Census.Finding.Statement {
             let rule = Census.Rule.privateDependency.rawValue
-            let visible = GitHub.Repository.Visibility.public.rawValue
+            let visible = GitHub.API.Repository.Visibility.public.rawValue
             let members = Census.Dependency.Record
                 .join(Census.Run.Member.all) { d, m in m.revision.eq(d.revision) && m.run.eq(run.underlying) }
             let packaged = members.join(Census.Package.Record.all) { d, _, o in

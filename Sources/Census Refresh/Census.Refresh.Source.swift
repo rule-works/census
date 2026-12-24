@@ -15,15 +15,15 @@
 
     extension Census.Refresh {
         public struct Source: Swift.Sendable {
-            public let control: GitHub.Owner.Login
-            public let owners: [GitHub.Owner.Login]
+            public let control: GitHub.API.Owner.Login
+            public let owners: [GitHub.API.Owner.Login]
             public let http: HTTP.Client
             public let token: Swift.String
             public let workflow: Swift.String
 
             public init(
-                control: GitHub.Owner.Login,
-                owners: [GitHub.Owner.Login] = Self.fleet,
+                control: GitHub.API.Owner.Login,
+                owners: [GitHub.API.Owner.Login] = Self.fleet,
                 http: HTTP.Client,
                 token: Swift.String,
                 workflow: Swift.String = "census.yml"
@@ -40,9 +40,9 @@
     }
 
     extension Census.Refresh.Source {
-        public static var fleet: [GitHub.Owner.Login] { ["rule-codes", "rule-forks", "rule-interfaces", "rule-works"] }
+        public static var fleet: [GitHub.API.Owner.Login] { ["rule-codes", "rule-forks", "rule-interfaces", "rule-works"] }
 
-        var workflows: GitHub.Repository.Slug { .init(workflows: self) }
+        var workflows: GitHub.API.Repository.Slug { .init(workflows: self) }
 
         func api(_ failure: (Swift.String) -> Census.Refresh.Failure) throws(Census.Refresh.Failure) -> GitHub.API {
             try Self.api(self, failure)
@@ -60,7 +60,7 @@
         }
     }
 
-    extension GitHub.Repository.Slug {
+    extension GitHub.API.Repository.Slug {
         init(workflows source: Census.Refresh.Source) {
             self.init(owner: source.control, name: ".github")
         }

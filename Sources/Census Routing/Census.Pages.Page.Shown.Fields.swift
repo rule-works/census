@@ -29,9 +29,9 @@
         }
 
         @Coder.Builder<HTTP.Router.Request, HTTP.Router.Request>
-        static var parts: some HTTP.Router.`Protocol`<Pair<Pair<GitHub.Owner.Login?, Census.Catalogue.Platform?>, Census.Catalogue.Order?>> {
+        static var parts: some HTTP.Router.`Protocol`<Pair<Pair<GitHub.API.Owner.Login?, Census.Catalogue.Platform?>, Census.Catalogue.Order?>> {
             HTTP.Query.Field<Swift.String>.Optional("organization").map(
-                to: { text in text.map { GitHub.Owner.Login($0) } },
+                to: { text in text.map { GitHub.API.Owner.Login($0) } },
                 from: { login in login?.underlying }
             )
             HTTP.Query.Field<Census.Catalogue.Platform>.Optional("platform")

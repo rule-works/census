@@ -11,7 +11,7 @@
         }
 
         static func state(_ store: Self, classes: [(Swift.String, Census.Repository.Class)]) async throws(ISO.`9075`.Error) {
-            let slugs = classes.compactMap { name, stated in GitHub.Repository.Slug(name).map { ($0, stated) } }
+            let slugs = classes.compactMap { name, stated in GitHub.API.Repository.Slug(name).map { ($0, stated) } }
             _ = try await store.state(
                 slugs.map { ($0.0, Census.Repository.Statement(class: Census.Repository.Class.computed.contains($0.1) ? nil : $0.1)) },
                 placing: slugs.map { Census.Placement(repository: $0.0, visibility: .public, archived: false) },
@@ -38,11 +38,11 @@
                 )
             }
             for repository in try await store.repositories() + Swift.Array(hidden) where held.insert(repository.underlying.lowercased()).inserted {
-                guard let slug = GitHub.Repository.Slug(repository.underlying) else { continue }
-                let visibility: GitHub.Repository.Visibility = closed.contains(repository.underlying.lowercased()) ? .private : .public
+                guard let slug = GitHub.API.Repository.Slug(repository.underlying) else { continue }
+                let visibility: GitHub.API.Repository.Visibility = closed.contains(repository.underlying.lowercased()) ? .private : .public
                 placements.append(.init(repository: slug, visibility: visibility, archived: false))
             }
-            let owners = Swift.Set(placements.map { $0.repository.owner.underlying }).sorted().map { GitHub.Owner.Login($0) }
+            let owners = Swift.Set(placements.map { $0.repository.owner.underlying }).sorted().map { GitHub.API.Owner.Login($0) }
             _ = try await store.place(.init(owners: owners, placements: placements, at: .init(secondsSinceUnixEpoch: 0), complete: false))
         }
     }

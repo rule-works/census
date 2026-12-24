@@ -936,9 +936,9 @@
     }
 
     extension Census.Laws {
-        public static let organization: GitHub.Owner.Login = "stack"
+        public static let organization: GitHub.API.Owner.Login = "stack"
 
-        public static func slug(_ words: String) -> GitHub.Repository.Slug {
+        public static func slug(_ words: String) -> GitHub.API.Repository.Slug {
             .init(owner: organization, name: .init(words))
         }
 
@@ -964,7 +964,7 @@
             _ class: Census.Repository.Class,
             _ words: String,
             commit: Git.Object.ID = .invented(1),
-            dependencies: [GitHub.Repository.Slug] = [],
+            dependencies: [GitHub.API.Repository.Slug] = [],
             products: [Package::Package.Product.Name],
             targets: [Package::Package.Target.Name],
             types: [Census.Declaration.Path]
@@ -1210,7 +1210,7 @@
             pair.members += fields("pair", "Pair", ["Int", "String"])
             var eigen = library(.atom, "eigen", products: ["Eigen"], targets: ["Eigen"], types: ["Eigen", "Eigen.Pair", "Eigen.Error"])
             eigen.members += fields("eigen", "Eigen.Pair", ["Int", "String"])
-            let books = GitHub.Repository.Slug(owner: "acme", name: "books")
+            let books = GitHub.API.Repository.Slug(owner: "acme", name: "books")
             let reading = Census.Run.Reading(
                 name: "namesakes",
                 at: .init(secondsSinceUnixEpoch: 1_795_000_000),
@@ -1223,7 +1223,7 @@
                     .invented(organization: books.owner, name: books.name, class: .product, products: ["Books"], targets: ["Books"], types: ["Books", "Books.Shelf.Pair"]),
                 ]
             )
-            let classes: [(GitHub.Repository.Slug, Census.Repository.Class)] = [
+            let classes: [(GitHub.API.Repository.Slug, Census.Repository.Class)] = [
                 (slug("pair"), .atom), (slug("error"), .atom), (slug("eigen"), .atom), (slug("chart"), .composition),
                 (slug("iso-1"), .standard), (books, .product),
             ]
@@ -1373,8 +1373,8 @@
         public static func roles<Database: ISO.`9075`.Database>(
             on database: Database
         ) async throws(ISO.`9075`.Error) -> [Violation] {
-            let books = GitHub.Repository.Slug(owner: "acme", name: "books")
-            let tool = GitHub.Repository.Slug(owner: "acme", name: "tool")
+            let books = GitHub.API.Repository.Slug(owner: "acme", name: "books")
+            let tool = GitHub.API.Repository.Slug(owner: "acme", name: "tool")
             let reading = Census.Run.Reading(
                 name: "roles",
                 at: .init(secondsSinceUnixEpoch: 1_795_000_000),
@@ -1386,7 +1386,7 @@
                     .invented(organization: tool.owner, name: tool.name, class: .control, products: ["Tool"], targets: ["Tool"], types: ["Lock"]),
                 ]
             )
-            let classes: [(GitHub.Repository.Slug, Census.Repository.Class)] = [
+            let classes: [(GitHub.API.Repository.Slug, Census.Repository.Class)] = [
                 (slug("lock"), .atom), (slug("chart"), .composition), (slug("iso-1"), .standard), (books, .product), (tool, .control),
             ]
             let placements = classes.map { repository, stated in

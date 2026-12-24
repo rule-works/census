@@ -10,7 +10,7 @@
 
     extension Census.Run.Reading {
         public static func recalled(at: Time.Instant) -> Self {
-            let slug = GitHub.Repository.Slug(owner: "invented", name: "recalled")
+            let slug = GitHub.API.Repository.Slug(owner: "invented", name: "recalled")
             let package: Census.Package.ID = .init(slug.description)
             let file: Path::Path = .invented("Sources/Recalled/Recalled.swift")
             var facts = Census.Revision.Facts(

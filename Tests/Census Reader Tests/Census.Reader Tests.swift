@@ -29,7 +29,7 @@
 
         @discardableResult
         static func repository(
-            _ slug: GitHub.Repository.Slug,
+            _ slug: GitHub.API.Repository.Slug,
             holding files: [(path: Swift.String, text: Swift.String)],
             under root: File.Directory,
             suffix: Swift.String = ""

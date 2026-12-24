@@ -25,7 +25,7 @@
                         revision: .init(
                             repository: .init(
                                 id: .init(path),
-                                origin: GitHub.Repository.Slug(origin),
+                                origin: GitHub.API.Repository.Slug(origin),
                                 organization: .init(try row.string("organization"))
                             ),
                             commit: try row.commit("head"),

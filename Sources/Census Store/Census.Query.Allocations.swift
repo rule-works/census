@@ -12,7 +12,7 @@
         @Memberwise
         public struct Allocations: Sendable {
             @Default(nil) public let repository: Census.Repository.ID?
-            @Default(Swift.Set<GitHub.Repository.Visibility>.every) public let visibilities: Swift.Set<GitHub.Repository.Visibility>
+            @Default(Swift.Set<GitHub.API.Repository.Visibility>.every) public let visibilities: Swift.Set<GitHub.API.Repository.Visibility>
             @Default(false) public let isCurrent: Swift.Bool
         }
     }

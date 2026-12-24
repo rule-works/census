@@ -165,9 +165,9 @@
             } catch {
                 return nil
             }
-            var origin: GitHub.Repository.Slug?
+            var origin: GitHub.API.Repository.Slug?
             do throws(Git.Client.Error) {
-                origin = GitHub.Repository.Slug(origin: try git.remote("origin", at: directory))
+                origin = GitHub.API.Repository.Slug(origin: try git.remote("origin", at: directory))
             } catch {}
             var dirty = false
             do throws(Git.Client.Error) {

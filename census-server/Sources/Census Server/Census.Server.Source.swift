@@ -14,7 +14,7 @@ extension Census.Server {
         /// The fleet at its pushed heads: the roster's repositories, fetched into the cache and read there.
         case heads(Census.Reader.Cache, Census.Reader.Roster)
         /// One repository at the commit named, fetched into the cache and read there: a reading apart from the runs.
-        case commit(Census.Reader.Cache, GitHub.Repository.Slug, Git.Object.ID)
+        case commit(Census.Reader.Cache, GitHub.API.Repository.Slug, Git.Object.ID)
         /// A directory of checkouts as they are, but for the path prefixes excluded.
         case checkouts(root: File.Path, excluded: [Swift.String])
         /// A run written earlier as the JSON tables.

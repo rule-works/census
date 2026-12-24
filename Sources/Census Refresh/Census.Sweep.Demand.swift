@@ -11,7 +11,7 @@
         // UNFROZEN: the pass gains what it reads
         @Memberwise
         public struct Demand: Swift.Sendable {
-            public let owner: GitHub.Owner.Login
+            public let owner: GitHub.API.Owner.Login
             public let candidacy: @Sendable () async -> [Census.Candidacy]?
             public let requests: @Sendable () async -> [Census.Check.Request]?
             public let request: @Sendable ([Census.Check.Request]) async -> Swift.Bool
@@ -39,7 +39,7 @@
             ["only": only.joined(separator: " "), "again": "true"]
         }
 
-        static func going(_ runs: [GitHub.Workflow.Run.Summary]) -> Swift.String? {
+        static func going(_ runs: [GitHub.API.Workflow.Run.Summary]) -> Swift.String? {
             runs.first { run in run.status.map { $0 != .completed } ?? false }.map { "its run \($0.id) still goes" }
         }
 
@@ -101,7 +101,7 @@
         public init<Database: ISO.`9075`.Database>(
             census database: Database,
             github: GitHub.API,
-            owner: GitHub.Owner.Login = "rule-codes",
+            owner: GitHub.API.Owner.Login = "rule-codes",
             say: @escaping @Sendable (Swift.String) -> Swift.Void,
             now: @escaping @Sendable () -> Time.Instant
         ) {
@@ -117,8 +117,8 @@
                 requests: { try? await store.requests() },
                 request: { made in (try? await store.request(made)) != nil },
                 start: { workflow, only in
-                    do throws(GitHub.Failure) {
-                        let sweeps = GitHub.Repository.Slug(owner: owner, name: ".github")
+                    do throws(GitHub.API.Failure) {
+                        let sweeps = GitHub.API.Repository.Slug(owner: owner, name: ".github")
                         let runs = try await github.workflows.runs(.init(repository: sweeps, workflow: .file(workflow)))
                         if let going = Self.going(runs.items) { return going }
                         try await github.workflows.dispatch(

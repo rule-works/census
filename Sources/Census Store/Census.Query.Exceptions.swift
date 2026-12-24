@@ -9,9 +9,9 @@
 
     extension Census.Query {
         public struct Exceptions: Sendable {
-            public let visibilities: Swift.Set<GitHub.Repository.Visibility>
+            public let visibilities: Swift.Set<GitHub.API.Repository.Visibility>
 
-            public init(showing visibilities: Swift.Set<GitHub.Repository.Visibility> = .every) {
+            public init(showing visibilities: Swift.Set<GitHub.API.Repository.Visibility> = .every) {
                 self.visibilities = visibilities
             }
         }
@@ -19,9 +19,9 @@
 
     extension Census.Query.Exceptions: SQL::SQL.Transaction {
         public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> [Census.Exception.Held] {
-            var states: [Swift.String: GitHub.Issue.State] = [:]
+            var states: [Swift.String: GitHub.API.Issue.State] = [:]
             for row in try Census.Exception.Issue.Record.fetch.all(connection, maximum: Census.Bound.fleet) {
-                states[row.issue.lowercased()] = GitHub.Issue.State(rawValue: row.state)
+                states[row.issue.lowercased()] = GitHub.API.Issue.State(rawValue: row.state)
             }
             var held: [Census.Exception.Held] = []
             let listed = visibilities.map(\.rawValue).sorted()

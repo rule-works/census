@@ -25,7 +25,7 @@
             public var results: [Sweep::Sweep.Result] = []
             public var timings: [Sweep::Sweep.Timing] = []
             public var toolchains: [Sweep::Sweep.Toolchain] = []
-            public var jobs: [GitHub.Workflow.Run.Job] = []
+            public var jobs: [GitHub.API.Workflow.Run.Job] = []
             public var lint: [Sweep::Sweep.Lint] = []
             public var allocations: [Sweep::Sweep.Allocations] = []
             public var validate: [Sweep::Sweep.Check] = []

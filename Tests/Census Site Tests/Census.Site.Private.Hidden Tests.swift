@@ -24,7 +24,7 @@
         static let unknown: Census.Repository.ID = "stack/ghost-tern"
         static let unseen = ["hush-mint", "inner-sand", "stray-gull", "under-ash", "ghost-tern"]
 
-        static func facts(_ name: GitHub.Repository.Name, taking: [String], mentioning: Bool) throws -> Census.Revision.Facts {
+        static func facts(_ name: GitHub.API.Repository.Name, taking: [String], mentioning: Bool) throws -> Census.Revision.Facts {
             var facts = Census.Revision.Facts.invented(
                 organization: "stack",
                 name: name,
@@ -59,7 +59,7 @@
                 try facts("stray-gull", taking: ["stack/open-plain"], mentioning: true),
             ]
             _ = try await store.ingest(.init(name: "crowded", at: .init(secondsSinceUnixEpoch: 1_000), revisions: revisions))
-            func placement(_ repository: Census.Repository.ID, _ visibility: GitHub.Repository.Visibility) -> Census.Placement {
+            func placement(_ repository: Census.Repository.ID, _ visibility: GitHub.API.Repository.Visibility) -> Census.Placement {
                 .init(
                     repository: .init(repository.underlying)!,
                     visibility: visibility,

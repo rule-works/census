@@ -27,7 +27,7 @@
             try await Self.fetch(self, roster, fanout: fanout, progress: progress)
         }
 
-        public func fetch(_ repository: GitHub.Repository.Slug, at commit: Git.Object.ID) throws(Census.Reader.Error) -> Census.Fetched {
+        public func fetch(_ repository: GitHub.API.Repository.Slug, at commit: Git.Object.ID) throws(Census.Reader.Error) -> Census.Fetched {
             try Census.Reader.create(Census.Reader.directory("\(directory.string)/\(repository.owner.underlying)"))
             do throws(Git.Client.Error) {
                 return try Self.fetch(repository, at: commit, into: self)
@@ -40,7 +40,7 @@
             Self.strays(self, beyond: roster)
         }
 
-        func clone(of repository: GitHub.Repository.Slug) -> Swift.String {
+        func clone(of repository: GitHub.API.Repository.Slug) -> Swift.String {
             Self.clone(self, of: repository)
         }
 
@@ -72,11 +72,11 @@
             return Census.Reader.Discovery(root: cache.directory.string, excluding: []).repositories.map(\.underlying).filter { !named.contains($0) }
         }
 
-        static func clone(_ cache: Self, of repository: GitHub.Repository.Slug) -> Swift.String {
+        static func clone(_ cache: Self, of repository: GitHub.API.Repository.Slug) -> Swift.String {
             "\(cache.directory.string)/\(repository)"
         }
 
-        static func fetch(_ repository: GitHub.Repository.Slug, into cache: Self) throws(Git.Client.Error) -> Census.Fetched {
+        static func fetch(_ repository: GitHub.API.Repository.Slug, into cache: Self) throws(Git.Client.Error) -> Census.Fetched {
             let git = Git.Client()
             let text = cache.clone(of: repository)
             guard let directory = Census.Reader.Discovery.path(text) else { throw .object(text) }
@@ -99,7 +99,7 @@
         }
 
         static func fetch(
-            _ repository: GitHub.Repository.Slug,
+            _ repository: GitHub.API.Repository.Slug,
             at commit: Git.Object.ID,
             into cache: Self
         ) throws(Git.Client.Error) -> Census.Fetched {

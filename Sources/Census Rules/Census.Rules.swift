@@ -101,7 +101,7 @@
         public func matches(
             of words: [Swift.String],
             hiding hidden: [Census.Repository.ID] = [],
-            showing visibilities: Swift.Set<GitHub.Repository.Visibility> = .every,
+            showing visibilities: Swift.Set<GitHub.API.Repository.Visibility> = .every,
             limit: Cardinal = Census.Interface.Matches.bound
         ) async throws(ISO.`9075`.Error) -> Census.Interface.Matches {
             try await Self.matches(self, of: words, hiding: hidden, showing: visibilities, limit: limit)
@@ -200,7 +200,7 @@
             _ rules: Self,
             of words: [Swift.String],
             hiding hidden: [Census.Repository.ID],
-            showing visibilities: Swift.Set<GitHub.Repository.Visibility>,
+            showing visibilities: Swift.Set<GitHub.API.Repository.Visibility>,
             limit: Cardinal
         ) async throws(ISO.`9075`.Error) -> Census.Interface.Matches {
             try await rules.database.read { connection throws(ISO.`9075`.Error) -> Census.Interface.Matches in

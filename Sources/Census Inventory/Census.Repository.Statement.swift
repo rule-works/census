@@ -7,7 +7,7 @@
     import Time
 
     extension Census.Repository.Statement {
-        public init(_ row: JSON, of repository: GitHub.Repository.Slug) throws(Census.Inventory.Error) {
+        public init(_ row: JSON, of repository: GitHub.API.Repository.Slug) throws(Census.Inventory.Error) {
             func text(_ key: Swift.String) -> Swift.String? {
                 row[key].isString && !Swift.String(row[key]).isEmpty ? Swift.String(row[key]) : nil
             }

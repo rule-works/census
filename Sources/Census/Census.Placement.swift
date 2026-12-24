@@ -10,8 +10,8 @@ extension Census {
     @Coded
     @Memberwise
     public struct Placement: Hashable, Sendable {
-        public let repository: GitHub.Repository.Slug
-        public let visibility: GitHub.Repository.Visibility
+        public let repository: GitHub.API.Repository.Slug
+        public let visibility: GitHub.API.Repository.Visibility
         public let archived: Bool
         @Default(nil) public let description: String?
         @Default(Census.Repository.Statement()) public let statement: Census.Repository.Statement
@@ -48,16 +48,16 @@ extension Census.Repository.Class {
 }
 
 extension Census.Placement {
-    public var organization: GitHub.Owner.Login { Self.organization(of: self) }
+    public var organization: GitHub.API.Owner.Login { Self.organization(of: self) }
 
     public var isFound: Bool { Self.isFound(self) }
 
-    public func belongs(in organization: GitHub.Owner.Login) -> Bool { Self.belongs(self, in: organization) }
+    public func belongs(in organization: GitHub.API.Owner.Login) -> Bool { Self.belongs(self, in: organization) }
 
-    static func organization(of placement: Self) -> GitHub.Owner.Login {
-        if let stated = placement.statement.organization, !stated.isEmpty { return GitHub.Owner.Login(stated) }
+    static func organization(of placement: Self) -> GitHub.API.Owner.Login {
+        if let stated = placement.statement.organization, !stated.isEmpty { return GitHub.API.Owner.Login(stated) }
         let slug = "\(placement.repository)"
-        return GitHub.Owner.Login(slug.split(separator: "/").first.map(String.init) ?? slug)
+        return GitHub.API.Owner.Login(slug.split(separator: "/").first.map(String.init) ?? slug)
     }
 
     static func isFound(_ placement: Self) -> Bool {
@@ -66,7 +66,7 @@ extension Census.Placement {
         return stated == .fork || Census.Repository.Class.libraries.contains(stated)
     }
 
-    static func belongs(_ placement: Self, in organization: GitHub.Owner.Login) -> Bool {
+    static func belongs(_ placement: Self, in organization: GitHub.API.Owner.Login) -> Bool {
         placement.isFound && placement.organization.underlying.lowercased() == organization.underlying.lowercased()
     }
 }
@@ -74,7 +74,7 @@ extension Census.Placement {
 extension Census.Placement: JSON.Coded {}
 
 extension Census.Placement {
-    public init(_ event: GitHub.Webhook.Repository) {
+    public init(_ event: GitHub.API.Webhook.Repository) {
         self.init(
             repository: event.slug,
             visibility: event.visibility,
@@ -84,7 +84,7 @@ extension Census.Placement {
         )
     }
 
-    public init(_ metadata: GitHub.Repository.Metadata) {
+    public init(_ metadata: GitHub.API.Repository.Metadata) {
         self.init(
             repository: metadata.slug,
             visibility: metadata.visibility,

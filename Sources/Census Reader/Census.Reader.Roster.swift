@@ -5,10 +5,10 @@
 
     extension Census.Reader {
         public struct Roster: Swift.Hashable, Swift.Sendable {
-            public let repositories: [GitHub.Repository.Slug]
+            public let repositories: [GitHub.API.Repository.Slug]
 
-            public init(_ repositories: [GitHub.Repository.Slug]) {
-                var seen: Swift.Set<GitHub.Repository.Slug> = []
+            public init(_ repositories: [GitHub.API.Repository.Slug]) {
+                var seen: Swift.Set<GitHub.API.Repository.Slug> = []
                 self.repositories = repositories.filter { seen.insert($0).inserted }
             }
         }
@@ -16,9 +16,9 @@
 
     extension Census.Reader.Roster {
         public init(names: [Swift.String]) throws(Census.Reader.Error) {
-            var repositories: [GitHub.Repository.Slug] = []
+            var repositories: [GitHub.API.Repository.Slug] = []
             for name in names {
-                guard let repository = GitHub.Repository.Slug(name) else { throw .roster(name) }
+                guard let repository = GitHub.API.Repository.Slug(name) else { throw .roster(name) }
                 repositories.append(repository)
             }
             self.init(repositories)

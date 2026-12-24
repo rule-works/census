@@ -10,7 +10,7 @@ extension Census.Statements {
     // UNFROZEN: a row of the inventory as it is stated; gains a field for each new column.
     @Coded
     public struct Repository: Hashable, Sendable {
-        public var repository: GitHub.Repository.Slug
+        public var repository: GitHub.API.Repository.Slug
         public var `class`: JSON.Change<Census.Statements.Text<Census.Repository.Class>> = .kept
         public var governs: JSON.Change<Bool> = .kept
         public var readme: JSON.Change<Census.Statements.Text<String>> = .kept
@@ -32,14 +32,14 @@ extension Census.Statements {
         public var exceptions: JSON.Change<[Census.Statements.Exception]> = .kept
         public var tagged: JSON.Change<[String]> = .kept
         public var names: JSON.Change<[String]> = .kept
-        public var visibility: GitHub.Repository.Visibility?
+        public var visibility: GitHub.API.Repository.Visibility?
         public var archived: Bool?
-        public var formerly: GitHub.Repository.Slug?
+        public var formerly: GitHub.API.Repository.Slug?
     }
 }
 
 extension Census.Statements.Repository {
-    public init(of repository: GitHub.Repository.Slug) {
+    public init(of repository: GitHub.API.Repository.Slug) {
         self.init(repository: repository, class: .kept)
     }
 }

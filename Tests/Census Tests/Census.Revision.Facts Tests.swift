@@ -10,7 +10,7 @@ import Testing
 @Suite struct `Census.Revision.Facts Tests` {
     @Test func `a target is exposed when a library product names it or an exposed target depends on it, and not when only a test or a macro does`() throws {
         let package: Census.Package.ID = "invented/swift-alpha"
-        let slug = GitHub.Repository.Slug(owner: "invented", name: "swift-alpha")
+        let slug = GitHub.API.Repository.Slug(owner: "invented", name: "swift-alpha")
         let commit = try #require(Git.Object.ID(rawValue: Swift.String(repeating: "0", count: 40)))
         let facts = Census.Revision.Facts(
             revision: .init(repository: .init(id: .init(slug.description), origin: slug, organization: "invented"), commit: commit),

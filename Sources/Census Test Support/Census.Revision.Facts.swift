@@ -12,16 +12,16 @@
 
     extension Census.Revision.Facts {
         public static func invented(
-            organization: GitHub.Owner.Login,
-            name: GitHub.Repository.Name,
+            organization: GitHub.API.Owner.Login,
+            name: GitHub.API.Repository.Name,
             commit: Git.Object.ID = .invented(1),
             class: Census.Repository.Class? = nil,
-            dependencies: [GitHub.Repository.Slug] = [],
+            dependencies: [GitHub.API.Repository.Slug] = [],
             products: [Package::Package.Product.Name],
             targets: [Package::Package.Target.Name],
             types: [Census.Declaration.Path]
         ) -> Self {
-            let slug = GitHub.Repository.Slug(owner: organization, name: name)
+            let slug = GitHub.API.Repository.Slug(owner: organization, name: name)
             var facts = Self(
                 revision: .init(
                     repository: .init(id: .init(slug.description), origin: slug, organization: organization),
@@ -41,7 +41,7 @@
 
         public mutating func hold(
             _ held: Census.Package,
-            dependencies: [GitHub.Repository.Slug] = [],
+            dependencies: [GitHub.API.Repository.Slug] = [],
             products: [Package::Package.Product.Name],
             targets: [Package::Package.Target.Name],
             types: [Census.Declaration.Path]
@@ -56,7 +56,7 @@
         static func hold(
             _ facts: inout Self,
             _ held: Census.Package,
-            dependencies: [GitHub.Repository.Slug],
+            dependencies: [GitHub.API.Repository.Slug],
             products: [Package::Package.Product.Name],
             targets: [Package::Package.Target.Name],
             types: [Census.Declaration.Path]
@@ -107,7 +107,7 @@
 
     extension Census.Revision.Facts {
         static func library(
-            _ name: GitHub.Repository.Name,
+            _ name: GitHub.API.Repository.Name,
             targets: [Package::Package.Target.Name],
             products: [Package::Package.Product.Name]? = nil,
             gated: [Package::Package.Target.Name: [String]]
@@ -129,11 +129,11 @@
         }
 
         static func consumer(
-            _ name: GitHub.Repository.Name,
+            _ name: GitHub.API.Repository.Name,
             takes product: Package::Package.Product.Name,
             of provider: Self,
             asking traits: [String],
-            above: [GitHub.Repository.Name] = []
+            above: [GitHub.API.Repository.Name] = []
         ) -> Self {
             var facts = Self.invented(
                 organization: "stack",

@@ -20,7 +20,7 @@ extension Census {
         public let burden: Swift.String
         public let byAtom: Swift.String
         // swift-linter:disable:next raw concept
-        // REASON: a label of the census pages, a word in the page's language, not the value it names; looked at GitHub.Repository.Slug.
+        // REASON: a label of the census pages, a word in the page's language, not the value it names; looked at GitHub.API.Repository.Slug.
         public let byRepository: Swift.String
         public let bytes: Swift.String
         public let call: Swift.String

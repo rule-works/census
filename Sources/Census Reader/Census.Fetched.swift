@@ -7,7 +7,7 @@
     extension Census {
         @Memberwise
         public struct Fetched: Swift.Hashable, Swift.Sendable {
-            public let repository: GitHub.Repository.Slug
+            public let repository: GitHub.API.Repository.Slug
             public let head: Git.Object.ID
             public let change: Change
         }

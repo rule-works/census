@@ -384,7 +384,7 @@
                 guard let origin = revision.repository.origin else { continue }
                 byOrigin[origin.description.lowercased(), default: []].append(revision.repository.id.underlying)
             }
-            func canonical(_ slug: GitHub.Repository.Slug) -> Swift.Int? {
+            func canonical(_ slug: GitHub.API.Repository.Slug) -> Swift.Int? {
                 let lowered = slug.description.lowercased()
                 let candidates = (byOrigin[lowered] ?? []).filter { byPath[.init($0)] != nil }
                 let preferred =
@@ -409,7 +409,7 @@
                         found = package(at: path)
 
                     case .sourceControl(_, .remote(let uri), _):
-                        found = GitHub.Repository.Slug(remote: "\(uri)").flatMap(canonical)
+                        found = GitHub.API.Repository.Slug(remote: "\(uri)").flatMap(canonical)
 
                     case .registry:
                         found = nil

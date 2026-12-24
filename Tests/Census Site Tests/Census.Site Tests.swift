@@ -75,7 +75,7 @@
             let database = try SQLite.Database()
             let store = Census.Store(database)
             try await store.install()
-            let alpha = GitHub.Repository.Slug(owner: "invented", name: "alpha")
+            let alpha = GitHub.API.Repository.Slug(owner: "invented", name: "alpha")
             let held = Census.Placement(repository: alpha, visibility: .public, archived: true, description: "Described.")
             _ = try await store.place(.init(owners: ["invented"], placements: [held], at: .init(secondsSinceUnixEpoch: 1), complete: true))
             let tool = try `Census.Site Tests`.stating(database, at: 2)
@@ -139,7 +139,7 @@
             let pages = try await `Census.Site Tests`.pages(database)
             let site = Census.Site(pages: pages)
             let first = try #require(try await pages.catalogue(stated: nil, name: nil).entries.first)
-            let slug = try #require(GitHub.Repository.Slug(first.repository.underlying))
+            let slug = try #require(GitHub.API.Repository.Slug(first.repository.underlying))
             #expect(first.description == "Old revision line.")
             let described = Census.Placement(
                 repository: slug,
@@ -599,7 +599,7 @@
                 .init(owners: ["invented", "someone"], placements: [closed, open, secret, kept, inside], at: .init(secondsSinceUnixEpoch: 1_000), complete: true)
             }
 
-            static func site(showing shown: Set<GitHub.Repository.Visibility> = [.public]) async throws -> (Census.Site, Census.Pages) {
+            static func site(showing shown: Set<GitHub.API.Repository.Visibility> = [.public]) async throws -> (Census.Site, Census.Pages) {
                 let database = try SQLite.Database()
                 let store = Census.Store(database)
                 try await store.install()
@@ -692,7 +692,7 @@
                 let tool = try `Census.Site Tests`.stating(database, at: 2_000)
                 let rows: [JSON] = ["invented/open", "invented/closed"].map { .object([("repository", .string($0)), ("governs", true)]) }
                 _ = await tool.call(.object([("repositories", .array(rows))]))
-                func governing(_ shown: Set<GitHub.Repository.Visibility>) async throws -> [String] {
+                func governing(_ shown: Set<GitHub.API.Repository.Visibility>) async throws -> [String] {
                     let site = Census.Site(pages: Census.Pages(database, showing: shown))
                     let answer = await `Census.Site Tests`.get("/repositories/placement.json", from: site)
                     let copy = try JSON.parse(`Census.Site Tests`.text(answer))
@@ -746,7 +746,7 @@
                 _ = try await store.place(listing)
                 func state(_ repository: Swift.String) async throws -> Swift.Result<Cardinal, Census.Repository.Statement.Refusal> {
                     let row = JSON.object([("repository", .string(repository)), ("names", .array(["Closed Door"]))])
-                    let slug = GitHub.Repository.Slug(repository)!
+                    let slug = GitHub.API.Repository.Slug(repository)!
                     return try await store.state([(slug, try .init(Census.Statements.Repository(json: row)))], at: .init(secondsSinceUnixEpoch: 2_000))
                 }
                 #expect(try await state("invented/open") == .failure(.init(open: ["invented/open"])))

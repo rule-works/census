@@ -9,9 +9,9 @@
     extension Census.Query {
         public struct Disclosed: Sendable {
             public let names: [Swift.String]
-            public let visibilities: Swift.Set<GitHub.Repository.Visibility>
+            public let visibilities: Swift.Set<GitHub.API.Repository.Visibility>
 
-            public init(_ names: [Swift.String], showing visibilities: Swift.Set<GitHub.Repository.Visibility>) {
+            public init(_ names: [Swift.String], showing visibilities: Swift.Set<GitHub.API.Repository.Visibility>) {
                 self.names = names
                 self.visibilities = visibilities
             }

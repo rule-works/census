@@ -66,7 +66,7 @@ extension Census.Server.CLI.Fork {
 
     public mutating func validate() throws(Command::Command.Error) {
         if inventory.isEmpty { inventory = Census.Server.CLI.site("repositories/placement.json") }
-        guard GitHub.Repository.Slug(repository) != nil else { throw .validationFailed(reason: "fork needs --repository owner/name") }
+        guard GitHub.API.Repository.Slug(repository) != nil else { throw .validationFailed(reason: "fork needs --repository owner/name") }
         guard !out.isEmpty || !database.isEmpty else { throw .validationFailed(reason: "fork needs --out, or --database or CENSUS_DATABASE") }
         guard !database.isEmpty || !inventory.isEmpty else { throw .validationFailed(reason: "fork needs --database, --inventory or CENSUS_SITE") }
         guard (tests < 0) == (passing < 0) else { throw .validationFailed(reason: "fork needs --tests and --passing together") }

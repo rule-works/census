@@ -8,7 +8,7 @@
     import Time
 
     extension Census.Refresh {
-        public func changed(_ event: GitHub.Webhook.Repository) async -> Swift.Bool {
+        public func changed(_ event: GitHub.API.Webhook.Repository) async -> Swift.Bool {
             let named = [event.slug, event.former].compactMap { $0 }.map { Census.Repository.ID($0.description) }
             guard named.contains(where: holds) else { return false }
             let earlier = noticing
@@ -20,7 +20,7 @@
             return await task.value
         }
 
-        func notice(_ event: GitHub.Webhook.Repository) async -> Swift.Bool {
+        func notice(_ event: GitHub.API.Webhook.Repository) async -> Swift.Bool {
             let answer = await Self.answer(event, of: source)
             let changed: Swift.Bool
             do throws(ISO.`9075`.Error) {
@@ -45,7 +45,7 @@
             return true
         }
 
-        func stand(after event: GitHub.Webhook.Repository, _ answer: Census.Placement.Answer) {
+        func stand(after event: GitHub.API.Webhook.Repository, _ answer: Census.Placement.Answer) {
             guard !fleet.isEmpty, answer != .unknown else { return }
             let left = Swift.Set([event.slug, event.former].compactMap { $0?.description.lowercased() })
             fleet = fleet.filter { !left.contains($0.underlying.lowercased()) }
@@ -54,19 +54,19 @@
             if holds(repository) { fleet.insert(repository) }
         }
 
-        static func answer(_ event: GitHub.Webhook.Repository, of source: Source) async -> Census.Placement.Answer {
+        static func answer(_ event: GitHub.API.Webhook.Repository, of source: Source) async -> Census.Placement.Answer {
             let github: GitHub.API
             do throws(Census.Refresh.Failure) {
                 github = try source.api { reason in .listing(reason) }
             } catch {
                 return .unknown
             }
-            do throws(GitHub.Failure) {
+            do throws(GitHub.API.Failure) {
                 return .found(Census.Placement(try await github.repositories.identified(event.id)))
             } catch {
                 guard case .refused(_, let status) = error, status == .notFound else { return .unknown }
             }
-            do throws(GitHub.Failure) {
+            do throws(GitHub.API.Failure) {
                 let named = try await github.repositories.metadata(event.slug)
                 return named.id == event.id ? .found(Census.Placement(named)) : .missing
             } catch {
@@ -76,9 +76,9 @@
         }
 
         static func notice<Database: ISO.`9075`.Database>(
-            _ event: GitHub.Webhook.Repository,
+            _ event: GitHub.API.Webhook.Repository,
             answered answer: Census.Placement.Answer,
-            owners: [GitHub.Owner.Login],
+            owners: [GitHub.API.Owner.Login],
             at: Time.Instant,
             on database: Database
         ) async throws(ISO.`9075`.Error) -> Swift.Result<Swift.Bool, Census.Repository.Statement.Refusal> {

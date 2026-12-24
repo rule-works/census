@@ -9,14 +9,14 @@
     }
 
     extension Census.Placement.Record {
-        public static func slugs(of visibilities: Swift.Set<GitHub.Repository.Visibility>) -> some SQL::SQL.Statement<Swift.String> {
+        public static func slugs(of visibilities: Swift.Set<GitHub.API.Repository.Visibility>) -> some SQL::SQL.Statement<Swift.String> {
             let listed = visibilities.map(\.rawValue).sorted()
             return Self.where { $0.visibility.in(listed) }.select { $0.slug }
         }
     }
 
     extension SQL::SQL.Query.Expression where QueryValue == Swift.String {
-        public func shown(to visibilities: Swift.Set<GitHub.Repository.Visibility>) -> some SQL::SQL.Query.Expression<Swift.Bool> {
+        public func shown(to visibilities: Swift.Set<GitHub.API.Repository.Visibility>) -> some SQL::SQL.Query.Expression<Swift.Bool> {
             let lowered = lower()
             let listed = lowered.in(Census.Placement.Record.slugs(of: visibilities))
             let unplaced = !lowered.in(Census.Placement.Record.slugs(of: .every))

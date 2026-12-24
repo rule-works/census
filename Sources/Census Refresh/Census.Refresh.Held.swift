@@ -9,7 +9,7 @@
         @Memberwise
         public struct Held: Swift.Hashable, Swift.Sendable {
             public let reader: Census.Revision.Facts.Version
-            @Default([]) public let owners: [GitHub.Owner.Login]
+            @Default([]) public let owners: [GitHub.API.Owner.Login]
             public let heads: [Census.Repository.ID: Swift.String]
         }
     }
@@ -39,7 +39,7 @@
                 heads[Census.Repository.ID(repository)] = commit
             }
             let owners = (document["owners"].array ?? []).compactMap { Swift.String(Swift.Optional($0)) }
-            self.init(reader: .init(reader), owners: owners.map { GitHub.Owner.Login($0) }, heads: heads)
+            self.init(reader: .init(reader), owners: owners.map { GitHub.API.Owner.Login($0) }, heads: heads)
         }
 
         public static func pushed(

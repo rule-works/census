@@ -28,10 +28,10 @@
         }
 
         static func event(
-            _ action: GitHub.Webhook.Repository.Action,
+            _ action: GitHub.API.Webhook.Repository.Action,
             _ slug: String,
-            _ visibility: GitHub.Repository.Visibility = .public
-        ) -> GitHub.Webhook.Repository {
+            _ visibility: GitHub.API.Repository.Visibility = .public
+        ) -> GitHub.API.Webhook.Repository {
             .init(action: action, id: 42, slug: .init(slug)!, visibility: visibility, archived: false)
         }
 

@@ -9,10 +9,10 @@
 
     extension Census.Query {
         public struct Issuing: Sendable {
-            public let states: [(Census.Exception.Issue, GitHub.Issue.State)]
+            public let states: [(Census.Exception.Issue, GitHub.API.Issue.State)]
             public let at: Time.Instant
 
-            public init(_ states: [(Census.Exception.Issue, GitHub.Issue.State)], at: Time.Instant) {
+            public init(_ states: [(Census.Exception.Issue, GitHub.API.Issue.State)], at: Time.Instant) {
                 self.states = states
                 self.at = at
             }

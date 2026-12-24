@@ -38,7 +38,7 @@ import Time
     @Test func `a fork's statement changed after census latest and census fork read it is kept when they post`() async throws {
         let store = Census.Store(try SQLite.Database())
         try await store.install()
-        let slug = GitHub.Repository.Slug(owner: "stack-forks", name: "swift-tagged")
+        let slug = GitHub.API.Repository.Slug(owner: "stack-forks", name: "swift-tagged")
         let stated = Census.Repository.Statement(class: .fork, platforms: ["linux"], upstream: "https://github.com/outside/swift-tagged", matches: "1.0.0")
         let placed = Census.Placement(repository: slug, visibility: .public, archived: false, description: "A tagged value.", statement: stated)
         _ = try await store.place(.init(owners: ["stack-forks"], placements: [placed], at: .init(secondsSinceUnixEpoch: 1), complete: true))

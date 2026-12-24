@@ -140,7 +140,7 @@ extension Census.Server.CLI.Latest {
     }
 
     public static func listing(_ stated: [Census.Placement], of held: [Census.Placement], at: Time.Instant) -> Census.Placement.Listing {
-        var owners: [GitHub.Owner.Login] = []
+        var owners: [GitHub.API.Owner.Login] = []
         for placement in (stated.isEmpty ? held : stated) where !owners.contains(where: { $0.underlying.lowercased() == placement.repository.owner.underlying.lowercased() }) {
             owners.append(placement.repository.owner)
         }

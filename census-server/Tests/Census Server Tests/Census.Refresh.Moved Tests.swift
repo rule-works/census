@@ -48,14 +48,14 @@ struct `Moved Sweep Tests` {
         let database = PostgreSQL.Test.Database.database
         let store = Census.Store(database)
         try await store.install()
-        let former = try #require(GitHub.Repository.Slug("moving/r140"))
+        let former = try #require(GitHub.API.Repository.Slug("moving/r140"))
         _ = try await store.state(
             [(former, Census.Repository.Statement())],
             placing: [.init(repository: former, visibility: .public, archived: false)],
             at: .init(secondsSinceUnixEpoch: 1_795_000_000)
         )
         _ = try await store.state(
-            [(GitHub.Repository.Slug, Census.Repository.Statement)](),
+            [(GitHub.API.Repository.Slug, Census.Repository.Statement)](),
             renaming: [.init(of: former, to: try #require(.init("elsewhere/r140")))],
             at: .init(secondsSinceUnixEpoch: 1_796_000_000)
         )

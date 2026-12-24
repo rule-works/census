@@ -81,9 +81,9 @@
             )
         }
 
-        public static var owner: some HTTP.Router.`Protocol`<GitHub.Owner.Login?> {
+        public static var owner: some HTTP.Router.`Protocol`<GitHub.API.Owner.Login?> {
             HTTP.Query.Field<Swift.String>.Optional("owner").map(
-                to: { text in text.map { GitHub.Owner.Login($0) } },
+                to: { text in text.map { GitHub.API.Owner.Login($0) } },
                 from: { owner in owner?.underlying }
             )
         }

@@ -59,7 +59,7 @@
             let (reading, rules, placements) = (`case`.reading, `case`.rules, `case`.placements)
             let (findings, packages, kinds) = try await database.withRollback { connection throws(ISO.`9075`.Error) -> ([Census.Finding], Cardinal, [Census.Kind]) in
                 if !placements.isEmpty {
-                    let owners = placements.map(\.repository.owner).reduce(into: [GitHub.Owner.Login]()) { owners, owner in
+                    let owners = placements.map(\.repository.owner).reduce(into: [GitHub.API.Owner.Login]()) { owners, owner in
                         if !owners.contains(owner) { owners.append(owner) }
                     }
                     _ = try Census.Query.Placing(.init(owners: owners, placements: placements, at: reading.at, complete: true)).run(connection)
@@ -731,7 +731,7 @@
         static var passages: [Self] {
             func held(
                 _ words: String,
-                takes: [GitHub.Repository.Slug] = [],
+                takes: [GitHub.API.Repository.Slug] = [],
                 _ bodies: [(String, Census.Passage.Kind, Census.Passage.Digest)]
             ) -> Census.Revision.Facts {
                 let name = words.prefix(1).uppercased() + words.dropFirst()
@@ -845,7 +845,7 @@
             func title(_ words: String) -> String { words.prefix(1).uppercased() + words.dropFirst() }
             func held(
                 _ words: String,
-                takes: [GitHub.Repository.Slug] = [],
+                takes: [GitHub.API.Repository.Slug] = [],
                 conforming: [String] = [],
                 access: Census.Access = .public,
                 condition: String = "",
@@ -973,13 +973,13 @@
         }
 
         static var privacy: [Self] {
-            func held(_ repository: GitHub.Repository.Slug, _ visibility: GitHub.Repository.Visibility) -> Census.Placement {
+            func held(_ repository: GitHub.API.Repository.Slug, _ visibility: GitHub.API.Repository.Visibility) -> Census.Placement {
                 .init(repository: repository, visibility: visibility, archived: false, statement: .init(class: .atom))
             }
-            func held(_ words: String, _ visibility: GitHub.Repository.Visibility) -> Census.Placement {
+            func held(_ words: String, _ visibility: GitHub.API.Repository.Visibility) -> Census.Placement {
                 held(Census.Laws.slug(words), visibility)
             }
-            let secret = GitHub.Repository.Slug(owner: Census.Laws.organization, name: "Secret")
+            let secret = GitHub.API.Repository.Slug(owner: Census.Laws.organization, name: "Secret")
             let nu = invented(.atom, "nu", takes: [secret])
             var tested = invented(.atom, "xi")
             tested.dependencies.append(
@@ -1408,7 +1408,7 @@
 
         static var kinds: [Self] {
             let phi = invented(.atom, "phi")
-            func kind(_ name: String, _ path: Census.Declaration.Path, takes: [GitHub.Repository.Slug] = []) -> Census.Revision.Facts {
+            func kind(_ name: String, _ path: Census.Declaration.Path, takes: [GitHub.API.Repository.Slug] = []) -> Census.Revision.Facts {
                 invented(.atom, name, takes: [Census.Laws.slug("phi")] + takes, types: [path])
             }
             var sheltered = kind("phi-chi", "Phi.Chi")
@@ -1573,7 +1573,7 @@
         static func invented(
             _ class: Census.Repository.Class,
             _ words: String,
-            takes: [GitHub.Repository.Slug] = [],
+            takes: [GitHub.API.Repository.Slug] = [],
             targets: [Package::Package.Target.Name]? = nil,
             types: [Census.Declaration.Path]? = nil
         ) -> Census.Revision.Facts {
@@ -1594,7 +1594,7 @@
         }
 
         static func fleet(
-            with organization: GitHub.Owner.Login = Census.Laws.organization,
+            with organization: GitHub.API.Owner.Login = Census.Laws.organization,
             class: Census.Repository.Class?
         ) -> Census.Run.Reading {
             var reading = Census.Run.Reading.sound
@@ -1645,7 +1645,7 @@
             var defaulted = router
             defaulted.traits.append(.init(package: defaulted.packages[0].id, name: "default", enables: ["Either"]))
 
-            func site(_ name: GitHub.Repository.Name, takes product: Package::Package.Product.Name, of provider: Census.Revision.Facts, asking traits: [String]) -> Census.Revision.Facts {
+            func site(_ name: GitHub.API.Repository.Name, takes product: Package::Package.Product.Name, of provider: Census.Revision.Facts, asking traits: [String]) -> Census.Revision.Facts {
                 Census.Revision.Facts.consumer(name, takes: product, of: provider, asking: traits)
             }
             func fleet(_ revisions: [Census.Revision.Facts]) -> Census.Run.Reading {

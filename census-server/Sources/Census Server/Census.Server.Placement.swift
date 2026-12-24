@@ -17,7 +17,7 @@ extension Census.Server {
 
 extension Census.Server.Placement {
     public static func listing(
-        owners: [GitHub.Owner.Login],
+        owners: [GitHub.API.Owner.Login],
         public: Swift.Bool = false,
         at: Time.Instant,
         http: HTTP.Client,
@@ -27,8 +27,8 @@ extension Census.Server.Placement {
         guard !owners.isEmpty else { throw .configuration("no owner is named to list") }
         let github = try token.api(over: http)
         var placements: [Census.Placement] = []
-        var listed: [GitHub.Owner.Login] = []
-        var gone: [GitHub.Owner.Login] = []
+        var listed: [GitHub.API.Owner.Login] = []
+        var gone: [GitHub.API.Owner.Login] = []
         for owner in owners {
             let read = try await Self.entries(of: owner, public: `public`, github: github)
             guard read.kind != nil else {
@@ -45,19 +45,19 @@ extension Census.Server.Placement {
     }
 
     static func entries(
-        of owner: GitHub.Owner.Login,
+        of owner: GitHub.API.Owner.Login,
         public: Swift.Bool,
         github: GitHub.API
-    ) async throws(Census.Server.Error) -> (kind: GitHub.Owner.Kind?, entries: [GitHub.Owner.Repositories.Entry]) {
-        var request: GitHub.Owner.Repositories? = .init(owner: owner, public: `public`)
-        var kind: GitHub.Owner.Kind?
-        var entries: [GitHub.Owner.Repositories.Entry] = []
+    ) async throws(Census.Server.Error) -> (kind: GitHub.API.Owner.Kind?, entries: [GitHub.API.Owner.Repositories.Entry]) {
+        var request: GitHub.API.Owner.Repositories? = .init(owner: owner, public: `public`)
+        var kind: GitHub.API.Owner.Kind?
+        var entries: [GitHub.API.Owner.Repositories.Entry] = []
         var total: Cardinal = 0
         var pages = 0
         while let asked = request {
             guard pages < 1_000 else { throw .configuration("GitHub lists more than 1000 pages of repositories of \(owner)") }
-            let page: GitHub.Owner.Repositories.Page
-            do throws(GitHub.Failure) {
+            let page: GitHub.API.Owner.Repositories.Page
+            do throws(GitHub.API.Failure) {
                 page = try await github.owners.repositories(asked)
             } catch {
                 throw .configuration("GitHub's GraphQL API answered: \(error)")
@@ -75,7 +75,7 @@ extension Census.Server.Placement {
         return (kind, entries)
     }
 
-    public static func placement(_ entry: GitHub.Owner.Repositories.Entry, of owner: GitHub.Owner.Login) -> Census.Placement {
+    public static func placement(_ entry: GitHub.API.Owner.Repositories.Entry, of owner: GitHub.API.Owner.Login) -> Census.Placement {
         Census.Placement(
             repository: .init(owner: owner, name: entry.name),
             visibility: entry.visibility,
@@ -85,10 +85,10 @@ extension Census.Server.Placement {
         )
     }
 
-    public static func owners(from address: Swift.String, http: HTTP.Client) async throws(Census.Server.Error) -> [GitHub.Owner.Login] {
+    public static func owners(from address: Swift.String, http: HTTP.Client) async throws(Census.Server.Error) -> [GitHub.API.Owner.Login] {
         let owners = (try await Self.document(from: address, http: http)["owners"].array ?? []).map { Swift.String($0) }.filter { !$0.isEmpty }
         guard !owners.isEmpty else { throw .configuration("\(address) names no owner") }
-        return owners.map { GitHub.Owner.Login($0) }
+        return owners.map { GitHub.API.Owner.Login($0) }
     }
 
     public static func held(from address: Swift.String, http: HTTP.Client) async throws(Census.Server.Error) -> [Census.Placement] {
@@ -99,8 +99,8 @@ extension Census.Server.Placement {
         var placements: [Census.Placement] = []
         for row in document["placement"].array ?? [] {
             guard
-                let repository = GitHub.Repository.Slug(Swift.String(row["repository"])),
-                let visibility = GitHub.Repository.Visibility(rawValue: Swift.String(row["visibility"])),
+                let repository = GitHub.API.Repository.Slug(Swift.String(row["repository"])),
+                let visibility = GitHub.API.Repository.Visibility(rawValue: Swift.String(row["visibility"])),
                 let archived = Bool(row["archived"])
             else { throw .configuration("\(address) holds a repository that census cannot read") }
             let description = row["description"].isString && !Swift.String(row["description"]).isEmpty ? Swift.String(row["description"]) : nil

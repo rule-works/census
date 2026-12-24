@@ -6,11 +6,11 @@
 
     extension Census.Refresh {
         public struct Workflows: Swift.Sendable {
-            public let keys: GitHub.Workflow.Identity.Keys
+            public let keys: GitHub.API.Workflow.Identity.Keys
             public let audience: Swift.String
             public let files: Swift.Set<Git.Path>
 
-            public init(keys: GitHub.Workflow.Identity.Keys, audience: Swift.String, files: Swift.Set<Git.Path> = Self.senders) {
+            public init(keys: GitHub.API.Workflow.Identity.Keys, audience: Swift.String, files: Swift.Set<Git.Path> = Self.senders) {
                 self.keys = keys
                 self.audience = audience
                 self.files = files
@@ -26,9 +26,9 @@
 
         static let main = "refs/heads/main"
 
-        func admits(_ token: Swift.String, from repository: GitHub.Repository.Slug) async throws(Census.Refresh.Failure) -> Swift.Bool {
-            let identity: GitHub.Workflow.Identity
-            do throws(GitHub.Workflow.Identity.Failure) {
+        func admits(_ token: Swift.String, from repository: GitHub.API.Repository.Slug) async throws(Census.Refresh.Failure) -> Swift.Bool {
+            let identity: GitHub.API.Workflow.Identity
+            do throws(GitHub.API.Workflow.Identity.Failure) {
                 identity = try await keys.identity(of: token, audience: audience)
             } catch {
                 guard case .keys = error else { return false }
