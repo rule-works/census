@@ -102,7 +102,7 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
 </a>
 </li>
 <li>
-<a class="site-tile" href="https://github.com/stack/lantern">
+<a class="site-tile" href="/packages/stack/lantern">
 <pre class="site-frame" aria-hidden="true">
 <code>.package(
   url: "https://github.com/stack/lantern",
