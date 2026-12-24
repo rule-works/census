@@ -9,7 +9,17 @@ import Time
     static let older = Git.Object.ID(rawValue: Swift.String(repeating: "b", count: 40))!
 
     static func check(_ kind: Census.Check.Kind, _ state: Census.Check.State, head: Git.Object.ID = older, at: Int64 = 1) -> Census.Check {
-        .init(repository: "invented/alpha", head: head, kind: kind, state: state, detail: "", run: "", at: .init(secondsSinceUnixEpoch: at))
+        .init(
+            repository: "invented/alpha",
+            head: head,
+            kind: kind,
+            state: state,
+            detail: "",
+            tests: state == .green ? 1 : nil,
+            passed: state == .green ? 1 : nil,
+            run: "",
+            at: .init(secondsSinceUnixEpoch: at)
+        )
     }
 
     static func lint(_ tool: Census.Lint.Tool, _ findings: Cardinal) -> Census.Lint {

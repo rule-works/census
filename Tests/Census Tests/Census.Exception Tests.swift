@@ -11,7 +11,17 @@ import Time
     static let issue = Census.Exception.Issue("invented/alpha#7")!
 
     static func check(_ kind: Census.Check.Kind, _ state: Census.Check.State, head: Git.Object.ID = head) -> Census.Check {
-        .init(repository: "invented/alpha", head: head, kind: kind, state: state, detail: "", run: "", at: .init(secondsSinceUnixEpoch: 1))
+        .init(
+            repository: "invented/alpha",
+            head: head,
+            kind: kind,
+            state: state,
+            detail: "",
+            tests: state == .green ? 1 : nil,
+            passed: state == .green ? 1 : nil,
+            run: "",
+            at: .init(secondsSinceUnixEpoch: 1)
+        )
     }
 
     static var clean: [Census.Lint] {
@@ -52,10 +62,9 @@ import Time
         #expect(candidacy.stale.contains(.windows))
         let status = Census.Status(packages: 1, checks: Self.checks(windows: state), work: 0)
         let windows = status.platforms.first { $0.kind == .windows }
-        #expect(windows?.excepted == 0)
         #expect(windows?.unexcepted == 0)
-        #expect(windows?.empty == (state == .empty ? 1 : 0))
-        #expect(windows?.offplatform == (state == .offplatform ? 1 : 0))
+        #expect(windows?.doesNotApply == 1)
+        #expect(Self.check(.windows, state).ground?.cause == (state == .empty ? .nothingToJudge : .platform))
     }
 
     @Test func `an excepted check with an exception whose issue is open is ready and lists its issue`() {
@@ -80,9 +89,13 @@ import Time
         #expect(candidacy.refused == [])
         let status = Census.Status(packages: 1, checks: Self.checks(windows: .excepted), exceptions: exceptions, work: 0)
         let windows = status.platforms.first { $0.kind == .windows }
-        #expect(windows?.excepted == 1)
+        #expect(windows?.doesNotApply == 1)
         #expect(windows?.unexcepted == 0)
         #expect(status.exceptions == exceptions)
+        let judged = Self.check(.windows, .excepted).judged(by: exceptions)
+        #expect(judged.outcome == .doesNotApply)
+        #expect(judged.ground == .init(cause: .exception, name: "invented/alpha#7"))
+        #expect(Self.check(.windows, .excepted).judged(by: []).outcome == .notMeasured)
     }
 
     @Test(arguments: [nil, GitHub.Issue.State.closed])

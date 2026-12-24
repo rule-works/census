@@ -42,6 +42,8 @@ TABLE "baselineResults"
   "seconds" INT
   "run" TEXT NOT NULL
   "at" TIMESTAMP NOT NULL
+  "passed" INT
+  "untested" TEXT
 TABLE "bodyDigests"
   "revision" INT NOT NULL
   "package" TEXT NOT NULL
@@ -70,6 +72,9 @@ TABLE "checks"
   "detail" TEXT NOT NULL
   "run" TEXT NOT NULL
   "at" TIMESTAMP NOT NULL
+  "tests" INT
+  "passed" INT
+  "untested" TEXT
 TABLE "conformanceAnswers"
   "repository" TEXT NOT NULL
   "ordinal" INT NOT NULL
@@ -502,6 +507,8 @@ TABLE "results"
   "tests" INT
   "testSeconds" INT
   "seconds" INT
+  "passed" INT
+  "untested" TEXT
 TABLE "ruleZeros"
   "repository" TEXT NOT NULL
   "rule" TEXT NOT NULL

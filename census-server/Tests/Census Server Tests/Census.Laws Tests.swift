@@ -123,6 +123,17 @@ struct `Census.Laws on PostgreSQL: the comparison` {
     .postgreSQL(configuration: .test, setUp: []),
     .timeLimit(.minutes(1))
 )
+struct `Census.Laws on PostgreSQL: the evidence` {
+    @Test func `a result passes only with evidence`() async throws {
+        #expect(try await Census.Laws.evidence(on: PostgreSQL.Test.Database.database) == [])
+    }
+}
+
+@Suite(
+    .enabled(if: postgreSQL, "POSTGRES_HOST is not set: no PostgreSQL server to ask"),
+    .postgreSQL(configuration: .test, setUp: []),
+    .timeLimit(.minutes(1))
+)
 struct `Census.Laws on PostgreSQL: the measures` {
     @Test func `the measures give heights, hold verdicts and turn a repository red only after zero`() async throws {
         #expect(try await Census.Laws.measures(on: PostgreSQL.Test.Database.database) == [])

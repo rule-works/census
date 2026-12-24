@@ -21,7 +21,6 @@
             public let setting: HTML::HTML.Site.Setting
             public let licence: Census.Catalogue.Licence?
             public let words: Census.Words
-            /// The code each package shows, by its repository.
             public let examples: @Sendable () async -> [Census.Repository.ID: HTML::HTML.Site.Code]
 
             public init(
@@ -45,6 +44,21 @@
 
         public func answer<Content>(_ request: IETF.RFC.`9110`.Message.Request<Content>, in setting: HTML.Site.Setting? = nil) async -> Answer? {
             await Self.answer(self, request, in: setting)
+        }
+
+        public func written<Content>(_ request: IETF.RFC.`9110`.Message.Request<Content>) async -> Written? {
+            await Self.written(self, request)
+        }
+
+        static func written<Content>(_ site: Self, _ request: IETF.RFC.`9110`.Message.Request<Content>) async -> Written? {
+            guard let asked = Census.Pages.Asked(request), asked.form == .json, case .declarations(let application) = asked.call else { return nil }
+            let age = await site.pages.age(asked.call.dated)
+            do {
+                let matches = try await application.run(on: site.pages)
+                return Written(head: Self.dating(Self.answer(.ok, type: "application/json", bytes: []), by: age), chunks: .init(matches))
+            } catch {
+                return nil
+            }
         }
 
         static func answer<Content>(

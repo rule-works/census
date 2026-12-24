@@ -19,11 +19,11 @@
                     .joined(separator: ", ") + ", in the results kept."
                 func number(_ value: Cardinal?) -> Swift.String { value.map { Swift.String(Swift.Int(clamping: $0)) } ?? "" }
                 table = Table(
-                    heads: [words.repositoryLabel, words.kindLabel, words.state, words.reason, words.finished, words.tests, words.testSeconds, words.seconds, words.head, words.detail],
+                    heads: [words.repositoryLabel, words.kindLabel, words.state, words.outcome, words.reason, words.finished, words.tests, words.testSeconds, words.seconds, words.head, words.detail],
                     rows: results.map { result in
                         Row(
                             cells: [
-                                result.repository.underlying, result.kind.description, result.state.description,
+                                result.repository.underlying, result.kind.description, result.state.description, result.outcome.description,
                                 result.reason?.description ?? "", Census.HTML.moment(result.at), number(result.tests),
                                 number(result.testSeconds), number(result.seconds), result.head.description, result.detail,
                             ],

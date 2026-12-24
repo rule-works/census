@@ -74,6 +74,7 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
 <th scope="col">Repository</th>
 <th scope="col">Kind</th>
 <th scope="col">State</th>
+<th scope="col">Outcome</th>
 <th scope="col">Since</th>
 <th scope="col">Head</th>
 <th scope="col">Detail</th>
@@ -86,6 +87,7 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
 </td>
 <td data-head="Kind">linux</td>
 <td data-head="State">red</td>
+<td data-head="Outcome">failed</td>
 <td data-head="Since">2026-11-20 11:06 UTC</td>
 <td data-head="Head">00000000000000000000000000000000000000f5</td>
 <td data-head="Detail">error: cannot find 'left' in scope</td>
@@ -96,6 +98,7 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
 </td>
 <td data-head="Kind">macos</td>
 <td data-head="State">red</td>
+<td data-head="Outcome">failed</td>
 <td data-head="Since">2026-11-19 11:08 UTC</td>
 <td data-head="Head">00000000000000000000000000000000000000f5</td>
 <td data-head="Detail">a test fails</td>
@@ -106,6 +109,7 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
 </td>
 <td data-head="Kind">windows</td>
 <td data-head="State">excepted</td>
+<td data-head="Outcome">does-not-apply</td>
 <td data-head="Since">2026-11-19 11:10 UTC</td>
 <td data-head="Head">00000000000000000000000000000000000000f5</td>
 <td data-head="Detail">excepted</td>
@@ -116,6 +120,7 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
 </td>
 <td data-head="Kind">embedded</td>
 <td data-head="State">offplatform</td>
+<td data-head="Outcome">does-not-apply</td>
 <td data-head="Since">2026-11-19 11:11 UTC</td>
 <td data-head="Head">00000000000000000000000000000000000000f5</td>
 <td data-head="Detail">it names it nowhere</td>
@@ -126,6 +131,7 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
 </td>
 <td data-head="Kind">linux-default</td>
 <td data-head="State">green</td>
+<td data-head="Outcome">passed</td>
 <td data-head="Since">2026-11-19 11:13 UTC</td>
 <td data-head="Head">00000000000000000000000000000000000000f5</td>
 <td data-head="Detail">
@@ -137,6 +143,7 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
 </td>
 <td data-head="Kind">macos</td>
 <td data-head="State">green</td>
+<td data-head="Outcome">passed</td>
 <td data-head="Since">2026-11-21 11:06 UTC</td>
 <td data-head="Head">00000000000000000000000000000000000000f5</td>
 <td data-head="Detail">its tests pass</td>
@@ -147,6 +154,7 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
 </td>
 <td data-head="Kind">linux</td>
 <td data-head="State">green</td>
+<td data-head="Outcome">passed</td>
 <td data-head="Since">2026-11-19 11:06 UTC</td>
 <td data-head="Head">00000000000000000000000000000000000000f5</td>
 <td data-head="Detail">its tests pass</td>
@@ -157,6 +165,7 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
 </td>
 <td data-head="Kind">macos</td>
 <td data-head="State">green</td>
+<td data-head="Outcome">passed</td>
 <td data-head="Since">2026-11-19 11:08 UTC</td>
 <td data-head="Head">00000000000000000000000000000000000000f5</td>
 <td data-head="Detail">its tests pass</td>
@@ -167,6 +176,7 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
 </td>
 <td data-head="Kind">windows</td>
 <td data-head="State">notbuilt</td>
+<td data-head="Outcome">not-measured</td>
 <td data-head="Since">2026-11-19 11:10 UTC</td>
 <td data-head="Head">00000000000000000000000000000000000000f5</td>
 <td data-head="Detail">it depends on couple, whose sources do not compile</td>
@@ -177,6 +187,7 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
 </td>
 <td data-head="Kind">embedded</td>
 <td data-head="State">green</td>
+<td data-head="Outcome">passed</td>
 <td data-head="Since">2026-11-19 11:11 UTC</td>
 <td data-head="Head">00000000000000000000000000000000000000f5</td>
 <td data-head="Detail">
@@ -188,6 +199,7 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
 </td>
 <td data-head="Kind">linux-release</td>
 <td data-head="State">green</td>
+<td data-head="Outcome">passed</td>
 <td data-head="Since">2026-11-19 11:15 UTC</td>
 <td data-head="Head">00000000000000000000000000000000000000f5</td>
 <td data-head="Detail">
@@ -199,6 +211,7 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
 </td>
 <td data-head="Kind">linux-default</td>
 <td data-head="State">empty</td>
+<td data-head="Outcome">does-not-apply</td>
 <td data-head="Since">2026-11-19 11:13 UTC</td>
 <td data-head="Head">00000000000000000000000000000000000000f5</td>
 <td data-head="Detail">no source without a trait</td>
@@ -209,6 +222,7 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
 </td>
 <td data-head="Kind">allocations</td>
 <td data-head="State">red</td>
+<td data-head="Outcome">failed</td>
 <td data-head="Since">2026-11-19 11:15 UTC</td>
 <td data-head="Head">00000000000000000000000000000000000000f5</td>
 <td data-head="Detail">2 calls counted, 1 over</td>
@@ -219,6 +233,7 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
 </td>
 <td data-head="Kind">validate</td>
 <td data-head="State">green</td>
+<td data-head="Outcome">passed</td>
 <td data-head="Since">2026-11-19 11:15 UTC</td>
 <td data-head="Head">00000000000000000000000000000000000000f5</td>
 <td data-head="Detail">
@@ -230,6 +245,7 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
 </td>
 <td data-head="Kind">hops</td>
 <td data-head="State">green</td>
+<td data-head="Outcome">passed</td>
 <td data-head="Since">2026-11-19 11:15 UTC</td>
 <td data-head="Head">00000000000000000000000000000000000000f5</td>
 <td data-head="Detail">4 of 10</td>
@@ -240,6 +256,7 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
 </td>
 <td data-head="Kind">hidden</td>
 <td data-head="State">green</td>
+<td data-head="Outcome">passed</td>
 <td data-head="Since">2026-11-19 11:15 UTC</td>
 <td data-head="Head">00000000000000000000000000000000000000f5</td>
 <td data-head="Detail">2 of 10</td>
@@ -250,6 +267,7 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
 </td>
 <td data-head="Kind">readme</td>
 <td data-head="State">red</td>
+<td data-head="Outcome">failed</td>
 <td data-head="Since">2026-11-19 11:15 UTC</td>
 <td data-head="Head">00000000000000000000000000000000000000f5</td>
 <td data-head="Detail">README-GENERATED 1</td>
@@ -260,6 +278,7 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
 </td>
 <td data-head="Kind">lint</td>
 <td data-head="State">green</td>
+<td data-head="Outcome">passed</td>
 <td data-head="Since">2026-11-20 11:06 UTC</td>
 <td data-head="Head">00000000000000000000000000000000000000f5</td>
 <td data-head="Detail">zero findings</td>

@@ -29,7 +29,7 @@ extension Census.Result.Day {
             kind: first.kind,
             day: day,
             sweeps: Cardinal(UInt(results.count)),
-            green: Cardinal(UInt(results.count { $0.state == .green })),
+            green: Cardinal(UInt(results.count { $0.check.isProvenGreen })),
             red: Cardinal(UInt(results.count { $0.state == .red })),
             median: seconds.dropLast(seconds.count / 2).last,
             longest: seconds.last

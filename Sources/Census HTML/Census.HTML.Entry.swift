@@ -108,10 +108,12 @@
         init(facts page: Census.HTML.Entry) {
             var parts: [Swift.String] = []
             if !page.rawChecks.isEmpty {
-                let green = page.rawChecks.count { $0.state == .green }
+                let green = page.rawChecks.count { $0.isProvenGreen }
+                let unmeasured = page.rawChecks.count { $0.isUnproven }
                 let red = page.rawChecks.count { $0.state == .red }
                 var states: [Swift.String] = []
                 if green > 0 { states.append("\(green) green") }
+                if unmeasured > 0 { states.append("\(unmeasured) not measured") }
                 if red > 0 { states.append("\(red) red") }
                 for state in [Census.Check.State.excepted, .empty, .offplatform] {
                     let count = page.rawChecks.count { $0.state == state }

@@ -1,3 +1,4 @@
+public import Cardinal
 public import Git
 import Git_JSON
 public import JSON
@@ -15,6 +16,11 @@ extension Census {
         public let state: State
         public let since: Time.Instant
         public let detail: String
+        public let tests: Cardinal?
+        public let passed: Cardinal?
+        public let untested: String?
+        public private(set) var outcome: Outcome
+        public private(set) var ground: Ground?
         public let run: String
         public let at: Time.Instant
 
@@ -25,6 +31,11 @@ extension Census {
             state: State,
             since: Time.Instant? = nil,
             detail: String,
+            tests: Cardinal? = nil,
+            passed: Cardinal? = nil,
+            untested: String? = nil,
+            outcome: Outcome? = nil,
+            ground: Ground? = nil,
             run: String,
             at: Time.Instant
         ) {
@@ -34,9 +45,46 @@ extension Census {
             self.state = state
             self.since = since ?? at
             self.detail = detail
+            self.tests = tests
+            self.passed = passed
+            self.untested = untested
+            self.outcome = outcome ?? Outcome(state: state, kind: kind, tests: tests, passed: passed, untested: untested)
+            self.ground = ground ?? Ground(state: state, detail: detail)
             self.run = run
             self.at = at
         }
+    }
+}
+
+extension Census.Check {
+    public init(
+        repository: Census.Repository.ID,
+        head: Git.Object.ID,
+        kind: Kind,
+        state: State,
+        since: Time.Instant?,
+        detail: String,
+        tests: Cardinal?,
+        passed: Cardinal?,
+        untested: String?,
+        run: String,
+        at: Time.Instant
+    ) {
+        self.init(
+            repository: repository,
+            head: head,
+            kind: kind,
+            state: state,
+            since: since,
+            detail: detail,
+            tests: tests,
+            passed: passed,
+            untested: untested,
+            outcome: nil,
+            ground: nil,
+            run: run,
+            at: at
+        )
     }
 }
 
@@ -54,6 +102,38 @@ extension Census.Check {
             run: newest.run,
             at: newest.at
         )
+    }
+}
+
+extension Census.Check {
+    public var isUnproven: Bool { Bool(unproven: self) }
+
+    public var isProvenGreen: Bool { Bool(provenGreen: self) }
+}
+
+extension Bool {
+    init(unproven check: Census.Check) {
+        self = check.state == .green && check.outcome == .notMeasured
+    }
+
+    init(provenGreen check: Census.Check) {
+        self = check.state == .green && check.outcome != .notMeasured
+    }
+}
+
+extension Census.Check {
+    public func grounded(_ ground: Ground) -> Self {
+        var grounded = self
+        grounded.ground = ground
+        return grounded
+    }
+
+    public func judged(by exceptions: [Census.Exception.Held]) -> Self {
+        guard state == .excepted, let held = exceptions.excepting(repository, from: kind) else { return self }
+        var judged = self
+        judged.outcome = .doesNotApply
+        judged.ground = .init(cause: .exception, name: held.exception.issue.description)
+        return judged
     }
 }
 

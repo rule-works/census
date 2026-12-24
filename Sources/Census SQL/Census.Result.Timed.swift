@@ -9,6 +9,7 @@
         public struct Timed: SQL::SQL.Table, Equatable, Sendable {
             public let repository: String
             public let state: String
+            public let proven: Bool
             public let testSeconds: Int?
             public let rank: Int
             public let timed: Int
@@ -28,6 +29,7 @@
                     Columns(
                         repository: r.repository,
                         state: r.state,
+                        proven: r.proven,
                         testSeconds: r.testSeconds,
                         rank: SQL::SQL.Window.rowNumber().over {
                             $0.partition(by: r.repository).partition(by: r.testSeconds.is(nil)).order(by: r.testSeconds)
@@ -59,7 +61,7 @@
                                     kind,
                                     day.underlying,
                                     t.repository.count(),
-                                    t.state.count(filter: t.state.eq(green)),
+                                    t.state.count(filter: t.state.eq(green) && t.proven),
                                     t.state.count(filter: t.state.eq(red)),
                                     t.testSeconds.max(filter: lower),
                                     t.testSeconds.max()
