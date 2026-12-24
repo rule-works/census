@@ -119,7 +119,7 @@ extension Census.Server.CLI.Post {
         }
         let address = kind == "reading" ? census : "\(census)/\(sweep ? "sweeps" : kind == "plan" ? "sweeps/plans" : kind)"
         let content = "application/vnd.census.\(kind)+json"
-        let http = HTTP.Client.network(limit: 33_554_432, timeout: .seconds(120))
+        let http = HTTP.Client.network(limit: 33_554_432, timeout: .seconds(600))
         let pauses = Self.pauses(waits) ?? []
         var taken = 0
         var missed: [Swift.String] = []
