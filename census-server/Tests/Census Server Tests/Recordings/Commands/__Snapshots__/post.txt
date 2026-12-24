@@ -7,7 +7,8 @@ USAGE: census post [--kind
   [--started <time>] [--run <address>] <file>...
 
 OVERVIEW: Send sweep records, harness records, reader documents or listings to a
-          census, each signed with its secret.
+          census, each with the identity token of its workflow run or signed
+          with a secret.
 
 DISCUSSION:
   --kind sweep sends each record to <census>/sweeps, oldest first as given, and
@@ -22,21 +23,25 @@ DISCUSSION:
   each record of census interface to <census>/interface. --kind coverage,
   conformances, unused, tests, growth and requests send each record of census
   report of that kind to <census>/coverage, <census>/conformances,
-  <census>/unused, <census>/tests, <census>/growth and <census>/requests. Each
-  body is signed with CENSUS_READING_SECRET in X-Hub-Signature-256. A record the
-  census does not take is a warning and the command ends well, so that a sweep
-  never fails on its post; with --strict, and always for documents and listings,
-  the command fails when one was not taken or the secret is not set. One line
-  per file goes to standard output, then the counts. A file is sent again while
-  the census does not answer or answers 401, 429 or a 5xx, after each wait of
-  --waits in turn; another answer is not tried again. A sweep record that was
-  not taken with --strict ends with how to post it again with the workflow
-  sweep-post. A file named with a final slash is a folder: its .json files are
-  sent in the order of their names, and a folder that does not exist sends none.
-  A file named with * or ? is a pattern: each part of its path between slashes
-  matches the names of that folder, * any run of characters and ? one; the files
-  it matches are sent in the order of their own names, whatever their folder,
-  and a pattern that matches nothing sends none.
+  <census>/unused, <census>/tests, <census>/growth and <census>/requests. In a
+  workflow each file goes with the token GitHub gives the job, for which the job
+  needs the permission id-token: write; the token's audience is the census's
+  scheme and host. Where CENSUS_READING_SECRET is set, each body is also signed
+  with it in X-Hub-Signature-256, by which a census takes a listing sent by
+  hand. A record the census does not take is a warning and the command ends
+  well, so that a sweep never fails on its post; with --strict, and always for
+  documents and listings, the command fails when one was not taken or there is
+  neither a token nor a secret. One line per file goes to standard output, then
+  the counts. A file is sent again while the census does not answer or answers
+  401, 429 or a 5xx, after each wait of --waits in turn; another answer is not
+  tried again. A sweep record that was not taken with --strict ends with how to
+  post it again with the workflow sweep-post. A file named with a final slash is
+  a folder: its .json files are sent in the order of their names, and a folder
+  that does not exist sends none. A file named with * or ? is a pattern: each
+  part of its path between slashes matches the names of that folder, * any run
+  of characters and ? one; the files it matches are sent in the order of their
+  own names, whatever their folder, and a pattern that matches nothing sends
+  none.
 
 ARGUMENTS:
   <file>...                 The records or documents, in the order they are

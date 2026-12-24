@@ -10,6 +10,7 @@
             case database(Swift.String)
             case issues(Swift.String)
             case full(Swift.String)
+            case keys
         }
     }
 #endif

@@ -11,6 +11,7 @@
     import HTTP
     import HTTP_Client
     import IETF_RFC_3986
+    import IETF_RFC_6750
     public import IETF_RFC_9110
     public import ISO_9075_Call_Level_Interface
     import JSON
@@ -883,7 +884,8 @@
 
         public func answer(
             _ request: Request,
-            readers secret: Swift.String?,
+            from workflows: Workflows?,
+            signed secret: Swift.String?,
             onIngested: (@Sendable () -> Void)? = nil
         ) async -> Answer? {
             guard let route = Hook.Route(request) else { return nil }
@@ -891,11 +893,12 @@
                 if route == .readings, request.method == .get {
                     return Self.json(.ok, JSON(try await self.held()))
                 }
-                guard let secret else { return Answer(status: .notFound, headers: [], content: []) }
+                guard route != .replays && workflows != nil || route.isSigned && secret != nil else {
+                    return Answer(status: .notFound, headers: [], content: [])
+                }
                 guard request.method == .post else { return Answer(status: .methodNotAllowed, headers: [], content: []) }
                 let body = (request.content ?? []).map(\.bitPattern)
-                let signature = request.headers[IETF.RFC.`9110`.Field.Name(unchecked: Hook.signature)].first?.text ?? ""
-                guard Hook.verifies(signature, body: body, secret: secret) else {
+                guard try await admits(request, body: body, on: route, from: workflows, signed: secret) else {
                     return Answer(status: .unauthorized, headers: [], content: [])
                 }
                 try await admit()
@@ -976,10 +979,32 @@
                 case .full(let reason):
                     return Self.json(.init(507), .object([("error", .string(reason))]))
 
-                case .listing, .start, .database, .issues:
+                case .listing, .start, .database, .issues, .keys:
                     return Self.json(.serviceUnavailable, .object([("error", .string("the census could not be written just now"))]))
                 }
             }
+        }
+
+        func admits(
+            _ request: Request,
+            body: [Swift.UInt8],
+            on route: Hook.Route,
+            from workflows: Workflows?,
+            signed secret: Swift.String?
+        ) async throws(Failure) -> Swift.Bool {
+            if let secret, route.isSigned, let signature = request.headers[IETF.RFC.`9110`.Field.Name(unchecked: Hook.signature)].first?.text,
+                Hook.verifies(signature, body: body, secret: secret)
+            {
+                return true
+            }
+            guard let workflows, route != .replays, let field = request.headers[.authorization].first else { return false }
+            let bearer: IETF.RFC.`6750`.Bearer
+            do throws(IETF.RFC.`6750`.Bearer.Error) {
+                bearer = try IETF.RFC.`6750`.Bearer.parse(from: field.text)
+            } catch {
+                return false
+            }
+            return try await workflows.admits(bearer.token, from: source.workflows)
         }
 
         static func json(_ status: IETF.RFC.`9110`.Status, _ json: JSON) -> Answer {

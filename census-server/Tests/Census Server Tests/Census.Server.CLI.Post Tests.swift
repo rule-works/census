@@ -1,7 +1,14 @@
+import Byte
 import Census
 import File_System
+import GitHub_API
+import GitHub_API_Identity
+import HTTP
+import HTTP_Client
+import IETF_RFC_9110
 import JSON
 import Sweep
+import Synchronization
 import Testing
 
 @testable import Census_Server
@@ -10,6 +17,36 @@ import Testing
     @Test func `a refusal for the secret or the rate and a server's failure are tried again, another refusal is not`() {
         #expect([401, 429, 500, 502, 503].allSatisfy(Census.Server.CLI.Post.retried))
         #expect(![400, 403, 404, 413, 422].contains(where: Census.Server.CLI.Post.retried))
+    }
+
+    @Test func `each try goes with a new token for the census's scheme and host`() async throws {
+        let tokens = Mutex(0)
+        let sent = Mutex<[Swift.String]>([])
+        let http = HTTP.Client.answered { request in
+            if request.target.reference == "https://example.com/token?audience=https://census.example" {
+                let count = tokens.withLock { count in
+                    count += 1
+                    return count
+                }
+                return .init(status: .ok, headers: [], content: [Byte](utf8: #"{"value":"t\#(count)"}"#))
+            }
+            let tries = sent.withLock { sent in
+                sent += request.headers[.authorization].map(\.text)
+                return sent.count
+            }
+            return .init(status: tries < 2 ? .unauthorized : .created, headers: [], content: [Byte](utf8: "taken"))
+        }
+        let answer = try await Census.Server.CLI.Post.send(
+            [],
+            to: "https://census.example/hooks/census",
+            content: "application/json",
+            identity: .init(address: "https://example.com/token", bearer: "invented"),
+            secret: nil,
+            http: http,
+            pauses: [0]
+        )
+        #expect(answer == "taken")
+        #expect(sent.withLock { $0 } == ["Bearer t1", "Bearer t2"])
     }
 
     @Test func `the waits are whole seconds, comma-separated`() {

@@ -4,6 +4,8 @@ import Census_Refresh
 public import Command
 import Environment
 import File_System
+import GitHub_API
+import GitHub_API_Identity
 import HTTP
 import HTTP_Client
 import HTTP_Client_Network
@@ -48,7 +50,7 @@ extension Census.Server.CLI.Post {
     public static var configuration: Command::Command.Configuration {
         .init(
             name: "post",
-            abstract: "Send sweep records, harness records, reader documents or listings to a census, each signed with its secret.",
+            abstract: "Send sweep records, harness records, reader documents or listings to a census, each with the identity token of its workflow run or signed with a secret.",
             discussion: """
                 --kind sweep sends each record to <census>/sweeps, oldest first as given, and leaves out a probe's or a \
                 partial sweep's record (under records/<platform>-probe or -partial): the census does not hold one. \
@@ -58,10 +60,13 @@ extension Census.Server.CLI.Post {
                 --kind reading sends each document of census read to <census>, which stores it as a run. --kind placement \
                 sends each listing of census place to <census>/placement. --kind interface sends each record of census \
                 interface to <census>/interface. --kind coverage, conformances, unused, tests, growth and requests send each record of census \
-                report of that kind to <census>/coverage, <census>/conformances, <census>/unused, <census>/tests, <census>/growth and <census>/requests. Each body is \
-                signed with CENSUS_READING_SECRET in X-Hub-Signature-256. A record the census does not take is a warning \
+                report of that kind to <census>/coverage, <census>/conformances, <census>/unused, <census>/tests, <census>/growth and <census>/requests. In a \
+                workflow each file goes with the token GitHub gives the job, for which the job needs the permission \
+                id-token: write; the token's audience is the census's scheme and host. Where CENSUS_READING_SECRET is \
+                set, each body is also signed with it in X-Hub-Signature-256, by which a census takes a listing sent by \
+                hand. A record the census does not take is a warning \
                 and the command ends well, so that a sweep never fails on its post; with --strict, and always for \
-                documents and listings, the command fails when one was not taken or the secret is not set. One line per file goes to \
+                documents and listings, the command fails when one was not taken or there is neither a token nor a secret. One line per file goes to \
                 standard output, then the counts. A file is sent again while the census does not answer or answers \
                 401, 429 or a 5xx, after each wait of --waits in turn; another answer is not tried again. A sweep \
                 record that was not taken with --strict ends with how to post it again with the workflow sweep-post. \
@@ -112,8 +117,10 @@ extension Census.Server.CLI.Post {
     public mutating func run() async throws(Command::Command.Error) {
         let sweep = kind == "sweep"
         let strict = self.strict || kind == "reading" || kind == "placement" || kind == "interface" || Census.Server.CLI.Report.kinds.contains(kind)
-        guard let secret = Environment.read("CENSUS_READING_SECRET"), !secret.isEmpty else {
-            Census.Server.CLI.say("::warning::the secret CENSUS_READING_SECRET is not set: nothing is posted")
+        let request = Self.request()
+        let secret = Environment.read("CENSUS_READING_SECRET").flatMap { $0.isEmpty ? nil : $0 }
+        guard request != nil || secret != nil else {
+            Census.Server.CLI.say("::warning::no identity token (permissions: id-token: write) and no CENSUS_READING_SECRET: nothing is posted")
             if strict { throw .exit(code: 1) }
             return
         }
@@ -132,7 +139,7 @@ extension Census.Server.CLI.Post {
             do throws(Census.Server.Error) {
                 let read = try await Census.Server.CLI.Read.bytes(of: file, option: "a file")
                 let body = kind == "plan" ? try Self.plan(read, file: file, platform: platform, started: started, run: run) : read
-                answer = try await Self.send(body, to: address, content: content, secret: secret, http: http, pauses: pauses)
+                answer = try await Self.send(body, to: address, content: content, identity: request, secret: secret, http: http, pauses: pauses)
                 taken += 1
                 print(JSON.object([("file", .string(file)), ("posted", .bool(true)), ("answer", .string(answer))]).serialize())
             } catch {
@@ -259,7 +266,8 @@ extension Census.Server.CLI.Post {
         _ body: [Swift.UInt8],
         to address: Swift.String,
         content: Swift.String,
-        secret: Swift.String,
+        identity: GitHub.Workflow.Identity.Request?,
+        secret: Swift.String?,
         http: HTTP.Client,
         pauses: [Swift.Int]
     ) async throws(Census.Server.Error) -> Swift.String {
@@ -269,10 +277,13 @@ extension Census.Server.CLI.Post {
         } catch {
             throw .configuration("--census \(address) is no address: \(error)")
         }
+        guard let audience = resource.base?.value else { throw .configuration("--census \(address) names no host") }
         var headers = IETF.RFC.`9110`.Message.Headers()
         do throws(IETF.RFC.`9110`.Field.Error) {
             headers.append(try .init(name: "Content-Type", value: content))
-            headers.append(try .init(name: Census.Refresh.Hook.signature, value: Census.Refresh.Hook.signature(of: body, secret: secret)))
+            if let secret {
+                headers.append(try .init(name: Census.Refresh.Hook.signature, value: Census.Refresh.Hook.signature(of: body, secret: secret)))
+            }
             headers.append(try .init(name: "User-Agent", value: "census"))
         } catch {
             throw .configuration("a header could not be written: \(error)")
@@ -286,8 +297,8 @@ extension Census.Server.CLI.Post {
         var failure = "not sent"
         let tries = pauses.count + 1
         for attempt in 1...tries {
-            do throws(HTTP.Client.Error) {
-                let response = try await http.send(message)
+            do throws(Census.Server.Error) {
+                let response = try await Self.answer(to: message, for: audience, identity: identity, http: http)
                 let text = Swift.String(decoding: (response.content ?? []).map(\.underlying), as: Swift.UTF8.self)
                 if response.status.isSuccessful { return text }
                 failure = "\(response.status.code) \(text.prefix(300))"
@@ -304,5 +315,33 @@ extension Census.Server.CLI.Post {
             do { try await Swift.ContinuousClock().sleep(for: .seconds(pause)) } catch { break }
         }
         throw .configuration(failure)
+    }
+
+    static func request() -> GitHub.Workflow.Identity.Request? {
+        typealias Request = GitHub.Workflow.Identity.Request
+        guard let address = Environment.read(Request.address), let bearer = Environment.read(Request.bearer), !address.isEmpty, !bearer.isEmpty else {
+            return nil
+        }
+        return Request(address: address, bearer: bearer)
+    }
+
+    /// One try, with a token of its own: GitHub's tokens live for minutes, and the tries last longer.
+    static func answer(
+        to message: IETF.RFC.`9110`.Message.Request<[Byte]>,
+        for audience: Swift.String,
+        identity: GitHub.Workflow.Identity.Request?,
+        http: HTTP.Client
+    ) async throws(Census.Server.Error) -> IETF.RFC.`9110`.Message.Response<[Byte]> {
+        let client: HTTP.Client
+        do throws(GitHub.Failure) {
+            client = try await identity?.client(for: audience, over: http) ?? http
+        } catch {
+            throw .configuration("GitHub gave no identity token: \(error)")
+        }
+        do throws(HTTP.Client.Error) {
+            return try await client.send(message)
+        } catch {
+            throw .configuration("\(error)")
+        }
     }
 }

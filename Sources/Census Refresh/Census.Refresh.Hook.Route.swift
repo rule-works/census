@@ -31,6 +31,8 @@
             self.init(target: request.target)
         }
 
+        var isSigned: Swift.Bool { self == .replays || self == .placements }
+
         init?(target: HTTP.Target) {
             @Dependency(Self.self) var router
             do throws(HTTP.Router.Error) {

@@ -8,6 +8,7 @@
     import Census_Test_Support
     import Git
     import GitHub_API
+    import GitHub_API_Identity
     import HTTP_Client
     import ISO_9075_Call_Level_Interface
     import JSON
@@ -774,9 +775,8 @@
             )
         }
 
-        static func posting(_ body: [UInt8], to target: IETF.RFC.`9110`.Target?, signedWith secret: String) throws -> Census.Refresh.Request {
-            var headers = IETF.RFC.`9110`.Message.Headers()
-            headers.append(try .init(name: Census.Refresh.Hook.signature, value: Census.Refresh.Hook.signature(of: body, secret: secret)))
+        static func posting(_ body: [UInt8], to target: IETF.RFC.`9110`.Target?, with token: String) throws -> Census.Refresh.Request {
+            let headers: IETF.RFC.`9110`.Message.Headers = [.init(name: .authorization, value: try .init("Bearer \(token)"))]
             return .init(method: .post, target: try #require(target), headers: headers, content: body.map { Byte(bitPattern: $0) })
         }
 
@@ -814,8 +814,8 @@
                 now: { .init(secondsSinceUnixEpoch: 1_800_000_000) },
                 say: { _ in }
             )
-            let signed = try Self.posting(Self.plan(["absorption"]), to: Census.Refresh.Hook.plans, signedWith: "secret")
-            #expect(await refresh.answer(signed, readers: "secret")?.status == status)
+            let signed = try Self.posting(Self.plan(["absorption"]), to: Census.Refresh.Hook.plans, with: Tokens.sweep)
+            #expect(await refresh.answer(signed, from: Tokens.workflows(), signed: nil)?.status == status)
             let held = try await Census.Sweep.Plan.running(since: .init(secondsSinceUnixEpoch: 0), in: database)
             #expect(held.isEmpty == (status != .created))
         }
@@ -843,12 +843,12 @@
                 now: { .init(secondsSinceUnixEpoch: 1_800_000_000) },
                 say: { _ in }
             )
-            let signed = try Self.posting(Self.plan(["absorption"]), to: Census.Refresh.Hook.plans, signedWith: "secret")
-            #expect(await refresh.answer(signed, readers: "secret")?.status == .init(507))
+            let signed = try Self.posting(Self.plan(["absorption"]), to: Census.Refresh.Hook.plans, with: Tokens.sweep)
+            #expect(await refresh.answer(signed, from: Tokens.workflows(), signed: nil)?.status == .init(507))
             await refresh.reclaiming?.value
-            #expect(await refresh.answer(signed, readers: "secret")?.status == .created)
+            #expect(await refresh.answer(signed, from: Tokens.workflows(), signed: nil)?.status == .created)
             space.used.withLock { $0 = 100 }
-            #expect(await refresh.answer(signed, readers: "secret")?.status == .init(507))
+            #expect(await refresh.answer(signed, from: Tokens.workflows(), signed: nil)?.status == .init(507))
             await refresh.reclaiming?.value
             #expect(space.reclaims.withLock { $0 } == 1)
         }
@@ -871,8 +871,8 @@
                 now: { .init(secondsSinceUnixEpoch: 1_800_000_000) },
                 say: { _ in }
             )
-            let signed = try Self.posting(Self.plan(["absorption"]), to: Census.Refresh.Hook.plans, signedWith: "secret")
-            #expect(await refresh.answer(signed, readers: "secret")?.status == .created)
+            let signed = try Self.posting(Self.plan(["absorption"]), to: Census.Refresh.Hook.plans, with: Tokens.sweep)
+            #expect(await refresh.answer(signed, from: Tokens.workflows(), signed: nil)?.status == .created)
             await refresh.reclaiming?.value
             #expect(space.reclaims.withLock { $0 } == 1)
         }
@@ -888,21 +888,36 @@
                 now: { .init(secondsSinceUnixEpoch: 1_800_000_000) },
                 say: { _ in }
             )
-            let signed = try Self.posting(Self.plan(["absorption"]), to: Census.Refresh.Hook.plans, signedWith: "secret")
-            #expect(await refresh.answer(signed, readers: "secret")?.status == .serviceUnavailable)
+            let signed = try Self.posting(Self.plan(["absorption"]), to: Census.Refresh.Hook.plans, with: Tokens.sweep)
+            #expect(await refresh.answer(signed, from: Tokens.workflows(), signed: nil)?.status == .serviceUnavailable)
         }
 
-        @Test func `the plans hook keeps a signed plan, and refuses a wrong signature`() async throws {
+        @Test func `the plans hook keeps a plan sent with a workflow's token, and refuses another token`() async throws {
             let database = try SQLite.Database()
             try await Census.Store(database).install()
             let refresh = Self.refresh(over: database)
             let (woken, wake) = AsyncStream<Void>.makeStream()
             let body = Self.plan(["absorption", "byte"])
-            let forged = try Self.posting(body, to: Census.Refresh.Hook.plans, signedWith: "other")
-            #expect(await refresh.answer(forged, readers: "secret", onIngested: { wake.yield() })?.status == .unauthorized)
+            let refused = [
+                "a wrong repository": Tokens.repository,
+                "a wrong owner": Tokens.owner,
+                "a wrong workflow": Tokens.workflow,
+                "a wrong branch": Tokens.branch,
+                "a wrong audience": Tokens.audience,
+                "a bad signature": Tokens.forged,
+                "no token": "invented",
+            ]
+            for (name, token) in refused {
+                let forged = try Self.posting(body, to: Census.Refresh.Hook.plans, with: token)
+                let answer = await refresh.answer(forged, from: Tokens.workflows(), signed: "secret", onIngested: { wake.yield() })
+                #expect(answer?.status == .unauthorized, "\(name)")
+            }
+            let former = try Self.signing(body, to: Census.Refresh.Hook.plans)
+            #expect(await refresh.answer(former, from: Tokens.workflows(), signed: "secret")?.status == .unauthorized)
+            #expect(await refresh.answer(former, from: nil, signed: "secret")?.status == .notFound)
             #expect(try await Census.Sweep.Plan.running(since: .init(secondsSinceUnixEpoch: 0), in: database).isEmpty)
-            let signed = try Self.posting(body, to: Census.Refresh.Hook.plans, signedWith: "secret")
-            let answer = await refresh.answer(signed, readers: "secret", onIngested: { wake.yield() })
+            let signed = try Self.posting(body, to: Census.Refresh.Hook.plans, with: Tokens.sweep)
+            let answer = await refresh.answer(signed, from: Tokens.workflows(), signed: nil, onIngested: { wake.yield() })
             #expect(answer?.status == .created)
             #expect(answer?.content == Census.Refresh.json(.created, .object([("parts", .number(1)), ("repositories", .number(2))])).content)
             wake.finish()
@@ -910,6 +925,43 @@
             for await _ in woken { wakes += 1 }
             #expect(wakes == 1)
             #expect(try await Census.Sweep.Plan.running(since: .init(secondsSinceUnixEpoch: 0), in: database).count == 1)
+        }
+
+        @Test func `a document is refused for a while when GitHub's keys cannot be read`() async throws {
+            let database = try SQLite.Database()
+            try await Census.Store(database).install()
+            let refresh = Self.refresh(over: database)
+            let keys = GitHub.Workflow.Identity.Keys(
+                over: .answered { _ in .init(status: .notFound, headers: [], content: []) },
+                now: { .init(secondsSinceUnixEpoch: 1_800_000_000) }
+            )
+            let sent = try Self.posting(Self.plan(["absorption"]), to: Census.Refresh.Hook.plans, with: Tokens.sweep)
+            #expect(await refresh.answer(sent, from: .init(keys: keys, audience: "https://census.example"), signed: nil)?.status == .serviceUnavailable)
+        }
+
+        static func signing(_ body: [UInt8], to target: IETF.RFC.`9110`.Target?) throws -> Census.Refresh.Request {
+            let signature = Census.Refresh.Hook.signature(of: body, secret: "secret")
+            return .init(
+                method: .post,
+                target: try #require(target),
+                headers: [.init(name: .init(unchecked: Census.Refresh.Hook.signature), value: try .init(signature))],
+                content: body.map { Byte(bitPattern: $0) }
+            )
+        }
+
+        @Test func `a replay is signed with the secret, a listing with the secret or a token, and any other document needs a token`() async throws {
+            let database = try SQLite.Database()
+            try await Census.Store(database).install()
+            let refresh = Self.refresh(over: database)
+            let body = Array("not json".utf8)
+            for route in Census.Refresh.Hook.Route.allCases {
+                let token = await refresh.answer(try Self.posting(body, to: route.target, with: Tokens.sweep), from: Tokens.workflows(), signed: "secret")
+                #expect(token?.status == (route == .replays ? .unauthorized : .badRequest), "\(route)")
+                let signature = await refresh.answer(try Self.signing(body, to: route.target), from: Tokens.workflows(), signed: "secret")
+                #expect(signature?.status == (route == .replays || route == .placements ? .badRequest : .unauthorized), "\(route)")
+                let without = await refresh.answer(try Self.signing(body, to: route.target), from: nil, signed: nil)
+                #expect(without?.status == .notFound, "\(route)")
+            }
         }
 
         static func summary(_ id: Swift.Int, _ name: Swift.String, archived: Bool = false, disabled: Bool = false, visibility: Swift.String = "public") -> Swift.String {
