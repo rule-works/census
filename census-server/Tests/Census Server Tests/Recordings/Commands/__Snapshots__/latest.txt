@@ -1,17 +1,39 @@
 census latest --help
 exited(code: 0)
 --- standard output
-USAGE: census latest [--database <url-or-file>] [--inventory <url>] [--out <file>]
+USAGE: census latest [--database <url-or-file>] [--inventory <url>]
+                     [--out <file>]
 
-OVERVIEW: State the newest version tag of the upstream of every fork census's inventory holds, and the fork's tags on its history.
+OVERVIEW: State the newest version tag of the upstream of every fork census's
+          inventory holds, and the fork's tags on its history.
 
 DISCUSSION:
-  The forks are the repositories of class fork that are not archived and state an upstream: those the database holds, else those census's inventory holds, as --inventory serves them. Each upstream's tags are read with git ls-remote --tags; the newest major.minor.patch, a leading v ignored and pre-releases skipped, is stated as the fork's latest. The fork's tags are read the same way; when it has any, the upstream's branches and tags are fetched into a scratch bare repository without trees, and each tag of the fork whose commit, annotated tags peeled, is in that history is stated as tagged: such a tag gives the upstream's code under the fork's name. What else is stated of the fork stays. With --out the forks are written to that file as a listing that removes none, for `census post --kind placement`; else they are stored in the database. An upstream that cannot be read or has no version tag is said on standard error and that fact of its fork is left as it is. One line per fork goes to standard output: repository, upstream, matches, latest and tagged; then {"forks":…,"stated":…}.
+  The forks are the repositories of class fork that are not archived and state
+  an upstream: those the database holds, else those census's inventory holds, as
+  --inventory serves them. Each upstream's tags are read with git ls-remote
+  --tags; the newest major.minor.patch, a leading v ignored and pre-releases
+  skipped, is stated as the fork's latest. The fork's tags are read the same
+  way; when it has any, the upstream's branches and tags are fetched into a
+  scratch bare repository without trees, and each tag of the fork whose commit,
+  annotated tags peeled, is in that history is stated as tagged: such a tag
+  gives the upstream's code under the fork's name. What else is stated of the
+  fork stays. With --out the forks are written to that file as a listing that
+  removes none, for `census post --kind placement`; else they are stored in the
+  database. An upstream that cannot be read or has no version tag is said on
+  standard error and that fact of its fork is left as it is. One line per fork
+  goes to standard output: repository, upstream, matches, latest and tagged;
+  then {"forks":…,"stated":…}.
 
 OPTIONS:
-  --database <url-or-file>  postgres://user@host:port/database, with the password in POSTGRES_PASSWORD, or the path of a SQLite file.
-  --inventory <url>         Where census's inventory names its forks, when no database is named; <CENSUS_SITE>/repositories/placement.json when not given.
-  --out <file>              Write the forks to this file instead of storing them.
+  --database <url-or-file>  postgres://user@host:port/database, with the
+                            password in POSTGRES_PASSWORD, or the path of a
+                            SQLite file.
+  --inventory <url>         Where census's inventory names its forks, when no
+                            database is named;
+                            <CENSUS_SITE>/repositories/placement.json when not
+                            given.
+  --out <file>              Write the forks to this file instead of storing
+                            them.
   -h, --help                Show help information.
 
 --- standard error

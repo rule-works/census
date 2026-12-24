@@ -3,35 +3,60 @@ exited(code: 0)
 --- standard output
 USAGE: census <subcommand>
 
-OVERVIEW: Read a fleet of Swift packages into a database, and ask the fleet rules of it.
+OVERVIEW: Read a fleet of Swift packages into a database, and ask the fleet
+          rules of it.
 
 OPTIONS:
   -h, --help                Show help information.
 
 SUBCOMMANDS:
-  fetch                     Bring a cache of shallow clones to the pushed heads of a roster of repositories.
+  fetch                     Bring a cache of shallow clones to the pushed heads
+                            of a roster of repositories.
   ingest                    Read a fleet and store what was read as one run.
-  read                      Read the repositories a census does not hold at their pushed heads, and write them as documents.
-  moved                     Name the repositories whose pushed head a census does not hold.
-  again                     Choose the checks to run again for the repositories pushed lately.
+  read                      Read the repositories a census does not hold at
+                            their pushed heads, and write them as documents.
+  moved                     Name the repositories whose pushed head a census
+                            does not hold.
+  again                     Choose the checks to run again for the repositories
+                            pushed lately.
   findings                  Print what the fleet rules find in a run.
-  worklist                  Print what there is to do in a run: its findings, package by package, each with its action.
-  kinds                     Print the kind packages of a run and where each stands.
-  burden                    Print what each library of a run makes its users resolve and not build.
-  namesakes                 Print each type named for an atom that its package does not take.
-  roles                     Print which library plays each role, and who else declares its name.
-  shapes                    Print the shapes that types of different repositories share under different names.
+  worklist                  Print what there is to do in a run: its findings,
+                            package by package, each with its action.
+  kinds                     Print the kind packages of a run and where each
+                            stands.
+  burden                    Print what each library of a run makes its users
+                            resolve and not build.
+  namesakes                 Print each type named for an atom that its package
+                            does not take.
+  roles                     Print which library plays each role, and who else
+                            declares its name.
+  shapes                    Print the shapes that types of different
+                            repositories share under different names.
   runs                      Print the runs stored, oldest first.
-  comparison                Print a thin fork at its baseline, before gutting, beside the same fork at its current head.
-  record                    Write the record of a sweep and its platform's state from what its jobs left behind.
-  post                      Send sweep records or reader documents to a census, each signed with its secret.
-  place                     List where every repository of the owners a control organization names is held.
-  latest                    State the newest version tag of the upstream of every fork census's inventory holds.
-  fork                      State what a fork's test run and README say of it: the upstream's tests, how many pass, and the accepted differences.
-  settings                  Read from GitHub the settings of one slice of a sweep's repositories, as the lines of the check settings.
-  trial                     Run general body over the libraries of a directory of checkouts, as a trial.
-  interface                 Write the public interface of a checkout, read from the symbol graph the compiler writes.
-  report                    Write the record of a rule codes coverage, conformances, unused, growth or test --required run, or of the requests of a server, from its --json lines.
+  comparison                Print a thin fork at its baseline, before gutting,
+                            beside the same fork at its current head.
+  record                    Write the record of a sweep and its platform's state
+                            from what its jobs left behind.
+  post                      Send sweep records or reader documents to a census,
+                            each signed with its secret.
+  place                     List where every repository of the owners a control
+                            organization names is held.
+  latest                    State the newest version tag of the upstream of
+                            every fork census's inventory holds.
+  fork                      State what a fork's test run and README say of it:
+                            the upstream's tests, how many pass, and the
+                            accepted differences.
+  settings                  Read from GitHub the settings of one slice of a
+                            sweep's repositories, as the lines of the check
+                            settings.
+  trial                     Run general body over the libraries of a directory
+                            of checkouts, as a trial.
+  interface                 Write the public interface of a checkout, read from
+                            the symbol graph the compiler writes.
+  report                    Write the record of a rule codes coverage,
+                            conformances, unused, growth or test --required run,
+                            or of the requests of a server, from its --json
+                            lines.
   tally                     Print how many rows each table holds.
 
   See 'census help <subcommand>' for detailed help.

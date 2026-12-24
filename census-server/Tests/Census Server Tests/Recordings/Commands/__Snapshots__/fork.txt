@@ -1,20 +1,40 @@
 census fork --help
 exited(code: 0)
 --- standard output
-USAGE: census fork [--database <url-or-file>] [--inventory <url>] [--out <file>] [--repository <owner/name>] [--readme <file>] [--tests <count>] [--passing <count>]
+USAGE: census fork [--database <url-or-file>] [--inventory <url>] [--out <file>]
+                   [--repository <owner/name>] [--readme <file>]
+                   [--tests <count>] [--passing <count>]
 
-OVERVIEW: State what a fork's test run and README say of it: the upstream's tests, how many pass, and the accepted differences.
+OVERVIEW: State what a fork's test run and README say of it: the upstream's
+          tests, how many pass, and the accepted differences.
 
 DISCUSSION:
-  The fork is the repository --repository names, of class fork, as the database holds it, else as census's inventory holds it, as --inventory serves it. --tests and --passing are the counts of the fork's latest test run: how many tests of its upstream ran, and how many passed. --readme is the fork's README as a file: each item of the list under its heading "What differs …" or "Accepted differences" is one accepted difference; a README without that heading states none, and what was stated stays. What else is stated of the fork stays. With --out the fork is written to that file as a listing that removes none, for `census post --kind placement`; else it is stored in the database. One line goes to standard output: repository, upstream-tests, upstream-passing and differences, as far as they are held.
+  The fork is the repository --repository names, of class fork, as the database
+  holds it, else as census's inventory holds it, as --inventory serves it.
+  --tests and --passing are the counts of the fork's latest test run: how many
+  tests of its upstream ran, and how many passed. --readme is the fork's README
+  as a file: each item of the list under its heading "What differs …" or
+  "Accepted differences" is one accepted difference; a README without that
+  heading states none, and what was stated stays. What else is stated of the
+  fork stays. With --out the fork is written to that file as a listing that
+  removes none, for `census post --kind placement`; else it is stored in the
+  database. One line goes to standard output: repository, upstream-tests,
+  upstream-passing and differences, as far as they are held.
 
 OPTIONS:
-  --database <url-or-file>  postgres://user@host:port/database, with the password in POSTGRES_PASSWORD, or the path of a SQLite file.
-  --inventory <url>         Where census's inventory names its forks, when no database is named; <CENSUS_SITE>/repositories/placement.json when not given.
+  --database <url-or-file>  postgres://user@host:port/database, with the
+                            password in POSTGRES_PASSWORD, or the path of a
+                            SQLite file.
+  --inventory <url>         Where census's inventory names its forks, when no
+                            database is named;
+                            <CENSUS_SITE>/repositories/placement.json when not
+                            given.
   --out <file>              Write the fork to this file instead of storing it.
-  --repository <owner/name>  The fork.
+  --repository <owner/name>
+                            The fork.
   --readme <file>           The fork's README, for its accepted differences.
-  --tests <count>           How many tests of the upstream the fork's latest test run ran.
+  --tests <count>           How many tests of the upstream the fork's latest
+                            test run ran.
   --passing <count>         How many of them passed.
   -h, --help                Show help information.
 
