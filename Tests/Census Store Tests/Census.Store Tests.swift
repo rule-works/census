@@ -115,6 +115,10 @@
             #expect(try await Census.Laws.publicity(on: try SQLite.Database()) == [])
         }
 
+        @Test func `an event of one repository changes that repository alone, however often, late or out of order it arrives`() async throws {
+            #expect(try await Census.Laws.noticed(on: try SQLite.Database()) == [])
+        }
+
         @Test func `a repository without a package misses no check, on SQLite`() async throws {
             #expect(try await Census.Laws.packages(on: try SQLite.Database()) == [])
         }

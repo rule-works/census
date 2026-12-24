@@ -430,6 +430,10 @@ TABLE "placementDepartures"
   "vendor" TEXT
   "clash" TEXT
   "names" TEXT
+  "reason" TEXT
+TABLE "placementTurns"
+  "id" INT NOT NULL
+  "taken" INT NOT NULL
 TABLE "placements"
   "owner" TEXT NOT NULL
   "name" TEXT NOT NULL
