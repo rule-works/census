@@ -5,6 +5,7 @@ public import JSON
 import JSON_Macros
 import JSON_Tagged
 import JSON_Time
+public import Sweep
 public import Time
 
 extension Census {
@@ -19,6 +20,7 @@ extension Census {
         public let tests: Cardinal?
         public let passed: Cardinal?
         public let untested: String?
+        public let unpassed: [Sweep::Sweep.Unpassed]?
         public private(set) var outcome: Census.Check.Outcome
         public private(set) var ground: Census.Check.Ground?
         public let testSeconds: Cardinal?
@@ -36,6 +38,7 @@ extension Census {
             tests: Cardinal? = nil,
             passed: Cardinal? = nil,
             untested: String? = nil,
+            unpassed: [Sweep::Sweep.Unpassed]? = nil,
             outcome: Census.Check.Outcome? = nil,
             ground: Census.Check.Ground? = nil,
             testSeconds: Cardinal? = nil,
@@ -52,6 +55,7 @@ extension Census {
             self.tests = tests
             self.passed = passed
             self.untested = untested
+            self.unpassed = unpassed
             self.outcome = outcome ?? Census.Check.Outcome(state: state, kind: kind, tests: tests, passed: passed, untested: untested)
             self.ground = ground ?? Census.Check.Ground(state: state, detail: detail)
             self.testSeconds = testSeconds
@@ -100,3 +104,7 @@ extension Census.Check {
 }
 
 extension Census.Result: JSON.Coded {}
+
+extension Census.Result {
+    public var failing: [String]? { unpassed.map { tests in tests.filter { $0.outcome == .failed }.map(\.test) } }
+}

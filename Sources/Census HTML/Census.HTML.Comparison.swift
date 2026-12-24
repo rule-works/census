@@ -6,6 +6,7 @@
     import Git
     public import HTML
     import HTML_CSS
+    import Sweep
     import Tagged
 
     extension Census.HTML {
@@ -14,6 +15,7 @@
             let words: Census.Words
             let summary: Swift.String
             let builds: Table
+            let tests: Table
             let measures: Table
 
             public init(_ comparison: Census.Comparison, words: Census.Words = .english) {
@@ -33,6 +35,14 @@
                         )
                     },
                     numbers: [2, 4]
+                )
+                tests = Table(
+                    heads: [words.platform, words.test, words.before, words.reason],
+                    rows: comparison.builds.flatMap { build in
+                        (build.before?.unpassed ?? []).map { unpassed in
+                            Row(cells: [build.platform.description, unpassed.test, unpassed.outcome.description, unpassed.reason ?? ""], link: nil)
+                        }
+                    }
                 )
                 measures = Table(
                     heads: [words.measure, words.of, words.platform, words.before, words.after, words.change],
@@ -67,6 +77,7 @@
         public var body: some HTML.View {
             HTML.p { summary }
             if !builds.rows.isEmpty { builds }
+            if !tests.rows.isEmpty { tests }
             if !measures.rows.isEmpty { measures }
             if builds.rows.isEmpty, measures.rows.isEmpty { HTML.p { words.nothingMeasuredYet } }
         }

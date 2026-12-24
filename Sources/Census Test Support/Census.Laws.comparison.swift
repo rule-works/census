@@ -22,6 +22,7 @@
             } catch {
                 return [.init(law: "the schema installs", expected: "no error", actual: "\(error)")]
             }
+            violations += try await originals(on: store)
             let fork: Census.Repository.ID = "stack/fork"
             let other: Census.Repository.ID = "stack/other-fork"
             let before = Git.Object.ID.invented(501)

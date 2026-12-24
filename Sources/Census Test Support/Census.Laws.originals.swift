@@ -1,0 +1,77 @@
+#if Store && Rules
+    import Census
+    import Census_Store
+    import Git
+    import GitHub_API
+    import ISO_9075_Call_Level_Interface
+    import Sweep
+    import Tagged
+    import Time
+
+    extension Census.Laws {
+        static func originals<Database: ISO.`9075`.Database>(on store: Census.Store<Database>) async throws(ISO.`9075`.Error) -> [Violation] {
+            var violations: [Violation] = []
+            func expect<Value: Equatable>(_ law: String, _ actual: Value, _ expected: Value) {
+                if actual != expected { violations.append(.init(law: law, expected: "\(expected)", actual: "\(actual)")) }
+            }
+            let fork: Census.Repository.ID = "stack-forks/Owner-Coder"
+            let baseline = Git.Object.ID.invented(601)
+            let head = Git.Object.ID.invented(602)
+            func at(_ seconds: Int64) -> Time.Instant { .init(secondsSinceUnixEpoch: seconds) }
+            func state(_ name: String, _ statement: Census.Repository.Statement) async throws(ISO.`9075`.Error) {
+                guard let slug = GitHub.API.Repository.Slug(name) else { return }
+                _ = try await store.state([(slug, .init(stating: statement))], placing: [.init(repository: slug, visibility: .public, archived: false)], at: at(1))
+            }
+            func record(
+                _ kind: Census.Check.Kind,
+                _ head: Git.Object.ID,
+                _ state: Census.Check.State,
+                _ unpassed: [Sweep::Sweep.Unpassed]?,
+                at seconds: Int64
+            ) async throws(ISO.`9075`.Error) {
+                let run = "https://invented.example/originals/\(kind)/\(seconds)"
+                let result = Census.Result(
+                    repository: "stack-forks/owner-coder",
+                    head: head,
+                    kind: kind,
+                    state: state,
+                    detail: "invented",
+                    unpassed: unpassed,
+                    run: run,
+                    at: at(seconds)
+                )
+                _ = try await store.record(Census.Sweep(kind: kind, run: run, at: at(seconds), results: [result], lint: [], gates: []))
+            }
+            func missing(_ seconds: Int64) async throws(ISO.`9075`.Error) -> [String] {
+                try await store.originals().filter { $0.repository == fork }.flatMap { $0.missing(at: at(seconds)) }.map(\.rawValue)
+            }
+            try await state("stack-forks/unmeasured", .init(class: .fork))
+            try await state("stack/standard", .init(class: .standard, baseline: baseline))
+            try await state(fork.underlying, .init(class: .fork, baseline: baseline))
+            expect("only a fork with a baseline has an original, under the name GitHub spells", try await store.originals().map(\.repository), [fork])
+            expect("an original nothing was measured of lacks Linux and macOS", try await missing(100), ["linux", "macos"])
+
+            let named: [Sweep::Sweep.Unpassed] = [
+                .init(test: "Coder_Tests.Box/testInvalid", outcome: .failed, reason: "\"a\" is not 'b'"), .init(test: "Coder_Tests.Box/testPhoto", outcome: .skipped),
+            ]
+            try await record(.linux, baseline, .red, named, at: 1_000)
+            try await record(.macos, baseline, .notrun, nil, at: 1_000)
+            expect("a red result with its names is kept as the answer", try await missing(1_000 + Census.Original.retry), ["macos"])
+            expect("a run that did not measure is not repeated within a day", try await missing(2_000), [])
+            try await record(.macos, baseline, .red, [], at: 3_000)
+            expect("an original that does not build has a result, and is measured once", try await missing(1_000_000), [])
+
+            let mine: [Sweep::Sweep.Unpassed] = [.init(test: "Coder_Tests.Box/testMine", outcome: .failed)]
+            try await record(.linux, head, .red, mine, at: 4_000)
+            let builds = try await store.comparison(repository: fork)?.builds ?? []
+            let linux = builds.first { $0.platform == .linux }
+            let macos = builds.first { $0.platform == .macos }
+            expect("the comparison lists what did not pass in the original, by platform", linux?.before?.unpassed, named)
+            expect("a platform's list holds no test of another platform", macos?.before?.unpassed, [])
+            expect("what fails in the fork stands on its own side", linux?.after?.unpassed, mine)
+            try await state(fork.underlying, .init(class: .fork, platforms: ["apple"], baseline: head))
+            expect("a baseline stated anew is measured, on the platforms stated", try await missing(1_000_000), ["macos"])
+            return violations
+        }
+    }
+#endif

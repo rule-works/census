@@ -361,6 +361,10 @@
             try await Self.read(self, Census.Query.Comparison(of: repository))
         }
 
+        public func originals() async throws(ISO.`9075`.Error) -> [Census.Original] {
+            try await Self.read(self, Census.Query.Originals())
+        }
+
         public func exceptions(showing visibilities: Swift.Set<GitHub.API.Repository.Visibility> = .every) async throws(ISO.`9075`.Error) -> [Census.Exception.Held] {
             try await Self.read(self, Census.Query.Exceptions(showing: visibilities))
         }

@@ -208,6 +208,7 @@
                     tests: result.tests,
                     passed: result.passed,
                     untested: result.untested,
+                    unpassed: result.unpassed,
                     testSeconds: result.testing,
                     seconds: result.seconds,
                     run: run,

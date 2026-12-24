@@ -19,6 +19,7 @@
             public let tests: Int?
             public let passed: Int?
             public let untested: String?
+            public let unpassed: String?
             public let testSeconds: Int?
             public let seconds: Int?
             public let run: String
@@ -34,6 +35,7 @@
                 tests = result.tests.map { Int(clamping: $0) }
                 passed = result.passed.map { Int(clamping: $0) }
                 untested = result.untested
+                unpassed = result.unpassed.map(Census.Stored.tests)
                 testSeconds = result.testSeconds.map { Int(clamping: $0) }
                 seconds = result.seconds.map { Int(clamping: $0) }
                 run = result.run
@@ -60,11 +62,18 @@
                 tests: cardinal(record.tests),
                 passed: cardinal(record.passed),
                 untested: record.untested,
+                unpassed: record.unpassed.flatMap(Census.Stored.unpassed),
                 testSeconds: cardinal(record.testSeconds),
                 seconds: cardinal(record.seconds),
                 run: record.run,
                 at: record.at
             )
+        }
+    }
+
+    extension SQL.Where where From == Census.Comparison.Result {
+        public func at(_ forks: SQL::SQL.Where<Census.Placement.Record>) -> Self {
+            self.where { $0.head.in(forks.select { $0.baseline ?? "" }) }
         }
     }
 
@@ -89,6 +98,7 @@
                     row.tests = excluded.tests
                     row.passed = excluded.passed
                     row.untested = excluded.untested
+                    row.unpassed = excluded.unpassed
                     row.testSeconds = excluded.testSeconds
                     row.seconds = excluded.seconds
                     row.run = excluded.run

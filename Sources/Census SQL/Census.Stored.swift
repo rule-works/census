@@ -6,6 +6,7 @@
     import Optic
     import Path
     public import SQL
+    import Sweep
     import Text
 
     extension Census {
@@ -79,6 +80,18 @@
                 return (try JSON.parse(text).array ?? []).compactMap { Swift.String($0) }
             } catch {
                 return []
+            }
+        }
+
+        static func tests(_ tests: [Sweep::Sweep.Unpassed]) -> Swift.String {
+            JSON.array(tests.map(\.json)).serialize()
+        }
+
+        static func unpassed(_ text: Swift.String) -> [Sweep::Sweep.Unpassed]? {
+            do throws(JSON.Error) {
+                return try (try JSON.parse(text).array ?? []).map { row throws(JSON.Error) in try Sweep::Sweep.Unpassed(json: row) }
+            } catch {
+                return nil
             }
         }
 

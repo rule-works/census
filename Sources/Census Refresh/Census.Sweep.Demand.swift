@@ -13,9 +13,10 @@
         public struct Demand: Swift.Sendable {
             public let owner: GitHub.API.Owner.Login
             public let candidacy: @Sendable () async -> [Census.Candidacy]?
+            public let originals: @Sendable () async -> [Census.Original]?
             public let requests: @Sendable () async -> [Census.Check.Request]?
             public let request: @Sendable ([Census.Check.Request]) async -> Swift.Bool
-            public let start: @Sendable (_ workflow: Swift.String, _ only: [Swift.String]) async -> Swift.String?
+            public let start: @Sendable (_ workflow: Swift.String, _ inputs: [Swift.String: Swift.String]) async -> Swift.String?
             public let say: @Sendable (Swift.String) -> Swift.Void
             public let now: @Sendable () -> Time.Instant
         }
@@ -39,12 +40,18 @@
             ["only": only.joined(separator: " "), "again": "true"]
         }
 
+        static func inputs(at originals: [Census.Original]) -> [Swift.String: Swift.String] {
+            let names = originals.map { original in Swift.String(original.repository.underlying.split(separator: "/").last ?? "") }
+            return ["only": names.joined(separator: " "), "at": zip(names, originals).map { "\($0)@\($1.baseline)" }.joined(separator: " ")]
+        }
+
         static func going(_ runs: [GitHub.API.Workflow.Run.Summary]) -> Swift.String? {
             runs.first { run in run.status.map { $0 != .completed } ?? false }.map { "its run \($0.id) still goes" }
         }
 
         public func pass() async -> Passed {
             var passed = Passed()
+            passed.originals = await measure()
             guard let all = await candidacy() else {
                 say("sweep on demand: the candidates could not be read")
                 return passed
@@ -57,11 +64,11 @@
             let heads = Swift.Dictionary(all.compactMap { each in each.head.map { (each.repository.underlying.lowercased(), (head: $0, stale: each.stale)) } }) { first, _ in first }
             func key(_ repository: Swift.String, _ head: Git.Object.ID, _ kind: Census.Check.Kind) -> Swift.String { "\(repository.lowercased())\u{0}\(head)\u{0}\(kind)" }
             let asked = Swift.Set(requests.map { key($0.repository.underlying, $0.head, $0.kind) })
+            let prefix = "\(owner.underlying.lowercased())/"
             let outstanding = requests.filter { request in
                 guard let held = heads[request.repository.underlying.lowercased()] else { return false }
-                return held.head == request.head && held.stale.contains(request.kind) && at.seconds - request.at.seconds < Self.running
+                return request.repository.underlying.lowercased().hasPrefix(prefix) && held.head == request.head && held.stale.contains(request.kind) && at.seconds - request.at.seconds < Self.running
             }
-            let prefix = "\(owner.underlying.lowercased())/"
             let candidates = all.filter { $0.isCandidate && $0.repository.underlying.lowercased().hasPrefix(prefix) }
             passed.candidates = candidates.count
             for workflow in Self.workflows {
@@ -85,7 +92,7 @@
                     say("sweep on demand: \(workflow.file) runs for an earlier candidate; \(named.count) wait for the next pass")
                     continue
                 }
-                if let refused = await start(workflow.file, named) {
+                if let refused = await start(workflow.file, Self.inputs(named)) {
                     say("sweep on demand: \(workflow.file) did not start for \(named.joined(separator: " ")): \(refused)")
                     continue
                 }
@@ -94,6 +101,37 @@
                 if !(await request(made)) { say("sweep on demand: the start of \(workflow.file) could not be kept; a later pass may start it again") }
             }
             return passed
+        }
+
+        func measure() async -> [Swift.String: [Swift.String]] {
+            guard let originals = await originals(), let requests = await requests() else {
+                say("sweep on demand: the forks' originals could not be read")
+                return [:]
+            }
+            let at = now()
+            var started: [Swift.String: [Swift.String]] = [:]
+            for workflow in Self.workflows {
+                guard let kind = workflow.kinds.first, workflow.kinds.count == 1 else { continue }
+                let due = originals.filter { original in
+                    original.missing(at: at).contains(kind)
+                        && !requests.contains { request in
+                            request.kind == kind && request.head == original.baseline && at.seconds - request.at.seconds < Self.running
+                                && request.repository.underlying.lowercased() == original.repository.underlying.lowercased()
+                        }
+                }
+                guard !due.isEmpty else { continue }
+                let named = due.map(\.repository.underlying)
+                if let refused = await start(workflow.file, Self.inputs(at: due)) {
+                    say("sweep on demand: \(workflow.file) did not start for the originals of \(named.joined(separator: " ")): \(refused)")
+                    continue
+                }
+                started[workflow.file] = named
+                say("sweep on demand: started \(workflow.file) for the originals of \(named.joined(separator: " "))")
+                if !(await request(due.map { .init(repository: $0.repository, head: $0.baseline, kind: kind, at: at) })) {
+                    say("sweep on demand: the start of \(workflow.file) could not be kept; a later pass may start it again")
+                }
+            }
+            return started
         }
     }
 
@@ -114,17 +152,18 @@
                     let repositories = heads.keys.filter { shown.contains($0.underlying.lowercased()) }.sorted { $0.underlying < $1.underlying }
                     return try? await store.candidacy(of: repositories)
                 },
+                originals: { try? await store.originals() },
                 requests: { try? await store.requests() },
                 request: { made in (try? await store.request(made)) != nil },
-                start: { workflow, only in
+                start: { workflow, inputs in
                     do throws(GitHub.API.Failure) {
                         let sweeps = GitHub.API.Repository.Slug(owner: owner, name: ".github")
                         let runs = try await github.workflows.runs(.init(repository: sweeps, workflow: .file(workflow)))
-                        if let going = Self.going(runs.items) { return going }
+                        if inputs["at"] == nil, let going = Self.going(runs.items) { return going }
                         try await github.workflows.dispatch(
                             sweeps,
                             workflow: .file(workflow),
-                            .init(branch: "main", inputs: Self.inputs(only))
+                            .init(branch: "main", inputs: inputs)
                         )
                         return nil
                     } catch {

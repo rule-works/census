@@ -295,6 +295,7 @@ let package = Package(
                 .product(name: "IETF RFC 5646", package: "ietf-rfc-5646"),
                 .product(name: "ISO 639", package: "iso-639"),
                 .product(name: "Path", package: "path"),
+                .product(name: "Sweep", package: "sweep"),
                 .product(name: "Tagged", package: "tagged"),
                 .product(name: "Time", package: "time"),
                 .product(name: "Product Macro", package: "product"),

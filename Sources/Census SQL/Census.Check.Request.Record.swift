@@ -23,6 +23,10 @@
 
 #if SQL
     extension Census.Check.Request.Record {
+        public static func removal(of row: Self) -> SQL::SQL.DeleteOf<Self> {
+            Self.where { $0.repository.eq(row.repository) && $0.head.eq(row.head) && $0.kind.eq(row.kind) }.delete()
+        }
+
         public static func removal(before horizon: Time.Instant) -> SQL::SQL.DeleteOf<Self> {
             Self.where { $0.at.lt(horizon) }.delete()
         }

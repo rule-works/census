@@ -44,6 +44,7 @@ TABLE "baselineResults"
   "at" TIMESTAMP NOT NULL
   "passed" INT
   "untested" TEXT
+  "unpassed" TEXT
 TABLE "bodyDigests"
   "revision" INT NOT NULL
   "package" TEXT NOT NULL
@@ -534,6 +535,7 @@ TABLE "results"
   "seconds" INT
   "passed" INT
   "untested" TEXT
+  "unpassed" TEXT
 TABLE "ruleZeros"
   "repository" TEXT NOT NULL
   "rule" TEXT NOT NULL

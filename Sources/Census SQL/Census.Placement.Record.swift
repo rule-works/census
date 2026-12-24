@@ -272,6 +272,14 @@
         }
     }
 
+    extension SQL.Where where From == Census.Placement.Record {
+        public func measurable() -> Self {
+            let shown = GitHub.API.Repository.Visibility.public.rawValue
+            let fork = Census.Repository.Class.fork.rawValue
+            return self.where { $0.class.is(fork) && $0.baseline.isNot(nil) && !$0.archived && $0.visibility.eq(shown) }
+        }
+    }
+
     extension Census.Placement.Record {
         public static func of(owner: String?, name: String?) -> SQL::SQL.SelectOf<Self> {
             var found = Self.where { _ in true }

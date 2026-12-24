@@ -20,6 +20,7 @@
             public let tests: Int?
             public let passed: Int?
             public let untested: String?
+            public let unpassed: String?
             public let testSeconds: Int?
             public let seconds: Int?
             public let run: String
@@ -49,6 +50,7 @@
                 tests: cardinal(swept.tests),
                 passed: cardinal(swept.passed),
                 untested: swept.untested,
+                unpassed: swept.unpassed.flatMap(Census.Stored.unpassed),
                 testSeconds: cardinal(swept.testSeconds),
                 seconds: cardinal(swept.seconds),
                 run: swept.run,
@@ -97,6 +99,7 @@
                 tests: r.tests,
                 passed: r.passed,
                 untested: r.untested,
+                unpassed: r.unpassed,
                 testSeconds: r.testSeconds,
                 seconds: r.seconds,
                 run: s.run,

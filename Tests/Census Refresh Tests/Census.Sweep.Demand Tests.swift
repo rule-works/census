@@ -36,18 +36,19 @@
 
             init(refusing: Swift.Bool = false) { self.refusing = refusing }
 
-            func sweeping(_ candidacy: [Census.Candidacy], at seconds: Swift.Int64 = 1_000) -> Demand {
+            func sweeping(_ candidacy: [Census.Candidacy], originals: [Census.Original] = [], at seconds: Swift.Int64 = 1_000) -> Demand {
                 .init(
                     owner: "rule-codes",
                     candidacy: { candidacy },
+                    originals: { originals },
                     requests: { self.held.withLock { $0 } },
                     request: { made in
                         self.held.withLock { $0 += made }
                         return true
                     },
-                    start: { workflow, only in
+                    start: { workflow, inputs in
                         if self.refusing { return "refused" }
-                        self.started.withLock { $0.append("\(workflow) only=\(only.joined(separator: " "))") }
+                        self.started.withLock { $0.append("\(workflow) only=\(inputs["only"] ?? "")\(inputs["at"].map { " at=\($0)" } ?? "")") }
                         return nil
                     },
                     say: { _ in },
@@ -103,6 +104,33 @@
             .pass()
             #expect(recorded.started == ["sweep-macos.yml": ["beta"]])
             #expect(fake.started.withLock { $0 } == ["sweep-macos.yml only=alpha", "sweep-macos.yml only=beta"])
+        }
+
+        static func original(_ repository: Census.Repository.ID, platforms: [Swift.String] = [], measured: [Census.Result] = []) -> Census.Original {
+            .init(repository: repository, baseline: older, platforms: platforms, measured: measured)
+        }
+
+        @Test func `the original of a fork with a baseline is measured once on each platform, without a session`() async {
+            let fake = Fake()
+            let forks = [Self.original("rule-forks/Owner-Alpha"), Self.original("rule-forks/beta", platforms: ["apple"])]
+            let passed = await fake.sweeping([], originals: forks).pass()
+            #expect(
+                fake.started.withLock { $0 } == [
+                    "sweep-linux.yml only=Owner-Alpha at=Owner-Alpha@\(Self.older)",
+                    "sweep-macos.yml only=Owner-Alpha beta at=Owner-Alpha@\(Self.older) beta@\(Self.older)",
+                ]
+            )
+            #expect(passed.originals == ["sweep-linux.yml": ["rule-forks/Owner-Alpha"], "sweep-macos.yml": ["rule-forks/Owner-Alpha", "rule-forks/beta"]])
+            #expect(await fake.sweeping([], originals: forks, at: 2_000).pass().originals.isEmpty)
+            func result(_ repository: Census.Repository.ID, _ kind: Census.Check.Kind) -> Census.Result {
+                .init(repository: repository, head: Self.older, kind: kind, state: .red, detail: "it does not build", unpassed: [], run: "", at: .init(secondsSinceUnixEpoch: 3_000))
+            }
+            let measured = [
+                Self.original("rule-forks/Owner-Alpha", measured: [result("rule-forks/owner-alpha", .linux), result("rule-forks/owner-alpha", .macos)]),
+                Self.original("rule-forks/beta", platforms: ["apple"]),
+            ]
+            let later = await fake.sweeping([], originals: measured, at: 1_000 + Demand.running).pass()
+            #expect(later.originals == ["sweep-macos.yml": ["rule-forks/beta"]])
         }
 
         @Test func `a start that is refused is not kept, so a later pass tries it again`() async {

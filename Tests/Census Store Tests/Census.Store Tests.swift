@@ -240,6 +240,9 @@
             #expect(try await store.request([asked, asked]) == 1)
             #expect(try await store.request([asked]) == 0)
             #expect(try await store.requests() == [asked])
+            let later = Census.Check.Request(repository: repository, head: head, kind: .macos, at: .init(secondsSinceUnixEpoch: 300))
+            #expect(try await store.request([later]) == 1)
+            #expect(try await store.requests() == [later])
         }
 
         @Test func `a head's candidacy reads only the newest verdict of an older head on each kind`() async throws {

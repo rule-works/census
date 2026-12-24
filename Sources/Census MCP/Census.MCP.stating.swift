@@ -23,7 +23,7 @@
                     "repositories.upstream": "A fork's upstream, as its URL.",
                     "repositories.matches": "The upstream version a fork matches.",
                     "repositories.baseline":
-                        "The whole commit id of a thin fork before gutting: the untouched upstream commit. What a sweep or a reading measures at it is kept as the baseline, which census_comparison sets beside the fork's current head.",
+                        "The whole commit id of a thin fork before gutting: the untouched upstream commit. What a sweep or a reading measures at it is kept as the baseline, which census_comparison sets beside the fork's current head. The host starts the sweeps that measure it, once for each platform.",
                     "repositories.ci": "per-issue for reproducers its own workflow runs one by one.",
                     "repositories.role": "The role it holds in the fleet, in a few words, such as: contracts. census_roles answers by it.",
                     "repositories.latest": "The newest version tag of a fork's upstream, such as 1.4.3; census latest states it.",
