@@ -229,6 +229,21 @@
                                 }
                             }
 
+                            public enum `12` {
+                                public struct State {}
+                            }
+                            extension `12`.State {
+                                public init(_ code: Int) { self.init() }
+                            }
+                            extension Outside.`3`.State {
+                                public init(_ code: Int) { self.init() }
+                            }
+                            extension Gamma {
+                                public func state() { _ = (`12`.State(1), Outside.`3`.State(2)) }
+                                public func keyed() -> Int { $minted(id: 1) }
+                            }
+                            func minted(id: Int) -> Int { id }
+
                             func uptime() -> Int { 1 }
                             func media() -> Int { 2 }
                             func idle() -> Int { 3 }
@@ -250,7 +265,7 @@
                     at: .init(secondsSinceUnixEpoch: 0)
                 )
                 let parts = reading.revisions.flatMap(\.parts).filter { $0.target == "Gamma" }.flatMap(\.parts).map(\.declarations)
-                #expect(parts == [["Gamma", "uptime()"], ["_unwritten()"], ["idle()"], ["media()"]])
+                #expect(parts == [["12.State", "Gamma", "extension Outside.3.State", "minted(id:)", "uptime()"], ["_unwritten()"], ["idle()"], ["media()"]])
             }
         }
 

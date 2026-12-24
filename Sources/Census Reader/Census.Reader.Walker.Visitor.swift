@@ -285,7 +285,7 @@
                 if let specialised = callee.as(GenericSpecializationExprSyntax.self) { callee = specialised.expression }
                 let named = callee.as(MemberAccessExprSyntax.self)?.declName ?? callee.as(DeclReferenceExprSyntax.self)
                 let labels = node.arguments.map { $0.label?.text ?? "_" }
-                if callee.is(ArrayExprSyntax.self) || callee.is(DictionaryExprSyntax.self) || named.map({ Self.capitalised(Self.strip($0.baseName.text)) }) == true {
+                if callee.is(ArrayExprSyntax.self) || callee.is(DictionaryExprSyntax.self) || named.map({ Self.titled(Self.strip($0.baseName.text)) }) == true {
                     call("init" + Census.Reader.Walker.Signature.labels(labels), at: Syntax(node), type: Self.constructed(callee))
                 }
                 guard let named else { return .visitChildren }
@@ -295,8 +295,8 @@
                 } else {
                     spelled = Self.strip(named.baseName.text) + Census.Reader.Walker.Signature.labels(labels)
                 }
-                use(spelled)
-                call(spelled, at: Syntax(node), type: Self.constructed(callee))
+                use(Self.projected(spelled))
+                call(Self.projected(spelled), at: Syntax(node), type: Self.constructed(callee))
                 return .visitChildren
             }
 
@@ -352,7 +352,7 @@
                     bare.insert(Self.projected(name))
                     value(name, at: node)
                 }
-                guard Self.capitalised(name) else { return .visitChildren }
+                guard Self.titled(name) else { return .visitChildren }
                 var chain = [name]
                 var current = Syntax(node)
                 while let parent = current.parent {
@@ -364,7 +364,7 @@
                     }
                     if let member = parent.as(MemberAccessExprSyntax.self), member.base?.id == current.id {
                         let next = Self.strip(member.declName.baseName.text)
-                        guard Self.capitalised(next) else { break }
+                        guard Self.titled(next) else { break }
                         chain.append(next)
                         current = parent
                         continue
@@ -546,8 +546,9 @@
                 )
             }
 
-            func value(_ name: Swift.String, at node: DeclReferenceExprSyntax) {
-                guard !Self.capitalised(name), !["self", "super", "_"].contains(name), name.first != "$" else { return }
+            func value(_ written: Swift.String, at node: DeclReferenceExprSyntax) {
+                let name = Self.projected(written)
+                guard !Self.capitalised(name), !["self", "super", "_"].contains(name) else { return }
                 guard node.parent?.is(KeyPathPropertyComponentSyntax.self) != true, !bound.binds(name, around: Syntax(node)) else { return }
                 facts.values.append(
                     .init(
@@ -620,12 +621,16 @@
                     return ""
                 }
             }
-            guard !names.isEmpty, names.allSatisfy(capitalised) else { return "" }
+            guard !names.isEmpty, names.allSatisfy(titled) else { return "" }
             return names.reversed().joined(separator: ".")
         }
 
         static func capitalised(_ name: Swift.String) -> Swift.Bool {
             name.first?.isUppercase ?? false
+        }
+
+        static func titled(_ name: Swift.String) -> Swift.Bool {
+            capitalised(name) || name.first?.isNumber == true
         }
 
         static func chain(_ type: TypeSyntax) -> (Swift.String, [Swift.String])? {

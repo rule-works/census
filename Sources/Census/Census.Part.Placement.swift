@@ -19,13 +19,18 @@ extension Census.Part.Placement {
     static func standing(_ parts: [[String]], in placement: Self) -> [[String]] {
         let needs = parts.map { keys in keys.reduce(into: Set<Census.Package.ID>()) { $0.formUnion(placement.needed[$1] ?? []) } }
         let standing = parts.indices.filter { index in
-            guard parts[index].allSatisfy({ Self.isKind($0, in: placement) }) else { return true }
+            guard Self.isPlaced(parts[index], in: placement) else { return true }
             var others: Set<Census.Package.ID> = []
             for other in parts.indices where other != index { others.formUnion(needs[other]) }
             return !needs[index].isSubset(of: others)
         }
         .map { parts[$0] }
         return Self.isGlue(standing, in: placement) ? [] : standing
+    }
+
+    private static func isPlaced(_ keys: [String], in placement: Self) -> Bool {
+        keys.contains { Self.isKind($0, in: placement) }
+            && keys.allSatisfy { $0.hasPrefix("extension ") || Self.isKind($0, in: placement) }
     }
 
     private static func isKind(_ key: String, in placement: Self) -> Bool {

@@ -644,12 +644,51 @@
                     finds: [.init(rule: .unlinkedParts, package: Census.Laws.package("plum"), detail: plumParts)]
                 ),
                 .init(
+                    "a small type of the library's own root with its glue to another package's type is no part apart when it needs nothing more",
+                    fig(needing: true),
+                    asking: [.unlinkedParts],
+                    finds: []
+                ),
+                .init(
+                    "a small type with glue that needs a dependency the rest does not need is a part of its own",
+                    fig(needing: false),
+                    asking: [.unlinkedParts],
+                    finds: [
+                        .init(
+                            rule: .unlinkedParts,
+                            package: Census.Laws.package("fig"),
+                            detail: "Fig: 2 parts share no type: Fig.Clause, extension Insert, used by no target read; Fig, used by no target read"
+                        )
+                    ]
+                ),
+                .init(
                     "a standard's target is no finding: its document decides what it holds",
                     plum(.standard),
                     asking: [.unlinkedParts],
                     finds: []
                 ),
             ]
+        }
+
+        static func fig(needing rows: Bool) -> Census.Run.Reading {
+            var facts = invented(.composition, "fig", takes: [Census.Laws.slug("kernel")], types: ["Fig", "Fig.Clause"])
+            let package = Census.Laws.package("fig")
+            facts.members = [
+                .init(package: package, target: "Fig", owner: "Fig", kind: .var, name: "rows", isStored: true, file: "Sources/Fig/Fig.swift"),
+                .init(package: package, target: "Fig", owner: "Insert", isInExtension: true, name: "or(_:)", file: "Sources/Fig/Fig.swift"),
+            ]
+            func named(_ from: Census.Declaration.Path, _ member: String, _ type: Census.Declaration.Path, in declaring: String) -> Census.Reference.Resolved {
+                let held = Census.Laws.package(declaring)
+                let target = Package::Package.Target.Name(declaring.prefix(1).uppercased() + declaring.dropFirst())
+                return .init(package: package, target: "Fig", from: from, member: member, type: type, declaring: .init(package: held, target: target))
+            }
+            var resolved = [
+                named("Insert", "or(_:)", "Fig.Clause", in: "fig"),
+                named("Insert", "or(_:)", "Insert", in: "kernel"),
+            ]
+            if rows { resolved.append(named("Fig", "rows", "Kernel", in: "kernel")) }
+            let kernel = invented(.atom, "kernel", types: ["Kernel"])
+            return .init(judging: .init(name: "invented", at: .init(secondsSinceUnixEpoch: 1_795_000_000), revisions: [kernel, facts], resolved: resolved))
         }
 
         static func unclassed(_ reading: Census.Run.Reading) -> Census.Run.Reading {

@@ -24,6 +24,10 @@ extension Census.Finding {
 
     public var isForkCopy: Bool { rule == .bodyCopy && repository.underlying.lowercased().hasPrefix("rule-forks/") }
 
+    static let shapeAlike = " has the same shape as "
+
+    public var isSameShape: Bool { rule == .bodyCopy && detail.contains(Self.shapeAlike) }
+
     public var cycle: [Census.Package.ID] {
         guard rule == .packageCycle else { return [] }
         return detail.split(separator: " → ").dropLast().map { step in Census.Package.ID(String(step.prefix { $0 != " " })) }
