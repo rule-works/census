@@ -3,7 +3,6 @@ import Census
 import Census_Server
 import Testing
 
-// An initializer's stated defaults are part of what it answers: each value built from only what has none holds each.
 @Suite struct `Census.Defaults Tests` {
     @Test func `Census.Server.CLI.Burden states its defaults`() {
         let value = Census.Server.CLI.Burden()
@@ -159,8 +158,6 @@ import Testing
         #expect(value.slices == 1)
         #expect(value.only.isEmpty)
         #expect(value.also.isEmpty)
-        #expect(!value.apply)
-        #expect(value.organizations.isEmpty)
         #expect(value.inventory.isEmpty)
     }
 

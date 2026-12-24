@@ -353,6 +353,8 @@ import Time
         ["worklist", "--database", "census.sqlite", "--run", "-1"],
         ["kinds"],
         ["burden"],
+        ["settings", "--apply"],
+        ["settings", "--organization", "invented"],
     ])
     func `a command that names no one thing to do is refused before it runs`(_ arguments: [Swift.String]) {
         #expect(throws: Command.Error.self) {
