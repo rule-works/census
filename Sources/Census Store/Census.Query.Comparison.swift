@@ -33,12 +33,12 @@
                 current = try Census.Revision.Record.current(of: name, in: Census.Run.ID(run)).fetch.one(connection)
             }
             let measures = try Census.Comparison.Row.Record
-                .of(name, formerly: former, baseline: baseline.description, revisions: (before: before, after: current?.0))
+                .of(name, formerly: former, baseline: baseline.description, revisions: (before: before, after: current.flatMap { $0.1 == baseline.description ? nil : $0.0 }))
                 .fetch.all(connection, maximum: Census.Bound.run)
             let based = try Census.Comparison.Result.of(names, at: baseline.description).fetch.all(connection, maximum: Census.Bound.run)
-            let swept = try Census.Result.Swept.of(repository: name, kind: nil, newest: 1).fetch.all(connection, maximum: Census.Bound.run)
+            let swept = try Census.Result.Swept.of(repository: name, kind: nil, newest: 1, outside: baseline.description).fetch.all(connection, maximum: Census.Bound.run)
             return Census.Comparison(
-                repository: repository,
+                repository: .init(name),
                 baseline: baseline,
                 head: current.flatMap { Git.Object.ID(rawValue: $0.1) },
                 before: based.compactMap { Census.Result($0) },

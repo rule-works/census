@@ -87,6 +87,7 @@ extension Census.Server.CLI.Worklist {
         }
         lines.append("\(worklist.items.count) items in \(Swift.Set(worklist.items.map(\.package)).count) packages")
         if let uncomputed = worklist.uncomputed { lines.append("\(uncomputed.count) more with no action computed") }
+        if let shapes = worklist.sameShapes { lines.append("\(shapes.count) bodies that only share a shape with another, no body copy") }
         return lines
     }
 }

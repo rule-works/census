@@ -54,6 +54,9 @@
             let named: [Sweep::Sweep.Unpassed] = [
                 .init(test: "Coder_Tests.Box/testInvalid", outcome: .failed, reason: "\"a\" is not 'b'"), .init(test: "Coder_Tests.Box/testPhoto", outcome: .skipped),
             ]
+            try await record(.linux, baseline, .red, nil, at: 900)
+            try await record(.macos, baseline, .green, nil, at: 900)
+            expect("a result from before tests were named is measured again at once", try await missing(901), ["linux", "macos"])
             try await record(.linux, baseline, .red, named, at: 1_000)
             try await record(.macos, baseline, .notrun, nil, at: 1_000)
             expect("a red result with its names is kept as the answer", try await missing(1_000 + Census.Original.retry), ["macos"])

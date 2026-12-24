@@ -5,6 +5,7 @@ extension Census {
     public struct Judged: Hashable, Sendable {
         public var findings: [Census.Finding]
         public var exceptions: [Census.Finding] = []
+        public var sameShapes: [Census.Finding] = []
     }
 }
 
@@ -17,7 +18,9 @@ extension Census.Judged {
             if let report = Census.Verdict.Report(finding.rule), let known = held[report] {
                 finding.verdict = known[Census.Verdict.key(finding: finding)]
             }
-            if let verdict = finding.verdict, verdict.isExcepting(open) {
+            if finding.isSameShape {
+                sameShapes.append(finding)
+            } else if let verdict = finding.verdict, verdict.isExcepting(open) {
                 exceptions.append(finding)
             } else {
                 findings.append(finding)

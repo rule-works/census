@@ -4,11 +4,12 @@ import JSON_Tagged
 import Product_Macro
 
 extension Census {
-    @Coded
+    @Coded(nulls: .omitted)
     @Memberwise
     public struct Findings: Hashable, Sendable {
         public let findings: [Census.Finding]
         public let rules: [Census.Rule.Reading]
+        public var sameShapes: [Census.Finding]? = nil
     }
 }
 

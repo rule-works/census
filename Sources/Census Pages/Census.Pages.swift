@@ -31,6 +31,8 @@
                     var worklist = Census.Worklist(shown, signals: signals, depths: heights)
                     let excepted = judged.exceptions.filter { asked($0.package) }.map(Census.Worklist.Item.init)
                     if !excepted.isEmpty { worklist.exceptions = excepted }
+                    let alike = judged.sameShapes.filter { asked($0.package) }.map(Census.Worklist.Item.init)
+                    if !alike.isEmpty { worklist.sameShapes = alike }
                     worklist.heights = [Census.Height](heights.filter { asked($0.key) && !Self.hides(hidden, package: $0.key) })
                     guard let repository = input.repository else { return worklist }
                     let placed = try await Self.placements(on: database, owner: nil, repository: repository, showing: visibilities)
@@ -62,10 +64,14 @@
                     let hidden = try await Self.hidden(on: database, showing: visibilities)
                     let rules = input.rule.map { [$0] } ?? Census.Rule.listed
                     let held = rules.filter { !Census.Rule.usage.contains($0) }
-                    let findings = try await Self.findings(on: database, of: held, in: input.run, hiding: hidden)
+                    let judged = try await Self.findings(on: database, of: held, in: input.run, hiding: hidden)
                     do throws(ISO.`9075`.Error) {
                         let read = try await Census.Rules(database).reading(of: rules, in: input.run, hiding: hidden.map { $0.underlying.lowercased() })
-                        return .init(findings: findings, rules: read.map(Census.Rule.Reading.served))
+                        return .init(
+                            findings: judged.findings,
+                            rules: read.map(Census.Rule.Reading.served),
+                            sameShapes: judged.sameShapes.isEmpty ? nil : judged.sameShapes
+                        )
                     } catch {
                         throw .unreadable
                     }
@@ -560,10 +566,10 @@
             of rules: [Census.Rule],
             in run: Census.Run.ID?,
             hiding hidden: Swift.Set<Census.Repository.ID>
-        ) async throws(Census.Absence) -> [Census.Finding] {
+        ) async throws(Census.Absence) -> Census.Judged {
             if let run, try await !runs(on: database).contains(where: { $0.id == run }) { throw .notFound }
             let found = try await Self.stored(try await Census.Rules(database).judged(of: rules, in: run))
-            return Self.shown(found, hiding: hidden).findings
+            return Self.shown(found, hiding: hidden)
         }
 
         static func worklist<Database: ISO.`9075`.Database>(
@@ -584,7 +590,7 @@
                     return finding
                 }
             }
-            return Census.Judged(findings: shown(judged.findings), exceptions: shown(judged.exceptions))
+            return Census.Judged(findings: shown(judged.findings), exceptions: shown(judged.exceptions), sameShapes: shown(judged.sameShapes))
         }
 
         static func signals<Database: ISO.`9075`.Database>(

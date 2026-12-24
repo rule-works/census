@@ -32,36 +32,36 @@
                 }
         }
 
-        static func linted(of repository: String) -> some SQL::SQL.Query.Partial<Self> {
+        static func linted(of repository: String, outside baseline: String) -> some SQL::SQL.Query.Partial<Self> {
             let metric = Census.Measure.Metric.findings.rawValue
             return Census.Lint.Record.latest(in: [repository])
-                .where { $0.measured }
+                .where { $0.measured && $0.head.neq(baseline) }
                 .select { row in
                     Columns(based: false, platform: "", suite: row.tool, metric: metric, value: row.findings, head: row.head)
                 }
         }
 
-        static func allocated(of repository: String) -> some SQL::SQL.Query.Partial<Self> {
+        static func allocated(of repository: String, outside baseline: String) -> some SQL::SQL.Query.Partial<Self> {
             let metric = Census.Measure.Metric.allocations.rawValue
             return Census.Allocation.Count.Record
-                .where { $0.repository.eq(repository) }
+                .where { $0.repository.eq(repository) && $0.head.neq(baseline) }
                 .select { c in
                     let suite: some SQL::SQL.Query.Expression<String> = c.target + Census.Measure.separator + c.call
                     return Columns(based: false, platform: "", suite: suite, metric: metric, value: c.count, head: c.head)
                 }
         }
 
-        static func switching(of repository: String) -> some SQL::SQL.Query.Partial<Self> {
+        static func switching(of repository: String, outside baseline: String) -> some SQL::SQL.Query.Partial<Self> {
             let metric = Census.Measure.Metric.switches.rawValue
             return Census.Hop.Count.Record
-                .where { $0.repository.eq(repository) }
+                .where { $0.repository.eq(repository) && $0.head.neq(baseline) }
                 .select { h in Columns(based: false, platform: "", suite: "", metric: metric, value: h.switches, head: h.head) }
         }
 
-        static func spawning(of repository: String) -> some SQL::SQL.Query.Partial<Self> {
+        static func spawning(of repository: String, outside baseline: String) -> some SQL::SQL.Query.Partial<Self> {
             let metric = Census.Measure.Metric.spawns.rawValue
             return Census.Hop.Count.Record
-                .where { $0.repository.eq(repository) }
+                .where { $0.repository.eq(repository) && $0.head.neq(baseline) }
                 .select { h in Columns(based: false, platform: "", suite: "", metric: metric, value: h.spawns, head: h.head) }
         }
     }

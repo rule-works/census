@@ -1,3 +1,4 @@
+import Cardinal
 import Census
 import Tagged
 import Testing
@@ -55,6 +56,21 @@ import Testing
         #expect(worklist.items.map(\.detail) == ["A"])
         #expect(worklist.items.map(\.action) == ["call the lower one: invented/alpha Alpha: Alpha.f()"])
         #expect(worklist.uncomputed?.map(\.detail) == ["B"])
+    }
+
+    @Test func `a body that only has the same shape is no item and no count; it stands apart`() {
+        let findings: [Census.Finding] = [
+            .init(rule: .bodyCopy, package: "invented/alpha", detail: "Alpha: Alpha.f() has the same body as invented/beta Beta: Beta.f()"),
+            .init(
+                rule: .bodyCopy,
+                package: "invented/alpha",
+                detail: "Alpha: Alpha.g() has the same shape as invented/beta Beta: Beta.g(); differs from the first: 1 against 2"
+            ),
+        ]
+        let worklist = Census.Worklist(findings)
+        #expect(worklist.items.map(\.detail) == [findings[0].detail])
+        #expect(worklist.sameShapes?.map(\.detail) == [findings[1].detail])
+        #expect(Census.Finding.Count(of: .bodyCopy, in: findings).findings == 1)
     }
 
     @Test(arguments: Census.Signal.allCases)

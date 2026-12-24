@@ -29,7 +29,7 @@ extension Array where Element == Census.Finding {
                 guard let first = alike.first else { continue }
                 let reason = Self.difference(place.copy, first.copy)
                 let detail =
-                    "\(place.copy.target): \(place.copy.declaration) has the same shape as " + alike.map(Self.named).joined(separator: ", ")
+                    "\(place.copy.target): \(place.copy.declaration)" + Census.Finding.shapeAlike + alike.map(Self.named).joined(separator: ", ")
                     + "; " + reason
                 findings.append(.init(rule: .bodyCopy, package: place.copy.package, detail: detail, remedy: .init(kind: .nothing, named: reason)))
             }
