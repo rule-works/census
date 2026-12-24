@@ -33,10 +33,11 @@ extension Census.Server.CLI.Fork {
                 census's inventory holds it, as --inventory serves it. --tests and --passing are the counts of the \
                 fork's latest test run: how many tests of its upstream ran, and how many passed. --readme is the fork's \
                 README as a file: each item of the list under its heading "What differs …" or "Accepted differences" \
-                is one accepted difference; a README without that heading states none, and what was stated stays. What \
+                is one accepted difference, but an item "fallback `Module.name`: …" is none: it names an input the fork \
+                still sends to its upstream's engine, and is kept apart under fallbacks; a README without that heading states none, and what was stated stays. What \
                 else is stated of the fork stays. With --out the fork is written to that file as a listing that \
                 removes none, for `census post --kind placement`; else it is stored in the database. One line goes to \
-                standard output: repository, upstream-tests, upstream-passing and differences, as far as they are held.
+                standard output: repository, upstream-tests, upstream-passing, differences and fallbacks, as far as they are held.
                 """
         )
     }
@@ -102,6 +103,7 @@ extension Census.Server.CLI.Fork {
                     line.append(("upstream-passing", .number(Swift.Int(clamping: proof.passing))))
                 }
                 if let differences = stated.statement.differences { line.append(("differences", .array(differences.map(JSON.string)))) }
+                if !stated.statement.fallbacks.isEmpty { line.append(("fallbacks", .array(stated.statement.fallbacks.map(JSON.string)))) }
                 print(JSON.object(line).serialize())
             } catch {
                 await session?.close()
@@ -126,7 +128,7 @@ extension Census.Server.CLI.Fork {
         {
             statement.proof = proof
         }
-        if let differences = readme.flatMap(Census.Repository.Statement.differences(readme:)) { statement.differences = differences }
+        if let differences = readme.flatMap(Census.Repository.Statement.differences(readme:)) { statement.listed = differences }
         return .init(repository: fork.repository, visibility: fork.visibility, archived: fork.archived, description: fork.description, statement: statement, id: fork.id)
     }
 }

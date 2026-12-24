@@ -64,6 +64,12 @@
                 }
                 differences = listed.map { Swift.String($0) }
             }
+            if !row["fallbacks"].isNull {
+                guard let listed = row["fallbacks"].array, listed.allSatisfy(\.isString) else {
+                    throw .placement("\(repository) states fallbacks that are no list of texts")
+                }
+                differences = (differences ?? []) + listed.map { Swift.String($0) }
+            }
             var tagged: [Swift.String]?
             if !row["tagged"].isNull {
                 guard let listed = row["tagged"].array, listed.allSatisfy(\.isString) else {
