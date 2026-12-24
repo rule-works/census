@@ -847,7 +847,7 @@
       },
       {
         "name": "census_placement",
-        "description": "census's inventory of each repository, by owner and then by name, the one place a repository's data is kept: its repository (owner/name), visibility, whether it is archived, its description, its depth in the latest run when it is a library the run places, and computed: the class census computes, atom or composition, of a library that states none, and under statement what is stated of it: class (never atom or composition), whether it governs the fleet's work (governs, absent where not stated), readme (its README's family, absent where none is stated), the vendor whose API it is an interface for (vendor), the other software that declares its module (clash), platforms, embeddedTarget, a fork's upstream and the version it matches (matches), the commit it was measured at before gutting (baseline), its upstream's newest version (latest), how many tests of its upstream its latest test run ran and passed (proof), the accepted differences its README lists, a fork's tags on its upstream's history (tagged), the organization it belongs in, the layer of a platform package, how its CI runs (ci), its role, its exceptions and its former names.",
+        "description": "census's inventory of each repository, by owner and then by name, the one place a repository's data is kept: its repository (owner/name), visibility, whether it is archived, its description, its depth in the latest run when it is a library the run places, and computed: the class census computes, atom or composition, of a library that states none, and under statement what is stated of it: class (never atom or composition), whether it governs the fleet's work (governs, absent where not stated), readme (its README's family, absent where none is stated), the vendor whose API it is an interface for (vendor), the other software that declares its module (clash), platforms, embeddedTarget, a fork's upstream and the version it matches (matches), the commit it was measured at before gutting (baseline), its upstream's newest version (latest), how many tests of its upstream its latest test run ran and passed (proof), the accepted differences its README lists, the inputs it still sends to its upstream's engine, so that it is not finished (fallbacks), a fork's tags on its upstream's history (tagged), the organization it belongs in, the layer of a platform package, how its CI runs (ci), its role, its exceptions and its former names.",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -1496,7 +1496,7 @@
                         "type": "null"
                       }
                     ],
-                    "description": "The accepted differences a fork's README lists, one text each; census fork reads them."
+                    "description": "The items a fork's README lists under what differs from its upstream, one text each: its accepted differences and, each beginning with fallback and a name in code, the inputs it still sends to its upstream's engine, which are kept apart under fallbacks; census fork reads them."
                   },
                   "exceptions": {
                     "anyOf": [
