@@ -84,6 +84,7 @@
                     symbol graph. census_declarations answers, for one or more words, which public declarations of the \
                     fleet hold them in their name or signature, the lowest package first: ask it before you write a function. \
                     census_comparison sets a thin fork at its baseline, before gutting, beside its current head; \
+                    census_gaps lists the counts in which any fork does more work than its original, worst first; \
                     census_coverage gives which functions of one repository's libraries its tests ran, \
                     and census_conformances which of Sendable, Equatable and Hashable its public value types have, \
                     could have, or state without need; each stands beside the check of its kind. census_tests counts per head which tests one repository lacks and lists its tests that copy one of a package below. census_unused lists \

@@ -248,7 +248,7 @@
     }
 
     extension SQL.Where where From == Census.Placement.Record {
-        func based(
+        public func based(
             _ repository: some SQL::SQL.Query.Expression<String>,
             at head: some SQL::SQL.Query.Expression<String>
         ) -> Self {

@@ -12,6 +12,9 @@
             public let metric: String
             public let value: Int
             public let head: String
+            public let load: String?
+            public let factor: Int?
+            public let reached: Int?
         }
     }
 
@@ -20,7 +23,7 @@
             Census.Measure.Record
                 .where { $0.repository.in(names) && $0.head.eq(baseline) }
                 .select { m in
-                    Columns(based: true, platform: m.platform, suite: m.suite, metric: m.metric, value: m.value, head: m.head)
+                    Columns(based: true, platform: m.platform, suite: m.suite, metric: m.metric, value: m.value, head: m.head, load: m.load, factor: m.factor, reached: m.reached)
                 }
         }
 
@@ -28,7 +31,7 @@
             Census.Measure.Record
                 .where { $0.repository.eq(repository) && $0.head.neq(baseline) }
                 .select { m in
-                    Columns(based: false, platform: m.platform, suite: m.suite, metric: m.metric, value: m.value, head: m.head)
+                    Columns(based: false, platform: m.platform, suite: m.suite, metric: m.metric, value: m.value, head: m.head, load: m.load, factor: m.factor, reached: m.reached)
                 }
         }
 
@@ -47,7 +50,7 @@
                 .where { $0.repository.eq(repository) && $0.head.neq(baseline) }
                 .select { c in
                     let suite: some SQL::SQL.Query.Expression<String> = c.target + Census.Measure.separator + c.call
-                    return Columns(based: false, platform: "", suite: suite, metric: metric, value: c.count, head: c.head)
+                    return Columns(based: false, platform: "", suite: suite, metric: metric, value: c.count, head: c.head, load: String?.none, factor: Int?.none, reached: Int?.none)
                 }
         }
 
@@ -55,14 +58,14 @@
             let metric = Census.Measure.Metric.switches.rawValue
             return Census.Hop.Count.Record
                 .where { $0.repository.eq(repository) && $0.head.neq(baseline) }
-                .select { h in Columns(based: false, platform: "", suite: "", metric: metric, value: h.switches, head: h.head) }
+                .select { h in Columns(based: false, platform: "", suite: "", metric: metric, value: h.switches, head: h.head, load: String?.none, factor: Int?.none, reached: Int?.none) }
         }
 
         static func spawning(of repository: String, outside baseline: String) -> some SQL::SQL.Query.Partial<Self> {
             let metric = Census.Measure.Metric.spawns.rawValue
             return Census.Hop.Count.Record
                 .where { $0.repository.eq(repository) && $0.head.neq(baseline) }
-                .select { h in Columns(based: false, platform: "", suite: "", metric: metric, value: h.spawns, head: h.head) }
+                .select { h in Columns(based: false, platform: "", suite: "", metric: metric, value: h.spawns, head: h.head, load: String?.none, factor: Int?.none, reached: Int?.none) }
         }
     }
 
@@ -72,7 +75,7 @@
             return Census.Revision.Record.where { $0.id.eq(revision) }
                 .select { r in
                     let files: some SQL::SQL.Query.Expression<Int> = Census.Target.Record.all.built(in: revision).select { $0.files.sum() ?? 0 }
-                    return Columns(based: based, platform: "", suite: "", metric: metric, value: files, head: r.head)
+                    return Columns(based: based, platform: "", suite: "", metric: metric, value: files, head: r.head, load: String?.none, factor: Int?.none, reached: Int?.none)
                 }
         }
 
@@ -81,7 +84,7 @@
             return Census.Revision.Record.where { $0.id.eq(revision) }
                 .select { r in
                     let targets: some SQL::SQL.Query.Expression<Int> = Census.Target.Record.all.built(in: revision).select { $0.name.count() }
-                    return Columns(based: based, platform: "", suite: "", metric: metric, value: targets, head: r.head)
+                    return Columns(based: based, platform: "", suite: "", metric: metric, value: targets, head: r.head, load: String?.none, factor: Int?.none, reached: Int?.none)
                 }
         }
 
@@ -90,7 +93,7 @@
             return Census.Revision.Record.where { $0.id.eq(revision) }
                 .select { r in
                     let types: some SQL::SQL.Query.Expression<Int> = Census.Declaration.Record.all.types(in: revision).select { $0.path.count() }
-                    return Columns(based: based, platform: "", suite: "", metric: metric, value: types, head: r.head)
+                    return Columns(based: based, platform: "", suite: "", metric: metric, value: types, head: r.head, load: String?.none, factor: Int?.none, reached: Int?.none)
                 }
         }
 
@@ -100,7 +103,7 @@
                 .select { r in
                     let outside: some SQL::SQL.Query.Expression<Int> = Census.Dependency.Record.all.outside(in: revision)
                         .select { $0.identity.count(quantifier: .distinct) }
-                    return Columns(based: based, platform: "", suite: "", metric: metric, value: outside, head: r.head)
+                    return Columns(based: based, platform: "", suite: "", metric: metric, value: outside, head: r.head, load: String?.none, factor: Int?.none, reached: Int?.none)
                 }
         }
     }

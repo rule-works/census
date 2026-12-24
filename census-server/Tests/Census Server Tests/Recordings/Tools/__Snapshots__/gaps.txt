@@ -1,0 +1,67 @@
+{}
+answered
+{
+  "gaps": [],
+  "left": 0
+}
+{
+  "as-of": {
+    "run": {
+      "id": 6,
+      "name": "fleet",
+      "at": 1795003600
+    },
+    "facts": []
+  }
+}
+
+{"repository":"stack/lantern","limit":1}
+answered
+{
+  "gaps": [],
+  "left": 0
+}
+{
+  "as-of": {
+    "run": {
+      "id": 6,
+      "name": "fleet",
+      "at": 1795003600
+    },
+    "facts": [
+      {
+        "repository": "stack/lantern",
+        "source": "lint",
+        "tool": "swift-linter",
+        "kind": null,
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795259200
+      },
+      {
+        "repository": "stack/lantern",
+        "source": "check",
+        "tool": null,
+        "kind": "macos",
+        "head": "00000000000000000000000000000000000000f5",
+        "at": 1795259200
+      }
+    ]
+  }
+}
+
+{"repository":"stack/nowhere"}
+answered
+{
+  "gaps": [],
+  "left": 0
+}
+{
+  "as-of": {
+    "run": {
+      "id": 6,
+      "name": "fleet",
+      "at": 1795003600
+    },
+    "facts": []
+  }
+}

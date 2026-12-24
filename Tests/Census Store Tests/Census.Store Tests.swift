@@ -46,6 +46,10 @@
             #expect(try await Census.Laws.comparison(on: try SQLite.Database()) == [])
         }
 
+        @Test func `a fork's speed stands beside its original's, and its gaps are ranked, on SQLite`() async throws {
+            #expect(try await Census.Laws.speed(on: try SQLite.Database()) == [])
+        }
+
         @Test func `a sweep's signals follow from its kind's results, on SQLite`() async throws {
             #expect(try await Census.Laws.signalling(on: try SQLite.Database()) == [])
         }

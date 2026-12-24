@@ -36,6 +36,7 @@
             case .coverage(let repository): .coverage(.init(repository: repository))
             case .conformances(let repository): .conformances(.init(repository: repository))
             case .comparison(let repository): .comparison(.init(repository: repository))
+            case .gaps(let repository, let limit): .gaps(.init(repository: repository, limit: limit))
             case .unused(let repository): .unused(.init(repository: repository))
             }
         }
@@ -81,6 +82,7 @@
             case .coverage(let asked): self = .coverage(asked.input.repository)
             case .conformances(let asked): self = .conformances(asked.input.repository)
             case .comparison(let asked): self = .comparison(asked.input.repository)
+            case .gaps(let asked): self = .gaps(asked.input.repository, asked.input.limit)
             case .unused(let asked): self = .unused(asked.input.repository)
             }
         }

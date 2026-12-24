@@ -61,6 +61,7 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
 <a href="/repositories/shapes">Shapes</a>
 <a href="/repositories/locks">Locks</a>
 <a href="/repositories/loosenings">Loosened tests</a>
+<a href="/repositories/gaps">Speed gaps of the forks</a>
 <a href="/repositories/runs">Runs</a>
 <a href="/repositories/checks">Checks</a>
 <a href="/repositories/lint">Lint</a>
@@ -97,6 +98,8 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
 <th scope="col" class="site-number">Before</th>
 <th scope="col" class="site-number">After</th>
 <th scope="col" class="site-number">Change</th>
+<th scope="col" class="site-number">factor</th>
+<th scope="col">load</th>
 </tr>
 </thead>
 <tbody>
@@ -111,6 +114,10 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
 <td class="site-number" data-head="After">1</td>
 <td class="site-number" data-head="Change">
 </td>
+<td class="site-number" data-head="factor">
+</td>
+<td data-head="load">
+</td>
 </tr>
 <tr>
 <td data-head="Measure">Swift files</td>
@@ -120,6 +127,10 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
 <td class="site-number" data-head="Before">9</td>
 <td class="site-number" data-head="After">4</td>
 <td class="site-number" data-head="Change">-5</td>
+<td class="site-number" data-head="factor">
+</td>
+<td data-head="load">
+</td>
 </tr>
 <tr>
 <td data-head="Measure">targets</td>
@@ -131,6 +142,10 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
 </td>
 <td class="site-number" data-head="After">1</td>
 <td class="site-number" data-head="Change">
+</td>
+<td class="site-number" data-head="factor">
+</td>
+<td data-head="load">
 </td>
 </tr>
 <tr>
@@ -144,6 +159,10 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
 <td class="site-number" data-head="After">1</td>
 <td class="site-number" data-head="Change">
 </td>
+<td class="site-number" data-head="factor">
+</td>
+<td data-head="load">
+</td>
 </tr>
 <tr>
 <td data-head="Measure">outside dependencies</td>
@@ -156,6 +175,10 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
 <td class="site-number" data-head="After">0</td>
 <td class="site-number" data-head="Change">
 </td>
+<td class="site-number" data-head="factor">
+</td>
+<td data-head="load">
+</td>
 </tr>
 <tr>
 <td data-head="Measure">findings</td>
@@ -165,6 +188,10 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
 <td class="site-number" data-head="Before">9</td>
 <td class="site-number" data-head="After">4</td>
 <td class="site-number" data-head="Change">-5</td>
+<td class="site-number" data-head="factor">
+</td>
+<td data-head="load">
+</td>
 </tr>
 <tr>
 <td data-head="Measure">ns of wall time</td>
@@ -173,6 +200,10 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
 <td class="site-number" data-head="Before">9</td>
 <td class="site-number" data-head="After">4</td>
 <td class="site-number" data-head="Change">-5</td>
+<td class="site-number" data-head="factor">
+</td>
+<td data-head="load">
+</td>
 </tr>
 <tr>
 <td data-head="Measure">millionths of the full score</td>
@@ -181,6 +212,10 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
 <td class="site-number" data-head="Before">9</td>
 <td class="site-number" data-head="After">4</td>
 <td class="site-number" data-head="Change">-5</td>
+<td class="site-number" data-head="factor">
+</td>
+<td data-head="load">
+</td>
 </tr>
 </tbody>
 </table>

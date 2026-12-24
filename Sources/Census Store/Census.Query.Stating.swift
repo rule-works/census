@@ -145,6 +145,7 @@
                 guard let baseline = row.baseline, let now = held.rows[key], now.baseline != baseline else { continue }
                 try Census.Query.Proceeding().run(connection)
                 try Census.Measure.Record.removal(of: key, at: baseline).execute(connection)
+                try Census.Measure.Record.where { $0.repository.eq(key) }.loaded().delete().execute(connection)
                 try Census.Comparison.Result.removal(of: key, at: baseline).execute(connection)
             }
             for repository in unclassed {

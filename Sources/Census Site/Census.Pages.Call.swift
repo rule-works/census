@@ -35,6 +35,7 @@
             case .conformances(let call): .init(repository: call.input.repository)
             case .tests(let call): .init(repository: call.input.repository)
             case .comparison(let call): .init(repository: call.input.repository)
+            case .gaps(let call): .init(repository: call.input.repository)
             case .unused(let call): .init(repository: call.input.repository)
             case .runs, .sweeps, .plans, .catalogue, .status, .declarations: .init()
             }

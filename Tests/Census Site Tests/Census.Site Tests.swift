@@ -897,6 +897,28 @@
                 #expect(copy["measures"].array?.count == 1)
                 #expect(Swift.Int(copy["measures"][0]["before"]) == 41)
                 #expect(Swift.Int(copy["measures"][0]["after"]) == 0)
+
+                _ = try await store.record(
+                    Census.Speed(
+                        repository: "stack-forks/owner-tool",
+                        head: .invented(2),
+                        baseline: .invented(1),
+                        platform: .linux,
+                        load: .tests,
+                        run: "https://invented.example/runs/20",
+                        at: .init(secondsSinceUnixEpoch: 20),
+                        amounts: [.init(suite: "Coding", metric: .allocations, before: 100, after: 240)]
+                    )
+                )
+                let measured = `Census.Site Tests`.text(await `Census.Site Tests`.get(compared.address, from: site))
+                #expect(measured.contains("×2.40"))
+                #expect(measured.contains("tests (weak)"))
+                let gaps = Census.Pages.Page.gaps(nil, nil)
+                #expect(`Census.Site Tests`.text(await `Census.Site Tests`.get(gaps.address, from: site)).contains("×2.40"))
+                let listed = try JSON.parse(`Census.Site Tests`.text(await `Census.Site Tests`.get(gaps.copy, from: site)))
+                #expect(Swift.String(listed["gaps"][0]["repository"]) == "stack-forks/owner-tool")
+                #expect(Swift.Int(listed["gaps"][0]["factor"]) == 2_400)
+                #expect(await `Census.Site Tests`.get(Census.Pages.Page.gaps("stack-forks/nothing", nil).address, from: site)?.status == .notFound)
             }
 
             @Test func `the finder's first screen is the search, the filters and the packages, and the rest is on the status page`() async throws {

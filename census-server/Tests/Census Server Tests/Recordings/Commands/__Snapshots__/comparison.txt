@@ -28,14 +28,14 @@ exited(code: 0)
 --- standard output
 {"repository":"stack/lantern","baseline":"00000000000000000000000000000000000000b0","head":"00000000000000000000000000000000000000f5"}
 {"platform":"macos","before":{"repository":"stack/lantern","head":"00000000000000000000000000000000000000b0","kind":"macos","state":"green","reason":null,"detail":"","tests":9,"passed":9,"untested":null,"unpassed":null,"outcome":"passed","ground":null,"testSeconds":9,"seconds":null,"run":"https://invented.example/runs/macos/259200","at":1795259200},"after":{"repository":"stack/lantern","head":"00000000000000000000000000000000000000f5","kind":"macos","state":"green","reason":null,"detail":"","tests":4,"passed":4,"untested":null,"unpassed":null,"outcome":"passed","ground":null,"testSeconds":4,"seconds":null,"run":"https://invented.example/runs/macos/259200","at":1795259200}}
-{"metric":"files","platform":null,"suite":"","before":null,"after":1,"head":"00000000000000000000000000000000000000f5"}
-{"metric":"files","platform":"macos","suite":"","before":9,"after":4,"head":"00000000000000000000000000000000000000f5"}
-{"metric":"targets","platform":null,"suite":"","before":null,"after":1,"head":"00000000000000000000000000000000000000f5"}
-{"metric":"types","platform":null,"suite":"","before":null,"after":1,"head":"00000000000000000000000000000000000000f5"}
-{"metric":"dependencies","platform":null,"suite":"","before":null,"after":0,"head":"00000000000000000000000000000000000000f5"}
-{"metric":"findings","platform":null,"suite":"swift-linter","before":9,"after":4,"head":"00000000000000000000000000000000000000f5"}
-{"metric":"wall","platform":"macos","suite":"parse","before":9,"after":4,"head":"00000000000000000000000000000000000000f5"}
-{"metric":"score","platform":"macos","suite":"answers","before":9,"after":4,"head":"00000000000000000000000000000000000000f5"}
+{"metric":"files","platform":null,"suite":"","before":null,"after":1,"head":"00000000000000000000000000000000000000f5","load":null,"factor":null,"reached":null}
+{"metric":"files","platform":"macos","suite":"","before":9,"after":4,"head":"00000000000000000000000000000000000000f5","load":null,"factor":null,"reached":null}
+{"metric":"targets","platform":null,"suite":"","before":null,"after":1,"head":"00000000000000000000000000000000000000f5","load":null,"factor":null,"reached":null}
+{"metric":"types","platform":null,"suite":"","before":null,"after":1,"head":"00000000000000000000000000000000000000f5","load":null,"factor":null,"reached":null}
+{"metric":"dependencies","platform":null,"suite":"","before":null,"after":0,"head":"00000000000000000000000000000000000000f5","load":null,"factor":null,"reached":null}
+{"metric":"findings","platform":null,"suite":"swift-linter","before":9,"after":4,"head":"00000000000000000000000000000000000000f5","load":null,"factor":null,"reached":null}
+{"metric":"wall","platform":"macos","suite":"parse","before":9,"after":4,"head":"00000000000000000000000000000000000000f5","load":null,"factor":null,"reached":null}
+{"metric":"score","platform":"macos","suite":"answers","before":9,"after":4,"head":"00000000000000000000000000000000000000f5","load":null,"factor":null,"reached":null}
 --- standard error
 
 census comparison --database DATABASE --repository stack/pair

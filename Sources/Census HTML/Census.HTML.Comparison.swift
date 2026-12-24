@@ -45,17 +45,18 @@
                     }
                 )
                 measures = Table(
-                    heads: [words.measure, words.of, words.platform, words.before, words.after, words.change],
+                    heads: [words.measure, words.of, words.platform, words.before, words.after, words.change, words.factor, words.load],
                     rows: comparison.measures.map { row in
                         Row(
                             cells: [
                                 row.metric.unit, row.suite, row.platform?.description ?? "", Self.number(row.before), Self.number(row.after),
-                                Self.change(row),
+                                Self.change(row), row.factor.map { "\($0)" } ?? "",
+                                row.load.map { $0.isWeak ? "\($0) (weak)" : "\($0)" } ?? "",
                             ],
                             link: nil
                         )
                     },
-                    numbers: [3, 4, 5]
+                    numbers: [3, 4, 5, 6]
                 )
             }
         }
