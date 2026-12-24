@@ -12,7 +12,7 @@
         public init(_ tables: Census.Inventory.Tables, name: Swift.String, at: Time.Instant) throws(Census.Inventory.Error) {
             var revisions: [Census.Revision.Facts] = []
             var repositories: [Swift.String: Int] = [:]
-            for row in tables.rows(.repositories) {
+            try Census.Inventory.Tables.each(.repositories, of: tables) { row throws(Census.Inventory.Error) in
                 let path = try row.string("path")
                 let origin = try row.string("origin")
                 let description = try row.string("description")
@@ -34,7 +34,7 @@
             }
 
             var packages: [Swift.String: Int] = [:]
-            for row in tables.rows(.packages) {
+            try Census.Inventory.Tables.each(.packages, of: tables) { row throws(Census.Inventory.Error) in
                 let package = try row.string("package")
                 guard let index = repositories[try row.string("repository")] else {
                     throw .orphan(row.table, row: row.index, package)
@@ -53,7 +53,7 @@
                 return (.init(package), index)
             }
 
-            for row in tables.rows(.packageDependencies) {
+            try Census.Inventory.Tables.each(.packageDependencies, of: tables) { row throws(Census.Inventory.Error) in
                 let (package, index) = try home(row)
                 revisions[index].dependencies.append(
                     .init(
@@ -67,7 +67,7 @@
                     )
                 )
             }
-            for row in tables.rows(.products) {
+            try Census.Inventory.Tables.each(.products, of: tables) { row throws(Census.Inventory.Error) in
                 let (package, index) = try home(row)
                 revisions[index].products.append(
                     .init(
@@ -78,7 +78,7 @@
                     )
                 )
             }
-            for row in tables.rows(.targets) {
+            try Census.Inventory.Tables.each(.targets, of: tables) { row throws(Census.Inventory.Error) in
                 let (package, index) = try home(row)
                 revisions[index].targets.append(
                     .init(
@@ -93,7 +93,7 @@
                     )
                 )
             }
-            for row in tables.rows(.types) {
+            try Census.Inventory.Tables.each(.types, of: tables) { row throws(Census.Inventory.Error) in
                 let (package, index) = try home(row)
                 revisions[index].declarations.append(
                     .init(
@@ -120,7 +120,7 @@
                     )
                 )
             }
-            for row in tables.rows(.traits) {
+            try Census.Inventory.Tables.each(.traits, of: tables) { row throws(Census.Inventory.Error) in
                 let (package, index) = try home(row)
                 revisions[index].traits.append(
                     .init(
@@ -130,7 +130,7 @@
                     )
                 )
             }
-            for row in tables.rows(.requirements) {
+            try Census.Inventory.Tables.each(.requirements, of: tables) { row throws(Census.Inventory.Error) in
                 let (package, index) = try home(row)
                 revisions[index].requirements.append(
                     .init(
@@ -144,7 +144,7 @@
                     )
                 )
             }
-            for row in tables.rows(.imports) {
+            try Census.Inventory.Tables.each(.imports, of: tables) { row throws(Census.Inventory.Error) in
                 let (package, index) = try home(row)
                 revisions[index].imports.append(
                     .init(
@@ -159,7 +159,7 @@
                     )
                 )
             }
-            for row in tables.rows(.extensions) {
+            try Census.Inventory.Tables.each(.extensions, of: tables) { row throws(Census.Inventory.Error) in
                 let (package, index) = try home(row)
                 revisions[index].extensions.append(
                     .init(
@@ -178,7 +178,7 @@
                     )
                 )
             }
-            for row in tables.rows(.members) {
+            try Census.Inventory.Tables.each(.members, of: tables) { row throws(Census.Inventory.Error) in
                 let (package, index) = try home(row)
                 let parameters = try row.types("parameter_types", separator: ", ")
                 guard parameters.count == (try row.int("parameters")) else {
@@ -228,7 +228,7 @@
                     )
                 )
             }
-            for row in tables.rows(.memberUses) {
+            try Census.Inventory.Tables.each(.memberUses, of: tables) { row throws(Census.Inventory.Error) in
                 let (package, index) = try home(row)
                 revisions[index].uses.append(
                     .init(
@@ -239,7 +239,7 @@
                     )
                 )
             }
-            for row in tables.rows(.memberCalls) {
+            try Census.Inventory.Tables.each(.memberCalls, of: tables) { row throws(Census.Inventory.Error) in
                 let (package, index) = try home(row)
                 revisions[index].calls.append(
                     .init(
@@ -254,7 +254,7 @@
                     )
                 )
             }
-            for row in tables.rows(.references) {
+            try Census.Inventory.Tables.each(.references, of: tables) { row throws(Census.Inventory.Error) in
                 let (package, index) = try home(row)
                 revisions[index].references.append(
                     .init(
@@ -269,7 +269,7 @@
                     )
                 )
             }
-            for row in tables.rows(.locks) {
+            try Census.Inventory.Tables.each(.locks, of: tables) { row throws(Census.Inventory.Error) in
                 let (package, index) = try home(row)
                 revisions[index].locks.append(
                     .init(
@@ -284,7 +284,7 @@
                     )
                 )
             }
-            for row in tables.rows(.bodies) {
+            try Census.Inventory.Tables.each(.bodies, of: tables) { row throws(Census.Inventory.Error) in
                 let (package, index) = try home(row)
                 let highest = try row.string("highest")
                 revisions[index].bodies.append(
@@ -297,7 +297,7 @@
                     )
                 )
             }
-            for row in tables.rows(.parts) {
+            try Census.Inventory.Tables.each(.parts, of: tables) { row throws(Census.Inventory.Error) in
                 let (package, index) = try home(row)
                 let target = Package::Package.Target.Name(try row.string("target"))
                 let part = Census.Part(
@@ -312,7 +312,7 @@
                 }
                 revisions[index].parts.append(.init(package: package, target: target, parts: parts))
             }
-            for row in tables.rows(.passages) {
+            try Census.Inventory.Tables.each(.passages, of: tables) { row throws(Census.Inventory.Error) in
                 let (package, index) = try home(row)
                 let target = Package::Package.Target.Name(try row.string("target"))
                 let declaration = try row.string("declaration")
@@ -321,7 +321,7 @@
                     .init(package: package, target: target, declaration: declaration, kind: kind, digest: .init($0))
                 }
             }
-            for row in tables.rows(.mentions) {
+            try Census.Inventory.Tables.each(.mentions, of: tables) { row throws(Census.Inventory.Error) in
                 let (package, index) = try home(row)
                 revisions[index].mentions.append(
                     .init(
@@ -333,7 +333,7 @@
                     )
                 )
             }
-            for row in tables.rows(.failures) {
+            try Census.Inventory.Tables.each(.failures, of: tables) { row throws(Census.Inventory.Error) in
                 let package = try row.string("package")
                 guard let index = Self.enclosing(package, in: repositories) else {
                     throw .orphan(row.table, row: row.index, package)
@@ -341,7 +341,7 @@
                 revisions[index].failures.append(.init(package: .init(package), reason: try row.string("reason")))
             }
             var resolved: [Census.Reference.Resolved] = []
-            for row in tables.rows(.resolvedReferences) {
+            try Census.Inventory.Tables.each(.resolvedReferences, of: tables) { row throws(Census.Inventory.Error) in
                 let (package, _) = try home(row)
                 resolved.append(
                     .init(
@@ -358,7 +358,7 @@
                 )
             }
             var unresolved: [Census.Reference.Unresolved] = []
-            for row in tables.rows(.unresolvedReferences) {
+            try Census.Inventory.Tables.each(.unresolvedReferences, of: tables) { row throws(Census.Inventory.Error) in
                 let (package, _) = try home(row)
                 unresolved.append(
                     .init(

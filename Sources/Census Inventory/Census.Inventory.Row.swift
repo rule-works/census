@@ -77,16 +77,6 @@
         }
     }
 
-    extension Census.Inventory.Tables {
-        func rows(_ table: Census.Inventory.Table) -> [Census.Inventory.Row] {
-            Self.rows(in: self, table)
-        }
-
-        static func rows(in tables: Self, _ table: Census.Inventory.Table) -> [Census.Inventory.Row] {
-            (tables.rows[table] ?? []).enumerated().map { .init(table: table, index: $0.offset, json: $0.element) }
-        }
-    }
-
     extension Census.Inventory.Row {
         func names(_ column: Swift.String) throws(Census.Inventory.Error) -> [Swift.String] {
             try Self.names(of: self, column)

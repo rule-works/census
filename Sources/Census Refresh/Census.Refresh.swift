@@ -118,25 +118,13 @@
             }
         }
 
-        public func received(_ bytes: [Swift.UInt8]) async throws(Census.Refresh.Failure) -> Census.Run.Ingestion {
+        public func received(_ bytes: [Byte]) async throws(Census.Refresh.Failure) -> Census.Run.Ingestion {
             let limit = begin()
+            await enter()
+            defer { leave() }
+            guard !limit.passed() else { throw late() }
             let at = now()
-            let document: Census.Inventory.Document
-            do throws(Census.Inventory.Error) {
-                document = try Census.Inventory.Document(parsing: bytes)
-            } catch {
-                throw .document("\(error)")
-            }
-            guard document.reader == Census.Revision.Facts.version else {
-                throw .refused("the document's reader is version \(document.reader.underlying); this census stores version \(Census.Revision.Facts.version.underlying)")
-            }
-            var reading: Census.Run.Reading
-            do throws(Census.Inventory.Error) {
-                reading = try Census.Run.Reading(document.tables, name: document.reading ?? "\(at.seconds)", at: at)
-            } catch {
-                throw .document("\(error)")
-            }
-            reading.apart = document.apart
+            let (reading, joining, number) = try await Self.reading(bytes, at: at)
             guard !reading.revisions.isEmpty else { throw .refused("the document holds no repository") }
             for facts in reading.revisions {
                 let repository = facts.revision.repository.id.underlying
@@ -146,34 +134,23 @@
                 guard !facts.revision.dirty else { throw .refused("\(repository) was read with uncommitted changes") }
             }
             if reading.apart { try await self.based(reading) }
-            switch document.cut {
-            case .piece(let number): return try await self.pieced(reading, number: number, within: limit)
-            case .rest(let count): reading.pieces = count
-            case nil: break
-            }
-            let joining: Census.Run.Joining = document.reading == nil ? .never : .latest
+            if let number { return try await self.pieced(reading, number: number, within: limit) }
             let staying = fleet.isEmpty ? nil : fleet.union(try await unlisted())
-            let (fleet, kept, database) = (staying, kept, database)
-            guard !limit.passed() else {
-                throw .database("the document was not stored within \(deadline): its store was cancelled and is rolled back")
-            }
+            let (kept, database) = (kept, database)
+            guard !limit.passed() else { throw late() }
             let work = Task { @concurrent () async -> Swift.Result<Census.Run.Ingestion, ISO.`9075`.Error> in
-                await self.enter()
-                let result: Swift.Result<Census.Run.Ingestion, ISO.`9075`.Error>
                 do throws(ISO.`9075`.Error) {
                     if Task.isCancelled { throw .transaction("cancelled before it began") }
-                    result = .success(try await Self.store(reading, joining: joining, within: fleet, keeping: kept, on: database))
+                    return .success(try await Self.store(reading, joining: joining, within: staying, keeping: kept, on: database))
                 } catch {
-                    result = .failure(error)
+                    return .failure(error)
                 }
-                await self.leave()
-                return result
             }
             let ingestion: Census.Run.Ingestion
             switch await Self.within(limit, work) {
             case .none:
                 say("census: a document of \(reading.revisions.count) repositories was given up after \(deadline)")
-                throw .database("the document was not stored within \(deadline): its store was cancelled and is rolled back")
+                throw late()
 
             case .some(.failure(let error)):
                 throw .database("\(error)")
@@ -195,16 +172,12 @@
         ) async throws(Census.Refresh.Failure) -> Census.Run.Ingestion {
             let database = database
             let work = Task { @concurrent () async -> Swift.Result<Swift.Bool, ISO.`9075`.Error> in
-                await self.enter()
-                let result: Swift.Result<Swift.Bool, ISO.`9075`.Error>
                 do throws(ISO.`9075`.Error) {
                     if Task.isCancelled { throw .transaction("cancelled before it began") }
-                    result = .success(try await Self.piece(reading, number: number, on: database))
+                    return .success(try await Self.piece(reading, number: number, on: database))
                 } catch {
-                    result = .failure(error)
+                    return .failure(error)
                 }
-                await self.leave()
-                return result
             }
             switch await Self.within(limit, work) {
             case .none: throw .database("the piece was not stored within \(deadline): its store was cancelled and is rolled back")
@@ -212,6 +185,39 @@
             case .some(.success(false)): throw .refused("the pieces before piece \(number) are not held")
             case .some(.success(true)): return .init(run: .init(0), stored: .zero, known: .zero)
             }
+        }
+
+        @concurrent
+        static func reading(
+            _ bytes: [Byte],
+            at: Time.Instant
+        ) async throws(Census.Refresh.Failure) -> (reading: Census.Run.Reading, joining: Census.Run.Joining, piece: Swift.Int?) {
+            let document: Census.Inventory.Document
+            do throws(Census.Inventory.Error) {
+                document = try Census.Inventory.Document(parsing: bytes)
+            } catch {
+                throw .document("\(error)")
+            }
+            guard document.reader == Census.Revision.Facts.version else {
+                throw .refused("the document's reader is version \(document.reader.underlying); this census stores version \(Census.Revision.Facts.version.underlying)")
+            }
+            do throws(Census.Inventory.Error) {
+                var reading = try Census.Run.Reading(document.tables, name: document.reading ?? "\(at.seconds)", at: at)
+                reading.apart = document.apart
+                var piece: Swift.Int?
+                switch document.cut {
+                case .piece(let number): piece = number
+                case .rest(let count): reading.pieces = count
+                case nil: break
+                }
+                return (reading, document.reading == nil ? .never : .latest, piece)
+            } catch {
+                throw .document("\(error)")
+            }
+        }
+
+        func late() -> Failure {
+            .database("the document was not stored within \(deadline): its store was cancelled and is rolled back")
         }
 
         func unlisted() async throws(Census.Refresh.Failure) -> [Census.Repository.ID] {
@@ -938,14 +944,14 @@
                     return Answer(status: .notFound, headers: [], content: [])
                 }
                 guard request.method == .post else { return Answer(status: .methodNotAllowed, headers: [], content: []) }
-                let body = (request.content ?? []).map(\.bitPattern)
+                var body: [Swift.UInt8] { (request.content ?? []).map(\.bitPattern) }
                 guard try await admits(request, body: body, on: route, from: workflows, signed: secret) else {
                     return Answer(status: .unauthorized, headers: [], content: [])
                 }
                 try await admit()
                 switch route {
                 case .readings:
-                    let ingestion = try await self.received(body)
+                    let ingestion = try await self.received(request.content ?? [])
                     if ingestion.run.underlying > 0 { onIngested?() }
                     return Self.json(.created, JSON(ingestion))
 
@@ -1028,13 +1034,13 @@
 
         func admits(
             _ request: Request,
-            body: [Swift.UInt8],
+            body: @autoclosure () -> [Swift.UInt8],
             on route: Hook.Route,
             from workflows: Workflows?,
             signed secret: Swift.String?
         ) async throws(Failure) -> Swift.Bool {
             if let secret, route.isSigned, let signature = request.headers[IETF.RFC.`9110`.Field.Name(unchecked: Hook.signature)].first?.text,
-                Hook.verifies(signature, body: body, secret: secret)
+                Hook.verifies(signature, body: body(), secret: secret)
             {
                 return true
             }

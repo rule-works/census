@@ -1,4 +1,5 @@
 #if Inventory
+    public import Byte
     public import Cardinal
     import Product_Macro
     public import Tagged
@@ -33,14 +34,15 @@
             self.init(reader: Census.Revision.Facts.version, reading: reading.name, apart: reading.apart, tables: .init(reading))
         }
 
-        public init(parsing bytes: [Swift.UInt8]) throws(Census.Inventory.Error) {
-            let document: JSON
+        public init(parsing bytes: [Byte]) throws(Census.Inventory.Error) {
+            let members: [(Swift.String, JSON)]
+            let ranges: [Census.Inventory.Table: Swift.Range<Int>]
             do throws(JSON.Error) {
-                document = try JSON.parse(Swift.String(decoding: bytes, as: Swift.UTF8.self))
+                (members, ranges) = try Self.members(of: bytes.span)
             } catch {
                 throw .document("\(error)")
             }
-            guard document.isObject else { throw .document("not an object") }
+            let document = JSON.object(members)
             let severed = document[Self.severed]
             guard let reader = Swift.Int(severed.isNull ? document[Self.version] : severed) else { throw .document("no reader version") }
             let cut: Cut?
@@ -59,32 +61,47 @@
             let beside = document[Self.beside]
             let apart: Swift.Bool? = beside.isNull ? false : Swift.Bool(beside)
             guard let apart else { throw .document("apart is neither true nor false") }
-            var rows: [Census.Inventory.Table: [JSON]] = [:]
-            for table in Census.Inventory.Table.allCases {
-                let member = document[table.rawValue]
-                if member.isNull { continue }
-                rows[table] = try Census.Inventory.Tables.rows(of: member, in: table)
+            for table in Census.Inventory.Table.allCases where !document[table.rawValue].isNull {
+                throw .malformed(table, "not an array")
             }
-            self.init(reader: .init(reader), reading: reading, apart: apart, cut: cut, tables: .init(rows: rows))
+            self.init(reader: .init(reader), reading: reading, apart: apart, cut: cut, tables: .init(rows: ranges.mapValues { .written(bytes, $0) }))
         }
 
-        public static func bytes(of document: Self) -> [Swift.UInt8] {
-            var bytes = Swift.Array("{\"\(document.cut == nil ? version : severed)\":\(document.reader.underlying)".utf8)
+        static func members(
+            of bytes: borrowing Swift.Span<Byte>
+        ) throws(JSON.Error) -> (stated: [(Swift.String, JSON)], ranges: [Census.Inventory.Table: Swift.Range<Int>]) {
+            var stated: [(Swift.String, JSON)] = []
+            var ranges: [Census.Inventory.Table: Swift.Range<Int>] = [:]
+            var events = JSON.Span.Stream(bytes)
+            while let key = try events.key(stated.count + ranges.count) {
+                if let table = Census.Inventory.Table(rawValue: key), events.peek() == UInt8(ascii: "[") {
+                    let start = Int(bitPattern: events.offset)
+                    try events.skip()
+                    ranges[table] = start..<Int(bitPattern: events.offset)
+                } else {
+                    stated.append((key, try JSON(events: &events)))
+                }
+            }
+            if let token = try events.next() {
+                throw .invalidSyntax(message: "\(token.description) after the document", location: events.position().location)
+            }
+            return (stated, ranges)
+        }
+
+        public static func bytes(of document: Self) -> [Byte] {
+            var bytes = [Byte](utf8: "{\"\(document.cut == nil ? version : severed)\":\(document.reader.underlying)")
             switch document.cut {
-            case .piece(let number): bytes.append(contentsOf: Swift.Array(",\n\"\(piece)\":\(number)".utf8))
-            case .rest(let count): bytes.append(contentsOf: Swift.Array(",\n\"\(pieces)\":\(count)".utf8))
+            case .piece(let number): bytes.append(contentsOf: [Byte](utf8: ",\n\"\(piece)\":\(number)"))
+            case .rest(let count): bytes.append(contentsOf: [Byte](utf8: ",\n\"\(pieces)\":\(count)"))
             case nil: break
             }
-            if let reading = document.reading {
-                bytes.append(contentsOf: Swift.Array(",\n\"\(part)\":".utf8))
-                bytes.append(contentsOf: JSON.string(reading).serialize(as: [Swift.UInt8].self))
-            }
-            if document.apart { bytes.append(contentsOf: Swift.Array(",\n\"\(beside)\":true".utf8)) }
+            if let reading = document.reading { bytes.append(contentsOf: [Byte](utf8: ",\n\"\(part)\":\(JSON.string(reading).serialize())")) }
+            if document.apart { bytes.append(contentsOf: [Byte](utf8: ",\n\"\(beside)\":true")) }
             for table in Census.Inventory.Table.allCases {
-                bytes.append(contentsOf: Swift.Array(",\n\"\(table.rawValue)\":".utf8))
-                bytes.append(contentsOf: JSON.array(document.tables.rows[table] ?? []).serialize(as: [Swift.UInt8].self))
+                bytes.append(contentsOf: [Byte](utf8: ",\n\"\(table.rawValue)\":"))
+                bytes.append(contentsOf: document.tables.bytes(of: table).lazy.map { Byte(bitPattern: $0) })
             }
-            bytes.append(contentsOf: Swift.Array("\n}\n".utf8))
+            bytes.append(contentsOf: [Byte](utf8: "\n}\n"))
             return bytes
         }
     }
