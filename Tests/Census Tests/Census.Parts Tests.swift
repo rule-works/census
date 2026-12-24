@@ -113,6 +113,20 @@ import Testing
         #expect(try Self.parts(declarations, members) == [])
     }
 
+    @Test func `a kind of the root with an extension of a type from elsewhere is no part apart`() throws {
+        let declarations = [Self.declaration(["Alpha"], .struct), Self.declaration(["Alpha", "Wire"], .struct)]
+        let members = [Self.member(["Alpha"], "init()", .`init`), Self.member(["Array"], "framed()", .func)]
+        let calls = [Self.call(from: ["Alpha", "Wire"], "framed()", type: "")]
+        #expect(try Self.parts(declarations, members + [Self.member(["Alpha", "Wire"], "size", .var)], calls) == [])
+    }
+
+    @Test func `a root type of its own with an extension of a type from elsewhere is still found`() throws {
+        let declarations = [Self.declaration(["Wire"], .struct), Self.declaration(["Store"], .struct)]
+        let members = [Self.member(["Array"], "framed()", .func)]
+        let calls = [Self.call(from: ["Wire"], "framed()", type: "")]
+        #expect(try Self.parts(declarations, members, calls) == [["Wire", "extension Array"], ["Store"]])
+    }
+
     @Test func `two concepts with root types of their own are still found`() throws {
         let declarations = [Self.declaration(["Wire"], .struct), Self.declaration(["Store"], .struct)]
         #expect(try Self.parts(declarations) == [["Store"], ["Wire"]])
