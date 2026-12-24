@@ -128,6 +128,10 @@ struct `Census.Laws on PostgreSQL: the comparison` {
     .timeLimit(.minutes(1))
 )
 struct `Census.Laws on PostgreSQL: the evidence` {
+    @Test func `readiness follows the exact inputs of each result, on PostgreSQL`() async throws {
+        #expect(try await Census.Laws.standing(on: PostgreSQL.Test.Database.database) == [])
+    }
+
     @Test func `a result passes only with evidence`() async throws {
         #expect(try await Census.Laws.evidence(on: PostgreSQL.Test.Database.database) == [])
     }

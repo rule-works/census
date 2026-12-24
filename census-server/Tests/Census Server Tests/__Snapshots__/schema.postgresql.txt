@@ -282,6 +282,23 @@ column loosenings 006 test text NOT NULL
 column loosenings 007 named boolean NOT NULL
 column loosenings 008 run text NOT NULL
 column loosenings 009 at timestamp with time zone NOT NULL
+column measured 001 repository text NOT NULL
+column measured 002 kind text NOT NULL
+column measured 003 key text NOT NULL
+column measured 004 head text NOT NULL
+column measured 005 content text NOT NULL
+column measured 006 beneath text NOT NULL
+column measured 007 outside text NOT NULL
+column measured 008 compiler text NOT NULL
+column measured 009 machine text NOT NULL
+column measured 010 judge text NOT NULL
+column measured 011 state text NOT NULL
+column measured 012 detail text NOT NULL
+column measured 013 tests integer
+column measured 014 passed integer
+column measured 015 untested text
+column measured 016 run text NOT NULL
+column measured 017 at timestamp with time zone NOT NULL
 column memberCalls 001 revision integer NOT NULL
 column memberCalls 002 package text NOT NULL
 column memberCalls 003 target text NOT NULL
@@ -432,6 +449,9 @@ column repositoryRevisions 005 head text NOT NULL
 column repositoryRevisions 006 reader integer NOT NULL
 column repositoryRevisions 007 dirty boolean NOT NULL
 column repositoryRevisions 008 description text
+column repositoryRevisions 009 content text
+column repositoryRevisions 010 named text
+column repositoryRevisions 011 tested text
 column resolvedReferences 001 revision integer NOT NULL
 column resolvedReferences 002 package text NOT NULL
 column resolvedReferences 003 target text NOT NULL
@@ -509,6 +529,13 @@ column signals 001 repository text NOT NULL
 column signals 002 kind text NOT NULL
 column signals 003 signal text NOT NULL
 column signals 004 detail text NOT NULL
+column standings 001 repository text NOT NULL
+column standings 002 head text NOT NULL
+column standings 003 state text NOT NULL
+column standings 004 failed text NOT NULL
+column standings 005 waiting text NOT NULL
+column standings 006 beneath text NOT NULL
+column standings 007 readied timestamp with time zone
 column sweepJobs 001 sweep integer NOT NULL
 column sweepJobs 002 name text NOT NULL
 column sweepJobs 003 part text
@@ -682,6 +709,7 @@ constraint runNamesakes runNamesakes_run_fkey FOREIGN KEY (run) REFERENCES runs(
 constraint runUnsettled runUnsettled_pkey PRIMARY KEY (run)
 constraint runUnsettled runUnsettled_run_fkey FOREIGN KEY (run) REFERENCES runs(id) ON DELETE CASCADE
 constraint runs runs_pkey PRIMARY KEY (id)
+constraint standings standings_pkey PRIMARY KEY (repository)
 constraint sweepPlanParts sweepPlanParts_pkey PRIMARY KEY (run, "position")
 constraint sweepPlanRepositories sweepPlanRepositories_pkey PRIMARY KEY (run, "position", place)
 constraint sweepPlans sweepPlans_pkey PRIMARY KEY (run)
@@ -731,6 +759,8 @@ index lintTotalsSweep CREATE INDEX "lintTotalsSweep" ON public."lintTotals" USIN
 index locksRevision CREATE INDEX "locksRevision" ON public.locks USING btree (revision)
 index looseningsAt CREATE INDEX "looseningsAt" ON public.loosenings USING btree (at)
 index looseningsKey CREATE UNIQUE INDEX "looseningsKey" ON public.loosenings USING btree (repository, commit, file, line, kind)
+index measuredKey CREATE UNIQUE INDEX "measuredKey" ON public.measured USING btree (repository, kind, key)
+index measuredKeys CREATE INDEX "measuredKeys" ON public.measured USING btree (key)
 index memberCallsRevision CREATE INDEX "memberCallsRevision" ON public."memberCalls" USING btree (revision)
 index memberUsesRevision CREATE INDEX "memberUsesRevision" ON public."memberUses" USING btree (revision)
 index membersRevision CREATE INDEX "membersRevision" ON public.members USING btree (revision)
@@ -765,6 +795,7 @@ index runNamesakesRun CREATE INDEX "runNamesakesRun" ON public."runNamesakes" US
 index runUnsettled_pkey CREATE UNIQUE INDEX "runUnsettled_pkey" ON public."runUnsettled" USING btree (run)
 index runs_pkey CREATE UNIQUE INDEX runs_pkey ON public.runs USING btree (id)
 index signalsKey CREATE UNIQUE INDEX "signalsKey" ON public.signals USING btree (repository, kind, signal)
+index standings_pkey CREATE UNIQUE INDEX standings_pkey ON public.standings USING btree (repository)
 index sweepJobsSweep CREATE INDEX "sweepJobsSweep" ON public."sweepJobs" USING btree (sweep)
 index sweepPlanParts_pkey CREATE UNIQUE INDEX "sweepPlanParts_pkey" ON public."sweepPlanParts" USING btree (run, "position")
 index sweepPlanRepositories_pkey CREATE UNIQUE INDEX "sweepPlanRepositories_pkey" ON public."sweepPlanRepositories" USING btree (run, "position", place)

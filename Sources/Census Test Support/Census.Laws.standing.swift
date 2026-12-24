@@ -1,0 +1,147 @@
+#if Store && Rules
+    public import Census
+    import Census_Store
+    import Git
+    public import ISO_9075_Call_Level_Interface
+    import Sweep
+    import Tagged
+    import Time
+    import Version
+    import Package
+    import Package_Manager_Model
+
+    extension Census.Laws {
+        public static func standing<Database: ISO.`9075`.Database>(
+            on database: Database
+        ) async throws(ISO.`9075`.Error) -> [Violation] {
+            var violations: [Violation] = []
+            func expect<Value: Equatable>(_ law: Swift.String, _ actual: Value, _ expected: Value) {
+                if actual != expected { violations.append(.init(law: law, expected: "\(expected)", actual: "\(actual)")) }
+            }
+            let store = Census.Store(database)
+            do {
+                try await store.install()
+            } catch {
+                return [.init(law: "the schema installs", expected: "no error", actual: "\(error)")]
+            }
+            func at(_ seconds: Swift.Int64) -> Time.Instant { .init(secondsSinceUnixEpoch: seconds) }
+            let names = ["base", "middle", "top"]
+            let beneath: [Swift.String: [Swift.String]] = ["base": [], "middle": ["base"], "top": ["base", "middle"]]
+            let taken = ["middle": "base", "top": "middle"]
+            func read(_ run: Swift.Int64, base: (head: Swift.UInt, content: Swift.String)) async throws(ISO.`9075`.Error) {
+                let revisions = names.map { name -> Census.Revision.Facts in
+                    let slug = "stack/\(name)"
+                    var facts = Census.Revision.Facts(
+                        revision: .init(
+                            repository: .init(id: .init(slug), origin: nil, organization: "stack"),
+                            commit: .invented(name == "base" ? base.head : 1)
+                        ),
+                        source: .init(
+                            content: name == "base" ? base.content : "\(name)-1",
+                            named: taken[name].map { ["stack/\($0)"] } ?? []
+                        )
+                    )
+                    facts.packages = [.init(id: .init(slug), name: .init(name), tools: .init(major: 6, minor: 4, patch: 0))]
+                    return facts
+                }
+                _ = try await store.ingest(.init(name: "run \(run)", at: at(run), revisions: revisions))
+            }
+            func measured(_ name: Swift.String, _ kind: Census.Check.Kind, _ state: Census.Check.State, at seconds: Swift.Int64, content: Swift.String? = nil) -> Census.Measured {
+                let contents = ["base": "base-1", "middle": "middle-1", "top": "top-1"]
+                let below = Swift.Dictionary(uniqueKeysWithValues: (beneath[name] ?? []).map { ($0, contents[$0] ?? "") })
+                return .init(
+                    repository: .init("stack/\(name)"),
+                    head: .invented(1),
+                    kind: kind,
+                    measurement: .init(
+                        content: content ?? contents[name] ?? "",
+                        beneath: below,
+                        outside: ["swiftlang/swift-syntax": "604"],
+                        compiler: "swift 6.4",
+                        machine: "image-1",
+                        check: kind.rawValue
+                    ),
+                    state: state,
+                    detail: "",
+                    tests: 1,
+                    passed: state == .green ? 1 : 0,
+                    run: "https://invented.example/standing/\(seconds)",
+                    at: at(seconds)
+                )
+            }
+            func record(_ seconds: Swift.Int64, _ rows: [Census.Measured], lint: [Census.Lint] = []) async throws(ISO.`9075`.Error) {
+                _ = try await store.record(
+                    .init(
+                        kind: .linux,
+                        run: "https://invented.example/standing/\(seconds)",
+                        at: at(seconds),
+                        results: [],
+                        lint: lint,
+                        measured: rows
+                    )
+                )
+            }
+            func linted(_ head: Swift.UInt, of name: Swift.String, at seconds: Swift.Int64) -> [Census.Lint] {
+                Census.Lint.Tool.allCases.map { tool in
+                    .init(
+                        repository: .init("stack/\(name)"),
+                        head: .invented(head),
+                        tool: tool,
+                        measured: true,
+                        findings: 0,
+                        notes: 0,
+                        run: "https://invented.example/standing/lint",
+                        at: at(seconds)
+                    )
+                }
+            }
+            func standings(_ seconds: Swift.Int64) async throws(ISO.`9075`.Error) -> [Swift.String: Census.Standing] {
+                Swift.Dictionary(uniqueKeysWithValues: try await store.standings(at: at(seconds)).map { ($0.repository.underlying, $0) })
+            }
+            func states(_ found: [Swift.String: Census.Standing]) -> [Census.Standing.State?] { names.map { found["stack/\($0)"]?.state } }
+            func ready(_ found: [Swift.String: Census.Standing]) -> [Swift.Bool?] { names.map { found["stack/\($0)"]?.isReady } }
+            func below(_ found: [Swift.String: Census.Standing], _ name: Swift.String) -> [Swift.String]? {
+                found["stack/\(name)"]?.beneath.map(\.underlying)
+            }
+            let gates = Census.Check.Kind.allCases.filter(\.isGate)
+
+            try await read(100, base: (1, "base-1"))
+            try await record(
+                200,
+                names.flatMap { name in gates.map { measured(name, $0, .green, at: 200) } },
+                lint: names.flatMap { linted(1, of: $0, at: 200) }
+            )
+            var found = try await standings(300)
+            expect("every package measured at its present inputs is ready", ready(found), [true, true, true])
+            expect("a ready package was last ready now", found["stack/top"]?.readied, at(300))
+
+            try await read(400, base: (2, "base-2"))
+            found = try await standings(500)
+            expect("a change at the bottom moves every package above it to rechecking", states(found), [.rechecking, .rechecking, .rechecking])
+            expect("it waits for every gate", found["stack/top"]?.waiting, gates.map(Census.Readiness.Reason.Kind.check))
+            expect("the packages beneath that are not ready are named", below(found, "top"), ["stack/base", "stack/middle"])
+            expect("when it was last ready is kept", found["stack/top"]?.readied, at(300))
+
+            try await read(600, base: (1, "base-1"))
+            found = try await standings(700)
+            expect("its return moves them back without a new run", ready(found), [true, true, true])
+
+            try await record(800, [measured("middle", .linux, .red, at: 800)])
+            try await record(750, [measured("middle", .linux, .green, at: 750)])
+            found = try await standings(900)
+            expect("a failure is not hidden by an older pass", states(found), [.ready, .notReady, .ready])
+            expect("the failed check is named", found["stack/middle"]?.failed, [.check(.linux)])
+            expect("a package above a failed one is not ready", ready(found), [true, false, false])
+            expect("the failed package is named beneath", below(found, "top"), ["stack/middle"])
+
+            try await record(1_000, [measured("middle", .linux, .green, at: 1_000)])
+            found = try await standings(1_100)
+            expect("a later pass of the same inputs is ready again", ready(found), [true, true, true])
+
+            try await record(1_200, [measured("middle", .linux, .red, at: 1_200, content: "middle-9")])
+            found = try await standings(1_300)
+            expect("a result of other inputs does not count", ready(found), [true, true, true])
+            return violations
+        }
+    }
+#endif

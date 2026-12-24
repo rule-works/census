@@ -56,6 +56,23 @@
             try await Census_Schema::Census_Schema.migrator().migrate(database)
         }
 
+        @Test func `version 70 leaves every held revision to be read again, two readings of one head included`() async throws {
+            let database = try SQLite.Database()
+            try await Census_Schema::Census_Schema.migrator().migrate(database, before: "Census 70")
+            try await database.write { connection in
+                try #sql(
+                    #"INSERT INTO "repositoryRevisions" ("id", "repository", "concept", "head", "reader", "dirty") VALUES (1, 'stack/alpha', 'alpha', 'a', 23, 0), (2, 'stack/alpha', 'alpha', 'a', 24, 0)"#,
+                    as: Void.self
+                )
+                .execute(connection)
+            }
+            try await Census_Schema::Census_Schema.migrator().migrate(database)
+            let readers = try await database.read { connection in
+                try #sql(#"SELECT "reader" FROM "repositoryRevisions" ORDER BY "id""#, as: Swift.Int.self).fetch.all(connection)
+            }
+            #expect(readers == [-23, -24])
+        }
+
         @Test func `version 64 keeps each stated atom and composition apart and states neither any more`() async throws {
             let database = try SQLite.Database()
             try await Census_Schema::Census_Schema.migrator().migrate(database, before: "Census 64")

@@ -8,6 +8,7 @@ extension Census.Revision {
         public let revision: Census.Revision
         public var `class`: Census.Repository.Class?
         public var description: String?
+        public var source: Census.Source?
         public var packages: [Census.Package]
         public var dependencies: [Census.Dependency]
         public var products: [Census.Product]
@@ -32,6 +33,7 @@ extension Census.Revision {
             revision: Census.Revision,
             class: Census.Repository.Class? = nil,
             description: String? = nil,
+            source: Census.Source? = nil,
             packages: [Census.Package] = [],
             dependencies: [Census.Dependency] = [],
             products: [Census.Product] = [],
@@ -55,6 +57,7 @@ extension Census.Revision {
             self.revision = revision
             self.class = `class`
             self.description = description
+            self.source = source
             self.packages = packages
             self.dependencies = dependencies
             self.products = products

@@ -369,6 +369,10 @@
             try await Self.read(self, Census.Query.Readiness(of: repositories))
         }
 
+        public func standings(at: Time.Instant) async throws(ISO.`9075`.Error) -> [Census.Standing] {
+            try await Self.write(self, Census.Query.Standings(at: at))
+        }
+
         public func built(kind: Census.Check.Kind, limit: Cardinal = 60) async throws(ISO.`9075`.Error) -> [Census.Sweep.Built] {
             try await Self.read(self, Census.Query.Built(kind: kind, limit: limit))
         }

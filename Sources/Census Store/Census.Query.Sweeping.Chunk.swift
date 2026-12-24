@@ -22,6 +22,7 @@
             var measures: [Census.Measure] = []
             var growth: [Census.Allocation.Growth] = []
             var unsized: [Census.Allocation.Uncounted] = []
+            var measured: [Census.Measured] = []
 
             init(_ header: Census.Sweep.Header) {
                 self.header = header
@@ -60,6 +61,8 @@
 
                 case .measures(_, let found): measures += found
 
+                case .measured(let found): measured.append(found)
+
                 case .left: break
                 }
             }
@@ -88,7 +91,8 @@
                     loosenings: loosenings,
                     measures: measures,
                     growth: growth,
-                    unsized: unsized
+                    unsized: unsized,
+                    measured: measured
                 )
             }
         }
@@ -98,7 +102,7 @@
         var follows: Swift.Bool {
             switch self {
             case .allocations, .hops, .hidden: true
-            case .result, .lint, .check, .loosenings, .measures, .left: false
+            case .result, .lint, .check, .loosenings, .measures, .measured, .left: false
             }
         }
     }

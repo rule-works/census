@@ -316,6 +316,24 @@ TABLE "loosenings"
   "named" BOOL NOT NULL
   "run" TEXT NOT NULL
   "at" TIMESTAMP NOT NULL
+TABLE "measured"
+  "repository" TEXT NOT NULL
+  "kind" TEXT NOT NULL
+  "key" TEXT NOT NULL
+  "head" TEXT NOT NULL
+  "content" TEXT NOT NULL
+  "beneath" TEXT NOT NULL
+  "outside" TEXT NOT NULL
+  "compiler" TEXT NOT NULL
+  "machine" TEXT NOT NULL
+  "judge" TEXT NOT NULL
+  "state" TEXT NOT NULL
+  "detail" TEXT NOT NULL
+  "tests" INT
+  "passed" INT
+  "untested" TEXT
+  "run" TEXT NOT NULL
+  "at" TIMESTAMP NOT NULL
 TABLE "memberCalls"
   "revision" INT NOT NULL
   "package" TEXT NOT NULL
@@ -480,6 +498,9 @@ TABLE "repositoryRevisions"
   "reader" INT NOT NULL
   "dirty" BOOL NOT NULL
   "description" TEXT
+  "content" TEXT
+  "named" TEXT
+  "tested" TEXT
 TABLE "resolvedReferences"
   "revision" INT NOT NULL
   "package" TEXT NOT NULL
@@ -571,6 +592,14 @@ TABLE "signals"
   "kind" TEXT NOT NULL
   "signal" TEXT NOT NULL
   "detail" TEXT NOT NULL
+TABLE "standings"
+  "repository" TEXT NOT NULL
+  "head" TEXT NOT NULL
+  "state" TEXT NOT NULL
+  "failed" TEXT NOT NULL
+  "waiting" TEXT NOT NULL
+  "beneath" TEXT NOT NULL
+  "readied" TIMESTAMP
 TABLE "sweepJobs"
   "sweep" INT NOT NULL
   "name" TEXT NOT NULL

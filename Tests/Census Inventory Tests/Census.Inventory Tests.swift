@@ -24,11 +24,11 @@
         static let text: [Census.Inventory.Table: Swift.String] = [
             .repositories: """
             [
-            {"path":"invented/swift-alpha","origin":"invented/swift-alpha","organization":"invented","head":"000000000000000000000000000000000000000a","dirty":false,"description":"An invented atom."},
-            {"path":"invented/swift-alpha-beta","origin":"invented/swift-alpha-beta","organization":"invented","head":"000000000000000000000000000000000000000b","dirty":false,"description":""},
-            {"path":"invented/swift-delta","origin":"","organization":"invented","head":"000000000000000000000000000000000000000c","dirty":true,"description":""},
-            {"path":"invented/.github","origin":"invented/.github","organization":"invented","head":"000000000000000000000000000000000000000d","dirty":false,"description":""},
-            {"path":"invented/swift-epsilon","origin":"invented/swift-epsilon","organization":"invented","head":"000000000000000000000000000000000000000e","dirty":false,"description":""}
+            {"path":"invented/swift-alpha","origin":"invented/swift-alpha","organization":"invented","head":"000000000000000000000000000000000000000a","dirty":false,"description":"An invented atom.","content":"000000000000000000000000000000000000001a","named":"invented/swift-delta swiftlang/swift-syntax","tested":""},
+            {"path":"invented/swift-alpha-beta","origin":"invented/swift-alpha-beta","organization":"invented","head":"000000000000000000000000000000000000000b","dirty":false,"description":"","content":"","named":"","tested":""},
+            {"path":"invented/swift-delta","origin":"","organization":"invented","head":"000000000000000000000000000000000000000c","dirty":true,"description":"","content":"","named":"","tested":""},
+            {"path":"invented/.github","origin":"invented/.github","organization":"invented","head":"000000000000000000000000000000000000000d","dirty":false,"description":"","content":"","named":"","tested":""},
+            {"path":"invented/swift-epsilon","origin":"invented/swift-epsilon","organization":"invented","head":"000000000000000000000000000000000000000e","dirty":false,"description":"","content":"","named":"","tested":""}
             ]
             """,
             .packages: """

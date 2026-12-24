@@ -30,6 +30,7 @@ extension Census {
         @Default([]) public let measures: [Census.Measure]
         @Default([]) public let growth: [Census.Allocation.Growth]
         @Default([]) public let unsized: [Census.Allocation.Uncounted]
+        @Default([]) public let measured: [Census.Measured]
     }
 }
 
@@ -95,6 +96,7 @@ extension Census.Sweep {
         for repository in Self.repositories(measures.map(\.repository)) {
             parts.append(.measures(repository, measuresOf[key(repository)] ?? []))
         }
+        parts += measured.map(Part.measured)
         return parts
     }
 
@@ -102,7 +104,7 @@ extension Census.Sweep {
         var named = results.map(\.repository) + lint.map(\.repository) + rules.map(\.repository) + sites.map(\.repository)
         named += gates.map(\.repository) + counts.map(\.repository) + uncounted.map(\.repository) + hops.map(\.repository)
         named += hidden.map(\.repository) + entries.map(\.repository) + measures.map(\.repository)
-        named += growth.map(\.repository) + unsized.map(\.repository)
+        named += growth.map(\.repository) + unsized.map(\.repository) + measured.map(\.repository)
         return Self.repositories(named)
     }
 
@@ -133,7 +135,8 @@ extension Census.Sweep {
             loosenings: loosenings,
             measures: measures.filter { keeps($0.repository, $0.head) },
             growth: growth.filter { keeps($0.repository, $0.head) },
-            unsized: unsized.filter { keeps($0.repository, $0.head) }
+            unsized: unsized.filter { keeps($0.repository, $0.head) },
+            measured: measured.filter { keeps($0.repository, $0.head) }
         )
     }
 

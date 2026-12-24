@@ -38,6 +38,7 @@
             var measures: [Census.Measure] = []
             var growth: [Census.Allocation.Growth] = []
             var unsized: [Census.Allocation.Uncounted] = []
+            var measured: [Census.Measured] = []
             do throws(Census.Sweep.Failure<Never>) {
                 try Self.parts(reading: span, header: header, organization: organization, renamed: renamed) { (part: Part) throws(Never) in
                     switch part {
@@ -71,6 +72,8 @@
 
                     case .measures(_, let found): measures += found
 
+                    case .measured(let found): measured.append(found)
+
                     case .left: break
                     }
                 }
@@ -103,7 +106,8 @@
                 loosenings: loosenings,
                 measures: measures,
                 growth: growth,
-                unsized: unsized
+                unsized: unsized,
+                measured: measured
             )
         }
 
@@ -173,28 +177,60 @@
                 guard let repository = place(check.name, check.owner) else { return [] }
                 let head = check.sha
                 let gated = Census.Check(repository: repository, head: head, kind: kind, state: .init(check.state), detail: check.detail, run: run, at: at)
-                return [.check(gated)] + (more(repository, head).map { [$0] } ?? [])
+                var parts = [Part.check(gated)] + (more(repository, head).map { [$0] } ?? [])
+                if kind.isGate, let measurement = check.measurement {
+                    parts.append(
+                        .measured(
+                            .init(
+                                repository: repository,
+                                head: head,
+                                kind: kind,
+                                measurement: measurement,
+                                state: gated.state,
+                                detail: check.detail,
+                                run: run,
+                                at: at
+                            )
+                        )
+                    )
+                }
+                return parts
             }
             switch line {
             case .result(let result):
                 guard let repository = place(result.name, result.owner), let head = result.sha else { return [] }
+                let recorded = Census.Result(
+                    repository: repository,
+                    head: head,
+                    kind: header.kind,
+                    state: .init(result.state),
+                    detail: result.detail,
+                    tests: result.tests,
+                    passed: result.passed,
+                    untested: result.untested,
+                    testSeconds: result.testing,
+                    seconds: result.seconds,
+                    run: run,
+                    at: at
+                )
+                guard let measurement = result.measurement else { return [.result(recorded)] }
                 return [
-                    .result(
+                    .result(recorded),
+                    .measured(
                         .init(
                             repository: repository,
                             head: head,
                             kind: header.kind,
-                            state: .init(result.state),
+                            measurement: measurement,
+                            state: recorded.state,
                             detail: result.detail,
                             tests: result.tests,
                             passed: result.passed,
                             untested: result.untested,
-                            testSeconds: result.testing,
-                            seconds: result.seconds,
                             run: run,
                             at: at
                         )
-                    )
+                    ),
                 ]
 
             case .lint(let lint):

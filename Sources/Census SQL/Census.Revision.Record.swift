@@ -18,6 +18,9 @@
             public let head: String
             public let reader: Int
             public let dirty: Bool
+            public let content: String?
+            public let named: String?
+            public let tested: String?
 
             public init(_ facts: Census.Revision.Facts, id: Census.Revision.ID) {
                 let revision = facts.revision
@@ -29,15 +32,31 @@
                 head = revision.commit.rawValue
                 reader = Census.Revision.Facts.version.underlying
                 dirty = revision.dirty
+                content = facts.source?.content
+                named = facts.source?.named.joined(separator: "\n")
+                tested = facts.source?.tested.joined(separator: "\n")
             }
         }
     }
 
     extension Census.Revision.Record {
+        public var source: Census.Source? {
+            guard let content, !content.isEmpty else { return nil }
+            func lines(_ text: String?) -> [String] { (text ?? "").split(separator: "\n").map(String.init) }
+            return .init(content: content, named: lines(named), tested: lines(tested))
+        }
+
         public static func descriptions(in run: Census.Run.ID) -> some SQL::SQL.Statement<(String, String?)> {
             Self.join(Census.Run.Member.all) { $0.id.eq($1.revision) && $1.run.eq(run.underlying) }
                 .where { revision, _ in revision.description.isNot(nil) }
                 .select { revision, _ in (revision.repository, revision.description) }
+        }
+    }
+
+    extension SQL::SQL.Where where From == Census.Revision.Record {
+        public func sourced(in run: Census.Run.ID) -> some SQL::SQL.Statement<(String, String, String?, String?, String?)> {
+            self.where { !$0.dirty && $0.reader.eq(Census.Revision.Facts.version.underlying) && $0.id.in(Census.Run.Member.revisions(in: run)) }
+                .select { ($0.repository, $0.head, $0.content, $0.named, $0.tested) }
         }
     }
 

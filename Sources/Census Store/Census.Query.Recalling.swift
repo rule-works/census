@@ -43,7 +43,8 @@
                     dirty: found.dirty
                 ),
                 class: found.`class`.flatMap { Census.Repository.Class(rawValue: $0) },
-                description: found.description
+                description: found.description,
+                source: found.source
             )
             facts.packages = try Self.facts(Census.Package.Record.of(id).fetch.all(connection, maximum: Census.Bound.source), \.fact)
             facts.dependencies = try Self.facts(Census.Dependency.Record.of(id).fetch.all(connection, maximum: Census.Bound.source), \.fact)

@@ -165,6 +165,9 @@
                     ("head", .init(word: revision.commit)),
                     ("dirty", .flag(revision.dirty)),
                     ("description", .text(facts.description ?? "")),
+                    ("content", .text(facts.source?.content ?? "")),
+                    ("named", .text(facts.source?.named.joined(separator: " ") ?? "")),
+                    ("tested", .text(facts.source?.tested.joined(separator: " ") ?? "")),
                 ])
             }
             var packages: [(package: Census.Package, repository: Census.Repository.ID, targets: Int, products: Int)] = []

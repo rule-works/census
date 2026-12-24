@@ -107,11 +107,13 @@ let package = Package(
                 .product(name: "JSON Version", package: "json"),
                 .product(name: "Git JSON", package: "git"),
                 .product(name: "Product Macro", package: "product"),
+                .product(name: "Sweep", package: "sweep"),
             ]
         ),
         .target(
             name: "Census SQL",
             dependencies: [
+                .product(name: "Sweep", package: "sweep"),
                 .target(name: "Census"),
                 .product(name: "JSON", package: "json"),
                 .product(name: "SQL", package: "sql"),
@@ -198,6 +200,7 @@ let package = Package(
         .target(
             name: "Census Reader",
             dependencies: [
+                .product(name: "Sweep", package: "sweep", condition: .when(traits: ["Reader"])),
                 .target(name: "Census"),
                 .target(name: "Census Inventory"),
                 .product(name: "Async Fanout", package: "async", condition: .when(traits: ["Reader"])),
@@ -367,6 +370,7 @@ let package = Package(
         .target(
             name: "Census Test Support",
             dependencies: [
+                .product(name: "Sweep", package: "sweep"),
                 .target(name: "Census"),
                 .target(name: "Census SQL"),
                 .target(name: "Census Store"),

@@ -16,6 +16,9 @@
                 let path = try row.string("path")
                 let origin = try row.string("origin")
                 let description = try row.string("description")
+                let content = try row.string("content")
+                let named = try row.string("named").split(separator: " ").map(String.init)
+                let tested = try row.string("tested").split(separator: " ").map(String.init)
                 repositories[path] = revisions.count
                 revisions.append(
                     .init(
@@ -28,7 +31,8 @@
                             commit: try row.commit("head"),
                             dirty: try row.bool("dirty")
                         ),
-                        description: description.isEmpty ? nil : description
+                        description: description.isEmpty ? nil : description,
+                        source: content.isEmpty ? nil : .init(content: content, named: named, tested: tested)
                     )
                 )
             }

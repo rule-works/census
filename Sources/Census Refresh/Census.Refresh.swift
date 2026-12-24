@@ -226,11 +226,16 @@
                     if let run = try await Self.derive(on: database) {
                         say("census: run \(run.underlying) was derived in \(started.elapsed())")
                     }
+                    try await Self.stand(at: now(), on: database)
                 } catch {
                     say("census: the latest run was not derived: \(error)")
                     return
                 }
             }
+        }
+
+        static func stand<Database: ISO.`9075`.Database>(at: Time.Instant, on database: Database) async throws(ISO.`9075`.Error) {
+            _ = try await Census.Store(database).standings(at: at)
         }
 
         static func derive<Database: ISO.`9075`.Database>(on database: Database) async throws(ISO.`9075`.Error) -> Census.Run.ID? {

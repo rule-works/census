@@ -9,6 +9,7 @@
     internal import Package_Manager
     internal import Package_Manager_Model
     internal import Path
+    internal import Sweep
     internal import Tagged
     public import Time
 
@@ -177,7 +178,36 @@
                     repository: .init(id: repository, origin: origin, organization: origin?.owner ?? ""),
                     commit: head,
                     dirty: dirty
-                )
+                ),
+                source: source(of: head, at: directory, in: absolute(repository.underlying, root: root))
+            )
+        }
+
+        static func source(of head: Git.Object.ID, at directory: File.Path, in root: Swift.String) -> Census.Source? {
+            guard let path = Discovery.path(root), let entries = Discovery.entries(at: File.Directory(path)) else { return nil }
+            var names = entries.map(\.name).filter { $0.hasPrefix("Package") && $0.hasSuffix(".swift") }.sorted()
+            guard !names.isEmpty else { return nil }
+            if Discovery.path(root + "/Tests/Package.swift").flatMap(Discovery.text(at:)) != nil { names.append("Tests/Package.swift") }
+            var texts: [(name: Swift.String, text: Swift.String)] = []
+            let tree: Swift.String
+            do throws(Git.Client.Error) {
+                let client = Git.Client()
+                tree = try client.tree(of: head, at: directory).description
+                for name in names {
+                    guard let file = Git.Path(rawValue: name), let bytes = try client.contents(of: file, at: head, in: directory) else { continue }
+                    texts.append((name, Swift.String(decoding: bytes, as: Swift.UTF8.self)))
+                }
+            } catch {
+                return nil
+            }
+            let read = Sweep::Sweep.Manifests(
+                root: texts.filter { !$0.name.hasPrefix("Tests/") }.map(\.text),
+                tests: texts.first { $0.name.hasPrefix("Tests/") }?.text
+            )
+            return .init(
+                content: Sweep::Sweep.Release.measured.content(tree: tree, manifests: texts),
+                named: read.named.sorted(),
+                tested: read.tested.sorted()
             )
         }
 
