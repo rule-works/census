@@ -55,7 +55,7 @@
                 environment: .modified,
                 members: [
                     "verdicts.report":
-                        "namesake: one type of census_namesakes; shape: one group of census_shapes; general body, unlinked parts, body copy, repeated passage, shared passage, lower passage and shared number: one finding of census_findings; thinning: one repository of census_thinning.",
+                        "namesake: one type of census_namesakes; shape: one group of census_shapes; general body, unlinked parts, body copy, repeated passage, shared passage, lower passage and shared number: one finding of census_findings; thinning: one repository of census_thinning; conformance: one answer of census_conformances, named by repository, package (its target), path (its type) and detail (its conformance, none for a type that was not asked).",
                     "verdicts.repository": "For a namesake: owner/name of the repository that declares the type. For thinning: owner/name of the repository.",
                     "verdicts.path": "For a namesake: the type's path, such as Eigen.Pair.",
                     "verdicts.kind": "For a shape: its kind, struct or enum.",
@@ -70,7 +70,7 @@
                     "verdicts.job": "The number of the job in the coordination that does it; a duplicate needs one.",
                     "verdicts.reason": "Why, in one sentence.",
                 ],
-                "States the verdict on types that census_namesakes or census_shapes lists, on findings of the rules general body, unlinked parts, body copy, repeated passage, shared passage, lower passage and shared number, and on repositories census_thinning lists, in the place of an earlier verdict on the same thing: for a type, a duplicate with the job that removes it, or different in meaning; for a finding, the repair, a wrong rule with what improves it, or an exception with the open issue that ends it. Each with its reason."
+                "States the verdict on types that census_namesakes or census_shapes lists, on findings of the rules general body, unlinked parts, body copy, repeated passage, shared passage, lower passage and shared number, on repositories census_thinning lists, and on a conformance census_conformances lists, in the place of an earlier verdict on the same thing: for a conformance, a refusal, which makes the check pass once every finding and unasked conformance of the repository is refused; for a type, a duplicate with the job that removes it, or different in meaning; for a finding, the repair, a wrong rule with what improves it, or an exception with the open issue that ends it. Each with its reason."
             ),
         ]
     }

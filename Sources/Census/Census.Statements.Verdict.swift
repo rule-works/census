@@ -45,6 +45,10 @@ extension Census.Statements.Verdict {
                 }
                 return Census.Verdict.key(shape: kind, text: shape)
 
+            case .conformance:
+                guard let repository, let target = text(\.package), let type = text(\.type) else { throw .init("names no repository, package and path") }
+                return Census.Verdict.key(conformance: text(\.detail) ?? "", type: type, target: target, of: .init(repository.description))
+
             case .thinning:
                 guard let repository else { throw .init("names no repository") }
                 return Census.Verdict.key(thinning: .init(repository.description))
@@ -64,7 +68,7 @@ extension Census.Verdict {
         let named = row.text(\.issue)
         let issue = named.flatMap(Census.Exception.Issue.init)
         if named != nil, issue == nil { throw .init("names an issue that is no owner/name#number") }
-        let typed = row.report == .namesake || row.report == .shape
+        let typed = row.report == .namesake || row.report == .shape || row.report == .conformance
         self.init(
             report: row.report,
             key: try row.key,

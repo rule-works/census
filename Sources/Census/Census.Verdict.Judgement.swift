@@ -9,6 +9,7 @@ extension Census.Verdict {
         case removed
         case rule
         case exception
+        case refused
     }
 }
 
@@ -16,6 +17,7 @@ extension Census.Verdict.Judgement {
     public static func judging(_ report: Census.Verdict.Report) -> [Self] {
         switch report {
         case .namesake, .shape: [.duplicate, .different]
+        case .conformance: [.refused]
         case .generalBody, .unlinkedParts, .bodyCopy, .repeatedPassage, .sharedPassage, .lowerPassage, .sharedNumber, .thinning: [.moves, .splits, .connects, .removed, .rule, .exception]
         }
     }

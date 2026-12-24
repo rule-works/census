@@ -37,6 +37,14 @@ extension Census.Verdict {
         repository.underlying.lowercased() + " " + path.description
     }
 
+    public static func key(conformance answer: Census.Conformances.Answer, of repository: Census.Repository.ID) -> String {
+        key(conformance: answer.conformance, type: answer.type, target: answer.target, of: repository)
+    }
+
+    public static func key(conformance: String, type: String, target: String, of repository: Census.Repository.ID) -> String {
+        [repository.underlying.lowercased(), target, type, conformance].joined(separator: " ")
+    }
+
     public static func key(shape kind: Census.Declaration.Kind, text: String) -> String {
         kind.rawValue + " " + text
     }

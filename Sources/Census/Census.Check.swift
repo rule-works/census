@@ -48,7 +48,8 @@ extension Census {
             self.tests = tests
             self.passed = passed
             self.untested = untested
-            self.outcome = outcome ?? Outcome(state: state, kind: kind, tests: tests, passed: passed, untested: untested)
+            let unread = Bool(unread: kind, state: state, detail: detail, at: at)
+            self.outcome = outcome ?? (unread ? .notMeasured : Outcome(state: state, kind: kind, tests: tests, passed: passed, untested: untested))
             self.ground = ground ?? Ground(state: state, detail: detail)
             self.run = run
             self.at = at
@@ -102,6 +103,19 @@ extension Census.Check {
             run: newest.run,
             at: newest.at
         )
+    }
+}
+
+extension Census.Check {
+    public func judged(by answers: [Census.Conformances.Answer], at answered: Git.Object.ID, refusing verdicts: [Census.Verdict]) -> Self {
+        guard kind == .conformances, !outcome.isPassing, state == .green || state == .red, answered == head else { return self }
+        let open = answers.filter(\.isOpen)
+        let refused = Set(verdicts.filter { $0.report == .conformance }.map(\.key))
+        guard !open.isEmpty, open.allSatisfy({ refused.contains(Census.Verdict.key(conformance: $0, of: repository)) }) else { return self }
+        var judged = self
+        judged.outcome = .passed
+        judged.ground = .init(cause: .refusal, name: "\(open.count) refused with a reason")
+        return judged
     }
 }
 

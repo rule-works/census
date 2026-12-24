@@ -1,4 +1,5 @@
 public import JSON
+public import Time
 extension Census.Check {
     // UNFROZEN: The kinds of check; gains a case for each new check.
     public enum Kind: String, CaseIterable, Hashable, Sendable {
@@ -29,6 +30,10 @@ extension Census.Check {
 
 extension Census.Check.Kind: CustomStringConvertible {
     public var description: String { rawValue }
+}
+
+extension Census.Check.Kind {
+    public static let settingsChanged = Time.Instant(secondsSinceUnixEpoch: 1_798_051_528)
 }
 
 extension Census.Check.Kind {

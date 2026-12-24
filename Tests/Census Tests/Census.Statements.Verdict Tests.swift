@@ -27,6 +27,14 @@ import Testing
         #expect(moved.key == "invented/alpha" && moved.destination == "invented/beta")
     }
 
+    @Test func `a refusal of a conformance keeps its repository, target, type and conformance`() throws {
+        let refused = try Self.verdict(
+            #"{"report":"conformance","repository":"Invented/alpha","package":"Alpha","path":"Alpha.Pair","detail":"Hashable","verdict":"refused","issue":"invented/alpha#4","reason":"Its order has no meaning."}"#
+        )
+        #expect(refused.key == "invented/alpha Alpha Alpha.Pair Hashable")
+        #expect(refused.judgement == .refused && refused.issue == nil)
+    }
+
     @Test(arguments: [
         (#"{"report":"namesake","repository":"invented/alpha","path":"","verdict":"different","reason":"R."}"#, "names no repository and path"),
         (#"{"report":"shape","kind":"none","shape":"Int","verdict":"different","reason":"R."}"#, "names no kind and shape"),
@@ -35,6 +43,8 @@ import Testing
         (#"{"report":"thinning","repository":"invented/alpha","verdict":"rule","issue":"three","reason":"R."}"#, "names an issue that is no owner/name#number"),
         (#"{"report":"thinning","repository":"invented/alpha","verdict":"moves","reason":"R."}"#, "what moves names the package it moves to"),
         (#"{"report":"thinning","repository":"invented/alpha","verdict":"splits","reason":""}"#, "a verdict says why"),
+        (#"{"report":"conformance","repository":"invented/alpha","path":"Pair","verdict":"refused","reason":"R."}"#, "names no repository, package and path"),
+        (#"{"report":"conformance","repository":"invented/alpha","package":"Alpha","path":"Pair","verdict":"refused","reason":""}"#, "a verdict says why"),
     ])
     func `a verdict that lacks a part is refused with what it lacks`(text: String, reason: String) {
         #expect(throws: Census.Statements.Refusal(reason)) { try Self.verdict(text) }

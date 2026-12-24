@@ -103,6 +103,53 @@
                 try await store.checks(repository: "stack/old", kind: .linux).map(\.outcome),
                 [.passed]
             )
+            let refused = Census.Repository.ID("stack/refused")
+            let answer = Census.Conformances.Answer(target: "Pair", type: "Pair", conformance: "Hashable", state: "missing", finding: "possible and missing")
+            _ = try await store.record(
+                .init(
+                    kind: .linux,
+                    run: "https://invented.example/evidence/3",
+                    at: at(3_000),
+                    results: [],
+                    lint: [],
+                    gates: [
+                        .init(
+                            repository: refused,
+                            head: head,
+                            kind: .conformances,
+                            state: .red,
+                            detail: "1 types: 1 possible and missing, 0 declared and inferred, 0 not asked",
+                            run: "https://invented.example/evidence/3",
+                            at: at(3_000)
+                        )
+                    ]
+                )
+            )
+            _ = try await store.record(
+                Census.Conformances(
+                    repository: refused,
+                    head: head,
+                    platform: "linux",
+                    run: "https://invented.example/evidence/3",
+                    at: at(3_000),
+                    state: .red,
+                    types: 1,
+                    answers: [answer]
+                )
+            )
+            expect("a finding without a reason fails", try await store.checks(repository: refused, kind: .conformances).map(\.outcome), [.failed])
+            _ = try await store.judge(
+                [
+                    .init(
+                        report: .conformance,
+                        key: Census.Verdict.key(conformance: answer, of: refused),
+                        judgement: .refused,
+                        reason: "its order has no meaning"
+                    )
+                ],
+                at: at(3_100)
+            )
+            expect("a refusal with its reason passes", try await store.checks(repository: refused, kind: .conformances).map(\.outcome), [.passed])
             return violations
         }
     }

@@ -15,6 +15,7 @@ extension Census.Conformances {
         @Default(false) public let generic: Bool
         @Default("") public let finding: String
         @Default("") public let message: String
+        @Default("") public let refused: String
     }
 }
 
