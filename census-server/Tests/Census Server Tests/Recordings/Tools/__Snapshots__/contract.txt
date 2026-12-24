@@ -1215,7 +1215,7 @@
       },
       {
         "name": "census_comparison",
-        "description": "What gutting changed in one thin fork: its measures at its baseline, the untouched upstream commit its placement states, beside those at its current head. builds gives, per platform, the result of the build and its tests on each side; measures one row per number: Swift files, targets, public types and outside dependencies, lint findings per tool, allocations per public call, functions that can change executor or start a task, and the wall time, CPU time (both in nanoseconds), allocations and score (in millionths) of each benchmark or evaluation. before or after is null where that side was not measured; head is the commit after was measured at. Not found where no baseline is stated.",
+        "description": "What gutting changed in one thin fork: its measures at its baseline, the untouched upstream commit its placement states, beside those at its current head. builds gives, per platform, the result of the build and its tests on each side, with under unpassed each test that failed or was skipped and why (null where the run named none); a test that before lists as failed fails in the original too and is no gap of the fork on that platform; measures one row per number: Swift files, targets, public types and outside dependencies, lint findings per tool, allocations per public call, functions that can change executor or start a task, and the wall time, CPU time (both in nanoseconds), allocations and score (in millionths) of each benchmark or evaluation. before or after is null where that side was not measured; head is the commit after was measured at. Not found where no baseline is stated.",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -1398,7 +1398,7 @@
                         "type": "null"
                       }
                     ],
-                    "description": "The whole commit id of a thin fork before gutting: the untouched upstream commit. What a sweep or a reading measures at it is kept as the baseline, which census_comparison sets beside the fork's current head."
+                    "description": "The whole commit id of a thin fork before gutting: the untouched upstream commit. What a sweep or a reading measures at it is kept as the baseline, which census_comparison sets beside the fork's current head. The host starts the sweeps that measure it, once for each platform."
                   },
                   "ci": {
                     "anyOf": [

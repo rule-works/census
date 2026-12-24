@@ -40,6 +40,7 @@ column baselineResults 010 run text NOT NULL
 column baselineResults 011 at timestamp with time zone NOT NULL
 column baselineResults 012 passed integer
 column baselineResults 013 untested text
+column baselineResults 014 unpassed text
 column bodyDigests 001 revision integer NOT NULL
 column bodyDigests 002 package text NOT NULL
 column bodyDigests 003 target text NOT NULL
@@ -482,6 +483,7 @@ column results 008 testSeconds integer
 column results 009 seconds integer
 column results 010 passed integer
 column results 011 untested text
+column results 012 unpassed text
 column ruleZeros 001 repository text NOT NULL
 column ruleZeros 002 rule text NOT NULL
 column runCatalogue 001 run integer NOT NULL
