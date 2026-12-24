@@ -73,6 +73,60 @@
             #expect(readers == [-23, -24])
         }
 
+        @Test func `versions 71 to 73 keep each distinct call and reference once, and the writes of the server before them still fit`() async throws {
+            let database = try SQLite.Database()
+            try await Census_Schema::Census_Schema.migrator().migrate(database, before: "Census 71")
+            let calls = #sql(
+                #"INSERT INTO "memberCalls" ("revision", "package", "target", "from", "member", "name", "file", "count", "type") VALUES (1, 'p', 't', '["A"]', 'a()', 'x()', 'A.swift', 2, ''), (1, 'p', 't', '["B"]', 'b()', 'x()', 'B.swift', 1, 'B'), (1, 'p', 't', '["B"]', 'b()', 'y()', 'B.swift', 1, '')"#,
+                as: Void.self
+            )
+            let resolved = #sql(
+                #"INSERT INTO "resolvedReferences" ("revision", "package", "target", "from", "member", "position", "type", "declaringPackage", "declaringTarget", "isAmbiguous", "count") VALUES (1, 'p', 't', '["A"]', 'a()', 'body', '["C"]', 'q', 'u', 0, 1), (1, 'p', 't', '["A"]', 'b()', 'return', '["C"]', 'q', 'u', 1, 3), (1, 'p', 't', '["A"]', 'b()', 'body', '["C"]', 'r', 'u', 0, 1)"#,
+                as: Void.self
+            )
+            let written = #sql(
+                #"INSERT INTO "typeReferences" ("revision", "package", "target", "from", "member", "module", "chain", "position", "isGeneric", "count") VALUES (1, 'p', 't', '["A"]', 'a()', '', '["C"]', 'body', 0, 1), (1, 'p', 't', '["A"]', 'b()', 'M', '["C"]', 'return', 1, 2), (1, 'p', 't', '["A"]', 'b()', '', '["D"]', 'body', 0, 1)"#,
+                as: Void.self
+            )
+            let inserts = [calls, resolved, written]
+            try await database.write { connection in
+                try #sql(#"INSERT INTO "repositoryRevisions" ("id", "repository", "concept", "head", "reader", "dirty") VALUES (1, 'stack/alpha', 'alpha', 'a', 24, 0)"#, as: Void.self)
+                    .execute(connection)
+                for insert in inserts { try insert.execute(connection) }
+            }
+            func read() async throws -> [[Swift.String]] {
+                try await database.read { connection in
+                    [
+                        try #sql(#"SELECT DISTINCT "revision" || "package" || "target" || "name" FROM "memberCalls" ORDER BY 1"#, as: Swift.String.self).fetch.all(connection),
+                        try #sql(
+                            #"SELECT DISTINCT "revision" || "package" || "target" || "from" || "type" || "declaringPackage" || "declaringTarget" FROM "resolvedReferences" ORDER BY 1"#,
+                            as: Swift.String.self
+                        )
+                        .fetch.all(connection),
+                        try #sql(#"SELECT DISTINCT "revision" || "package" || "target" || "from" || "chain" FROM "typeReferences" ORDER BY 1"#, as: Swift.String.self).fetch.all(connection),
+                    ]
+                }
+            }
+            func rows() async throws -> [Swift.Int] {
+                try await database.read { connection in
+                    try #sql(
+                        #"SELECT count(*) FROM "memberCalls" UNION ALL SELECT count(*) FROM "resolvedReferences" UNION ALL SELECT count(*) FROM "typeReferences""#,
+                        as: Swift.Int.self
+                    )
+                    .fetch.all(connection)
+                }
+            }
+            let before = try await read()
+            #expect(try await rows() == [3, 3, 3])
+            try await Census_Schema::Census_Schema.migrator().migrate(database)
+            #expect(try await read() == before)
+            #expect(try await rows() == [2, 2, 2])
+            try await database.write { connection in
+                for insert in inserts { try insert.execute(connection) }
+            }
+            #expect(try await read() == before)
+        }
+
         @Test func `version 64 keeps each stated atom and composition apart and states neither any more`() async throws {
             let database = try SQLite.Database()
             try await Census_Schema::Census_Schema.migrator().migrate(database, before: "Census 64")

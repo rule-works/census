@@ -70,6 +70,21 @@
                     _ = try connection.execute(statement.query)
                 }
             }
+            migrator.register("Census 71") { (connection: borrowing Database.Connection) throws(ISO.`9075`.Error) in
+                for statement in Census_Schema.Version71.statements {
+                    _ = try connection.execute(statement.query)
+                }
+            }
+            migrator.register("Census 72") { (connection: borrowing Database.Connection) throws(ISO.`9075`.Error) in
+                for statement in Census_Schema.Version72.statements {
+                    _ = try connection.execute(statement.query)
+                }
+            }
+            migrator.register("Census 73") { (connection: borrowing Database.Connection) throws(ISO.`9075`.Error) in
+                for statement in Census_Schema.Version73.statements {
+                    _ = try connection.execute(statement.query)
+                }
+            }
             return migrator
         }
     }

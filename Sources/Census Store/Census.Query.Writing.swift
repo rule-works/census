@@ -131,20 +131,20 @@
             } as: {
                 Census.Member.Use.Record($0, revision: $1)
             }
-            try Self.store(fresh, on: connection) {
-                [Census.Member.Call](counted: $0.facts.calls)
-            } as: {
-                Census.Member.Call.Record($0, revision: $1)
-            }
-            try Self.store(fresh, on: connection) {
-                [Census.Reference](counted: $0.facts.references)
-            } as: {
-                Census.Reference.Record($0, revision: $1)
+            try Self.store(fresh, on: connection) { fresh in
+                fresh.facts.calls.map { Census.Member.Call.Record($0, revision: fresh.revision) }.distinct
+            } as: { row, _ in
+                row
             }
             try Self.store(fresh, on: connection) { fresh in
-                [Census.Reference.Resolved](counted: fresh.facts.packages.flatMap { referred[$0.id] ?? [] })
-            } as: {
-                Census.Reference.Resolved.Record($0, revision: $1)
+                fresh.facts.references.map { Census.Reference.Record($0, revision: fresh.revision) }.distinct
+            } as: { row, _ in
+                row
+            }
+            try Self.store(fresh, on: connection) { fresh in
+                fresh.facts.packages.flatMap { referred[$0.id] ?? [] }.map { Census.Reference.Resolved.Record($0, revision: fresh.revision) }.distinct
+            } as: { row, _ in
+                row
             }
             try Census.Query.Tracking(tracked, at: run.at).run(connection)
             return .init(run: run.id, stored: Cardinal(UInt(fresh.count)), known: Cardinal(UInt(already)))

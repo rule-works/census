@@ -57,20 +57,20 @@
             } as: {
                 Census.Member.Use.Record($0, revision: $1)
             }
-            try Census.Query.Writing.store(fresh, on: connection) {
-                [Census.Member.Call](counted: $0.facts.calls)
-            } as: {
-                Census.Member.Call.Record($0, revision: $1)
+            try Census.Query.Writing.store(fresh, on: connection) { fresh in
+                fresh.facts.calls.map { Census.Member.Call.Record($0, revision: fresh.revision) }.distinct
+            } as: { row, _ in
+                row
             }
-            try Census.Query.Writing.store(fresh, on: connection) {
-                [Census.Reference](counted: $0.facts.references)
-            } as: {
-                Census.Reference.Record($0, revision: $1)
+            try Census.Query.Writing.store(fresh, on: connection) { fresh in
+                fresh.facts.references.map { Census.Reference.Record($0, revision: fresh.revision) }.distinct
+            } as: { row, _ in
+                row
             }
-            try Census.Query.Writing.store(fresh, on: connection) { _ in
-                [Census.Reference.Resolved](counted: reading.resolved)
-            } as: {
-                Census.Reference.Resolved.Record($0, revision: $1)
+            try Census.Query.Writing.store(fresh, on: connection) { fresh in
+                reading.resolved.map { Census.Reference.Resolved.Record($0, revision: fresh.revision) }.distinct
+            } as: { row, _ in
+                row
             }
             try Census.Query.Writing.store(fresh, on: connection, \.facts.mentions) { Census.Mention.Record($0, revision: $1) }
             return true

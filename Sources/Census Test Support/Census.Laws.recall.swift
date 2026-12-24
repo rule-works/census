@@ -38,13 +38,7 @@
             expect("every member is read back, at every access level", listed(held.members), listed(read.members))
             expect("every extension is read back", listed(held.extensions), listed(read.extensions))
             expect("every member use is read back", listed(held.uses), listed([Census.Member.Use](counted: read.uses)))
-            expect("every call is read back", listed(held.calls), listed([Census.Member.Call](counted: read.calls)))
-            expect("every written reference is read back", listed(held.references), listed([Census.Reference](counted: read.references)))
-            expect(
-                "every resolved reference is read back",
-                listed(back.resolved),
-                listed([Census.Reference.Resolved](counted: reading.resolved))
-            )
+            expect("every fact is stored, and each distinct call and reference once", try await store.tally(), Census.Tally(reading))
 
             var later = reading
             let dirtied = Census.Revision(repository: read.revision.repository, commit: read.revision.commit, dirty: true)

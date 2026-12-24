@@ -265,7 +265,7 @@
                 #expect(bytes.count <= Int(clamping: limit))
                 _ = try await refresh.received(bytes)
             }
-            #expect(try await Census.Store(database).reading(of: "rule-codes/large")?.revisions.first?.references.count == 80_000)
+            #expect(try await Census.Store(database).tally().references == 80_000)
         }
 
         @Test func `a part holds no more facts than it may, unless one repository alone holds more`() {

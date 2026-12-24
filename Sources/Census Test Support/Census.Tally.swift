@@ -1,6 +1,8 @@
 #if Store && Rules
     import Cardinal
     public import Census
+    import Census_SQL
+    import Tagged
 
     extension Census.Tally {
         public init(_ reading: Census.Run.Reading) {
@@ -20,8 +22,8 @@
             var calls = 0
             var references = 0
             var resolved = 0
-            let referred = [Census.Reference.Resolved](counted: reading.resolved).reduce(into: [:]) { counts, reference in
-                counts[reference.package, default: 0] += 1
+            let referred = reading.resolved.map { Census.Reference.Resolved.Record($0, revision: .init(0)) }.distinct.reduce(into: [:]) { counts, row in
+                counts[Census.Package.ID(row.package), default: 0] += 1
             }
             for facts in reading.revisions {
                 packages += facts.packages.count
@@ -37,8 +39,8 @@
                 members += facts.members.count
                 extensions += facts.extensions.count
                 uses += [Census.Member.Use](counted: facts.uses).count
-                calls += [Census.Member.Call](counted: facts.calls).count
-                references += [Census.Reference](counted: facts.references).count
+                calls += facts.calls.map { Census.Member.Call.Record($0, revision: .init(0)) }.distinct.count
+                references += facts.references.map { Census.Reference.Record($0, revision: .init(0)) }.distinct.count
                 resolved += facts.packages.reduce(0) { $0 + (referred[$1.id] ?? 0) }
             }
             self.init(

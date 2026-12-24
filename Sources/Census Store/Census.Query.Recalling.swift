@@ -60,10 +60,7 @@
             facts.members = try Self.facts(Census.Member.Record.of(id).fetch.all(connection, maximum: Census.Bound.source), \.fact)
             facts.extensions = try Self.facts(Census.Extension.Record.of(id).fetch.all(connection, maximum: Census.Bound.source), \.fact)
             facts.uses = try Self.facts(Census.Member.Use.Record.of(id).fetch.all(connection, maximum: Census.Bound.source), \.fact)
-            facts.calls = try Self.facts(Census.Member.Call.Record.of(id).fetch.all(connection, maximum: Census.Bound.source), \.fact)
-            facts.references = try Self.facts(Census.Reference.Record.of(id).fetch.all(connection, maximum: Census.Bound.source), \.fact)
-            let resolved = try Self.facts(Census.Reference.Resolved.Record.of(id).fetch.all(connection, maximum: Census.Bound.source), \.fact)
-            return .init(name: held.name, at: held.at, revisions: [facts], resolved: resolved)
+            return .init(name: held.name, at: held.at, revisions: [facts])
         }
 
         static func facts<Record, Fact>(_ records: [Record], _ fact: (Record) -> Fact?) throws(ISO.`9075`.Error) -> [Fact] {
