@@ -6,6 +6,7 @@
     public import Census_Rules
     import Census_SQL
     import GitHub_API
+    import Time
 
     extension Census.Query {
         public struct Placing: Sendable {
@@ -22,6 +23,7 @@
             _ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable
         ) throws(ISO.`9075`.Error) -> Swift.Result<Cardinal, Census.Repository.Statement.Refusal> {
             try Census.Query.Proceeding().run(connection)
+            try Census.Placement.Turn.taking.execute(connection)
             let before = Census.Query.Inventory(try Census.Placement.Record.fetch.all(connection, maximum: Census.Bound.fleet))
             var held = before
             let departed = try Census.Query.Departures.held(connection)
@@ -37,6 +39,10 @@
             for placement in listing.placements {
                 let row = Census.Placement.Record(placement, at: listing.at)
                 let key = Census.Query.Inventory.key(row)
+                if let newer = Self.newer(than: listing.at, at: key, id: row.id, held, departures) {
+                    if let kept = held.rows[newer] { listed[newer] = kept }
+                    continue
+                }
                 let returned = departures.return(key)
                 if let prior = held.rows[key] ?? returned {
                     listed[key] = row.stating(prior)
@@ -55,7 +61,7 @@
             let gone = Swift.Set(listing.gone.map { $0.underlying.lowercased() })
             var moved: [Swift.String: (key: Swift.String, row: Census.Placement.Record)] = [:]
             for (key, row) in held.rows
-            where (listing.complete && named.contains(row.owner) || gone.contains(row.owner)) && listed[key] == nil {
+            where (listing.complete && named.contains(row.owner) || gone.contains(row.owner)) && listed[key] == nil && row.at <= listing.at {
                 moved[row.name.lowercased()] = moved[row.name.lowercased()] == nil ? (key, row) : nil
                 held.rows[key] = nil
                 departures.rows[key] = .init(row, gone: listing.at)
@@ -71,7 +77,7 @@
             if listing.public {
                 let owners = Swift.Set(listed.values.map(\.owner))
                 for (key, row) in held.rows
-                where listed[key] == nil && owners.contains(row.owner) && Census.Placement(row)?.visibility == .public {
+                where listed[key] == nil && row.at <= listing.at && owners.contains(row.owner) && Census.Placement(row)?.visibility == .public {
                     held.rows[key] = row.hidden(at: listing.at)
                 }
             }
@@ -81,6 +87,22 @@
             try held.run(connection, replacing: before)
             try Census.Query.Unsettling().run(connection)
             return .success(count)
+        }
+    }
+
+    extension Census.Query.Placing {
+        static func newer(
+            than at: Time.Instant,
+            at key: Swift.String,
+            id: Swift.Int?,
+            _ held: Census.Query.Inventory,
+            _ departures: Census.Query.Departures
+        ) -> Swift.String? {
+            if let row = held.rows[key], row.at > at { return key }
+            if let row = departures.rows[key], row.reason != nil, row.gone > at { return key }
+            guard let id else { return nil }
+            return held.rows.first { $0.value.id == id && $0.value.at > at }?.key
+                ?? departures.rows.first { $0.value.id == id && $0.value.reason != nil && $0.value.gone > at }?.key
         }
     }
 #endif

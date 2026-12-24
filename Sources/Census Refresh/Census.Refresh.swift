@@ -40,6 +40,7 @@
             var deriving: Task<Void, Never>?
             var reclaiming: Task<Void, Never>?
             var reclaimed: Time.Instant?
+            var noticing: Task<Swift.Bool, Never>?
 
             public init<Database: ISO.`9075`.Database>(
                 database: Database,
@@ -75,6 +76,7 @@
             deinit {
                 deriving?.cancel()
                 reclaiming?.cancel()
+                noticing?.cancel()
             }
         }
     }

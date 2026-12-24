@@ -94,6 +94,10 @@ struct `Census.Laws on PostgreSQL: the exceptions` {
     @Test func `PostgreSQL holds a repository that leaves the public listing as private`() async throws {
         #expect(try await Census.Laws.publicity(on: PostgreSQL.Test.Database.database) == [])
     }
+
+    @Test func `PostgreSQL changes one repository by its event, however often, late or out of order it arrives`() async throws {
+        #expect(try await Census.Laws.noticed(on: PostgreSQL.Test.Database.database) == [])
+    }
 }
 
 @Suite(
