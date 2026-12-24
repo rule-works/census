@@ -3,13 +3,20 @@ exited(code: 0)
 --- standard output
 USAGE: census burden [--database <url-or-file>] [--run <number>]
 
-OVERVIEW: Print what each library of a run makes its users resolve and not build.
+OVERVIEW: Print what each library of a run makes its users resolve and not
+          build.
 
 DISCUSSION:
-  One line per library some package of the run takes goes to standard output, as the tool census_burden answers it: each dependency with the targets, products and traits that take it, and each user with the products it takes, the traits it has on, the dependencies it builds, those it resolves and does not build, every package it resolves only because of those, and those a trait keeps away.
+  One line per library some package of the run takes goes to standard output, as
+  the tool census_burden answers it: each dependency with the targets, products
+  and traits that take it, and each user with the products it takes, the traits
+  it has on, the dependencies it builds, those it resolves and does not build,
+  every package it resolves only because of those, and those a trait keeps away.
 
 OPTIONS:
-  --database <url-or-file>  postgres://user@host:port/database, with the password in POSTGRES_PASSWORD, or the path of a SQLite file.
+  --database <url-or-file>  postgres://user@host:port/database, with the
+                            password in POSTGRES_PASSWORD, or the path of a
+                            SQLite file.
   --run <number>            The run asked; the latest unless given.
   -h, --help                Show help information.
 

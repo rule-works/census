@@ -1,12 +1,44 @@
 census record --help
 exited(code: 0)
 --- standard output
-USAGE: census record [--platform <name>] [--work <directory>] [--sweeps <directory>] [--run <address>] [--started <time>] [--rule <commit>] [--lint-id <id>] [--probe] [--again] [--baseline] [--narrow] [--partial]
+USAGE: census record [--platform <name>] [--work <directory>]
+                     [--sweeps <directory>] [--run <address>] [--started <time>]
+                     [--rule <commit>] [--lint-id <id>] [--probe] [--again]
+                     [--baseline] [--narrow] [--partial]
 
-OVERVIEW: Write the record of a sweep and its platform's state from what the sweep's jobs left behind.
+OVERVIEW: Write the record of a sweep and its platform's state from what the
+          sweep's jobs left behind.
 
 DISCUSSION:
-  --work holds plan.json and heads.json, and what each part wrote: results-*.jsonl, timing-*.json and toolchain-*.json, lint-*.jsonl from the lint, and allocations-*.jsonl, validate-*.jsonl, hops-*.jsonl, hidden-*.jsonl, readme-*.jsonl, interface-*.jsonl, coverage-*.jsonl, conformances-*.jsonl and settings-*.jsonl from the checks, one line per repository, and expectations-*.jsonl, one line of `rule codes sweep expectations` per loosened test expectation, with the repository as name, and measures-*.jsonl, one line per repository with its owner, name, sha and measures: each a suite, a metric (wall or cpu in nanoseconds, compile in milliseconds, allocations, or score in millionths of the full score) and a whole value. --sweeps is a checkout of the branch sweeps, made when it is missing. The record is written to records/<platform>/<time>-<run>.json there, under <platform>-probe for --probe and <platform>-baseline for --baseline, without the sites of the lint findings; the body to post, the same record with the sites, is written to post/records/<platform>/<time>-<run>.json under --work. The file state/<platform>.json takes the sweep's heads, its green repositories and what it linted; a baseline changes no state, --again (checks run again for some repositories) is posted as the platform's and changes no state, and a probe changes none and fails unless the record holds each of its results as rule wrote it, with its owner; a --partial sweep keeps the heads of the last whole one. --run is the address of the workflow run, whose jobs and their times are read from GitHub with GH_TOKEN; without a token the record holds no jobs. The record says its scope (probe; baseline; again; narrow for --narrow, a sweep after a push of the moved repositories and their dependents; or whole) and the repositories it tested. A whole sweep writes its start to whole/<platform> there, so the sweeps after a push are narrow until the night's hour passes again. One line goes to standard output: the record's path, the path of the body to post, and its counts by state. When GITHUB_STEP_SUMMARY names a file, a table of the counts and the red repositories is added to it.
+  --work holds plan.json and heads.json, and what each part wrote:
+  results-*.jsonl, timing-*.json and toolchain-*.json, lint-*.jsonl from the
+  lint, and allocations-*.jsonl, validate-*.jsonl, hops-*.jsonl, hidden-*.jsonl,
+  readme-*.jsonl, interface-*.jsonl, coverage-*.jsonl, conformances-*.jsonl and
+  settings-*.jsonl from the checks, one line per repository, and
+  expectations-*.jsonl, one line of `rule codes sweep expectations` per loosened
+  test expectation, with the repository as name, and measures-*.jsonl, one line
+  per repository with its owner, name, sha and measures: each a suite, a metric
+  (wall or cpu in nanoseconds, compile in milliseconds, allocations, or score in
+  millionths of the full score) and a whole value. --sweeps is a checkout of the
+  branch sweeps, made when it is missing. The record is written to
+  records/<platform>/<time>-<run>.json there, under <platform>-probe for --probe
+  and <platform>-baseline for --baseline, without the sites of the lint
+  findings; the body to post, the same record with the sites, is written to
+  post/records/<platform>/<time>-<run>.json under --work. The file
+  state/<platform>.json takes the sweep's heads, its green repositories and what
+  it linted; a baseline changes no state, --again (checks run again for some
+  repositories) is posted as the platform's and changes no state, and a probe
+  changes none and fails unless the record holds each of its results as rule
+  wrote it, with its owner; a --partial sweep keeps the heads of the last whole
+  one. --run is the address of the workflow run, whose jobs and their times are
+  read from GitHub with GH_TOKEN; without a token the record holds no jobs. The
+  record says its scope (probe; baseline; again; narrow for --narrow, a sweep
+  after a push of the moved repositories and their dependents; or whole) and the
+  repositories it tested. A whole sweep writes its start to whole/<platform>
+  there, so the sweeps after a push are narrow until the night's hour passes
+  again. One line goes to standard output: the record's path, the path of the
+  body to post, and its counts by state. When GITHUB_STEP_SUMMARY names a file,
+  a table of the counts and the red repositories is added to it.
 
 OPTIONS:
   --platform <name>         The record's platform, such as linux or windows.
@@ -15,11 +47,17 @@ OPTIONS:
   --run <address>           The address of the workflow run.
   --started <time>          When the sweep started, in RFC 3339.
   --rule <commit>           The commit of rule the sweep ran.
-  --lint-id <id>            The id of rule's lint rules (rule codes sweep lint-id): the state keeps it as what each lint read, in place of the commit. Empty: the file lintid in --work, when it is there.
+  --lint-id <id>            The id of rule's lint rules (rule codes sweep
+                            lint-id): the state keeps it as what each lint read,
+                            in place of the commit. Empty: the file lintid in
+                            --work, when it is there.
   --probe                   The sweep tested some repositories only.
-  --again                   The sweep ran checks again for some repositories: census post sends the record, and no state changes.
-  --baseline                The sweep tested forks at their baselines: census post sends the record, and no state changes.
-  --narrow                  The sweep tested the moved repositories and their dependents only.
+  --again                   The sweep ran checks again for some repositories:
+                            census post sends the record, and no state changes.
+  --baseline                The sweep tested forks at their baselines: census
+                            post sends the record, and no state changes.
+  --narrow                  The sweep tested the moved repositories and their
+                            dependents only.
   --partial                 A part was cancelled or got no runner.
   -h, --help                Show help information.
 

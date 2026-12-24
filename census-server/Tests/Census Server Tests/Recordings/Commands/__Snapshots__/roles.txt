@@ -6,10 +6,17 @@ USAGE: census roles [--database <url-or-file>] [--run <number>]
 OVERVIEW: Print which library plays each role, and who else declares its name.
 
 DISCUSSION:
-  One line per library goes to standard output: role, holder, class, description and others. A role is a placed library, by name. Its others are the public top-level types of its concept that another library or a downstream repository declares in a regular target. One line goes to standard error: how many roles, and how many of them another repository declares too. An other is a question, not a finding.
+  One line per library goes to standard output: role, holder, class, description
+  and others. A role is a placed library, by name. Its others are the public
+  top-level types of its concept that another library or a downstream repository
+  declares in a regular target. One line goes to standard error: how many roles,
+  and how many of them another repository declares too. An other is a question,
+  not a finding.
 
 OPTIONS:
-  --database <url-or-file>  postgres://user@host:port/database, with the password in POSTGRES_PASSWORD, or the path of a SQLite file.
+  --database <url-or-file>  postgres://user@host:port/database, with the
+                            password in POSTGRES_PASSWORD, or the path of a
+                            SQLite file.
   --run <number>            The run asked; the latest unless given.
   -h, --help                Show help information.
 

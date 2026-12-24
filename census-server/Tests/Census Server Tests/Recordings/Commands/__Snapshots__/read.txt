@@ -1,23 +1,47 @@
 census read --help
 exited(code: 0)
 --- standard output
-USAGE: census read [--cache <directory>] [--heads <file>] [--held <file>] [--at <owner/name@commit>] [--out <directory>] [--documents <count>] [--remote <prefix>] [--scratch <directory>] [--jobs <count>]
+USAGE: census read [--cache <directory>] [--heads <file>] [--held <file>]
+                   [--at <owner/name@commit>] [--out <directory>]
+                   [--documents <count>] [--remote <prefix>]
+                   [--scratch <directory>] [--jobs <count>]
 
-OVERVIEW: Read the repositories a census does not hold at their pushed heads, and write them as documents.
+OVERVIEW: Read the repositories a census does not hold at their pushed heads,
+          and write them as documents.
 
 DISCUSSION:
-  --heads is the file `rule codes sweep heads` writes: the fleet's pushed heads, each with the one line GitHub shows of the repository, [{"owner", "name", "sha", "description"}]. --held is what the census answers when asked what it holds, {"reader": 3, "heads": {"owner/name": "<commit>"}}; without it every repository is read. The repositories whose head the census does not hold are fetched into --cache and read there, as census ingest reads them. They are written into --out as reading-0001.json and so on, each a document of at most --documents repositories that the census stores as one run. Nothing is written when nothing moved. A census that stores another reader's version is not written for: the command fails and says so. With --at owner/name@commit, and no --heads, one repository is read at that commit, a fork's baseline, into a --cache that holds no other reading; its document says it is apart, so the census keeps it beside the repository's head and refuses it when it is not the baseline stated of the repository. One line goes to standard output: how many repositories were read and how many documents were written.
+  --heads is the file `rule codes sweep heads` writes: the fleet's pushed heads,
+  each with the one line GitHub shows of the repository, [{"owner", "name",
+  "sha", "description"}]. --held is what the census answers when asked what it
+  holds, {"reader": 3, "heads": {"owner/name": "<commit>"}}; without it every
+  repository is read. The repositories whose head the census does not hold are
+  fetched into --cache and read there, as census ingest reads them. They are
+  written into --out as reading-0001.json and so on, each a document of at most
+  --documents repositories that the census stores as one run. Nothing is written
+  when nothing moved. A census that stores another reader's version is not
+  written for: the command fails and says so. With --at owner/name@commit, and
+  no --heads, one repository is read at that commit, a fork's baseline, into a
+  --cache that holds no other reading; its document says it is apart, so the
+  census keeps it beside the repository's head and refuses it when it is not the
+  baseline stated of the repository. One line goes to standard output: how many
+  repositories were read and how many documents were written.
 
 OPTIONS:
-  --cache <directory>       The directory of clones the repositories are fetched into.
-  --heads <file>            The fleet's pushed heads and descriptions, as rule codes sweep heads writes them.
-  --held <file>             What the census holds, as it answers; every repository is read without it.
-  --at <owner/name@commit>  Read this repository alone, at this whole commit id, in place of --heads.
+  --cache <directory>       The directory of clones the repositories are fetched
+                            into.
+  --heads <file>            The fleet's pushed heads and descriptions, as rule
+                            codes sweep heads writes them.
+  --held <file>             What the census holds, as it answers; every
+                            repository is read without it.
+  --at <owner/name@commit>  Read this repository alone, at this whole commit id,
+                            in place of --heads.
   --out <directory>         Where the documents are written.
   --documents <count>       The most repositories one document holds.
   --remote <prefix>         What a remote is spelled with before owner/name.git.
-  --scratch <directory>     Where manifests are evaluated; a directory under TMPDIR unless given.
-  --jobs <count>            How many repositories are fetched, manifests evaluated and files parsed at once.
+  --scratch <directory>     Where manifests are evaluated; a directory under
+                            TMPDIR unless given.
+  --jobs <count>            How many repositories are fetched, manifests
+                            evaluated and files parsed at once.
   -h, --help                Show help information.
 
 --- standard error

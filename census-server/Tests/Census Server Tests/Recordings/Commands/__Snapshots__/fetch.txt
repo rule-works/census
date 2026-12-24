@@ -1,22 +1,40 @@
 census fetch --help
 exited(code: 0)
 --- standard output
-USAGE: census fetch [--cache <directory>] [--control <organization>] [--account <login>]... [--roster <file>] [--remote <prefix>] [--jobs <count>] <owner/name>...
+USAGE: census fetch [--cache <directory>] [--control <organization>]
+                    [--account <login>]... [--roster <file>] [--remote <prefix>]
+                    [--jobs <count>] <owner/name>...
 
-OVERVIEW: Bring a cache of shallow clones to the pushed heads of a fleet's repositories.
+OVERVIEW: Bring a cache of shallow clones to the pushed heads of a fleet's
+          repositories.
 
 DISCUSSION:
-  The fleet is every repository of the --control organization, listed over GitHub's API, with the repositories of every --account; archived repositories are left out. The token is GH_TOKEN, or else what gh auth token prints. A --roster file and owner/name arguments add repositories, or name the fleet alone without --control. Each repository of the roster is cloned into <cache>/<owner>/<name> at depth 1 when it has no clone there, and otherwise fetched and fast-forwarded on the branch it was cloned at. Nothing outside the cache is written. One line per repository goes to standard output: repository, head, and change, which is cloned, forwarded or unchanged. A repository that cannot be fetched fails the command, after every repository was tried.
+  The fleet is every repository of the --control organization, listed over
+  GitHub's API, with the repositories of every --account; archived repositories
+  are left out. The token is GH_TOKEN, or else what gh auth token prints. A
+  --roster file and owner/name arguments add repositories, or name the fleet
+  alone without --control. Each repository of the roster is cloned into
+  <cache>/<owner>/<name> at depth 1 when it has no clone there, and otherwise
+  fetched and fast-forwarded on the branch it was cloned at. Nothing outside the
+  cache is written. One line per repository goes to standard output: repository,
+  head, and change, which is cloned, forwarded or unchanged. A repository that
+  cannot be fetched fails the command, after every repository was tried.
 
 ARGUMENTS:
-  <owner/name>...           Repositories of the roster, besides those the file lists.
+  <owner/name>...           Repositories of the roster, besides those the file
+                            lists.
 
 OPTIONS:
-  --cache <directory>       The directory the clones are kept in; created when missing.
-  --control <organization>  The control organization: the fleet is its repositories.
-  --account <login>...      With --control: a personal account whose repositories join the fleet; repeatable.
-  --roster <file>           A file of owner/name lines; an empty line and one that starts with # name nothing.
-  --remote <prefix>         What a remote is spelled with before owner/name.git; https://github.com/ unless given.
+  --cache <directory>       The directory the clones are kept in; created when
+                            missing.
+  --control <organization>  The control organization: the fleet is its
+                            repositories.
+  --account <login>...      With --control: a personal account whose
+                            repositories join the fleet; repeatable.
+  --roster <file>           A file of owner/name lines; an empty line and one
+                            that starts with # name nothing.
+  --remote <prefix>         What a remote is spelled with before owner/name.git;
+                            https://github.com/ unless given.
   --jobs <count>            How many repositories are fetched at once.
   -h, --help                Show help information.
 

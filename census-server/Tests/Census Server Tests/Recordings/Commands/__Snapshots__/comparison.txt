@@ -3,14 +3,22 @@ exited(code: 0)
 --- standard output
 USAGE: census comparison [--database <url-or-file>] [--repository <owner/name>]
 
-OVERVIEW: Print a thin fork at its baseline, before gutting, beside the same fork at its current head.
+OVERVIEW: Print a thin fork at its baseline, before gutting, beside the same
+          fork at its current head.
 
 DISCUSSION:
-  Standard output gets a line with the repository, its baseline and its head, then one line per platform with the result of its build and tests before and after, then one line per measure with its metric, platform, suite, before and after. A side that was not measured is null or absent. The command fails where the inventory states no baseline of the repository; census_state states one.
+  Standard output gets a line with the repository, its baseline and its head,
+  then one line per platform with the result of its build and tests before and
+  after, then one line per measure with its metric, platform, suite, before and
+  after. A side that was not measured is null or absent. The command fails where
+  the inventory states no baseline of the repository; census_state states one.
 
 OPTIONS:
-  --database <url-or-file>  postgres://user@host:port/database, with the password in POSTGRES_PASSWORD, or the path of a SQLite file.
-  --repository <owner/name>  The fork.
+  --database <url-or-file>  postgres://user@host:port/database, with the
+                            password in POSTGRES_PASSWORD, or the path of a
+                            SQLite file.
+  --repository <owner/name>
+                            The fork.
   -h, --help                Show help information.
 
 --- standard error
