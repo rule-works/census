@@ -925,7 +925,7 @@
             let reclaims = Mutex(0)
         }
 
-        @Test func `a database at its bound makes room, once an hour, and then takes the same document`() async throws {
+        @Test func `a database filled to its bound again within the hour makes room again, and then takes the same document`() async throws {
             let database = try SQLite.Database()
             try await Census.Store(database).install()
             let space = Space()
@@ -950,6 +950,32 @@
             space.used.withLock { $0 = 100 }
             #expect(await refresh.answer(signed, from: Tokens.workflows(), signed: nil)?.status == .init(507))
             await refresh.reclaiming?.value
+            #expect(space.reclaims.withLock { $0 } == 2)
+            #expect(await refresh.answer(signed, from: Tokens.workflows(), signed: nil)?.status == .created)
+        }
+
+        @Test func `a database that no room could be made in is not reclaimed again within the hour`() async throws {
+            let database = try SQLite.Database()
+            try await Census.Store(database).install()
+            let space = Space()
+            let room = Census.Refresh.Room(bound: 100) {
+                Cardinal(space.used.withLock { $0 })
+            } reclaim: { _ in
+                space.reclaims.withLock { $0 += 1 }
+            }
+            let refresh = Census.Refresh(
+                database: database,
+                source: Self.source(),
+                within: room,
+                clock: ContinuousClock(),
+                now: { .init(secondsSinceUnixEpoch: 1_800_000_000) },
+                say: { _ in }
+            )
+            let signed = try Self.posting(Self.plan(["absorption"]), to: Census.Refresh.Hook.plans, with: Tokens.sweep)
+            for _ in 0..<3 {
+                #expect(await refresh.answer(signed, from: Tokens.workflows(), signed: nil)?.status == .init(507))
+                await refresh.reclaiming?.value
+            }
             #expect(space.reclaims.withLock { $0 } == 1)
         }
 

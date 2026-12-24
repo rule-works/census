@@ -15,7 +15,7 @@ import Testing
 
 @Suite(.timeLimit(.minutes(1))) struct `Census.Server.CLI.Post Tests` {
     @Test func `a refusal for the secret or the rate and a server's failure are tried again, another refusal is not`() {
-        #expect([401, 429, 500, 502, 503].allSatisfy(Census.Server.CLI.Post.retried))
+        #expect([401, 429, 500, 502, 503, 507].allSatisfy(Census.Server.CLI.Post.retried))
         #expect(![400, 403, 404, 413, 422].contains(where: Census.Server.CLI.Post.retried))
     }
 
