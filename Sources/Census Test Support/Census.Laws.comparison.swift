@@ -108,9 +108,15 @@
             _ = try await store.record(first)
             expect("a fork still at its baseline is checked there", try await store.checks(repository: fork, kind: .linux).map(\.head), [before])
             expect(
-                "a fork still at its baseline has it on both sides",
+                "a fork measured at its baseline alone has nothing beside it",
                 rows(try await store.comparison(repository: fork), checked),
-                ["findings swift-linter 5 5", "allocations Fork: Fork.a() 3 3", "allocations Fork: Fork.b() 1 1", "switches  4 4"]
+                ["findings swift-linter 5 -", "allocations Fork: Fork.a() 3 -", "allocations Fork: Fork.b() 1 -", "switches  4 -"]
+            )
+            expect("its builds too stand on the side of the baseline alone", builds(try await store.comparison(repository: fork)), ["linux green 7 - -"])
+            expect(
+                "a fork has one comparison whatever capitals name it",
+                try await store.comparison(repository: "Stack/Fork"),
+                try await store.comparison(repository: fork)
             )
 
             _ = try await store.record(
@@ -185,6 +191,15 @@
             expect("the comparison names the current head", try await store.comparison(repository: fork)?.head, after)
             try await store.prune(keeping: 1)
             expect("pruning keeps the reading of a baseline", rows(try await store.comparison(repository: fork), structure), expected)
+
+            let ahead: Census.Repository.ID = "stack/ahead-fork"
+            try await state(ahead, .init(class: .fork, baseline: before))
+            _ = try await store.ingest(
+                reading("ahead", [library(.fork, "ahead-fork", commit: after, dependencies: [], products: ["Fork"], targets: ["Fork"], types: [["Fork"]])])
+            )
+            _ = try await store.record(sweep(ahead, at: 4_500, head: before, tests: 3, findings: 2, calls: [("Fork.a()", 2)], switches: 2, measures: []))
+            expect("a sweep of the baseline is no check of a head that was read past it", try await store.checks(repository: ahead), [])
+            expect("it stands as the baseline", builds(try await store.comparison(repository: ahead)), ["linux green 3 - -"])
 
             let whole = try await store.comparison(repository: fork)
             try await state(other, .init(class: .fork, baseline: before))

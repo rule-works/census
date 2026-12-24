@@ -28,7 +28,7 @@
                 if let held = try Census.Interface.Record.of(repository.underlying.lowercased()).fetch.one(connection),
                     let head = Git.Object.ID(rawValue: held.head)
                 {
-                    facts.append(.init(repository: repository, source: .interface, head: head, at: held.at))
+                    facts.append(.init(repository: .init(repository.underlying.lowercased()), source: .interface, head: head, at: held.at))
                 }
                 for count in try Census.Query.Lints(repository: repository, tool: nil).run(connection) {
                     facts.append(.init(repository: count.repository, source: .lint, tool: count.tool, head: count.head, at: count.at))

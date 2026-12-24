@@ -67,23 +67,25 @@
                 .select { r, s in Self.columns(r, s) }
         }
 
-        public static func of(repository: String, kind: String?, newest limit: Cardinal?) -> some SQL::SQL.Statement<Self> {
+        public static func of(repository: String, kind: String?, newest limit: Cardinal?, outside baseline: String? = nil) -> some SQL::SQL.Statement<Self> {
             var found = Census.Result.Record
                 .join(Census.Sweep.Record.all) { r, s in r.sweep.eq(s.id) && r.repository.eq(repository) }
             if let kind { found = found.where { _, s in s.kind.eq(kind) } }
-            if let limit { found = found.where { _, s in Self.newer(than: s, in: repository).lt(Int(clamping: limit)) } }
+            if let baseline { found = found.where { r, _ in r.head.neq(baseline) } }
+            if let limit { found = found.where { _, s in Self.newer(than: s, in: repository, outside: baseline).lt(Int(clamping: limit)) } }
             return
                 found
                 .order { _, s in (s.at.desc(), s.kind) }
                 .select { r, s in Self.columns(r, s) }
         }
 
-        private static func newer(than s: Census.Sweep.Record.Definition, in repository: String) -> some SQL::SQL.Query.Expression<Int> {
-            let later = Census.Result.Record.join(Census.Sweep.Record.all) { r2, s2 in
+        private static func newer(than s: Census.Sweep.Record.Definition, in repository: String, outside baseline: String?) -> some SQL::SQL.Query.Expression<Int> {
+            var later = Census.Result.Record.join(Census.Sweep.Record.all) { r2, s2 in
                 let held: some SQL::SQL.Query.Expression<Bool> = r2.sweep.eq(s2.id) && r2.repository.eq(repository)
                 let after: some SQL::SQL.Query.Expression<Bool> = s2.kind.eq(s.kind) && s2.at.gt(s.at)
                 return held && after
             }
+            if let baseline { later = later.where { r2, _ in r2.head.neq(baseline) } }
             return later.select { r2, _ in r2.sweep.count() }
         }
 
