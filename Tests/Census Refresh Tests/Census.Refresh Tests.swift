@@ -728,6 +728,44 @@
             await #expect(throws: Census.Refresh.Failure.self) { try await Self.refresh(over: database).requested(Self.report("stack/alpha", cut)) }
         }
 
+        static let speed = """
+            {"repository":"stack/fork","sha":"000000000000000000000000000000000000000b","upstream":"https://invented.example/original","matches":"1.0.0",\
+            "baseline":"000000000000000000000000000000000000000a","platform":"macos","load":"tests","seconds":9,\
+            "measures":[{"suite":"Coding","metric":"allocations","before":10,"after":25}],"unmeasured":[{"suite":"Other","reason":"the time was up"}],\
+            "run":"https://invented.example/runs/9","started":"2026-12-24T12:00:00Z"}
+            """
+
+        @Test func `a fork's speed is kept beside its original's`() async throws {
+            let database = try SQLite.Database()
+            let store = Census.Store(database)
+            try await store.install()
+            let slug = try #require(GitHub.API.Repository.Slug("stack/fork"))
+            _ = try await store.state(
+                [(slug, .init(stating: .init(class: .fork, baseline: .invented(0xa))))],
+                placing: [.init(repository: slug, visibility: .public, archived: false)],
+                at: .init(secondsSinceUnixEpoch: 1)
+            )
+            #expect(try await Self.refresh(over: database).sped(Array(Self.speed.utf8)) == 1)
+            let row = try #require(try await store.comparison(repository: "stack/fork")?.measures.first)
+            #expect(row.platform == .macos)
+            #expect(row.suite == "Coding")
+            #expect(row.load?.isWeak == true)
+            #expect(row.factor == .init(thousandths: 2_500))
+            #expect(row.reached == .init(thousandths: 2_500))
+            #expect(row.head == .invented(0xb))
+        }
+
+        @Test(arguments: [
+            (#""before":10,"#, ""), (#""load":"tests""#, #""load":"guess""#), (#""metric":"allocations""#, #""metric":"files""#), (#""platform":"macos","#, ""),
+            (#""baseline":"000000000000000000000000000000000000000a","#, ""),
+        ])
+        func `a record of speed that lacks a side, or names no load, metric, platform or baseline, is refused`(part: String, instead: String) async throws {
+            let database = try SQLite.Database()
+            try await Census.Store(database).install()
+            let cut = Self.speed.replacing(part, with: instead)
+            await #expect(throws: Census.Refresh.Failure.self) { try await Self.refresh(over: database).sped(Array(cut.utf8)) }
+        }
+
         @Test func `an unused record is kept as the repository's unused names`() async throws {
             let database = try SQLite.Database()
             try await Census.Store(database).install()

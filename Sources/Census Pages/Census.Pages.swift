@@ -420,6 +420,17 @@
                     guard let held else { throw .notFound }
                     return held
                 },
+                gaps: { input throws(Census.Absence) in
+                    let hidden = try await Self.hidden(on: database, showing: visibilities, asking: input.repository)
+                    if let repository = input.repository, try await !Self.reveals(repository, on: database, showing: visibilities) { throw .notFound }
+                    return try await Self.stored(
+                        try await Census.Rules(database).gaps(
+                            of: input.repository,
+                            hiding: hidden.map { $0.underlying.lowercased() }.sorted(),
+                            limit: input.limit ?? Census.Gaps.listed
+                        )
+                    )
+                },
                 unused: { input throws(Census.Absence) in
                     try await Self.ask(on: database, showing: visibilities, input.repository)
                     guard try await Self.reveals(input.repository, on: database, showing: visibilities) else { throw .notFound }

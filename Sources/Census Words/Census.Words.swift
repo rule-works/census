@@ -122,6 +122,10 @@ extension Census {
         public let locks: Swift.String
         public let longestTestSeconds: Swift.String
         public let loosenedTests: Swift.String
+        public let gaps: Swift.String
+        public let factor: Swift.String
+        public let load: Swift.String
+        public let users: Swift.String
         public let measure: Swift.String
         public let medianTestSeconds: Swift.String
         public let members: Swift.String
@@ -262,6 +266,7 @@ extension Census {
         public let lintRulesOfTitle: @Sendable (Swift.String) -> Swift.String
         public let locksOfTitle: @Sendable (Swift.String) -> Swift.String
         public let loosenedTestsOfTitle: @Sendable (Swift.String) -> Swift.String
+        public let gapsOfTitle: @Sendable (Swift.String) -> Swift.String
         public let namesakesOfTitle: @Sendable (Swift.String) -> Swift.String
         public let placementOfTitle: @Sendable (Swift.String) -> Swift.String
         public let readinessOfTitle: @Sendable (Swift.String) -> Swift.String

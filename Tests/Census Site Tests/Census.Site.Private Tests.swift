@@ -142,6 +142,7 @@
                     .interface(repository),
                     .coverage(repository),
                     .comparison(repository),
+                    .gaps(repository, nil),
                     .conformances(repository),
                     .unused(repository),
                     .status,

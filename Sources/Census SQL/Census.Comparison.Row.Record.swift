@@ -15,6 +15,9 @@
             @Convert(Census.Stored.cardinalIfAny) public let before: Int?
             @Convert(Census.Stored.cardinalIfAny) public let after: Int?
             @Convert(Census.Stored.commitIfAny) public let head: String?
+            @Convert(Census.Stored.load) public let load: String?
+            @Convert(Census.Stored.factor) public let factor: Int?
+            @Convert(Census.Stored.factor) public let reached: Int?
         }
     }
 
@@ -57,7 +60,10 @@
                                 suite: s.suite,
                                 before: s.value.max(filter: s.based),
                                 after: s.value.max(filter: !s.based),
-                                head: s.head.max(filter: !s.based)
+                                head: s.head.max(filter: !s.based),
+                                load: s.load.max(filter: !s.based),
+                                factor: s.factor.max(filter: !s.based),
+                                reached: s.reached.max(filter: !s.based)
                             )
                         }
                 }

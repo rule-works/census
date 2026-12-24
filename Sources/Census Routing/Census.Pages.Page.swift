@@ -41,6 +41,7 @@
             case coverage(Census.Repository.ID)
             case conformances(Census.Repository.ID)
             case comparison(Census.Repository.ID)
+            case gaps(Census.Repository.ID?, Cardinal?)
             case unused(Census.Repository.ID)
         }
     }

@@ -56,7 +56,10 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
       "suite": "",
       "before": null,
       "after": 1,
-      "head": "00000000000000000000000000000000000000f5"
+      "head": "00000000000000000000000000000000000000f5",
+      "load": null,
+      "factor": null,
+      "reached": null
     },
     {
       "metric": "files",
@@ -64,7 +67,10 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
       "suite": "",
       "before": 9,
       "after": 4,
-      "head": "00000000000000000000000000000000000000f5"
+      "head": "00000000000000000000000000000000000000f5",
+      "load": null,
+      "factor": null,
+      "reached": null
     },
     {
       "metric": "targets",
@@ -72,7 +78,10 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
       "suite": "",
       "before": null,
       "after": 1,
-      "head": "00000000000000000000000000000000000000f5"
+      "head": "00000000000000000000000000000000000000f5",
+      "load": null,
+      "factor": null,
+      "reached": null
     },
     {
       "metric": "types",
@@ -80,7 +89,10 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
       "suite": "",
       "before": null,
       "after": 1,
-      "head": "00000000000000000000000000000000000000f5"
+      "head": "00000000000000000000000000000000000000f5",
+      "load": null,
+      "factor": null,
+      "reached": null
     },
     {
       "metric": "dependencies",
@@ -88,7 +100,10 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
       "suite": "",
       "before": null,
       "after": 0,
-      "head": "00000000000000000000000000000000000000f5"
+      "head": "00000000000000000000000000000000000000f5",
+      "load": null,
+      "factor": null,
+      "reached": null
     },
     {
       "metric": "findings",
@@ -96,7 +111,10 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
       "suite": "swift-linter",
       "before": 9,
       "after": 4,
-      "head": "00000000000000000000000000000000000000f5"
+      "head": "00000000000000000000000000000000000000f5",
+      "load": null,
+      "factor": null,
+      "reached": null
     },
     {
       "metric": "wall",
@@ -104,7 +122,10 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
       "suite": "parse",
       "before": 9,
       "after": 4,
-      "head": "00000000000000000000000000000000000000f5"
+      "head": "00000000000000000000000000000000000000f5",
+      "load": null,
+      "factor": null,
+      "reached": null
     },
     {
       "metric": "score",
@@ -112,7 +133,10 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
       "suite": "answers",
       "before": 9,
       "after": 4,
-      "head": "00000000000000000000000000000000000000f5"
+      "head": "00000000000000000000000000000000000000f5",
+      "load": null,
+      "factor": null,
+      "reached": null
     }
   ]
 }

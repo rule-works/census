@@ -16,6 +16,10 @@
             public let suite: String
             public let metric: String
             @Convert(Census.Stored.counted) public let value: Int
+            @Convert(Census.Stored.load) public let load: String?
+            @Convert(Census.Stored.cardinalIfAny) public let before: Int?
+            @Convert(Census.Stored.factor) public let factor: Int?
+            @Convert(Census.Stored.factor) public let reached: Int?
             public let run: String
             public let at: Time.Instant
         }
@@ -38,6 +42,24 @@
             self.where { !Census.Placement.Record.all.based($0.repository, at: $0.head).exists() }
         }
 
+        public func loaded() -> Self {
+            self.where { $0.load.isNot(nil) }
+        }
+
+        public func reached(outside baseline: String, under load: Census.Measure.Load) -> some SQL::SQL.Statement<(String, String, Int?)> {
+            self.where { $0.head.neq(baseline) && $0.load.eq(String?.some(load.rawValue)) }.select { ($0.suite, $0.metric, $0.reached) }
+        }
+
+        public func gaps(of repository: Census.Repository.ID?, hiding hidden: [String]) -> Self {
+            let judged = Census.Measure.Metric.judged.map(\.rawValue)
+            let noise = Int(clamping: Census.Measure.Factor.noise.thousandths)
+            return self.where { $0.metric.in(judged) && $0.load.isNot(nil) }
+                .where { $0.factor.gt(Int?.some(noise)) && !$0.repository.in(hidden) }
+                .where { row in
+                    if let repository { row.repository.eq(repository.underlying.lowercased()) }
+                }
+        }
+
         public func outside(run: String) -> Self {
             self.where { $0.run.neq(run) }
         }
@@ -54,6 +76,10 @@
                 existing: { ($0.repository, $0.head, $0.platform, $0.metric, $0.suite) },
                 doUpdate: { row, excluded in
                     row.value = excluded.value
+                    row.load = excluded.load
+                    row.before = excluded.before
+                    row.factor = excluded.factor
+                    row.reached = excluded.reached
                     row.run = excluded.run
                     row.at = excluded.at
                 }

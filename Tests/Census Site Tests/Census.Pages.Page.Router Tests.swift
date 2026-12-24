@@ -54,6 +54,8 @@
                 .interface(repository),
                 .coverage(repository),
                 .comparison(repository),
+                .gaps(nil, nil),
+                .gaps(repository, 5),
                 .conformances(repository),
                 .unused(repository),
             ]

@@ -18,6 +18,10 @@ extension Census {
         public let suite: String
         public let metric: Metric
         public let value: Cardinal
+        @Default(nil) public let load: Load?
+        @Default(nil) public let before: Cardinal?
+        @Default(nil) public let factor: Factor?
+        @Default(nil) public let reached: Factor?
         public let run: String
         public let at: Time.Instant
     }
