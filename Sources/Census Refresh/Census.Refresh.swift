@@ -355,6 +355,8 @@
                 throw .database("\(error)")
             }
             let recorded = Census.Sweep.Recorded(checks: written.checks, lint: written.lint, results: written.results, left: left)
+            stores += 1
+            derive()
             say("census: the \(header.kind.rawValue) sweep \(header.run) wrote \(recorded.checks) checks, \(recorded.lint) lint counts and \(recorded.results) results")
             if !left.isEmpty {
                 let names = left.map(\.underlying).joined(separator: ", ")

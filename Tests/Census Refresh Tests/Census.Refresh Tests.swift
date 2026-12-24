@@ -482,6 +482,7 @@
             try await Census.Store(database).install()
             let refresh = Self.refresh(over: database)
             #expect(try await refresh.swept(Self.record("alpha")) == .init(checks: 1, lint: 0, results: 1))
+            #expect(await refresh.deriving != nil, "a sweep's results have the standings computed again")
             let checks = try await Census.Store(database).checks()
             #expect(checks.map(\.repository) == ["stack/alpha"])
             #expect(checks.map(\.kind) == [.macos])
