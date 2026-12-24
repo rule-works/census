@@ -79,7 +79,7 @@ extension Census.Server.CLI.Report {
                 head: head,
                 platform: platform,
                 run: run,
-                started: Census.Server.CLI.Record.text(started),
+                started: try Census.Server.CLI.Record.text(started),
                 closing: closing
             )
             let held = (record["lines"].array?.count ?? 0) - (closing == nil ? 0 : 1)

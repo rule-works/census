@@ -77,7 +77,7 @@ extension Census.Server.CLI.Interface {
                 head: head,
                 platform: platform,
                 run: run,
-                started: Census.Server.CLI.Record.text(started),
+                started: try Census.Server.CLI.Record.text(started),
                 tag: tag,
                 directories: Self.directories(in: manifest),
                 platforms: (manifest["platforms"].array ?? []).map { (Swift.String($0["name"]), Swift.String($0["version"])) },
