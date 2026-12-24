@@ -35,9 +35,13 @@
             if !measured.repositories.isEmpty {
                 try Census.Query.Proceeding().run(connection)
                 let standing = Swift.Set(measured.repositories.map { $0.underlying.lowercased() }).sorted()
-                moved = Swift.Set(
-                    try Census.Check.Record.elsewhere(of: standing, than: standing.compactMap { baselines[$0] }).fetch.all(connection, maximum: Census.Bound.fleet)
-                )
+                let heads = standing.compactMap { baselines[$0] }
+                moved = Swift.Set(try Census.Check.Record.elsewhere(of: standing, than: heads).fetch.all(connection, maximum: Census.Bound.fleet))
+                if let latest = try Census.Run.Record.latest.fetch.one(connection).flatMap({ $0 }) {
+                    moved.formUnion(
+                        try Census.Revision.Record.apart(of: standing, read: heads, in: Census.Run.ID(latest)).fetch.all(connection, maximum: Census.Bound.fleet)
+                    )
+                }
                 var results: [Swift.String: Census.Comparison.Result] = [:]
                 for result in measured.results.map(Census.Comparison.Result.init) { results["\(result.repository) \(result.head)"] = result }
                 let rows = results.keys.sorted().compactMap { results[$0] }
