@@ -1,160 +1,85 @@
-import Package
-import Package_Manager_Model
-import Tagged
+import Product_Macro
+public import Tagged
 
 extension Census.Usage {
-    struct Index {
-        let usage: Census.Usage
-        var repositories: [Census.Repository.ID: Census.Usage.Repository] = [:]
-        var kinds: [Census.Revision.Exposed: Package::Package.Manifest.Target.Kind] = [:]
-        var edges: [Census.Revision.Exposed: Set<Census.Revision.Exposed>] = [:]
-        var reached: [Census.Revision.Exposed: Set<Census.Revision.Exposed>] = [:]
-        var named: [String: Set<Census.Revision.Exposed>] = [:]
-        var typed: [Census.Revision.Exposed: [String: Set<Census.Usage.Index.Writer>]] = [:]
-        var mentioned: [String: Set<Census.Usage.Index.Writer>] = [:]
-        var expanded: [Census.Package.ID: Set<String>] = [:]
-        var requirements: [String: Set<String>] = [:]
-        var inherited: [Census.Usage.Index.Owner: Set<String>] = [:]
-        var dependents: [Census.Revision.Exposed: Set<Census.Revision.Exposed>] = [:]
-        var membersByName: [String: [Census.Member]] = [:]
-        var associated: Set<String> = ["Element", "Iterator", "Index", "SubSequence", "Indices", "ID", "RawValue", "Body", "Failure", "AsyncIterator"]
-        var takenUnread: Set<String> = []
-        var isAnyUnreadUnknown = false
+    public struct Index: Sendable {
+        private var symbols = Symbols()
+        private var held: [Census.Repository.ID: Held] = [:]
+        private var left: [Digest] = []
+        private var changed: Set<Census.Repository.ID> = []
+        private var turn = Turn()
+        private var found: [Census.Repository.ID: [Census.Finding]] = [:]
 
-        init(_ usage: Census.Usage) {
-            self.usage = usage
-            for repository in usage.repositories { repositories[repository.id] = repository }
-            for target in usage.targets { kinds[.init(package: target.package, target: target.name)] = target.kind }
-            connect()
-            invert()
-            record()
-            conform()
-        }
+        public private(set) var judged: Set<Census.Repository.ID> = []
+
+        public init() {}
     }
 }
 
 extension Census.Usage.Index {
+    @Memberwise
+    public struct Revision: Hashable, Sendable {
+        public let id: Census.Revision.ID
+        public let repository: Census.Repository.ID
+        public let head: String
+        public let isDirty: Bool
+    }
+}
 
-    static func repository(of package: Census.Package.ID) -> Census.Repository.ID {
-        .init(package.underlying.split(separator: "/").prefix(2).joined(separator: "/"))
+extension Census.Usage.Index {
+    public func holds(_ revision: Revision) -> Bool { !revision.isDirty && held[revision.repository]?.revision == revision }
+
+    public mutating func keep(_ facts: Census.Usage.Facts, of revision: Revision) {
+        if let last = held.removeValue(forKey: revision.repository) { left.append(last.digest) }
+        held[revision.repository] = .init(revision: revision, digest: .init(facts, in: &symbols))
+        changed.insert(revision.repository)
     }
 
-    static func base(_ name: String) -> String { String(name.prefix { $0 != "(" }) }
-
-    static func bare(_ type: String) -> String {
-        let plain = type.prefix { $0 != "<" }.drop { $0 == "@" }
-        return String(plain.split(separator: " ").last?.split(separator: ".").last ?? "")
+    public mutating func judge(_ repositories: [Census.Usage.Repository], taking traits: Census.Traits) {
+        let present = Set(repositories.map(\.id))
+        for id in held.keys.filter({ !present.contains($0) }) {
+            if let last = held.removeValue(forKey: id) { left.append(last.digest) }
+            changed.insert(id)
+            found[id] = nil
+        }
+        let taking = Census.Usage.Taking(traits)
+        let last = turn
+        turn = .init(repositories, taking: taking, over: held.values.map(\.digest), in: &symbols)
+        judged = affected(since: last)
+        var judge = Census.Usage.Judge(turn, taking: taking, over: held.mapValues(\.digest), in: symbols, judging: judged)
+        for id in judged { found[id] = judge.findings(in: id) }
+        for digest in left { symbols.release(digest.symbols) }
+        symbols.release(last.symbols)
+        left = []
+        changed = []
     }
 
-    func held(_ package: Census.Package.ID) -> Census.Usage.Repository? { repositories[Self.repository(of: package)] }
+    public func findings(of rules: [Census.Rule]) -> [Census.Finding] {
+        rules.flatMap { rule in Census.Rule.ordered(found.values.flatMap { $0.filter { $0.rule == rule } }) }
+    }
 
-    func isNamed(_ package: Census.Package.ID) -> Bool { held(package)?.isNamed ?? false }
-
-    func isRead(_ package: Census.Package.ID) -> Bool { held(package)?.isRead ?? false }
-
-    mutating func connect() {
-        var products: [Census.Package.ID: [String: Census.Product]] = [:]
-        for product in usage.traits.products { products[product.package, default: [:]][product.name.underlying] = product }
-        var located: [Census.Package.ID: [Census.Traits.Located]] = [:]
-        for dependency in usage.traits.dependencies { located[dependency.dependency.package, default: []].append(dependency) }
-        for requirement in usage.traits.requirements {
-            let source = Census.Revision.Exposed(package: requirement.package, target: requirement.target)
-            switch requirement.kind {
-            case .target:
-                edges[source, default: []].insert(.init(package: requirement.package, target: .init(requirement.name)))
-
-            case .product:
-                for dependency in located[requirement.package] ?? [] {
-                    guard let from = dependency.from, let product = products[from]?[requirement.name] else { continue }
-                    if let provider = requirement.provider, provider.underlying.lowercased() != dependency.dependency.identity.underlying {
-                        continue
-                    }
-                    for target in product.targets { edges[source, default: []].insert(.init(package: from, target: target)) }
-                }
+    private func affected(since last: Census.Usage.Turn) -> Set<Census.Repository.ID> {
+        func repository(_ package: Census.Usage.Symbol) -> Census.Repository.ID { Census.Usage.Taking.repository(of: .init(symbols[package])) }
+        var moved = changed.union(turn.moved(since: last).map(repository))
+        for (id, repository) in turn.repositories where last.repositories[id] != repository { moved.insert(id) }
+        var packages: Set<Census.Usage.Symbol> = []
+        for graph in [turn.graph, last.graph] {
+            for unit in graph.units where moved.contains(repository(unit.package)) {
+                for near in graph.below(unit) + graph.above(unit) { packages.insert(near.package) }
             }
         }
-    }
-
-    mutating func seen(by target: Census.Revision.Exposed) -> Set<Census.Revision.Exposed> {
-        if let known = reached[target] { return known }
-        var found: Set<Census.Revision.Exposed> = []
-        var pending = [target]
-        while let next = pending.popLast() {
-            guard found.insert(next).inserted else { continue }
-            pending += edges[next] ?? []
-        }
-        reached[target] = found
-        return found
-    }
-
-    mutating func record() {
-        for use in usage.uses {
-            let target = Census.Revision.Exposed(package: use.package, target: use.target)
-            if kinds[target] == .macro { expanded[use.package, default: []].insert(Self.base(use.name)) }
-            named[Self.base(use.name), default: []].insert(target)
-        }
-        for call in usage.calls {
-            named[Self.base(call.name), default: []].insert(.init(package: call.package, target: call.target))
-        }
-        for reference in usage.references {
-            let declaring = Census.Revision.Exposed(package: reference.declaring.package, target: reference.declaring.target)
-            let writer = Writer(target: .init(package: reference.package, target: reference.target), from: reference.from.description)
-            var components = reference.type.components
-            while !components.isEmpty {
-                typed[declaring, default: [:]][components.joined(separator: "."), default: []].insert(writer)
-                components.removeLast()
+        for digest in left + changed.compactMap({ held[$0]?.digest }) { packages.formUnion(digest.written.map(\.declaring.package)) }
+        var affected = moved.union(packages.map(repository))
+        affected.formUnion(turn.unread.symmetricDifference(last.unread))
+        let required = turn.changed(since: last)
+        let associated = turn.associated.symmetricDifference(last.associated)
+        for (id, held) in held where !affected.contains(id) {
+            if held.digest.inherited.contains(where: { required.contains($0.type) }) || held.digest.members.contains(where: { $0.last.map(required.contains) ?? false })
+                || held.digest.declarations.contains(where: { $0.last.map(associated.contains) ?? false })
+            {
+                affected.insert(id)
             }
         }
-        for reference in usage.written {
-            let writer = Writer(target: .init(package: reference.package, target: reference.target), from: reference.from.description)
-            var components = reference.written.chain.components
-            while !components.isEmpty {
-                mentioned[components.joined(separator: "."), default: []].insert(writer)
-                components.removeLast()
-            }
-        }
-        var taken: [Census.Repository.ID: Set<String>] = [:]
-        for located in usage.traits.dependencies {
-            taken[Self.repository(of: located.dependency.package), default: []].insert(located.dependency.identity.underlying)
-        }
-        for repository in usage.repositories where !repository.isRead {
-            if let names = taken[repository.id] {
-                takenUnread.formUnion(names)
-            } else {
-                isAnyUnreadUnknown = true
-            }
-        }
-    }
-
-    mutating func invert() {
-        var targets = Set(kinds.keys)
-        targets.formUnion(edges.keys)
-        for target in targets {
-            for seen in seen(by: target) { dependents[seen, default: []].insert(target) }
-        }
-    }
-
-    func mayBeUsedUnread(_ package: Census.Package.ID) -> Bool {
-        if !isRead(package) || isAnyUnreadUnknown { return true }
-        let name = Self.repository(of: package).underlying.split(separator: "/").last.map { $0.lowercased() } ?? ""
-        return takenUnread.contains(name)
-    }
-
-    mutating func conform() {
-        let protocols = Set(usage.declarations.filter { $0.kind == .protocol }.map { $0.path.components.last ?? "" })
-        for member in usage.members {
-            membersByName[member.name, default: []].append(member)
-            guard let owner = member.owner.components.last, protocols.contains(owner) else { continue }
-            requirements[owner, default: []].insert(Self.base(member.name))
-        }
-        for declaration in usage.declarations { associated.formUnion(declaration.associated) }
-        for declaration in usage.declarations {
-            inherited[.init(package: declaration.package, path: declaration.path.description), default: []]
-                .formUnion(declaration.inherits.map(Self.bare))
-        }
-        for extended in usage.extensions {
-            inherited[.init(package: extended.package, path: extended.extended.description), default: []]
-                .formUnion(extended.conformances.map(Self.bare))
-        }
+        return affected.filter { held[$0] != nil }
     }
 }
