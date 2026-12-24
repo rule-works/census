@@ -22,8 +22,6 @@ extension Census.Server.CLI {
         public var slices: Swift.Int = 1
         public var only: [Swift.String] = []
         public var also: [Swift.String] = []
-        public var apply: Swift.Bool = false
-        public var organizations: [Swift.String] = []
         public var inventory: Swift.String = ""
     }
 }
@@ -44,8 +42,8 @@ extension Census.Server.CLI.Settings {
                 it needs no admin rights. It writes one line for each repository to <work>/settings-1.jsonl, the lines \
                 census record reads as the check settings: green when the description is there and ci.yml is the \
                 standard one or was not asked, red with what is missing, notrun when GitHub did not answer. It sets \
-                nothing: --apply and --organization do nothing. With --slices n the sorted names are read in n slices \
-                and --slice says which, so that one run asks GitHub few enough questions for the token's hourly limit.
+                nothing. With --slices n the sorted names are read in n slices and --slice says which, so that one run \
+                asks GitHub few enough questions for the token's hourly limit.
                 """
         )
     }
@@ -67,13 +65,6 @@ extension Census.Server.CLI.Settings {
                 name: .long(.literal("also")),
                 placeholder: "owner",
                 help: .init(abstract: "Read the public repositories of this owner too, which heads.json does not hold; repeatable.")
-            )
-            Command::Command.Flag(\.apply, name: .long(.literal("apply")), help: .init(abstract: "Does nothing."))
-            Command::Command.Option.Many(
-                \.organizations,
-                name: .long(.literal("organization")),
-                placeholder: "organization",
-                help: .init(abstract: "Does nothing; repeatable.")
             )
             Command::Command.Option(
                 \.inventory,

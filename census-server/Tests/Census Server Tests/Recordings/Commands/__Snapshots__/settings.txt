@@ -3,8 +3,8 @@ exited(code: 0)
 --- standard output
 USAGE: census settings [--work <directory>] [--owner <organization>]
                        [--slice <number>] [--slices <count>]
-                       [--only <repository>]... [--also <owner>]... [--apply]
-                       [--organization <organization>]... [--inventory <url>]
+                       [--only <repository>]... [--also <owner>]...
+                       [--inventory <url>]
 
 OVERVIEW: Read from GitHub whether each repository has a description and the
           standard ci.yml.
@@ -23,9 +23,9 @@ DISCUSSION:
   to <work>/settings-1.jsonl, the lines census record reads as the check
   settings: green when the description is there and ci.yml is the standard one
   or was not asked, red with what is missing, notrun when GitHub did not answer.
-  It sets nothing: --apply and --organization do nothing. With --slices n the
-  sorted names are read in n slices and --slice says which, so that one run asks
-  GitHub few enough questions for the token's hourly limit.
+  It sets nothing. With --slices n the sorted names are read in n slices and
+  --slice says which, so that one run asks GitHub few enough questions for the
+  token's hourly limit.
 
 OPTIONS:
   --work <directory>        The sweep's work directory (default: work).
@@ -38,9 +38,6 @@ OPTIONS:
                             repeatable. Empty names none.
   --also <owner>...         Read the public repositories of this owner too,
                             which heads.json does not hold; repeatable.
-  --apply                   Does nothing.
-  --organization <organization>...
-                            Does nothing; repeatable.
   --inventory <url>         Where census's inventory states each repository's
                             class; <CENSUS_SITE>/repositories/placement.json
                             when not given.
