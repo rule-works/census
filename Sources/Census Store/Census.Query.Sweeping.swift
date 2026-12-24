@@ -68,7 +68,7 @@
                 switch part {
                 case .result(let result):
                     results += 1
-                    if result.state == .green { green += 1 }
+                    if result.check.isProvenGreen { green += 1 }
                     if result.state == .red { red += 1 }
 
                 case .lint(_, let counted, _, _):

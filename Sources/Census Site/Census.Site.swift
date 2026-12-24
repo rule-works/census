@@ -21,8 +21,17 @@
             public let setting: HTML::HTML.Site.Setting
             public let licence: Census.Catalogue.Licence?
             public let words: Census.Words
+            /// The code each package shows, by its repository.
+            public let examples: @Sendable () async -> [Census.Repository.ID: HTML::HTML.Site.Code]
 
-            public init(pages: Census.Pages, setting: HTML::HTML.Site.Setting? = nil, licence: Census.Catalogue.Licence? = nil, words: Census.Words = .english) {
+            public init(
+                pages: Census.Pages,
+                setting: HTML::HTML.Site.Setting? = nil,
+                licence: Census.Catalogue.Licence? = nil,
+                words: Census.Words = .english,
+                examples: @escaping @Sendable () async -> [Census.Repository.ID: HTML::HTML.Site.Code] = { [:] }
+            ) {
+                self.examples = examples
                 self.pages = pages
                 self.setting = setting ?? Census.HTML.setting(words)
                 self.words = words
@@ -44,7 +53,7 @@
             in setting: HTML.Site.Setting?
         ) async -> Answer? {
             guard let asked = Census.Pages.Asked(request) else { return nil }
-            return await Self.answer(asked, from: site.pages, in: setting ?? site.setting, licence: site.licence, words: site.words)
+            return await Self.answer(asked, from: site.pages, in: setting ?? site.setting, licence: site.licence, words: site.words, examples: site.examples)
         }
 
         public static func answer(
@@ -52,7 +61,8 @@
             from pages: Census.Pages,
             in setting: HTML.Site.Setting? = nil,
             licence: Census.Catalogue.Licence? = nil,
-            words: Census.Words = .english
+            words: Census.Words = .english,
+            examples: @escaping @Sendable () async -> [Census.Repository.ID: HTML::HTML.Site.Code] = { [:] }
         ) async -> Answer {
             let setting = setting ?? Census.HTML.setting(words)
             let json = asked.form == .json
@@ -232,6 +242,7 @@
                                 organizations: organizations,
                                 organization: organization,
                                 members: members,
+                                examples: await examples(),
                                 words: words
                             )
                         )
@@ -254,6 +265,7 @@
                             platform: asked.platform,
                             order: asked.order ?? .name,
                             organizations: organizations,
+                            examples: await examples(),
                             words: words
                         )
                     )
@@ -271,7 +283,7 @@
                         title: entry.name,
                         copy: Census.Pages.Page.entry(entry.repository).copy,
                         tabs: false,
-                        content: Census.HTML.Entry(entry, licence: licence, checks: checks, lint: lint, placement: placement, words: words)
+                        content: Census.HTML.Entry(entry, licence: licence, checks: checks, lint: lint, placement: placement, example: await examples()[entry.repository], words: words)
                     )
                 },
                 status: { application in

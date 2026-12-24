@@ -8,13 +8,12 @@ extension Census.Status {
     @Memberwise
     public struct Platform: Hashable, Sendable {
         public let kind: Census.Check.Kind
-        public let green: Cardinal
-        public let red: Cardinal
-        public let excepted: Cardinal
+        public let passed: Cardinal
+        @Default(0) public let buildsOnly: Cardinal
+        @Default(0) public let doesNotApply: Cardinal
+        public let failed: Cardinal
+        public let notMeasured: Cardinal
         @Default(0) public let unexcepted: Cardinal
-        @Default(0) public let empty: Cardinal
-        @Default(0) public let offplatform: Cardinal
-        public let unchecked: Cardinal
     }
 }
 

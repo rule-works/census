@@ -33,7 +33,7 @@
                 swift = sweep.swift
                 image = sweep.image
                 results = sweep.results.count
-                green = sweep.results.count { $0.state == .green }
+                green = sweep.results.count { $0.check.isProvenGreen }
                 red = sweep.results.count { $0.state == .red }
             }
         }

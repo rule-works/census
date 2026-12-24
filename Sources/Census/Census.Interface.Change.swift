@@ -25,12 +25,13 @@ extension Census.Interface.Change {
             let written = Array(repeating: shift.entry.declaration, count: abs(shift.count))
             if shift.count < 0 { pairs[key, default: ([], [])].gone += written } else { pairs[key, default: ([], [])].new += written }
         }
-        let whole = order.filter { key in
-            guard Census.Interface.Entry.types.contains(key.kind), let pair = pairs[key] else { return false }
-            return pair.gone.isEmpty != pair.new.isEmpty
+        var whole: [String: Set<Substring>] = [:]
+        for key in order where Census.Interface.Entry.types.contains(key.kind) {
+            guard let pair = pairs[key], pair.gone.isEmpty != pair.new.isEmpty else { continue }
+            whole[key.module, default: []].insert(key.name[...])
         }
         return order.flatMap { key -> [Self] in
-            guard let (gone, new) = pairs[key], !whole.contains(where: key.lies(in:)) else { return [] }
+            guard let (gone, new) = pairs[key], !key.lies(in: whole[key.module] ?? []) else { return [] }
             return (0..<max(gone.count, new.count)).map { index in
                 let before = index < gone.count ? gone[index] : nil
                 let after = index < new.count ? new[index] : nil

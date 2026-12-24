@@ -286,10 +286,10 @@ import Version
     }
 
     @Test func `Census.Status.Platform states its defaults`() {
-        let value = Census.Status.Platform(kind: .linux, green: 0, red: 0, excepted: 0, unchecked: 0)
+        let value = Census.Status.Platform(kind: .linux, passed: 0, failed: 0, notMeasured: 0)
+        #expect(value.buildsOnly == 0)
+        #expect(value.doesNotApply == 0)
         #expect(value.unexcepted == 0)
-        #expect(value.empty == 0)
-        #expect(value.offplatform == 0)
     }
 
     @Test func `Census.Status states its defaults`() {

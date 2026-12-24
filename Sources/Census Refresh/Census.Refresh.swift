@@ -469,6 +469,26 @@
     }
 
     extension Census.Refresh {
+        public func replayed(_ bytes: [Swift.UInt8]) async throws(Census.Refresh.Failure) -> Census.Check {
+            let replay: Census.Replay
+            do throws(Census.Inventory.Error) {
+                replay = try Census.Replay(parsing: bytes, at: now())
+            } catch {
+                throw .document("\(error)")
+            }
+            guard holds(replay.repository) else { throw .refused("\(replay.repository.underlying) is no repository of this census") }
+            let check: Census.Check
+            do throws(ISO.`9075`.Error) {
+                check = try await Self.record(replay, on: database)
+            } catch {
+                throw .database("\(error)")
+            }
+            say("census: the replay of \(replay.repository.underlying) at \(replay.head) is \(check.state)")
+            return check
+        }
+    }
+
+    extension Census.Refresh {
         public func unused(_ bytes: [Swift.UInt8]) async throws(Census.Refresh.Failure) -> Cardinal {
             let unused: Census.Unused
             do throws(Census.Inventory.Error) {
@@ -710,6 +730,13 @@
         }
 
         static func record<Database: ISO.`9075`.Database>(
+            _ replay: Census.Replay,
+            on database: Database
+        ) async throws(ISO.`9075`.Error) -> Census.Check {
+            try await Census.Store(database).record(replay)
+        }
+
+        static func record<Database: ISO.`9075`.Database>(
             _ requests: Census.Requests,
             on database: Database
         ) async throws(ISO.`9075`.Error) -> Cardinal {
@@ -920,6 +947,10 @@
 
                 case .growth:
                     let check = try await self.grown(body)
+                    return Self.json(.created, .object([("state", .string(check.state.rawValue))]))
+
+                case .replays:
+                    let check = try await self.replayed(body)
                     return Self.json(.created, .object([("state", .string(check.state.rawValue))]))
 
                 case .requests:

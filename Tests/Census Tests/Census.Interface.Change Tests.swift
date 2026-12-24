@@ -45,6 +45,14 @@ import Time
         #expect(Self.changes(from: members, to: []).map(\.description) == ["struct Box of Box is gone", "enum Side of Box is gone"])
     }
 
+    @Test func `a new type stands for its nested types' members, and not for a type whose name only starts the same`() {
+        let later = [
+            Self.box, Self.symbol("struct", "Box.Lid", "struct Lid"), Self.symbol("method", "Box.Lid.lift()", "func lift()"),
+            Self.symbol("func", "Boxer()", "func Boxer()"),
+        ]
+        #expect(Self.changes(from: [], to: later).map(\.name) == ["Box", "Boxer()"])
+    }
+
     @Test func `a lost conformance breaks, and one overload of two is changed alone`() {
         let one = Self.symbol("func", "f(_:)", "func f(_ a: Int)")
         let two = Self.symbol("func", "f(_:)", "func f(_ a: String)")

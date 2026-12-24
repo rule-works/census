@@ -19,7 +19,17 @@
                 run: run,
                 at: at,
                 results: checks.map { repository, head, state in
-                    .init(repository: repository, head: head, kind: kind, state: state, detail: "invented \(state.description)", run: run, at: at)
+                    .init(
+                        repository: repository,
+                        head: head,
+                        kind: kind,
+                        state: state,
+                        detail: "invented \(state.description)",
+                        tests: state == .green ? 1 : nil,
+                        passed: state == .green ? 1 : nil,
+                        run: run,
+                        at: at
+                    )
                 },
                 lint: lint.map { repository, head, tool, findings in
                     .init(repository: repository, head: head, tool: tool, findings: findings, run: run, at: at)

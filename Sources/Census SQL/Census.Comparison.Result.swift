@@ -17,6 +17,8 @@
             public let reason: String
             public let detail: String
             public let tests: Int?
+            public let passed: Int?
+            public let untested: String?
             public let testSeconds: Int?
             public let seconds: Int?
             public let run: String
@@ -30,6 +32,8 @@
                 reason = result.reason?.rawValue ?? ""
                 detail = result.state == .green ? "" : result.detail
                 tests = result.tests.map { Int(clamping: $0) }
+                passed = result.passed.map { Int(clamping: $0) }
+                untested = result.untested
                 testSeconds = result.testSeconds.map { Int(clamping: $0) }
                 seconds = result.seconds.map { Int(clamping: $0) }
                 run = result.run
@@ -54,6 +58,8 @@
                 reason: Reason(rawValue: record.reason),
                 detail: record.detail,
                 tests: cardinal(record.tests),
+                passed: cardinal(record.passed),
+                untested: record.untested,
                 testSeconds: cardinal(record.testSeconds),
                 seconds: cardinal(record.seconds),
                 run: record.run,
@@ -81,6 +87,8 @@
                     row.reason = excluded.reason
                     row.detail = excluded.detail
                     row.tests = excluded.tests
+                    row.passed = excluded.passed
+                    row.untested = excluded.untested
                     row.testSeconds = excluded.testSeconds
                     row.seconds = excluded.seconds
                     row.run = excluded.run

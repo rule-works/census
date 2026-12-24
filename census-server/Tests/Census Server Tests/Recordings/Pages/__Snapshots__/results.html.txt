@@ -74,6 +74,7 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
 <th scope="col">Repository</th>
 <th scope="col">Kind</th>
 <th scope="col">State</th>
+<th scope="col">Outcome</th>
 <th scope="col">Reason</th>
 <th scope="col">Finished</th>
 <th scope="col">Tests</th>
@@ -90,6 +91,7 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
 </td>
 <td data-head="Kind">linux</td>
 <td data-head="State">red</td>
+<td data-head="Outcome">failed</td>
 <td data-head="Reason">compile</td>
 <td data-head="Finished">2026-11-20 11:06 UTC</td>
 <td data-head="Tests">
@@ -106,6 +108,7 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
 </td>
 <td data-head="Kind">linux-default</td>
 <td data-head="State">green</td>
+<td data-head="Outcome">passed</td>
 <td data-head="Reason">
 </td>
 <td data-head="Finished">2026-11-19 11:13 UTC</td>
@@ -122,6 +125,7 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
 </td>
 <td data-head="Kind">embedded</td>
 <td data-head="State">offplatform</td>
+<td data-head="Outcome">does-not-apply</td>
 <td data-head="Reason">
 </td>
 <td data-head="Finished">2026-11-19 11:11 UTC</td>
@@ -139,6 +143,7 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
 </td>
 <td data-head="Kind">windows</td>
 <td data-head="State">excepted</td>
+<td data-head="Outcome">does-not-apply</td>
 <td data-head="Reason">
 </td>
 <td data-head="Finished">2026-11-19 11:10 UTC</td>
@@ -156,6 +161,7 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
 </td>
 <td data-head="Kind">macos</td>
 <td data-head="State">red</td>
+<td data-head="Outcome">failed</td>
 <td data-head="Reason">test</td>
 <td data-head="Finished">2026-11-19 11:08 UTC</td>
 <td data-head="Tests">
@@ -172,6 +178,7 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
 </td>
 <td data-head="Kind">linux</td>
 <td data-head="State">green</td>
+<td data-head="Outcome">passed</td>
 <td data-head="Reason">
 </td>
 <td data-head="Finished">2026-11-19 11:06 UTC</td>

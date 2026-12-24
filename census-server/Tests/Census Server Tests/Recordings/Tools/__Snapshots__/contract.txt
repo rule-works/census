@@ -107,7 +107,7 @@
       },
       {
         "name": "census_checks",
-        "description": "The latest check of each repository on each kind of build: whether its build and tests passed; lint, once a repository was at zero findings.",
+        "description": "The latest check of each repository on each kind of build: its state and its outcome, one of passed (with how many tests ran and passed), builds-only (with why there is no test to run), does-not-apply (with the ground and its name), failed and not-measured; only the first three pass. Lint, once a repository was at zero findings.",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -147,14 +147,15 @@
                     "watchos",
                     "visionos",
                     "lint",
-                    "growth"
+                    "growth",
+                    "replay"
                   ]
                 },
                 {
                   "type": "null"
                 }
               ],
-              "description": "One kind of build; every kind when not given. One of: linux, macos, windows, embedded, linux-release, linux-default, allocations, validate, hops, hidden, interface, coverage, conformances, settings, readme, ios, tvos, watchos, visionos, lint, growth."
+              "description": "One kind of build; every kind when not given. One of: linux, macos, windows, embedded, linux-release, linux-default, allocations, validate, hops, hidden, interface, coverage, conformances, settings, readme, ios, tvos, watchos, visionos, lint, growth, replay."
             },
             "state": {
               "anyOf": [
@@ -289,14 +290,15 @@
                     "watchos",
                     "visionos",
                     "lint",
-                    "growth"
+                    "growth",
+                    "replay"
                   ]
                 },
                 {
                   "type": "null"
                 }
               ],
-              "description": "One kind of build; every kind when not given. One of: linux, macos, windows, embedded, linux-release, linux-default, allocations, validate, hops, hidden, interface, coverage, conformances, settings, readme, ios, tvos, watchos, visionos, lint, growth."
+              "description": "One kind of build; every kind when not given. One of: linux, macos, windows, embedded, linux-release, linux-default, allocations, validate, hops, hidden, interface, coverage, conformances, settings, readme, ios, tvos, watchos, visionos, lint, growth, replay."
             },
             "sweep": {
               "anyOf": [
@@ -668,14 +670,15 @@
                     "watchos",
                     "visionos",
                     "lint",
-                    "growth"
+                    "growth",
+                    "replay"
                   ]
                 },
                 {
                   "type": "null"
                 }
               ],
-              "description": "One kind of build; every kind when not given. One of: linux, macos, windows, embedded, linux-release, linux-default, allocations, validate, hops, hidden, interface, coverage, conformances, settings, readme, ios, tvos, watchos, visionos, lint, growth."
+              "description": "One kind of build; every kind when not given. One of: linux, macos, windows, embedded, linux-release, linux-default, allocations, validate, hops, hidden, interface, coverage, conformances, settings, readme, ios, tvos, watchos, visionos, lint, growth, replay."
             },
             "limit": {
               "anyOf": [
@@ -734,14 +737,15 @@
                     "watchos",
                     "visionos",
                     "lint",
-                    "growth"
+                    "growth",
+                    "replay"
                   ]
                 },
                 {
                   "type": "null"
                 }
               ],
-              "description": "One kind of build; every kind when not given. One of: linux, macos, windows, embedded, linux-release, linux-default, allocations, validate, hops, hidden, interface, coverage, conformances, settings, readme, ios, tvos, watchos, visionos, lint, growth."
+              "description": "One kind of build; every kind when not given. One of: linux, macos, windows, embedded, linux-release, linux-default, allocations, validate, hops, hidden, interface, coverage, conformances, settings, readme, ios, tvos, watchos, visionos, lint, growth, replay."
             }
           },
           "required": [
@@ -830,7 +834,7 @@
       },
       {
         "name": "census_status",
-        "description": "How the catalogue's libraries stand at their latest checks, platform by platform (excepted counted with those of them no exception with an open issue excepts, empty and offplatform apart), every exception with its issue, and how many items the work list holds.",
+        "description": "How the catalogue's libraries stand at their latest checks, platform by platform, counted by outcome (passed, builds only, does not apply, failed, not measured; a green build or test without a test count or a reason is not measured; apart, the excepted no exception with an open issue excepts), every exception with its issue, and how many items the work list holds.",
         "inputSchema": {
           "type": "object",
           "properties": {}
@@ -1524,7 +1528,8 @@
                                 "watchos",
                                 "visionos",
                                 "lint",
-                                "growth"
+                                "growth",
+                                "replay"
                               ]
                             },
                             "issue": {

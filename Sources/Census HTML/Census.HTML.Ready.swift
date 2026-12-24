@@ -16,7 +16,7 @@
             public init(_ ready: [Census.Readiness], words: Census.Words = .english) {
                 summary =
                     Swift.String(ready.count(where: \.isReady)) + " of " + Swift.String(ready.count)
-                    + " repositories are ready: at the head the census read last, their lint finds nothing, every platform check and allocations pass, and validate is green. A check passes when it is green, empty or off platform, or excepted while an exception whose issue is open excepts it."
+                    + " repositories are ready: at the head the census read last, their lint finds nothing, every platform check and allocations pass, and validate is green. A check passes when it passed, only builds and says why, or does not apply: empty, off platform, or excepted while an exception whose issue is open excepts it. A green build or test without a test count or a reason is not measured."
                 let changes = ready.count == 1 ? ready[0].changes : nil
                 let since = ready.first?.tag.map { "since the tag " + $0.name } ?? "in the last 14 days"
                 breaking = (changes ?? []).filter(\.isBreaking).map(\.description)

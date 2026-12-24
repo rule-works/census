@@ -7,7 +7,7 @@
     import JSON
     import Sweep
     import Tagged
-    import Time
+    public import Time
 
     extension Census.Inventory {
         struct Report {
@@ -194,6 +194,31 @@
                 targets: targets,
                 commits: commits
             )
+        }
+    }
+
+    extension Census.Replay {
+        public init(parsing bytes: [Swift.UInt8], at: Time.Instant) throws(Census.Inventory.Error) {
+            let record: JSON
+            do throws(JSON.Error) {
+                record = try JSON.parse(Swift.String(decoding: bytes, as: Swift.UTF8.self))
+            } catch {
+                throw .report("\(error)")
+            }
+            let repository = Swift.String(record["repository"])
+            guard repository.split(separator: "/").count == 2 else { throw .report("no repository as owner/name") }
+            guard let head = Git.Object.ID(rawValue: Swift.String(record["sha"])) else { throw .report("no sha") }
+            let run = Swift.String(record["run"])
+            guard !run.isEmpty else { throw .report("no run") }
+            guard let readings = record["resident"].array, let running = Census.Sweep.cardinal(record["running"]) else {
+                throw .report("no resident readings, or no count of the statements still running")
+            }
+            var resident: [Cardinal] = []
+            for reading in readings {
+                guard let bytes = Census.Sweep.cardinal(reading) else { throw .report("a resident reading is no count of bytes") }
+                resident.append(bytes)
+            }
+            self.init(repository: .init(repository), head: head, run: run, at: at, resident: resident, running: running)
         }
     }
 

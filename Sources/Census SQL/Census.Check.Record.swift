@@ -16,6 +16,9 @@
             public let state: String
             public let since: Time.Instant
             public let detail: String
+            @Convert(Census.Stored.cardinalIfAny) public let tests: Int?
+            @Convert(Census.Stored.cardinalIfAny) public let passed: Int?
+            public let untested: String?
             public let run: String
             public let at: Time.Instant
         }
@@ -42,6 +45,9 @@
                         .else(excluded.at)
                     row.state = excluded.state
                     row.detail = excluded.detail
+                    row.tests = excluded.tests
+                    row.passed = excluded.passed
+                    row.untested = excluded.untested
                     row.run = excluded.run
                     row.at = excluded.at
                 },

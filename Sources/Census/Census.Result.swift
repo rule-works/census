@@ -17,6 +17,10 @@ extension Census {
         public let reason: Reason?
         public let detail: String
         public let tests: Cardinal?
+        public let passed: Cardinal?
+        public let untested: String?
+        public private(set) var outcome: Census.Check.Outcome
+        public private(set) var ground: Census.Check.Ground?
         public let testSeconds: Cardinal?
         public let seconds: Cardinal?
         public let run: String
@@ -30,6 +34,10 @@ extension Census {
             reason: Reason? = nil,
             detail: String,
             tests: Cardinal? = nil,
+            passed: Cardinal? = nil,
+            untested: String? = nil,
+            outcome: Census.Check.Outcome? = nil,
+            ground: Census.Check.Ground? = nil,
             testSeconds: Cardinal? = nil,
             seconds: Cardinal? = nil,
             run: String,
@@ -42,11 +50,31 @@ extension Census {
             self.reason = reason ?? Reason(state: state, detail: detail)
             self.detail = detail
             self.tests = tests
+            self.passed = passed
+            self.untested = untested
+            self.outcome = outcome ?? Census.Check.Outcome(state: state, kind: kind, tests: tests, passed: passed, untested: untested)
+            self.ground = ground ?? Census.Check.Ground(state: state, detail: detail)
             self.testSeconds = testSeconds
             self.seconds = seconds
             self.run = run
             self.at = at
         }
+    }
+}
+
+extension Census.Result {
+    public func grounded(_ ground: Census.Check.Ground) -> Self {
+        var grounded = self
+        grounded.ground = ground
+        return grounded
+    }
+
+    public func judged(by exceptions: [Census.Exception.Held]) -> Self {
+        let held = check.judged(by: exceptions)
+        var judged = self
+        judged.outcome = held.outcome
+        judged.ground = held.ground
+        return judged
     }
 }
 
@@ -62,6 +90,9 @@ extension Census.Check {
             kind: result.kind,
             state: result.state,
             detail: result.detail,
+            tests: result.tests,
+            passed: result.passed,
+            untested: result.untested,
             run: result.run,
             at: result.at
         )

@@ -1,5 +1,6 @@
 import Census
 import Git
+import GitHub_API
 import JSON
 import Testing
 import Time
@@ -22,7 +23,25 @@ import Time
             at: .init(secondsSinceUnixEpoch: 7)
         )
         #expect(try Self.roundTrip(check) == check)
-        let readiness = Census.Readiness(repository: "invented/alpha", head: Self.head, reasons: [.init(.red, of: .linux, text: "red")])
+        let excepted = Census.Check(
+            repository: "invented/alpha",
+            head: Self.head,
+            kind: .windows,
+            state: .excepted,
+            detail: "left out",
+            run: "1",
+            at: .init(secondsSinceUnixEpoch: 7)
+        )
+        .judged(by: [
+            .init(
+                repository: "invented/alpha",
+                exception: .init(kind: .windows, issue: .init("invented/alpha#7")!, who: "law"),
+                state: .open
+            )
+        ])
+        #expect(excepted.outcome == .doesNotApply)
+        #expect(try Self.roundTrip(excepted) == excepted)
+        let readiness = Census.Readiness(repository: "invented/alpha", head: Self.head, reasons: [.init(kind: .check(.linux), state: .red, text: "red")])
         #expect(try Self.roundTrip(readiness) == readiness)
         let worklist = Census.Worklist(items: [
             .init(source: .rule(Census.Rule.allCases[0]), package: "invented/alpha", detail: "a rule"),

@@ -7,6 +7,10 @@ extension Census.Interface.Change {
         let kind: String
         let name: String
 
-        func lies(in type: Self) -> Bool { module == type.module && (name.hasPrefix(type.name + ".") || name.hasPrefix(type.name + ": ")) }
+        func lies(in types: Set<Substring>) -> Bool {
+            name.indices.contains { index in
+                (name[index] == "." || name[index...].hasPrefix(": ")) && types.contains(name[..<index])
+            }
+        }
     }
 }

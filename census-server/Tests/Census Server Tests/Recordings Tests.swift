@@ -124,7 +124,12 @@ extension `Recordings Tests` {
 
 extension `Recordings Tests` {
     static func answers<Database: ISO.`9075`.Database>(on database: Database) async throws -> [String: String] {
-        let pages = Census.Pages(database, showing: Self.everyone, measuring: { .init(bytes: 4_096, bound: 8_192, tables: [.init(name: "mentions", bytes: 2_048, rows: 8, dead: 1)]) }, now: { Instance.now })
+        let pages = Census.Pages(
+            database,
+            showing: Self.everyone,
+            measuring: { .init(bytes: 4_096, bound: 8_192, tables: [.init(name: "mentions", bytes: 2_048, rows: 8, dead: 1)]) },
+            now: { Instance.now }
+        )
         let plain = Census.MCP.server(pages, version: "0")
         let statements = Census.Statements(database, now: { Instance.now }, say: { _ in })
         let server = ModelContextProtocol.Server(name: "census", version: "0", instructions: plain.instructions, tools: Census.MCP.tools(pages) + Census.MCP.tools(statements))
@@ -182,11 +187,13 @@ extension `Recordings Tests` {
 
 extension `Recordings Tests` {
     static func shown<Database: ISO.`9075`.Database>(on database: Database) async throws -> [String: String] {
-        let site = Census.Site(pages: Census.Pages(database, measuring: { .init(bytes: 4_096, bound: 8_192, tables: [.init(name: "mentions", bytes: 2_048, rows: 8, dead: 1)]) }, now: { Instance.now }))
+        let site = Census.Site(
+            pages: Census.Pages(database, measuring: { .init(bytes: 4_096, bound: 8_192, tables: [.init(name: "mentions", bytes: 2_048, rows: 8, dead: 1)]) }, now: { Instance.now })
+        )
         func shown(_ address: String) async -> String {
             let request = IETF.RFC.`9110`.Message.Request<[Byte]>(method: .get, target: .init(unchecked: address))
             guard let answer = await site.answer(request) else { return "\(address)\nno page\n" }
-            let headers = answer.headers.map { "\($0.name.rawValue): \($0.value.rawValue)" }.joined(separator: "\n")
+            let headers = answer.headers.map { "\($0.name.rawValue): \($0.value.text)" }.joined(separator: "\n")
             let text = String(decoding: (answer.content ?? []).map(\.bitPattern), as: UTF8.self)
             let body = Self.indented(text) ?? Self.lines(ofPage: text)
             return "\(address)\n\(answer.status.code)\n\(headers)\n\n\(body)\n"

@@ -47,15 +47,17 @@ extension Census.Candidacy {
             refused.append("lint: \(total) findings")
         }
         let sorted = checks.sorted { $0.at.seconds < $1.at.seconds }
-        var current: [Census.Check.Kind: Census.Check.State] = [:]
+        var current: [Census.Check.Kind: Census.Check] = [:]
         var older: [Census.Check.Kind: Census.Check] = [:]
         for check in sorted where check.state.isVerdict {
-            if check.head == head { current[check.kind] = check.state } else { older[check.kind] = check }
+            if check.head == head { current[check.kind] = check } else { older[check.kind] = check }
         }
         var stale: [Census.Check.Kind] = []
         for kind in Census.Check.Kind.allCases where kind.isGate {
-            if let state = current[kind] {
-                if let reason = Census.Check.State.refusal(of: state, kind: kind, repository: repository, exceptions: exceptions) {
+            if let check = current[kind] {
+                if check.isUnproven {
+                    stale.append(kind)
+                } else if let reason = Census.Check.State.refusal(of: check, exceptions: exceptions) {
                     refused.append("\(kind): \(reason)")
                 }
                 continue
@@ -64,7 +66,7 @@ extension Census.Candidacy {
                 refused.append("\(Census.Readiness.Reason.unchecked(kind))")
                 continue
             }
-            if let reason = Census.Check.State.refusal(of: latest.state, kind: kind, repository: repository, exceptions: exceptions) {
+            if !latest.isUnproven, let reason = Census.Check.State.refusal(of: latest, exceptions: exceptions) {
                 refused.append("\(kind): \(reason) at an older head")
             } else {
                 stale.append(kind)

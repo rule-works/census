@@ -32,13 +32,13 @@
             describe(
                 Census.Pages.Status.self,
                 [],
-                "How the catalogue's libraries stand at their latest checks, platform by platform (excepted counted with those of them no exception with an open issue excepts, empty and offplatform apart), every exception with its issue, and how many items the work list holds."
+                "How the catalogue's libraries stand at their latest checks, platform by platform, counted by outcome (passed, builds only, does not apply, failed, not measured; a green build or test without a test count or a reason is not measured; apart, the excepted no exception with an open issue excepts), every exception with its issue, and how many items the work list holds."
             ),
             describe(Census.Pages.Runs.self, [], "The runs stored, oldest first."),
             describe(
                 Census.Pages.Checks.self,
                 [repository, kind, ("state", "Only the repositories whose latest check is in this state; every state when not given. One of: \(cases(Census.Check.State.self)).")],
-                "The latest check of each repository on each kind of build: whether its build and tests passed; lint, once a repository was at zero findings."
+                "The latest check of each repository on each kind of build: its state and its outcome, one of passed (with how many tests ran and passed), builds-only (with why there is no test to run), does-not-apply (with the ground and its name), failed and not-measured; only the first three pass. Lint, once a repository was at zero findings."
             ),
             describe(Census.Pages.Lint.self, [repository, tool], "The latest count of each lint tool's findings in each repository."),
             describe(

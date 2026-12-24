@@ -63,7 +63,7 @@
                 Issue.record("\(name) answered no text")
                 return ""
             }
-            return text
+            return text.text
         }
 
         static func stating(_ database: SQLite.Database, at seconds: Int64) throws -> ModelContextProtocol.Server.Tool {
@@ -91,7 +91,7 @@
             let own = await site.answer(request)
             #expect(Self.text(own).contains("<a class=\"site-mark\" href=\"/packages\">census</a>"))
             #expect(Self.text(own).contains("<main class=\"site-main site-wide\">"))
-            #expect(own?.headers[.cacheControl].first?.rawValue == "public, max-age=60, stale-while-revalidate=300")
+            #expect(own?.headers[.cacheControl].first?.text == "public, max-age=60, stale-while-revalidate=300")
             var setting = HTML.Site.Setting(mark: .init("example", to: "/"), labels: Census.HTML.setting.frame.sidebar.labels)
             setting.frame.sidebar.rows = [.init(.init("Packages", to: "/packages"), glyph: HTML.Site.Glyph.side)]
             let guest = await site.answer(request, in: setting)
@@ -99,11 +99,11 @@
             #expect(Self.text(guest).contains("<a class=\"site-row site-on\" aria-current=\"page\" href=\"/packages\">"))
             #expect(Self.text(guest).contains("<nav class=\"site-chips\"><a aria-current=\"page\" href=\"/packages\">Packages</a>"))
             #expect(Self.text(guest).contains("<title>Work list · example</title>"))
-            #expect(guest?.headers[.cacheControl].first?.rawValue == "public, max-age=60, stale-while-revalidate=300")
+            #expect(guest?.headers[.cacheControl].first?.text == "public, max-age=60, stale-while-revalidate=300")
             setting.frame.sidebar.person = .member(.init(name: "Ada", account: .init("Account", to: "/account"), exit: .init("Sign out", action: "/sign-out")))
             let member = await site.answer(request, in: setting)
             #expect(Self.text(member).contains("<b>Ada</b>"))
-            #expect(member?.headers[.cacheControl].first?.rawValue == "no-store")
+            #expect(member?.headers[.cacheControl].first?.text == "no-store")
         }
 
         @Test func `a library's page says what it is, as stored with its revision, and what is said of its licence; its copy what it is`() async throws {
@@ -234,7 +234,7 @@
             let page = Self.text(await Self.get("/packages", from: site))
             #expect(page.contains("<h1>Packages</h1>"))
             #expect(page.contains("<form method=\"get\" action=\"/packages\">"))
-            #expect(page.contains("<a href=\"/packages/\(first.repository.underlying)\">\(first.name)</a>"))
+            #expect(page.contains("href=\"/packages/\(first.repository.underlying)\""))
             #expect(!page.contains("<script src"))
             let named = Self.text(await Self.get("/packages?name=\(first.name)", from: site))
             #expect(named.contains("value=\"\(first.name)\""))
@@ -858,8 +858,8 @@
                 let interfaces = `Census.Site Tests`.text(await `Census.Site Tests`.get("/packages.json?organization=stack-interfaces", from: site))
                 #expect(interfaces == JSON(placement: [Self.vendor]).serialize())
                 let page = `Census.Site Tests`.text(await `Census.Site Tests`.get("/packages?organization=stack-forks", from: site))
-                #expect(page.contains("<a href=\"https://github.com/stack-forks/owner-tool\">owner-tool</a>"))
-                #expect(page.contains("https://github.com/owner/tool 1.2.0"))
+                #expect(page.contains("href=\"https://github.com/stack-forks/owner-tool\""))
+                #expect(page.contains("replaces owner/tool"))
                 #expect(!page.contains("owner-old"))
                 #expect(`Census.Site Tests`.text(await `Census.Site Tests`.get("/packages?organization=stack-forks&name=nothing", from: site)).contains("No package matches."))
                 #expect(await `Census.Site Tests`.get("/packages?organization=nobody", from: site)?.status == .notFound)
@@ -899,8 +899,8 @@
                 let (site, pages) = try await Self.site()
                 let page = `Census.Site Tests`.text(await `Census.Site Tests`.get("/packages", from: site))
                 let form = try #require(page.firstRange(of: "<form"))
-                let table = try #require(page.firstRange(of: "<table"))
-                #expect(form.lowerBound < table.lowerBound)
+                let cards = try #require(page.firstRange(of: "<ul class=\"site-gallery\""))
+                #expect(form.lowerBound < cards.lowerBound)
                 #expect(!page.contains(">Depth</th>"))
                 #expect(!page.contains("Swift packages. Each"))
                 #expect(page.contains("href=\"/packages/status\""))

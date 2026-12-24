@@ -115,11 +115,11 @@
                     run: Swift.Int(given["run"]).map { Census.Run.ID($0) },
                     repository: (text(given["repository"]) ?? text(given["atom"])).map { Census.Repository.ID($0) }
                 )
-                guard !result.isError, let age = await pages.age(question) else { return result }
+                guard result.isError != true, let age = await pages.age(question) else { return result }
                 let stated: (Swift.String, JSON) = ("as-of", age.json)
                 if result.structuredContent != nil, case .text(let body)? = result.content.first {
                     do {
-                        if let members = try JSON.parse(body).object {
+                        if let members = try JSON.parse(body.text).object {
                             let value = JSON.object(members.map { ($0.key, $0.value) } + [stated])
                             result.structuredContent = ModelContextProtocol.Tool.Call.Result(value: value).structuredContent
                         }
@@ -127,7 +127,7 @@
                         return result
                     }
                 }
-                result.content.append(.text(JSON.object([stated]).serialize()))
+                result.content.append(.text(ModelContextProtocol.Content.Text(JSON.object([stated]).serialize())))
                 return result
             }
             return tool

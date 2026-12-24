@@ -13,6 +13,7 @@ SUBCOMMANDS:
   ingest                    Read a fleet and store what was read as one run.
   read                      Read the repositories a census does not hold at their pushed heads, and write them as documents.
   moved                     Name the repositories whose pushed head a census does not hold.
+  again                     Choose the checks to run again for the repositories pushed lately.
   findings                  Print what the fleet rules find in a run.
   worklist                  Print what there is to do in a run: its findings, package by package, each with its action.
   kinds                     Print the kind packages of a run and where each stands.

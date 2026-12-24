@@ -17,6 +17,8 @@
             public let reason: String
             public let detail: String
             public let tests: Int?
+            public let passed: Int?
+            public let untested: String?
             public let testSeconds: Int?
             public let seconds: Int?
 
@@ -28,6 +30,8 @@
                 reason = result.reason?.rawValue ?? ""
                 detail = result.state == .green ? "" : result.detail
                 tests = result.tests.map { Int(clamping: $0) }
+                passed = result.passed.map { Int(clamping: $0) }
+                untested = result.untested
                 testSeconds = result.testSeconds.map { Int(clamping: $0) }
                 seconds = result.seconds.map { Int(clamping: $0) }
             }
@@ -49,11 +53,21 @@
                 reason: Reason(rawValue: record.reason),
                 detail: record.detail,
                 tests: cardinal(record.tests),
+                passed: cardinal(record.passed),
+                untested: record.untested,
                 testSeconds: cardinal(record.testSeconds),
                 seconds: cardinal(record.seconds),
                 run: sweep.run,
                 at: sweep.at
             )
+        }
+    }
+
+    extension Census.Result.Record.Definition {
+        var proven: some SQL::SQL.Query.Expression<Bool> {
+            let ran: some SQL::SQL.Query.Expression<Bool> = tests.gt(Int?.some(0)) && passed.is(tests)
+            let builds: some SQL::SQL.Query.Expression<Bool> = untested.isNot(nil) && untested.isNot("")
+            return ran || builds
         }
     }
 
@@ -106,6 +120,8 @@
                     row.reason = excluded.reason
                     row.detail = excluded.detail
                     row.tests = excluded.tests
+                    row.passed = excluded.passed
+                    row.untested = excluded.untested
                     row.testSeconds = excluded.testSeconds
                     row.seconds = excluded.seconds
                 }
