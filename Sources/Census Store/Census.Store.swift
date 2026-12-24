@@ -252,6 +252,15 @@
             try await Self.write(self, Census.Query.Placing(listing))
         }
 
+        public func notice(
+            _ event: GitHub.Webhook.Repository,
+            answered answer: Census.Placement.Answer,
+            owners: [GitHub.Owner.Login],
+            at: Time.Instant
+        ) async throws(ISO.`9075`.Error) -> Swift.Result<Swift.Bool, Census.Repository.Statement.Refusal> {
+            try await Self.write(self, Census.Query.Noticing(event, answered: answer, owners: owners, at: at))
+        }
+
         public func clean(keeping count: Cardinal) async throws(ISO.`9075`.Error) {
             try await Self.write(self, Census.Query.Cleaning(keeping: count, summaries: Kept.summaries, history: Kept.history))
         }

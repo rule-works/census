@@ -386,6 +386,9 @@ column placementDepartures 027 governs boolean
 column placementDepartures 028 vendor text
 column placementDepartures 029 clash text
 column placementDepartures 030 names text
+column placementDepartures 031 reason text
+column placementTurns 001 id integer NOT NULL
+column placementTurns 002 taken bigint NOT NULL
 column placements 001 owner text NOT NULL
 column placements 002 name text NOT NULL
 column placements 003 visibility text NOT NULL
@@ -661,6 +664,7 @@ constraint packageTraits packageTraits_revision_fkey FOREIGN KEY (revision) REFE
 constraint packages packages_pkey PRIMARY KEY (revision, package)
 constraint packages packages_revision_fkey FOREIGN KEY (revision) REFERENCES "repositoryRevisions"(id) ON DELETE CASCADE
 constraint partedTargets partedTargets_revision_fkey FOREIGN KEY (revision) REFERENCES "repositoryRevisions"(id) ON DELETE CASCADE
+constraint placementTurns placementTurns_pkey PRIMARY KEY (id)
 constraint products products_revision_fkey FOREIGN KEY (revision) REFERENCES "repositoryRevisions"(id) ON DELETE CASCADE
 constraint repositoryRevisions repositoryRevisions_pkey PRIMARY KEY (id)
 constraint resolvedReferences resolvedReferences_revision_fkey FOREIGN KEY (revision) REFERENCES "repositoryRevisions"(id) ON DELETE CASCADE
@@ -738,6 +742,7 @@ index packageTraitsKey CREATE UNIQUE INDEX "packageTraitsKey" ON public."package
 index packages_pkey CREATE UNIQUE INDEX packages_pkey ON public.packages USING btree (revision, package)
 index partedTargetsRevision CREATE INDEX "partedTargetsRevision" ON public."partedTargets" USING btree (revision)
 index placementDeparturesKey CREATE UNIQUE INDEX "placementDeparturesKey" ON public."placementDepartures" USING btree (owner, name)
+index placementTurns_pkey CREATE UNIQUE INDEX "placementTurns_pkey" ON public."placementTurns" USING btree (id)
 index placementsKey CREATE UNIQUE INDEX "placementsKey" ON public.placements USING btree (owner, name)
 index productsKey CREATE UNIQUE INDEX "productsKey" ON public.products USING btree (revision, package, name)
 index repositoryRevisionsClean CREATE UNIQUE INDEX "repositoryRevisionsClean" ON public."repositoryRevisions" USING btree (repository, head, reader) WHERE (NOT dirty)

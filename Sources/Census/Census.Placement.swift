@@ -4,6 +4,7 @@ public import JSON
 import JSON_Macros
 import JSON_Tagged
 import Product_Macro
+import Tagged
 
 extension Census {
     @Coded
@@ -71,3 +72,25 @@ extension Census.Placement {
 }
 
 extension Census.Placement: JSON.Coded {}
+
+extension Census.Placement {
+    public init(_ event: GitHub.Webhook.Repository) {
+        self.init(
+            repository: event.slug,
+            visibility: event.visibility,
+            archived: event.archived,
+            description: event.description,
+            id: Int(clamping: event.id.underlying)
+        )
+    }
+
+    public init(_ metadata: GitHub.Repository.Metadata) {
+        self.init(
+            repository: metadata.slug,
+            visibility: metadata.visibility,
+            archived: metadata.isArchived,
+            description: metadata.description.flatMap { $0.isEmpty ? nil : $0 },
+            id: Int(clamping: metadata.id.underlying)
+        )
+    }
+}

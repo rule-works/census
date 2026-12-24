@@ -37,8 +37,9 @@
             public let id: Int?
             public let at: Time.Instant
             public let gone: Time.Instant
+            public let reason: String?
 
-            public init(_ row: Census.Placement.Record, gone: Time.Instant) {
+            public init(_ row: Census.Placement.Record, gone: Time.Instant, reason: Census.Placement.Exit? = nil) {
                 owner = row.owner
                 name = row.name
                 visibility = row.visibility
@@ -69,6 +70,7 @@
                 id = row.id
                 at = row.at
                 self.gone = gone
+                self.reason = reason?.rawValue
             }
         }
     }
