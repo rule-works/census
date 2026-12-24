@@ -22,6 +22,8 @@ extension Census.Finding {
 
     public var repository: Census.Repository.ID { .init(package.underlying.split(separator: "/").prefix(2).joined(separator: "/")) }
 
+    public var isForkCopy: Bool { rule == .bodyCopy && repository.underlying.lowercased().hasPrefix("rule-forks/") }
+
     public var cycle: [Census.Package.ID] {
         guard rule == .packageCycle else { return [] }
         return detail.split(separator: " → ").dropLast().map { step in Census.Package.ID(String(step.prefix { $0 != " " })) }

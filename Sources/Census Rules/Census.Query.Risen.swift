@@ -29,7 +29,7 @@
             let judged = try Census.Query.Judged(stored).run(connection)
             return Census.Rule.ordered(
                 judged.findings.filter { finding in
-                    !finding.isJudged && zeros.contains(.init(repository: finding.repository.underlying.lowercased(), rule: finding.rule))
+                    !finding.isJudged && !finding.isForkCopy && zeros.contains(.init(repository: finding.repository.underlying.lowercased(), rule: finding.rule))
                 }
             )
         }

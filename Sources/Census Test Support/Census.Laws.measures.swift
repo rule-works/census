@@ -111,6 +111,12 @@
             _ = try await store.ingest(carrying: reading(6, [apart]))
             expect("a finding is found in a repository an older reader read last", try await rules.findings(of: [.unlinkedParts]).map(\.package).contains(fig), true)
             expect("a repository only an older reader found nothing in was never at zero", try await red(fig), [])
+
+            let medlar = Census.Package.ID("rule-forks/medlar")
+            _ = try await store.ingest(reading(7, [Self.forked("medlar")]))
+            _ = try await store.ingest(reading(8, [Self.forked("medlar", copying: true), copies[1]]))
+            expect("a body a fork repeats is found", try await rules.findings(of: [.bodyCopy]).map(\.package).contains(medlar), true)
+            expect("a body a fork repeats after zero is not red", try await red(medlar), [])
             return violations
         }
 
@@ -122,6 +128,32 @@
             facts.targets.append(.init(package: server, name: "orchard-server", kind: .executable, path: nil))
             facts.dependencies.append(.init(package: server, identity: .init(identity), kind: .path, location: "/invented/cache/" + root.id.underlying, requirement: ""))
             facts.requirements.append(.init(package: server, target: "orchard-server", name: "Orchard", provider: .init(identity)))
+            return facts
+        }
+
+        static func forked(_ words: Swift.String, copying: Swift.Bool = false) -> Census.Revision.Facts {
+            let name = words.prefix(1).uppercased() + words.dropFirst()
+            var facts = Census.Revision.Facts.invented(
+                organization: "rule-forks",
+                name: .init(words),
+                class: .fork,
+                products: [.init(name)],
+                targets: [.init(name)],
+                types: [.init([name])]
+            )
+            if copying {
+                facts.members.append(
+                    .init(
+                        package: .init("rule-forks/" + words),
+                        target: .init(name),
+                        owner: .init([name]),
+                        name: "copied()",
+                        hasLogic: true,
+                        digest: "d9",
+                        file: "Sources/\(name)/\(name).swift"
+                    )
+                )
+            }
             return facts
         }
 
