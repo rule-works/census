@@ -24,7 +24,31 @@ extension Census {
     }
 }
 
+extension Census.Conformances.Answer {
+    public var isOpen: Bool { !finding.isEmpty || state == "unknown" }
+}
+
 extension Census.Conformances {
+    public func refusing(_ verdicts: [Census.Verdict]) -> Self {
+        var reasons: [String: String] = [:]
+        for verdict in verdicts where verdict.report == .conformance { reasons[verdict.key] = verdict.reason }
+        let answered = answers.map { answer in
+            guard answer.isOpen, let reason = reasons[Census.Verdict.key(conformance: answer, of: repository)] else { return answer }
+            return .init(
+                target: answer.target,
+                type: answer.type,
+                conformance: answer.conformance,
+                state: answer.state,
+                frozen: answer.frozen,
+                generic: answer.generic,
+                finding: answer.finding,
+                message: answer.message,
+                refused: reason
+            )
+        }
+        return .init(repository: repository, head: head, platform: platform, run: run, at: at, state: state, types: types, answers: answered)
+    }
+
     public var findings: [Answer] { .init(findings: self) }
 
     public func count(_ finding: String) -> Cardinal { Self.count(self, finding) }

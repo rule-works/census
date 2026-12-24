@@ -919,7 +919,7 @@ refused
 {"verdicts":[{"report":"general body","package":"acme/orchard","detail":"Orchard: Orchard.paired() names at most stack/pair","verdict":"stays","reason":"No such verdict."}]}
 refused
 {
-  "error": "invalid arguments: at verdicts[0].verdict, byte 142: Type mismatch: expected one of [duplicate, different, moves, splits, connects, removed, rule, exception], got \"stays\""
+  "error": "invalid arguments: at verdicts[0].verdict, byte 142: Type mismatch: expected one of [duplicate, different, moves, splits, connects, removed, rule, exception, refused], got \"stays\""
 }
 
 {"verdicts":[{"report":"general body","package":"acme/orchard","detail":"Orchard: Orchard.paired() names at most stack/pair","verdict":"exception","issue":"three","who":"Ada","reason":"No such issue."}]}
@@ -955,7 +955,7 @@ refused
 {"verdicts":[{"report":"nothing","verdict":"splits","reason":"No such report."}]}
 refused
 {
-  "error": "invalid arguments: at verdicts[0].report, byte 32: Type mismatch: expected one of [namesake, shape, general body, unlinked parts, body copy, repeated passage, shared passage, lower passage, shared number, thinning], got \"nothing\""
+  "error": "invalid arguments: at verdicts[0].report, byte 32: Type mismatch: expected one of [namesake, shape, general body, unlinked parts, body copy, repeated passage, shared passage, lower passage, shared number, thinning, conformance], got \"nothing\""
 }
 
 {"verdicts":[{"report":"general body","package":"acme/orchard","detail":"Orchard: Orchard.paired() names at most stack/pair","verdict":"moves","reason":"No destination."}]}

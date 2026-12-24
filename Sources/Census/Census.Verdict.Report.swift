@@ -11,6 +11,7 @@ extension Census.Verdict {
         case lowerPassage = "lower passage"
         case sharedNumber = "shared number"
         case thinning
+        case conformance
     }
 }
 

@@ -23,4 +23,10 @@ import Testing
         #expect(Set(findings.map(\.package)) == ["rule-codes/alpha", "rule-codes/beta", "rule-forks/invented-alpha"])
         #expect(findings.filter { $0.package != "rule-forks/invented-alpha" }.allSatisfy { !$0.detail.contains("rule-forks") })
     }
+
+    @Test func `a fork's copy has no action, so no job deletes what its upstream declares`() {
+        let findings = [Census.Finding](copying: [Self.place("rule-forks/invented-alpha"), Self.place("rule-forks/invented-beta")])
+        #expect(findings.count == 2)
+        #expect(findings.allSatisfy { $0.remedy?.kind == .nothing && $0.remedy?.named == "a fork keeps its upstream's declarations" })
+    }
 }

@@ -252,7 +252,6 @@
                     let hidden = try await Self.hidden(on: database, showing: visibilities, asking: input.repository)
                     let found = try await Self.stored(try await Census.Rules(database).entry(of: input.repository, in: nil))
                     guard let entry = found else {
-                        // A fork is no package of the catalogue; its page comes from what its placement states.
                         let placed = try await Self.placements(on: database, owner: nil, repository: input.repository, showing: visibilities)
                         guard let fork = placed.first(where: { $0.isFound && $0.class == .fork }) else { throw .notFound }
                         return Census.Catalogue.Entry(repository: .init(fork.repository.description), class: .fork, description: fork.description, platforms: fork.statement.platforms)
@@ -395,7 +394,11 @@
                     guard try await Self.reveals(input.repository, on: database, showing: visibilities) else { throw .notFound }
                     let held = try await Self.stored(try await Census.Store(database).conformances(repository: input.repository))
                     guard let held else { throw .notFound }
-                    return held
+                    do throws(ISO.`9075`.Error) {
+                        return held.refusing(try await Census.Rules(database).verdicts())
+                    } catch {
+                        throw .unreadable
+                    }
                 },
                 tests: { input throws(Census.Absence) in
                     let hidden = try await Self.hidden(on: database, showing: visibilities, asking: input.repository)

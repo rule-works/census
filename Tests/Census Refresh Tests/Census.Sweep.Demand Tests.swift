@@ -1,8 +1,9 @@
 #if Refresh
     import Cardinal
     import Census
-    import Census_Refresh
+    @testable import Census_Refresh
     import Git
+    import GitHub_API
     import Synchronization
     import Testing
     import Time
@@ -66,6 +67,13 @@
             )
             #expect(passed.unstartable.isEmpty)
             #expect(fake.held.withLock { $0 }.map(\.kind) == [.macos, .windows, .embedded, .linuxRelease, .allocations, .validate, .linuxDefault])
+        }
+
+        @Test func `a sweep that still goes holds the next start, and a start asks for results that census takes`() {
+            #expect(Demand.going([.init(id: 3, status: .completed), .init(id: 2, status: .completed)]) == nil)
+            #expect(Demand.going([.init(id: 3, status: .completed), .init(id: 2, status: .pending)]) != nil)
+            #expect(Demand.going([.init(id: 3, status: .queued)]) != nil)
+            #expect(Demand.inputs(["alpha", "beta"]) == ["only": "alpha beta", "again": "true"])
         }
 
         @Test func `a repository with lint findings, a red result or another owner gets no start`() async {

@@ -39,6 +39,17 @@
                     latest["\(name)\u{0}\(check.kind.rawValue)"] = check
                 }
             }
+            let refusals = try Census.Verdict.Record.where { $0.report.eq(Census.Verdict.Report.conformance.rawValue) }
+                .fetch.all(connection, maximum: Census.Bound.fleet)
+                .compactMap(Census.Verdict.init)
+            let refusing = Swift.Set(refusals.compactMap { $0.key.split(separator: " ").first.map(Swift.String.init) })
+            let judging = latest.values.filter {
+                $0.kind == .conformances && !$0.outcome.isPassing && refusing.contains($0.repository.underlying.lowercased())
+            }
+            for check in judging {
+                guard let held = try Census.Query.Conformances(repository: check.repository).run(connection) else { continue }
+                latest["\(check.repository.underlying)\u{0}\(check.kind.rawValue)"] = check.judged(by: held.answers, at: held.head, refusing: refusals)
+            }
             let kinds = Census.Check.Kind.allCases
             return latest.values.sorted { first, second in
                 if first.repository != second.repository {

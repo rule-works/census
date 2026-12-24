@@ -4,6 +4,7 @@ extension Census.Check.Ground {
         case platform
         case nothingToJudge = "nothing-to-judge"
         case exception
+        case refusal
     }
 }
 
