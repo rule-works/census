@@ -53,6 +53,7 @@
                 (result("elsewhere", .offplatform, detail: "apple"), .doesNotApply),
                 (result("unreached", .notrun, detail: "apple"), .notMeasured),
                 (result("broken", .red, tests: 3), .failed),
+                (result("blocked", .notbuilt, detail: "a dependency does not compile"), .notMeasured),
                 (result("counted", .green, tests: 0, passed: 0), .notMeasured),
                 (result("old", .green, detail: "its tests pass"), .notMeasured),
             ]
