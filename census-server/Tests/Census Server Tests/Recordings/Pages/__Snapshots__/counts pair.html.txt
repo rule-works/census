@@ -181,7 +181,7 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
 </tbody>
 </table>
 <h2>Hops</h2>
-<p>The Swift functions of each package's release build on macOS that can change executor, start a task, reach code the count cannot see, or do neither (rule codes hops).</p>
+<p>The Swift functions of each package's release build on Linux that can change executor, start a task, reach code the count cannot see, or do neither (rule codes hops).</p>
 <table class="site-table">
 <thead>
 <tr>
@@ -209,7 +209,7 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
 </tbody>
 </table>
 <h2>Hidden dependencies</h2>
-<p>The Swift functions of each package's release build on macOS, with its default traits, that read state no parameter gives them: a task local, global storage, the clock, randomness, the environment, files, the network or other processes (rule codes hidden). A global constant read lazily counts as global storage, so the count is an upper bound. An integration behind a trait that is not enabled by default is not compiled, so not counted.</p>
+<p>The Swift functions of each package's release build on Linux, with its default traits, that read state no parameter gives them: a task local, global storage, the clock, randomness, the environment, files, the network or other processes (rule codes hidden). A global constant read lazily counts as global storage, so the count is an upper bound. An integration behind a trait that is not enabled by default is not compiled, so not counted.</p>
 <table class="site-table">
 <thead>
 <tr>
