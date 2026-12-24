@@ -1,11 +1,11 @@
 import Sweep
-import Tagged
+public import Tagged
 import Time
 
 extension Census.Standing {
     public struct Present: Sendable {
         public struct Gate: Hashable, Sendable {
-            public let repository: String
+            public let repository: Census.Repository.ID
             public let kind: Census.Check.Kind
         }
 
@@ -50,13 +50,13 @@ extension Census.Standing.Present {
                 pinned.append(repository)
                 if revision != "unresolved" { resolved[row.kind, default: [:]][repository] = revision }
             }
-            outside[.init(repository: row.repository.underlying.lowercased(), kind: row.kind)] = pinned
+            outside[.init(repository: .init(row.repository.underlying.lowercased()), kind: row.kind)] = pinned
         }
         for (own, repository) in named {
             guard let subject = Sweep::Sweep.Subject(own, in: nodes) else { continue }
             beneath[repository] = subject.beneath.keys.compactMap { named[$0] }
             for kind in Census.Check.Kind.allCases where kind.isGate {
-                let gate = Gate(repository: repository, kind: kind)
+                let gate = Gate(repository: .init(repository), kind: kind)
                 guard let measured = latest[kind], let pinned = outside[gate] else { continue }
                 keys[gate] =
                     Sweep::Sweep.Measurement(

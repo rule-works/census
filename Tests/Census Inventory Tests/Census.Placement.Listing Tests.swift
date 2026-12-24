@@ -16,7 +16,8 @@
                 matches: "1.0.0",
                 organization: "invented-forks",
                 proof: .init(tests: 12, passing: 11),
-                differences: ["`first` does not exist, by its reason.", "The floor is Swift 6.4."]
+                differences: ["`first` does not exist, by its reason.", "The floor is Swift 6.4."],
+                fallbacks: ["fallback `Box.parse`: a text in UTF-16, stack/box#7"]
             )
             let fork = Census.Placement(repository: .init(owner: "invented-forks", name: "outside-alpha"), visibility: .public, archived: false, statement: stated)
             let bare = Census.Placement(
@@ -29,6 +30,7 @@
             let written = JSON(listing).serialize()
             #expect(try Census.Placement.Listing(parsing: Array(written.utf8)) == listing)
             #expect(written.contains(#""upstream-tests":12,"upstream-passing":11"#))
+            #expect(written.contains(#""The floor is Swift 6.4."],"fallbacks":["fallback `Box.parse`: a text in UTF-16, stack/box#7"]"#))
         }
 
         @Test func `a listing gives the stated README family, a stated E included, and none where none is stated`() throws {
@@ -78,7 +80,7 @@
         }
 
         @Test func `a row with more passing tests than tests, or one count alone, is refused`() {
-            for counts in [#""upstream-tests":1,"upstream-passing":2"#, #""upstream-tests":1"#, #""differences":"one""#, #""layer":"above""#, #""tagged":"1.0.0""#] {
+            for counts in [#""upstream-tests":1,"upstream-passing":2"#, #""upstream-tests":1"#, #""differences":"one""#, #""fallbacks":"one""#, #""layer":"above""#, #""tagged":"1.0.0""#] {
                 let text = #"{"owners":["invented-forks"],"at":1,"placements":[{"repository":"invented-forks/outside-alpha","visibility":"public","archived":false,\#(counts)}]}"#
                 #expect(throws: Census.Inventory.Error.self) {
                     try Census.Placement.Listing(parsing: Array(text.utf8))

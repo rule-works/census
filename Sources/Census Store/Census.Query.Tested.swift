@@ -34,7 +34,7 @@
                 let earlier = heads.last?.head == head ? heads.removeLast().counts : []
                 heads.append(.init(head: head, platform: row.platform, run: row.run, at: row.at, counts: earlier + [count]))
             }
-            let below = try Self.below(key, on: connection)
+            let below = try Self.below(repository, on: connection)
             let read = Swift.Set(try Census.Testing.Count.Record.held(below.keys.sorted()).fetch.all(connection, maximum: Census.Bound.source))
             var copies: [(test: Census.Testing.Place, below: [Census.Testing.Place])] = []
             for row in try Census.Testing.Body.Record.shared(by: key, with: read.sorted()).fetch.all(connection, maximum: Census.Bound.source) {
@@ -61,9 +61,10 @@
         }
 
         static func below(
-            _ repository: Swift.String,
+            _ repository: Census.Repository.ID,
             on connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable
         ) throws(ISO.`9075`.Error) -> [Swift.String: Census.Repository.ID] {
+            let asked = repository.underlying.lowercased()
             guard let run = try Census.Query.Latest().run(connection) else { return [:] }
             var names: [Swift.Int: Swift.String] = [:]
             for (revision, name) in try Census.Run.Member.owned(in: run).fetch.all(connection, maximum: Census.Bound.source) { names[revision] = name }
@@ -71,14 +72,14 @@
             for (source, target) in try Census.Mention.Record.dependencies(in: run).fetch.all(connection, maximum: Census.Bound.source) {
                 takes[source, default: []].append(target)
             }
-            var pending = names.filter { $0.value.lowercased() == repository }.map(\.key)
+            var pending = names.filter { $0.value.lowercased() == asked }.map(\.key)
             var seen = Swift.Set(pending)
             while let next = pending.popLast() {
                 for taken in takes[next] ?? [] where seen.insert(taken).inserted { pending.append(taken) }
             }
             var found: [Swift.String: Census.Repository.ID] = [:]
             for revision in seen {
-                guard let name = names[revision], name.lowercased() != repository else { continue }
+                guard let name = names[revision], name.lowercased() != asked else { continue }
                 found[name.lowercased()] = .init(name)
             }
             return found

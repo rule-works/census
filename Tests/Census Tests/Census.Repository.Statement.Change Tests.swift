@@ -43,6 +43,15 @@ import Testing
         #expect(try Self.stated(#""differences":null"#, of: held).differences == nil)
     }
 
+    @Test func `a row that names the differences states the fallbacks among them apart, and clears both`() throws {
+        let stated = try Self.stated(#""differences":["A floor.","fallback `Box.parse`: UTF-16, stack/box#7"]"#, of: .init(class: .fork))
+        #expect(stated.differences == ["A floor."])
+        #expect(stated.fallbacks == ["fallback `Box.parse`: UTF-16, stack/box#7"])
+        #expect(try Self.stated(#""role":"kept""#, of: stated).fallbacks == stated.fallbacks)
+        #expect(try Self.stated(#""differences":["A floor."]"#, of: stated).fallbacks == [])
+        #expect(try Self.stated(#""differences":null"#, of: stated) == .init(class: .fork))
+    }
+
     @Test func `a row states a baseline as a whole commit id`() throws {
         let text = "00000000000000000000000000000000000000ab"
         #expect(try Self.stated(#""baseline":"\#(text)""#, of: .init(class: .fork)) == .init(class: .fork, baseline: Git.Object.ID(rawValue: text)))

@@ -24,6 +24,7 @@ extension Census.Repository {
         public var layer: Census.Repository.Layer?
         public var proof: Proof?
         public var differences: [String]?
+        public var fallbacks: [String]
         public var tagged: [String]?
         public var names: [String]
         public var exceptions: [Census.Exception]
@@ -47,6 +48,7 @@ extension Census.Repository {
             layer: Census.Repository.Layer? = nil,
             proof: Proof? = nil,
             differences: [String]? = nil,
+            fallbacks: [String] = [],
             tagged: [String]? = nil,
             names: [String] = [],
             exceptions: [Census.Exception] = [],
@@ -68,7 +70,8 @@ extension Census.Repository {
             self.organization = organization
             self.layer = layer
             self.proof = proof
-            self.differences = differences
+            self.differences = differences.map { $0.filter { !Self.isFallback($0) } }
+            self.fallbacks = (differences ?? []).filter(Self.isFallback) + fallbacks
             self.tagged = tagged
             self.names = names
             self.exceptions = exceptions
@@ -86,6 +89,23 @@ extension Census.Repository.Statement {
             if newest.map({ $0 < version }) ?? true { newest = version }
         }
         return newest?.description
+    }
+}
+
+extension Census.Repository.Statement {
+    public var listed: [String]? {
+        get { differences.map { $0 + fallbacks } }
+        set {
+            differences = newValue.map { $0.filter { !Self.isFallback($0) } }
+            fallbacks = (newValue ?? []).filter(Self.isFallback)
+        }
+    }
+
+    public static func isFallback(_ item: String) -> Bool {
+        let marker = "fallback `"
+        guard item.hasPrefix(marker) else { return false }
+        let rest = item.dropFirst(marker.count)
+        return rest.firstIndex(of: "`").map { $0 > rest.startIndex } ?? false
     }
 }
 

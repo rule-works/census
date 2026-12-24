@@ -270,7 +270,8 @@
                 matches: "1.0.0",
                 organization: "invented-forks",
                 proof: .init(tests: 12, passing: 11),
-                differences: ["`first` does not exist, by its reason.", "The floor is Swift 6.4."]
+                differences: ["`first` does not exist, by its reason.", "The floor is Swift 6.4."],
+                fallbacks: ["fallback `Box.parse`: a text in UTF-16, stack/box#7"]
             )
             let placed = Census.Placement(repository: fork, visibility: .public, archived: false)
             #expect(try await store.state([(fork, stated)], placing: [placed], at: .init(secondsSinceUnixEpoch: 1)) == .success(1))

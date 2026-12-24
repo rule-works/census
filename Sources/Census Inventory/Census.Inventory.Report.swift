@@ -160,7 +160,7 @@
                         name: Swift.String(line["name"]),
                         file: file,
                         line: Cardinal(UInt(max(0, Census.Inventory.Report.number(line["line"])))),
-                        digest: Swift.String(line["body"])
+                        digest: .init(Swift.String(line["body"]))
                     )
                 }
             )

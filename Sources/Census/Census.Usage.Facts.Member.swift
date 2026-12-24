@@ -1,3 +1,4 @@
+public import Git
 import Product_Macro
 
 extension Census.Usage.Facts {
@@ -11,7 +12,7 @@ extension Census.Usage.Facts {
         public let isStatic: Bool
         public let isStored: Bool
         public let passes: String
-        public let file: String
+        public let file: Git.Path
         public let line: Int
     }
 }

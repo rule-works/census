@@ -77,6 +77,7 @@
                 fields.append(("upstream-passing", .number(Int(clamping: proof.passing))))
             }
             if let differences = statement.differences { fields.append(("differences", .list(differences))) }
+            if !statement.fallbacks.isEmpty { fields.append(("fallbacks", .list(statement.fallbacks))) }
             if let tagged = statement.tagged { fields.append(("tagged", .list(tagged))) }
             if placement.visibility != .public, !statement.names.isEmpty { fields.append(("names", .list(statement.names))) }
             if let depth = placement.depth { fields.append(("depth", .number(Int(clamping: depth)))) }

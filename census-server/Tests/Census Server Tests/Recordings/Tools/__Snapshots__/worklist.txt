@@ -410,6 +410,7 @@ answered
       "layer": null,
       "proof": null,
       "differences": null,
+      "fallbacks": [],
       "tagged": null,
       "names": [],
       "exceptions": [],
@@ -1045,6 +1046,7 @@ answered
       "layer": null,
       "proof": null,
       "differences": null,
+      "fallbacks": [],
       "tagged": null,
       "names": [],
       "exceptions": [
@@ -1451,6 +1453,7 @@ answered
       "layer": null,
       "proof": null,
       "differences": null,
+      "fallbacks": [],
       "tagged": null,
       "names": [],
       "exceptions": [],

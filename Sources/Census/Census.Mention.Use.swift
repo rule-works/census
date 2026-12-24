@@ -1,4 +1,6 @@
 public import Cardinal
+public import Git
+import Git_JSON
 public import JSON
 import JSON_Macros
 import JSON_Tagged
@@ -12,7 +14,7 @@ extension Census.Mention {
         public let repository: Census.Repository.ID
         public let package: String
         public let target: String
-        public let file: String
+        public let file: Git.Path
         public let lines: [Cardinal]
     }
 }

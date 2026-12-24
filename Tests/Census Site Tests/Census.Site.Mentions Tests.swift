@@ -5,6 +5,7 @@
     import Census_Site
     import Census_Store
     import Census_Test_Support
+    import Git
     import GitHub_API
     import IETF_RFC_9110
     import JSON
