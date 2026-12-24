@@ -17,7 +17,8 @@ answered
       "frozen": true,
       "generic": true,
       "finding": "declared and inferred",
-      "message": ""
+      "message": "",
+      "refused": ""
     },
     {
       "target": "Pair",
@@ -27,7 +28,8 @@ answered
       "frozen": false,
       "generic": true,
       "finding": "",
-      "message": "Second is not Hashable"
+      "message": "Second is not Hashable",
+      "refused": ""
     }
   ]
 }

@@ -1634,7 +1634,7 @@
       },
       {
         "name": "census_verdict",
-        "description": "States the verdict on types that census_namesakes or census_shapes lists, on findings of the rules general body, unlinked parts, body copy, repeated passage, shared passage, lower passage and shared number, and on repositories census_thinning lists, in the place of an earlier verdict on the same thing: for a type, a duplicate with the job that removes it, or different in meaning; for a finding, the repair, a wrong rule with what improves it, or an exception with the open issue that ends it. Each with its reason.",
+        "description": "States the verdict on types that census_namesakes or census_shapes lists, on findings of the rules general body, unlinked parts, body copy, repeated passage, shared passage, lower passage and shared number, on repositories census_thinning lists, and on a conformance census_conformances lists, in the place of an earlier verdict on the same thing: for a conformance, a refusal, which makes the check pass once every finding and unasked conformance of the repository is refused; for a type, a duplicate with the job that removes it, or different in meaning; for a finding, the repair, a wrong rule with what improves it, or an exception with the open issue that ends it. Each with its reason.",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -1655,9 +1655,10 @@
                       "shared passage",
                       "lower passage",
                       "shared number",
-                      "thinning"
+                      "thinning",
+                      "conformance"
                     ],
-                    "description": "namesake: one type of census_namesakes; shape: one group of census_shapes; general body, unlinked parts, body copy, repeated passage, shared passage, lower passage and shared number: one finding of census_findings; thinning: one repository of census_thinning."
+                    "description": "namesake: one type of census_namesakes; shape: one group of census_shapes; general body, unlinked parts, body copy, repeated passage, shared passage, lower passage and shared number: one finding of census_findings; thinning: one repository of census_thinning; conformance: one answer of census_conformances, named by repository, package (its target), path (its type) and detail (its conformance, none for a type that was not asked)."
                   },
                   "repository": {
                     "anyOf": [
@@ -1768,7 +1769,8 @@
                       "connects",
                       "removed",
                       "rule",
-                      "exception"
+                      "exception",
+                      "refused"
                     ],
                     "description": "For a namesake or a shape, duplicate: it repeats a type the fleet holds, and a job removes it; different: it differs in meaning and stays. For a finding or thinning, moves, splits, connects (the part stays and gets its link to the rest) or removed: what will be done; the finding counts until it is gone. rule: the rule is wrong, and a job or an issue improves it. exception: it is counted apart while its issue is open."
                   },
