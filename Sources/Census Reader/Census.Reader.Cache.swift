@@ -8,6 +8,7 @@
     public import GitHub_API
     internal import Path
     import Product_Macro
+    internal import Sweep
     internal import Tagged
 
     extension Census.Reader {
@@ -34,6 +35,15 @@
             } catch {
                 throw .unfetched(["\(repository) at \(commit): \(Self.reason(error))"])
             }
+        }
+
+        public func peers(
+            of roster: Census.Reader.Roster,
+            in fleet: Census.Reader.Roster,
+            fanout: Async.Fanout,
+            progress: @escaping @Sendable (Swift.String) -> Void = { _ in }
+        ) async throws(Census.Reader.Error) -> Census.Reader.Roster {
+            try await Self.peers(self, of: roster, in: fleet, fanout: fanout, progress: progress)
         }
 
         public func strays(beyond roster: Census.Reader.Roster) -> [Swift.String] {
@@ -65,6 +75,45 @@
             let failed = outcomes.filter { $0.fetched == nil }.map(\.reason)
             guard failed.isEmpty else { throw .unfetched(failed) }
             return outcomes.compactMap(\.fetched)
+        }
+
+        static func peers(
+            _ cache: Self,
+            of roster: Census.Reader.Roster,
+            in fleet: Census.Reader.Roster,
+            fanout: Async.Fanout,
+            progress: @escaping @Sendable (Swift.String) -> Void
+        ) async throws(Census.Reader.Error) -> Census.Reader.Roster {
+            var left: [Swift.String: GitHub.API.Repository.Slug] = [:]
+            for repository in fleet.repositories { left[repository.description.lowercased()] = repository }
+            for repository in roster.repositories { left[repository.description.lowercased()] = nil }
+            var found: [GitHub.API.Repository.Slug] = []
+            var named = roster.repositories.reduce(into: Swift.Set<Swift.String>()) { $0.formUnion(Self.named(by: $1, in: cache, nested: true)) }
+            while true {
+                let next = named.sorted().compactMap { left.removeValue(forKey: $0) }
+                guard !next.isEmpty else { break }
+                _ = try await Self.fetch(cache, .init(next), fanout: fanout, progress: { _ in })
+                found += next
+                named = next.reduce(into: []) { $0.formUnion(Self.named(by: $1, in: cache, nested: false)) }
+            }
+            progress("fetched \(found.count) repositories they depend on")
+            return .init(found)
+        }
+
+        static func named(by repository: GitHub.API.Repository.Slug, in cache: Self, nested: Swift.Bool) -> Swift.Set<Swift.String> {
+            let root = Self.clone(cache, of: repository)
+            let packages = nested ? Census.Reader.Discovery(root: root, excluding: []).packages.map(\.underlying) : ["."]
+            var named: Swift.Set<Swift.String> = []
+            for package in packages {
+                let directory = Census.Reader.absolute(package, root: root)
+                guard let path = Census.Reader.Discovery.path(directory), let entries = Census.Reader.Discovery.entries(at: File.Directory(path))
+                else { continue }
+                for entry in entries where entry.name.hasPrefix("Package") && entry.name.hasSuffix(".swift") {
+                    guard let text = Census.Reader.Discovery.path(directory + "/" + entry.name).flatMap(Census.Reader.Discovery.text(at:)) else { continue }
+                    named.formUnion(Sweep::Sweep.Manifests.repositories(namedIn: text))
+                }
+            }
+            return named
         }
 
         static func strays(_ cache: Self, beyond roster: Census.Reader.Roster) -> [Swift.String] {

@@ -9,7 +9,6 @@ import Product_Macro
 import Time
 
 extension Census.Server.CLI {
-    /// `census ingest`: one reading of a fleet, stored as one run.
     @Memberwise
     public struct Ingest: Swift.Sendable, Command::Command.`Protocol` {
         public var database: Swift.String = ""
@@ -146,7 +145,6 @@ extension Census.Server.CLI.Ingest {
         guard exclude.isEmpty || !root.isEmpty else { throw .validationFailed(reason: "--exclude goes with --root") }
     }
 
-    /// The source the options name, with its directories resolved.
     func source() async throws(Census.Server.Error) -> Census.Server.Source {
         if !cache.isEmpty {
             let directory = try Census.Server.CLI.directory(cache, option: "--cache", creating: true)
@@ -157,7 +155,7 @@ extension Census.Server.CLI.Ingest {
                 names: repositories,
                 file: roster
             )
-            return .heads(heads, roster)
+            return .heads(heads, roster, fleet: roster)
         }
         if !root.isEmpty {
             return .checkouts(root: try Census.Server.CLI.directory(root, option: "--root"), excluded: exclude)

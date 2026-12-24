@@ -9,23 +9,15 @@ import Thread
 public import Time
 
 extension Census.Server {
-    /// Where a run's reading comes from.
     public enum Source: Swift.Hashable, Swift.Sendable {
-        /// The fleet at its pushed heads: the roster's repositories, fetched into the cache and read there.
-        case heads(Census.Reader.Cache, Census.Reader.Roster)
-        /// One repository at the commit named, fetched into the cache and read there: a reading apart from the runs.
+        case heads(Census.Reader.Cache, Census.Reader.Roster, fleet: Census.Reader.Roster)
         case commit(Census.Reader.Cache, GitHub.API.Repository.Slug, Git.Object.ID)
-        /// A directory of checkouts as they are, but for the path prefixes excluded.
         case checkouts(root: File.Path, excluded: [Swift.String])
-        /// A run written earlier as the JSON tables.
         case tables(File.Path)
     }
 }
 
 extension Census.Server.Source {
-    /// Reads the source as a run named `name`, read at `at`. Manifests are evaluated in `scratch`, which is created
-    /// when missing; no checkout is written to. `fanout` says how many repositories are fetched, manifests evaluated
-    /// and files parsed at once.
     public func reading(
         name: Swift.String,
         at: Time.Instant,
@@ -34,14 +26,18 @@ extension Census.Server.Source {
         progress: @escaping @Sendable (Swift.String) -> Void = { _ in }
     ) async throws(Census.Server.Error) -> Census.Run.Reading {
         switch self {
-        case .heads(let cache, let roster):
+        case .heads(let cache, let roster, let fleet):
+            let peers: Census.Reader.Roster
             do throws(Census.Reader.Error) {
                 _ = try await cache.fetch(roster, fanout: fanout, progress: progress)
+                peers = try await cache.peers(of: roster, in: fleet, fanout: fanout, progress: progress)
             } catch {
                 throw .reader(error)
             }
-            let checkouts = Self.checkouts(root: cache.directory, excluded: cache.strays(beyond: roster))
+            let checkouts = Self.checkouts(root: cache.directory, excluded: cache.strays(beyond: roster + peers))
+            let beside = Swift.Set(peers.repositories.map(\.description))
             return try await checkouts.reading(name: name, at: at, scratch: scratch, fanout: fanout, progress: progress)
+                .keeping { !beside.contains($0.underlying) }
 
         case .commit(let cache, let repository, let commit):
             do throws(Either<Thread.Pool.Error, Census.Reader.Error>) {

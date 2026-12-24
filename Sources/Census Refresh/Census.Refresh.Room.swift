@@ -29,7 +29,7 @@
             guard let used = await room.used() else { throw .database("the size of the database could not be measured") }
             let (held, most) = (Swift.Int(clamping: used), Swift.Int(clamping: room.bound))
             if held >= most {
-                reclaim(room)
+                reclaim(room, filled: reclaimed?.made ?? false)
                 say("census: the database holds \(held) bytes and census writes nothing from \(most) on")
                 throw .full("the database holds \(held) bytes; census writes nothing from \(most) bytes on, and makes room")
             }
@@ -39,9 +39,9 @@
             }
         }
 
-        func reclaim(_ room: Room) {
-            guard reclaiming == nil, reclaimed.map({ now().seconds - $0.seconds >= Self.rest }) ?? true else { return }
-            reclaimed = now()
+        func reclaim(_ room: Room, filled: Swift.Bool = false) {
+            guard reclaiming == nil, filled || reclaimed.map({ now().seconds - $0.at.seconds >= Self.rest }) ?? true else { return }
+            reclaimed = (now(), false)
             reclaiming = Task { await self.make(room) }
         }
 
@@ -50,7 +50,9 @@
             await room.reclaim(kept)
             leave()
             reclaiming = nil
-            let left = await room.used().map { Swift.String(Swift.Int(clamping: $0)) } ?? "an unknown number of"
+            let used = await room.used()
+            reclaimed?.made = used.map { $0 < room.bound } ?? false
+            let left = used.map { Swift.String(Swift.Int(clamping: $0)) } ?? "an unknown number of"
             say("census: room was made; the database holds \(left) bytes")
         }
     }

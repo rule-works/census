@@ -10,6 +10,7 @@
     import Path
     import Tagged
     import Testing
+    import Time
 
     @testable import Census_Reader
 
@@ -115,6 +116,56 @@
                 #expect(try Git.Client().head(at: try Fleet.path("\(cache.directory.string)/invented/swift-alpha")) == head)
                 #expect(cache.strays(beyond: Census.Reader.Roster([.init(owner: "invented", name: "missing")])) == ["invented/swift-alpha"])
                 #expect(cache.strays(beyond: roster) == [])
+            }
+        }
+
+        @Test func `a repository read beside what it depends on resolves its names, and stands alone in the reading`() async throws {
+            func manifest(_ name: Swift.String, on dependency: Swift.String? = nil) -> (path: Swift.String, text: Swift.String) {
+                let packages = dependency.map { #".package(url: "https://github.com/invented/\#($0)", branch: "main")"# } ?? ""
+                let products = dependency.map { #".product(name: "\#($0)", package: "\#($0)")"# } ?? ""
+                return (
+                    "Package.swift",
+                    """
+                    // swift-tools-version: 6.4
+                    import PackageDescription
+
+                    let package = Package(
+                        name: "\(name)",
+                        products: [.library(name: "\(name)", targets: ["\(name)"])],
+                        dependencies: [\(packages)],
+                        targets: [.target(name: "\(name)", dependencies: [\(products)])]
+                    )
+
+                    """
+                )
+            }
+            try await File.Directory.temporary { scratch in
+                let remotes = File.Directory(try Fleet.path("\(scratch.path.string)/remotes"))
+                let slugs = ["alpha", "beta", "gamma", "delta"].map { GitHub.API.Repository.Slug(owner: "invented", name: .init($0)) }
+                let files: [[(path: Swift.String, text: Swift.String)]] = [
+                    [manifest("alpha", on: "beta"), ("Sources/alpha/Alpha.swift", "import beta\nimport gamma\n\nextension Beta {}\nextension Gamma {}\n")],
+                    [manifest("beta", on: "gamma"), ("Sources/beta/Beta.swift", "public enum Beta {}\n")],
+                    [manifest("gamma"), ("Sources/gamma/Gamma.swift", "public enum Gamma {}\n")],
+                    [manifest("delta"), ("Sources/delta/Delta.swift", "public enum Delta {}\n")],
+                ]
+                for (slug, held) in zip(slugs, files) { _ = try Fleet.repository(slug, holding: held, under: remotes, suffix: ".git") }
+                let cache = Census.Reader.Cache(directory: try Fleet.path("\(scratch.path.string)/cache"), remote: "file://\(remotes.path.string)/")
+                let fanout = Async.Fanout(jobs: 2)
+                let roster = Census.Reader.Roster([slugs[0]])
+                _ = try await cache.fetch(roster, fanout: fanout)
+                let peers = try await cache.peers(of: roster, in: .init(slugs), fanout: fanout)
+                #expect(peers.repositories == [slugs[1], slugs[2]])
+                #expect(try await cache.peers(of: roster, in: roster, fanout: fanout).repositories.isEmpty)
+
+                let read = try await Census.Reader.reading(
+                    .init(root: cache.directory.string, output: "\(scratch.path.string)/output", fanout: fanout),
+                    name: "invented",
+                    at: .init(secondsSinceUnixEpoch: 0)
+                ).reading.keeping { $0 == "invented/alpha" }
+                #expect(read.revisions.map(\.revision.repository.id) == ["invented/alpha"])
+                #expect(read.resolved.map(\.type.description) == ["Beta", "Gamma"])
+                #expect(read.resolved.map(\.declaring.package) == ["invented/beta", "invented/gamma"])
+                #expect(read.unresolved.isEmpty)
             }
         }
     }
