@@ -39,7 +39,8 @@ extension Census.Server.CLI.Read {
                 answers when asked what it holds, {"reader": 3, "heads": {"owner/name": "<commit>"}}; without it every \
                 repository is read. The repositories whose head the census does not hold are fetched into --cache \
                 and read there, as census ingest reads them. They are written into --out as reading-0001.json and so on, \
-                each a document of at most --documents repositories that the census stores as one run. Nothing is \
+                each a document of at most --documents repositories that the census stores as one run. The document of one \
+                repository larger than 32 MiB is written as pieces, named to be sent before it. Nothing is \
                 written when nothing moved. A census that stores another reader's version is not written for: the \
                 command fails and says so. With --at owner/name@commit, and no --heads, one repository is read at that \
                 commit, a fork's baseline, into a --cache that holds no other reading; its document says it is apart, \
@@ -194,12 +195,21 @@ extension Census.Server.CLI.Read {
         let dirty = reading.revisions.filter(\.revision.dirty).map(\.revision.repository.id)
         guard dirty.isEmpty else { throw .dirty(dirty) }
         let parts = Census.Run.Reading.parts(of: reading, holding: Cardinal(Swift.UInt(count)))
-        for (offset, part) in parts.enumerated() {
-            let number = Swift.String(offset + 1)
-            let name = "reading-" + Swift.String(repeating: "0", count: Swift.max(0, 4 - number.count)) + number + ".json"
-            try await Self.write(Census.Inventory.Document.bytes(of: .init(part)), to: "\(directory.string)/\(name)")
+        var written = 0
+        func padded(_ number: Swift.Int, to width: Swift.Int) -> Swift.String {
+            let text = Swift.String(number)
+            return Swift.String(repeating: "0", count: Swift.max(0, width - text.count)) + text
         }
-        print(JSON.object([("repositories", .number(reading.revisions.count)), ("documents", .number(parts.count))]).serialize())
+        for (offset, part) in parts.enumerated() {
+            for document in Census.Inventory.Document.documents(of: .init(part)) {
+                // A piece's name sorts before the name of the rest, so post sends it first.
+                var name = "reading-" + padded(offset + 1, to: 4)
+                if case .piece(let number) = document.cut { name += "-" + padded(number, to: 4) }
+                try await Self.write(Census.Inventory.Document.bytes(of: document), to: "\(directory.string)/\(name).json")
+                written += 1
+            }
+        }
+        print(JSON.object([("repositories", .number(reading.revisions.count)), ("documents", .number(written))]).serialize())
     }
 
     static func pushed(

@@ -210,6 +210,58 @@
             #expect(try await Census.Laws.violations(of: received, on: database) == [])
         }
 
+        @Test func `a repository cut into pieces is stored as the whole one is, and no run shows it before the rest`() async throws {
+            let database = try SQLite.Database()
+            try await Census.Store(database).install()
+            let refresh = Self.refresh(over: database)
+            let reading = Self.fleet
+            try await Self.place(Swift.Array(Self.pushed(reading).keys), on: database)
+            var cut = 0
+            for part in Census.Run.Reading.parts(of: reading, holding: 1) {
+                let documents = Census.Inventory.Document.documents(of: .init(part), holding: 64)
+                let before = try await refresh.held().heads
+                for document in documents.dropLast() {
+                    cut += 1
+                    let bytes = Census.Inventory.Document.bytes(of: document)
+                    #expect(try Census.Inventory.Document(parsing: bytes).cut == document.cut)
+                    _ = try await refresh.received(bytes)
+                    _ = try await refresh.received(bytes)
+                }
+                #expect(try await refresh.held().heads == before)
+                _ = try await refresh.received(Census.Inventory.Document.bytes(of: try #require(documents.last)))
+            }
+            #expect(cut > 1)
+            let whole = try SQLite.Database()
+            try await Census.Store(whole).install()
+            _ = try await Census.Store(whole).ingest(reading)
+            #expect(try await Census.Store(database).tally() == Census.Store(whole).tally())
+            #expect(Census.Refresh.Held.moved(among: Self.pushed(reading), beyond: try await refresh.held()) == [])
+        }
+
+        @Test func `a repository whose document was refused for its size is sent in documents that are taken`() async throws {
+            let database = try SQLite.Database()
+            try await Census.Store(database).install()
+            let refresh = Self.refresh(over: database)
+            var facts = Census.Revision.Facts.invented(organization: "rule-codes", name: "large", products: ["L"], targets: ["L"], types: ["L"])
+            let package = try #require(facts.packages.first).id
+            facts.references = (0..<80_000).map {
+                .init(package: package, target: "L", from: "", member: "", written: .init(stringLiteral: "T\($0)\(Swift.String(repeating: "x", count: 1_000))"), position: .body, count: 1)
+            }
+            let reading = Census.Run.Reading(name: "large", at: .init(secondsSinceUnixEpoch: 1_795_000_000), revisions: [facts])
+            let limit = try #require(Census.Refresh.Hook.limit(Census.Refresh.Hook.reading))
+            let whole = Census.Inventory.Document(reading)
+            #expect(Census.Inventory.Document.bytes(of: whole).count > 90_000_000 - 10_000_000)
+            #expect(Census.Inventory.Document.bytes(of: whole).count > Int(clamping: limit))
+            let documents = Census.Inventory.Document.documents(of: whole)
+            #expect(documents.count > 2)
+            for document in documents {
+                let bytes = Census.Inventory.Document.bytes(of: document)
+                #expect(bytes.count <= Int(clamping: limit))
+                _ = try await refresh.received(bytes)
+            }
+            #expect(try await Census.Store(database).reading(of: "rule-codes/large")?.revisions.first?.references.count == 80_000)
+        }
+
         @Test func `a part holds no more facts than it may, unless one repository alone holds more`() {
             let reading = Census.Run.Reading.sound
             let one = Census.Run.Reading.parts(of: reading, holding: 100, facts: 1)

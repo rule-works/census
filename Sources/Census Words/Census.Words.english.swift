@@ -81,9 +81,9 @@ extension Census.Words {
         hidden: "Hidden",
         hiddenDependencies: "Hidden dependencies",
         hiddenNote:
-            "The Swift functions of each package's release build on macOS, with its default traits, that read state no parameter gives them: a task local, global storage, the clock, randomness, the environment, files, the network or other processes (rule codes hidden). A global constant read lazily counts as global storage, so the count is an upper bound. An integration behind a trait that is not enabled by default is not compiled, so not counted.",
+            "The Swift functions of each package's release build on Linux, with its default traits, that read state no parameter gives them: a task local, global storage, the clock, randomness, the environment, files, the network or other processes (rule codes hidden). A global constant read lazily counts as global storage, so the count is an upper bound. An integration behind a trait that is not enabled by default is not compiled, so not counted.",
         hops: "Hops",
-        hopsNote: "The Swift functions of each package's release build on macOS that can change executor, start a task, reach code the count cannot see, or do neither (rule codes hops).",
+        hopsNote: "The Swift functions of each package's release build on Linux that can change executor, start a task, reach code the count cannot see, or do neither (rule codes hops).",
         howThePackagesStand: "How the packages stand",
         image: "Image",
         inLabel: "In",

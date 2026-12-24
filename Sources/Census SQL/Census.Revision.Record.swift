@@ -117,9 +117,43 @@
                     .where { $0.repository.lower().eq(revision.repository.lower()) && $0.head.eq(revision.head) && $0.id > revision.id }
                     .exists()
                 let based: some SQL::SQL.Query.Expression<Bool> = Census.Placement.Record.all.based(revision.repository.lower(), at: revision.head).exists()
-                return !held && (read || !based)
+                let later: some SQL::SQL.Query.Expression<Bool> = Self.all.as(Census.Revision.Other.self)
+                    .where { $0.repository.lower().eq(revision.repository.lower()) && $0.id > revision.id }
+                    .exists()
+                let waiting: some SQL::SQL.Query.Expression<Bool> = revision.dirty && !later
+                return !held && !waiting && (read || !based)
             }
             .select { $0.id }
+        }
+
+        public static func pending(_ repository: String, at head: String, reader: Int) -> some SQL::SQL.Statement<(Int, String?)> {
+            Self.where { revision in
+                let held: some SQL::SQL.Query.Expression<Bool> = Census.Run.Member.where { $0.revision.eq(revision.id) }.exists()
+                return revision.dirty && revision.repository.eq(repository) && revision.head.eq(head) && revision.reader.eq(reader) && !held
+            }
+            .order { $0.id.desc() }
+            .limit(1)
+            .select { ($0.id, $0.description) }
+        }
+
+        public static func stored(_ repository: String, at head: String, reader: Int) -> some SQL::SQL.Statement<Int> {
+            Self.where { !$0.dirty && $0.repository.eq(repository) && $0.head.eq(head) && $0.reader.eq(reader) }
+                .limit(1)
+                .select { $0.id }
+        }
+
+        public static func counting(_ id: Int, pieces: Int) -> SQL::SQL.UpdateOf<Self> {
+            let count = Swift.String?.some("\(pieces)")
+            return Self.where { $0.id.in([id]) }.update { $0.description = count }
+        }
+
+        public static func completing(_ record: Self) -> SQL::SQL.UpdateOf<Self> {
+            let (description, computed, dirty) = (record.description, record.class, record.dirty)
+            return Self.where { $0.id.in([record.id]) }.update {
+                $0.description = description
+                $0.class = computed
+                $0.dirty = dirty
+            }
         }
 
         public static func newest(of repositories: [String], at head: String) -> some SQL::SQL.Statement<Int?> {
