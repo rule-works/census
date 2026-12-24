@@ -214,7 +214,10 @@
             let database = try SQLite.Database()
             try await Census.Store(database).install()
             let refresh = Self.refresh(over: database)
-            let reading = Self.fleet
+            var reading = Self.fleet
+            for index in reading.revisions.indices {
+                reading.revisions[index].source = .init(content: "tree-\(index)", named: ["stack/below"], tested: ["stack/probe"])
+            }
             try await Self.place(Swift.Array(Self.pushed(reading).keys), on: database)
             var cut = 0
             for part in Census.Run.Reading.parts(of: reading, holding: 1) {
@@ -231,6 +234,9 @@
                 _ = try await refresh.received(Census.Inventory.Document.bytes(of: try #require(documents.last)))
             }
             #expect(cut > 1)
+            for facts in reading.revisions {
+                #expect(try await Census.Store(database).reading(of: facts.revision.repository.id)?.revisions.first?.source == facts.source)
+            }
             let whole = try SQLite.Database()
             try await Census.Store(whole).install()
             _ = try await Census.Store(whole).ingest(reading)

@@ -149,10 +149,14 @@
 
         public static func completing(_ record: Self) -> SQL::SQL.UpdateOf<Self> {
             let (description, computed, dirty) = (record.description, record.class, record.dirty)
+            let (content, named, tested) = (record.content, record.named, record.tested)
             return Self.where { $0.id.in([record.id]) }.update {
                 $0.description = description
                 $0.class = computed
                 $0.dirty = dirty
+                $0.content = content
+                $0.named = named
+                $0.tested = tested
             }
         }
 
