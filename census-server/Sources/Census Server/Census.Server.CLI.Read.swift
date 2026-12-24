@@ -39,7 +39,8 @@ extension Census.Server.CLI.Read {
                 GitHub shows of the repository, [{"owner", "name", "sha", "description"}]. --held is what the census \
                 answers when asked what it holds, {"reader": 3, "heads": {"owner/name": "<commit>"}}; without it every \
                 repository is read. The repositories whose head the census does not hold are fetched into --cache \
-                and read there, as census ingest reads them. They are written into --out as reading-0001.json and so on, \
+                and read there, as census ingest reads them, beside the pushed repositories they depend on, which are \
+                fetched too and not written, so that what a repository names resolves whether or not that moved. They are written into --out as reading-0001.json and so on, \
                 each a document of at most --documents repositories that the census stores as one run. The document of one \
                 repository larger than 32 MiB is written as pieces, named to be sent before it. Nothing is \
                 written when nothing moved. A census that stores another reader's version is not written for: the \
@@ -152,8 +153,10 @@ extension Census.Server.CLI.Read {
             }
             Census.Server.CLI.say("\(moved.count) of \(pushed.heads.count) repositories moved")
             let roster: Census.Reader.Roster
+            let fleet: Census.Reader.Roster
             do throws(Census.Reader.Error) {
                 roster = try Census.Reader.Roster(names: moved.map(\.underlying))
+                fleet = try Census.Reader.Roster(names: pushed.heads.keys.map(\.underlying).sorted())
             } catch {
                 throw .reader(error)
             }
@@ -161,7 +164,7 @@ extension Census.Server.CLI.Read {
             for (repository, description) in pushed.descriptions {
                 descriptions[repository.underlying.lowercased()] = description
             }
-            var reading = try await Census.Server.Source.heads(Census.Reader.Cache(directory: clones, remote: remote), roster).reading(
+            var reading = try await Census.Server.Source.heads(Census.Reader.Cache(directory: clones, remote: remote), roster, fleet: fleet).reading(
                 name: "\(now.seconds)",
                 at: now,
                 scratch: scratch.isEmpty ? Census.Server.CLI.scratch(at: now.seconds) : scratch,
@@ -184,14 +187,12 @@ extension Census.Server.CLI.Read {
 }
 
 extension Census.Server.CLI.Read {
-    /// The repository and the whole commit id `text` names as owner/name@commit; nil when it names none.
     static func named(_ text: Swift.String) -> (repository: GitHub.API.Repository.Slug, commit: Git.Object.ID)? {
         let parts = text.split(separator: "@", omittingEmptySubsequences: false).map(Swift.String.init)
         guard parts.count == 2, let repository = GitHub.API.Repository.Slug(parts[0]), let commit = Git.Object.ID(rawValue: parts[1]) else { return nil }
         return (repository, commit)
     }
 
-    /// Writes the documents of `reading`, each of at most `count` repositories, and says how many there are.
     static func write(_ reading: Census.Run.Reading, holding count: Swift.Int, into directory: File.Path) async throws(Census.Server.Error) {
         let dirty = reading.revisions.filter(\.revision.dirty).map(\.revision.repository.id)
         guard dirty.isEmpty else { throw .dirty(dirty) }
@@ -203,7 +204,6 @@ extension Census.Server.CLI.Read {
         }
         for (offset, part) in parts.enumerated() {
             for document in Census.Inventory.Document.documents(of: .init(part)) {
-                // A piece's name sorts before the name of the rest, so post sends it first.
                 var name = "reading-" + padded(offset + 1, to: 4)
                 if case .piece(let number) = document.cut { name += "-" + padded(number, to: 4) }
                 try await Self.write([Swift.UInt8](bitPatterns: Census.Inventory.Document.bytes(of: document)), to: "\(directory.string)/\(name).json")
@@ -241,7 +241,6 @@ extension Census.Server.CLI.Read {
         }
     }
 
-    /// Writes the file at once, in a folder made when it is missing.
     static func write(_ bytes: [Swift.UInt8], to text: Swift.String) async throws(Census.Server.Error) {
         if let slash = text.lastIndex(of: "/"), slash != text.startIndex {
             _ = try Census.Server.CLI.directory(Swift.String(text[..<slash]), option: "a folder", creating: true)

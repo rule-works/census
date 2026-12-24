@@ -15,7 +15,9 @@ DISCUSSION:
   "sha", "description"}]. --held is what the census answers when asked what it
   holds, {"reader": 3, "heads": {"owner/name": "<commit>"}}; without it every
   repository is read. The repositories whose head the census does not hold are
-  fetched into --cache and read there, as census ingest reads them. They are
+  fetched into --cache and read there, as census ingest reads them, beside the
+  pushed repositories they depend on, which are fetched too and not written, so
+  that what a repository names resolves whether or not that moved. They are
   written into --out as reading-0001.json and so on, each a document of at most
   --documents repositories that the census stores as one run. The document of
   one repository larger than 32 MiB is written as pieces, named to be sent

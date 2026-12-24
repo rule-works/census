@@ -30,3 +30,18 @@ extension Census.Run.Reading {
         }
     }
 }
+
+extension Census.Run.Reading {
+    public func keeping(_ isKept: (Census.Repository.ID) -> Bool) -> Self {
+        Self.keeping(self, isKept)
+    }
+
+    static func keeping(_ reading: Self, _ isKept: (Census.Repository.ID) -> Bool) -> Self {
+        var kept = reading
+        kept.revisions.removeAll { !isKept($0.revision.repository.id) }
+        let packages = Set(kept.revisions.flatMap(\.packages).map(\.id))
+        kept.resolved.removeAll { !packages.contains($0.package) }
+        kept.unresolved.removeAll { !packages.contains($0.package) }
+        return kept
+    }
+}
