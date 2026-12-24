@@ -117,6 +117,18 @@
             _ = try await store.ingest(reading(8, [Self.forked("medlar", copying: true), copies[1]]))
             expect("a body a fork repeats is found", try await rules.findings(of: [.bodyCopy]).map(\.package).contains(medlar), true)
             expect("a body a fork repeats after zero is not red", try await red(medlar), [])
+
+            let (guava, lemon) = (package("guava"), package("lemon"))
+            let plain = [Case.invented(.atom, "guava", types: [.init(["Guava"])]), Case.invented(.atom, "lemon", types: [.init(["Lemon"])])]
+            _ = try await store.ingest(reading(9, plain))
+            _ = try await store.ingest(reading(10, [Self.shaped("guava", "\"Byte\""), Self.shaped("lemon", "\"Tagged\"")] + copies))
+            let copied = try await rules.judged(of: [.bodyCopy])
+            expect("a copy is a finding, and a body of the same shape is none", Set(copied.findings.map(\.package)), [package("pear"), package("quince")])
+            expect("a body of the same shape is listed apart", Set(copied.sameShapes.map(\.package)), [guava, lemon])
+            expect("a body of the same shape is listed with what differs", copied.sameShapes.allSatisfy { $0.detail.contains("differs from the first: ") }, true)
+            expect("a body of the same shape is not counted", try await levels(guava, .bodyCopy).allSatisfy { $0 == [0, 0] }, true)
+            expect("a copy is counted", try await levels(package("pear"), .bodyCopy).first, [1, 0])
+            expect("a body of the same shape after zero is not red", try await red(guava), [])
             return violations
         }
 
@@ -154,6 +166,24 @@
                     )
                 )
             }
+            return facts
+        }
+
+        static func shaped(_ words: Swift.String, _ text: Swift.String) -> Census.Revision.Facts {
+            let name = words.prefix(1).uppercased() + words.dropFirst()
+            var facts = Case.invented(.atom, words, types: [.init([name])])
+            facts.members.append(
+                .init(
+                    package: package(words),
+                    target: .init(name),
+                    owner: .init([name]),
+                    name: "shaped()",
+                    hasLogic: true,
+                    digest: "e7",
+                    words: ["=", text],
+                    file: "Sources/\(name)/\(name).swift"
+                )
+            )
             return facts
         }
 

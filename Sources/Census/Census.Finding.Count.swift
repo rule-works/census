@@ -14,7 +14,7 @@ extension Census.Finding {
 
 extension Census.Finding.Count {
     public init(of rule: Census.Rule, in findings: [Census.Finding]) {
-        let own = findings.filter { $0.rule == rule }
+        let own = findings.filter { $0.rule == rule && !$0.isSameShape }
         self.init(
             rule: rule,
             findings: Cardinal(UInt(own.count)),
