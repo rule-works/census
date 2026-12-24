@@ -8,9 +8,13 @@ extension Array where Element == Census.Finding {
         var findings: [Census.Finding] = []
         for (_, group) in held where Set(group.map(\.repository)).count > 1 {
             let sorted = group.sorted { Self.named($0) < Self.named($1) }
+            let unforked = sorted.filter { !Self.isForked($0) }
             let written = Dictionary(grouping: sorted, by: \.copy.words)
+            let writtenUnforked = Dictionary(grouping: unforked, by: \.copy.words)
             for place in sorted {
-                let same = written[place.copy.words, default: []]
+                let isForked = Self.isForked(place)
+                let reached = isForked ? sorted : unforked
+                let same = (isForked ? written : writtenUnforked)[place.copy.words, default: []]
                 let others = same.filter { $0 != place }
                 if Set(same.map(\.repository)).count > 1 {
                     let detail = "\(place.copy.target): \(place.copy.declaration) has the same body as " + others.map(Self.named).joined(separator: ", ")
@@ -18,7 +22,7 @@ extension Array where Element == Census.Finding {
                     findings.append(.init(rule: .bodyCopy, package: place.copy.package, detail: detail, remedy: remedy))
                     continue
                 }
-                let alike = sorted.filter { $0.copy.words != place.copy.words && $0.repository != place.repository }
+                let alike = reached.filter { $0.copy.words != place.copy.words && $0.repository != place.repository }
                 guard let first = alike.first else { continue }
                 let reason = Self.difference(place.copy, first.copy)
                 let detail =
@@ -28,6 +32,10 @@ extension Array where Element == Census.Finding {
             }
         }
         self = findings
+    }
+
+    static func isForked(_ place: Census.Copy.Place) -> Bool {
+        place.repository.underlying.lowercased().hasPrefix("rule-forks/")
     }
 
     static func difference(_ copy: Census.Copy, _ other: Census.Copy) -> String {
