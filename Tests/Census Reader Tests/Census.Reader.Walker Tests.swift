@@ -32,6 +32,33 @@
         }
 
         @Test
+        func `a generated file of a test target keeps its declarations and names, and none of its members or calls`() {
+            let source = """
+                // DO NOT EDIT.
+                // swift-format-ignore-file
+                import Alpha
+                struct Message {
+                    var first: Beta = Beta()
+                    var second: Beta = Beta()
+                    func encode() { encode() }
+                }
+                """
+            let location = Census.Reader.Walker.Location(package: "invented/swift-alpha", target: "Alpha Tests", file: "Tests/Alpha Tests/message.pb.swift")
+            let written = Census.Reader.Walker.facts(source: source, at: location)
+            let fixture = Census.Reader.Walker.facts(source: source, at: location, inTest: true)
+            #expect(!written.members.isEmpty)
+            #expect(fixture.members.isEmpty && fixture.calls.isEmpty && fixture.passages.isEmpty)
+            #expect(fixture.declarations == written.declarations)
+            #expect(fixture.imports == written.imports)
+            #expect(fixture.mentions == written.mentions)
+            #expect(fixture.lines == written.lines)
+            #expect(fixture.references.allSatisfy { $0.from.components.isEmpty && $0.member.isEmpty })
+            #expect(Swift.Set(fixture.references.map(\.written)) == Swift.Set(written.references.map(\.written)))
+            let byHand = source.replacing("DO NOT EDIT", with: "Written by hand")
+            #expect(!Census.Reader.Walker.facts(source: byHand, at: location, inTest: true).members.isEmpty)
+        }
+
+        @Test
         func `every declaration and member, at any access level, holds its first and last line`() {
             let facts = Self.facts(
                 """

@@ -106,7 +106,9 @@
                 guard let file = Self.file(relative) else { return nil }
                 let location = Walker.Location(package: package, target: target.manifest.name, file: file)
                 let absolute = Self.absolute(package.underlying, root: root) + "/" + relative
-                return Discovery.path(absolute).flatMap(Discovery.text(at:)).map { Walker.facts(source: $0, at: location) }
+                return Discovery.path(absolute).flatMap(Discovery.text(at:)).map {
+                    Walker.facts(source: $0, at: location, inTest: target.manifest.kind == .test)
+                }
             } completed: { done in
                 if done % 5000 == 0 || done == fileCount { progress("parsed \(done)/\(fileCount) files") }
             }

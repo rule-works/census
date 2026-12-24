@@ -23,4 +23,19 @@
             var conditions: Swift.Set<Swift.String> = []
         }
     }
+
+    extension Census.Reader.Facts {
+        init(fixture read: Self) {
+            var facts = read
+            facts.members = []
+            facts.calls = []
+            facts.values = []
+            facts.locks = []
+            facts.passages = []
+            facts.references = read.references.map {
+                .init(package: $0.package, target: $0.target, written: $0.written, position: $0.position, isGeneric: $0.isGeneric)
+            }
+            self = facts
+        }
+    }
 #endif
