@@ -85,6 +85,11 @@
 
     extension Swift.String {
         init(summary page: Census.HTML.Entry) {
+            if page.entry.class == .fork {
+                let upstream = page.placement?.statement.upstream.map { " of " + Census.HTML.Entry.source(of: $0) } ?? ""
+                self = "A fork\(upstream)\(page.placement?.statement.matches.map { ", which matches its version " + $0 } ?? "")."
+                return
+            }
             let computed =
                 page.entry.computed.flatMap { $0 == page.entry.class ? nil : " (computed from what it takes: \($0))" } ?? ""
             let stated = page.entry.class.map { "class \($0)" } ?? "no stated class"
@@ -177,8 +182,10 @@
                 HTML.p { words.swapHolds(Self.source(of: upstream)) }
                 HTML.Site.Code(swap)
             }
-            HTML.h2 { words.useIt }
-            HTML.Site.Code(dependency, copy: words.copy)
+            if entry.class != .fork {
+                HTML.h2 { words.useIt }
+                HTML.Site.Code(dependency, copy: words.copy)
+            }
             if let licence {
                 HTML.h2 { words.licence }
                 HTML.p {
@@ -188,6 +195,15 @@
                     "."
                 }
             }
+            if entry.class != .fork { relations }
+            HTML.h2 { words.checks }
+            checks
+            HTML.h2 { words.lint }
+            lint
+        }
+
+        /// What the package vends, takes and is taken by, which the catalogue holds for its own packages alone.
+        @HTML.Builder var relations: some HTML.View {
             HTML.h2 { words.products }
             if entry.products.isEmpty {
                 HTML.p { words.itVendsNoLibraryProduct }
@@ -214,10 +230,6 @@
                     }
                 }
             }
-            HTML.h2 { words.checks }
-            checks
-            HTML.h2 { words.lint }
-            lint
         }
     }
 #endif
