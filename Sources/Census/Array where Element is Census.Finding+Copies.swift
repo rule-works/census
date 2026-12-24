@@ -18,7 +18,10 @@ extension Array where Element == Census.Finding {
                 let others = same.filter { $0 != place }
                 if Set(same.map(\.repository)).count > 1 {
                     let detail = "\(place.copy.target): \(place.copy.declaration) has the same body as " + others.map(Self.named).joined(separator: ", ")
-                    let remedy = remedies.remedy(for: .init(place.copy), over: others.map { .init($0.copy) })
+                    let remedy: Census.Finding.Remedy =
+                        isForked
+                        ? .init(kind: .nothing, named: "a fork keeps its upstream's declarations")
+                        : remedies.remedy(for: .init(place.copy), over: others.map { .init($0.copy) })
                     findings.append(.init(rule: .bodyCopy, package: place.copy.package, detail: detail, remedy: remedy))
                     continue
                 }
