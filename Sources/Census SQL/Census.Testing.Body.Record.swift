@@ -21,7 +21,7 @@
                 file = body.file.rawValue
                 line = Int(clamping: body.line)
                 name = body.name
-                digest = body.digest
+                digest = body.digest.underlying
             }
         }
     }

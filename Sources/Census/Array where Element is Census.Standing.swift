@@ -15,7 +15,7 @@ extension Array where Element == Census.Standing {
         func key(_ repository: Census.Repository.ID) -> String { repository.underlying.lowercased() }
         var rows: [Census.Standing.Present.Gate: Census.Measured] = [:]
         for row in keyed where row.state.isVerdict {
-            let gate = Census.Standing.Present.Gate(repository: key(row.repository), kind: row.kind)
+            let gate = Census.Standing.Present.Gate(repository: .init(key(row.repository)), kind: row.kind)
             if present.keys[gate] == row.measurement.key { rows[gate] = row }
         }
         let linted = Dictionary(grouping: lint.filter(\.measured)) { key($0.repository) }
@@ -29,7 +29,7 @@ extension Array where Element == Census.Standing {
             var waiting: [Census.Readiness.Reason.Kind] = []
             if let head = package.head, present.beneath[repository] != nil {
                 for kind in Census.Check.Kind.allCases where kind.isGate {
-                    guard let row = rows[.init(repository: repository, kind: kind)] else {
+                    guard let row = rows[.init(repository: .init(repository), kind: kind)] else {
                         waiting.append(.check(kind))
                         continue
                     }

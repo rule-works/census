@@ -511,7 +511,7 @@
                     bodies: bodies
                 )
             }
-            func body(_ name: String, _ line: Cardinal, _ digest: String) -> Census.Testing.Body {
+            func body(_ name: String, _ line: Cardinal, _ digest: Census.Testing.Body.Digest) -> Census.Testing.Body {
                 .init(name: name, file: "Tests/Invented Tests/Invented Tests.swift", line: line, digest: digest)
             }
             return [

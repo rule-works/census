@@ -1,3 +1,4 @@
+import Git
 import Package
 import Package_Manager_Model
 import Tagged
@@ -246,7 +247,7 @@ extension Census.Usage.Judge {
             detail: "\(symbols[target.target]): \(declaration) is used by \(symbols[user]) alone",
             move: .init(
                 declaration: declaration,
-                file: symbols[file],
+                file: .init(rawValue: symbols[file]),
                 line: Int(line),
                 replacement: symbols[user],
                 users: [symbols[user]],
@@ -266,19 +267,19 @@ extension Census.Usage.Judge {
             rule: .unreached,
             package: .init(symbols[target.package]),
             detail: "\(symbols[target.target]): \(declaration) is reached by no product and no other package's test",
-            move: .init(declaration: declaration, file: symbols[file], line: Int(line), replacement: "delete", users: [], level: level)
+            move: .init(declaration: declaration, file: .init(rawValue: symbols[file]), line: Int(line), replacement: "delete", users: [], level: level)
         )
     }
 
-    func forwarded(_ member: Census.Usage.Digest.Member, _ path: String, to lower: Candidate, user: Census.Usage.Symbol) -> Census.Finding {
+    func forwarded(_ member: Census.Usage.Digest.Member, _ declaration: String, to lower: Candidate, user: Census.Usage.Symbol) -> Census.Finding {
         let replacement = written(lower.owner, lower.name)
         return .init(
             rule: .forwarded,
             package: .init(symbols[member.target.package]),
-            detail: "\(symbols[member.target.target]): \(path) only passes on to \(replacement); its one user \(symbols[user]) calls that",
+            detail: "\(symbols[member.target.target]): \(declaration) only passes on to \(replacement); its one user \(symbols[user]) calls that",
             move: .init(
-                declaration: path,
-                file: symbols[member.file],
+                declaration: declaration,
+                file: .init(rawValue: symbols[member.file]),
                 line: Int(member.line),
                 replacement: replacement,
                 users: [symbols[user]],
@@ -356,7 +357,7 @@ extension Census.Usage.Judge {
                     detail: "\(provider.underlying): taken only for what \(symbols[replacement]) offers",
                     move: .init(
                         declaration: "the dependency on \(provider.underlying)",
-                        file: "",
+                        file: nil,
                         line: 0,
                         replacement: symbols[replacement],
                         users: [consumer.underlying],

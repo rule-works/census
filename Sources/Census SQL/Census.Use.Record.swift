@@ -28,7 +28,7 @@
                 within: record.within,
                 traits: record.traits.split(whereSeparator: { "[]\",".contains($0) }).map(String.init),
                 tested: record.tested != 0,
-                product: record.product
+                product: .init(record.product)
             )
         }
     }

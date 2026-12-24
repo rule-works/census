@@ -1,5 +1,6 @@
 #if SQL
     public import Census
+    import Git
     import Package
     import Package_Manager_Model
     import Tagged
@@ -30,19 +31,21 @@
                     Package::Package.Manifest.Target.Kind(rawValue: row.kind).map { .init(id: target(row.package, row.name), kind: $0) }
                 },
                 declarations: declarations.compactMap { row in
-                    guard let kind = Census.Declaration.Kind(rawValue: row.kind) else { return nil }
+                    guard let kind = Census.Declaration.Kind(rawValue: row.kind), let file = Git.Path(rawValue: row.file) else { return nil }
                     return .init(
                         target: target(row.package, row.target),
                         path: path(row.path),
                         kind: kind,
                         associated: strings(row.associated),
                         inherits: strings(row.inherits),
-                        file: row.file,
+                        file: file,
                         line: row.line
                     )
                 },
                 members: members.compactMap { row in
-                    guard let kind = Census.Member.Kind(rawValue: row.kind), let access = Census.Access(rawValue: row.access) else { return nil }
+                    guard let kind = Census.Member.Kind(rawValue: row.kind), let access = Census.Access(rawValue: row.access),
+                        let file = Git.Path(rawValue: row.file)
+                    else { return nil }
                     return .init(
                         target: target(row.package, row.target),
                         owner: path(row.owner),
@@ -52,7 +55,7 @@
                         isStatic: row.isStatic,
                         isStored: row.isStored,
                         passes: row.passes,
-                        file: row.file,
+                        file: file,
                         line: row.line
                     )
                 },
