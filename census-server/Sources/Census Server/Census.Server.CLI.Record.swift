@@ -124,7 +124,7 @@ extension Census.Server.CLI.Record {
                 }
                 return lines
             }
-            let finished = Self.text(now)
+            let finished = try Self.text(now)
             let sweep = Census.Sweep.Work(
                 platform: platform,
                 probe: probe,
@@ -161,7 +161,7 @@ extension Census.Server.CLI.Record {
                 let names = lost.prefix(10).map { "\($0.owner)/\($0.name)" }.joined(separator: ", ")
                 throw .configuration("\(lost.count) results match no tested repository of the plan, so the record would lose them: \(names)")
             }
-            let name = "records/\(sweep.kind)/\(Self.stamp(now))-\(run.split(separator: "/").last.map(Swift.String.init) ?? "run").json"
+            let name = "records/\(sweep.kind)/\(try Self.stamp(now))-\(run.split(separator: "/").last.map(Swift.String.init) ?? "run").json"
             let file: Path
             do throws(Path.Error) {
                 file = try Path(validating: name)
@@ -228,12 +228,16 @@ extension Census.Server.CLI.Record {
         }?.detail
     }
 
-    static func stamp(_ instant: Time.Instant) -> Swift.String {
-        Self.text(instant).filter { $0 != ":" }
+    static func stamp(_ instant: Time.Instant) throws(Census.Server.Error) -> Swift.String {
+        try Self.text(instant).filter { $0 != ":" }
     }
 
-    static func text(_ instant: Time.Instant) -> Swift.String {
-        IETF.RFC.`3339`.DateTime(time: Calendar.Gregorian.Moment(instant)).description
+    static func text(_ instant: Time.Instant) throws(Census.Server.Error) -> Swift.String {
+        do throws(IETF.RFC.`3339`.DateTime.Error) {
+            return try IETF.RFC.`3339`.DateTime(instant).description
+        } catch {
+            throw .configuration("an instant of the sweep has no RFC 3339 text: \(error)")
+        }
     }
 
     static func jobs(of address: Swift.String) async -> [GitHub.API.Workflow.Run.Job] {
