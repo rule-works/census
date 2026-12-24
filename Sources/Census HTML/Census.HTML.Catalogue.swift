@@ -113,7 +113,7 @@
         var memberCards: [HTML::HTML.Site.Gallery.Card] {
             members.map { placement in
                 let repository = Census.Repository.ID("\(placement.repository)")
-                let held = whole.entry(of: repository) != nil
+                let held = placement.class == .fork || whole.entry(of: repository) != nil
                 var facts: [Swift.String] = []
                 if let upstream = placement.statement.upstream {
                     facts.append(words.replaces(Census.HTML.Entry.source(of: upstream)))
