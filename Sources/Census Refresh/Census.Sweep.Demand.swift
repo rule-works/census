@@ -35,6 +35,14 @@
 
         public static var running: Swift.Int64 { 12 * 3600 }
 
+        static func inputs(_ only: [Swift.String]) -> [Swift.String: Swift.String] {
+            ["only": only.joined(separator: " "), "again": "true"]
+        }
+
+        static func going(_ runs: [GitHub.Workflow.Run.Summary]) -> Swift.String? {
+            runs.first { run in run.status.map { $0 != .completed } ?? false }.map { "its run \($0.id) still goes" }
+        }
+
         public func pass() async -> Passed {
             var passed = Passed()
             guard let all = await candidacy() else {
@@ -110,10 +118,13 @@
                 request: { made in (try? await store.request(made)) != nil },
                 start: { workflow, only in
                     do throws(GitHub.Failure) {
+                        let sweeps = GitHub.Repository.Slug(owner: owner, name: ".github")
+                        let runs = try await github.workflows.runs(.init(repository: sweeps, workflow: .file(workflow)))
+                        if let going = Self.going(runs.items) { return going }
                         try await github.workflows.dispatch(
-                            GitHub.Repository.Slug(owner: owner, name: ".github"),
+                            sweeps,
                             workflow: .file(workflow),
-                            .init(branch: "main", inputs: ["only": only.joined(separator: " ")])
+                            .init(branch: "main", inputs: Self.inputs(only))
                         )
                         return nil
                     } catch {
