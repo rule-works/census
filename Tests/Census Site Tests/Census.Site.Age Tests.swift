@@ -43,7 +43,7 @@
                 let tool = try #require(server.tools.first { $0.definition.name == name })
                 return await tool.call(.object(arguments)).content.compactMap { content in
                     guard case .text(let text) = content else { return nil }
-                    return text
+                    return text.text
                 }
             }
 

@@ -63,7 +63,7 @@
                 Issue.record("\(name) answered no text")
                 return ""
             }
-            return text
+            return text.text
         }
 
         static func stating(_ database: SQLite.Database, at seconds: Int64) throws -> ModelContextProtocol.Server.Tool {
