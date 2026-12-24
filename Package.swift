@@ -439,6 +439,7 @@ let package = Package(
                 .target(name: "Census Test Support"),
                 .product(name: "SQLite", package: "sqlite"),
                 .product(name: "SQLite SQL", package: "sqlite"),
+                .product(name: "File System", package: "file-system"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "GitHub API", package: "github-api"),
                 .product(name: "Tagged", package: "tagged"),
