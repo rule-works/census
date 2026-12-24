@@ -146,6 +146,11 @@
                 guard !facts.revision.dirty else { throw .refused("\(repository) was read with uncommitted changes") }
             }
             if reading.apart { try await self.based(reading) }
+            switch document.cut {
+            case .piece(let number): return try await self.pieced(reading, number: number, within: limit)
+            case .rest(let count): reading.pieces = count
+            case nil: break
+            }
             let joining: Census.Run.Joining = document.reading == nil ? .never : .latest
             let staying = fleet.isEmpty ? nil : fleet.union(try await unlisted())
             let (fleet, kept, database) = (staying, kept, database)
@@ -181,6 +186,32 @@
             stores += 1
             derive()
             return ingestion
+        }
+
+        func pieced(
+            _ reading: Census.Run.Reading,
+            number: Swift.Int,
+            within limit: Deadline
+        ) async throws(Census.Refresh.Failure) -> Census.Run.Ingestion {
+            let database = database
+            let work = Task { @concurrent () async -> Swift.Result<Swift.Bool, ISO.`9075`.Error> in
+                await self.enter()
+                let result: Swift.Result<Swift.Bool, ISO.`9075`.Error>
+                do throws(ISO.`9075`.Error) {
+                    if Task.isCancelled { throw .transaction("cancelled before it began") }
+                    result = .success(try await Self.piece(reading, number: number, on: database))
+                } catch {
+                    result = .failure(error)
+                }
+                await self.leave()
+                return result
+            }
+            switch await Self.within(limit, work) {
+            case .none: throw .database("the piece was not stored within \(deadline): its store was cancelled and is rolled back")
+            case .some(.failure(let error)): throw .database("\(error)")
+            case .some(.success(false)): throw .refused("the pieces before piece \(number) are not held")
+            case .some(.success(true)): return .init(run: .init(0), stored: .zero, known: .zero)
+            }
         }
 
         func unlisted() async throws(Census.Refresh.Failure) -> [Census.Repository.ID] {
@@ -797,6 +828,14 @@
             }
         }
 
+        static func piece<Database: ISO.`9075`.Database>(
+            _ reading: Census.Run.Reading,
+            number: Swift.Int,
+            on database: Database
+        ) async throws(ISO.`9075`.Error) -> Swift.Bool {
+            try await Census.Store(database).piece(reading, number: number)
+        }
+
         static func listing(_ source: Source) async throws(Census.Refresh.Failure) -> [GitHub.Repository.Slug] {
             var repositories: [GitHub.Repository.Slug] = []
             for owner in source.owners { repositories += try await listing(owner, of: source) }
@@ -907,7 +946,7 @@
                 switch route {
                 case .readings:
                     let ingestion = try await self.received(body)
-                    onIngested?()
+                    if ingestion.run.underlying > 0 { onIngested?() }
                     return Self.json(.created, JSON(ingestion))
 
                 case .sweeps:

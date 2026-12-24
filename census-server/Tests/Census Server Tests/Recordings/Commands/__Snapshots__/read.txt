@@ -17,14 +17,16 @@ DISCUSSION:
   repository is read. The repositories whose head the census does not hold are
   fetched into --cache and read there, as census ingest reads them. They are
   written into --out as reading-0001.json and so on, each a document of at most
-  --documents repositories that the census stores as one run. Nothing is written
-  when nothing moved. A census that stores another reader's version is not
-  written for: the command fails and says so. With --at owner/name@commit, and
-  no --heads, one repository is read at that commit, a fork's baseline, into a
-  --cache that holds no other reading; its document says it is apart, so the
-  census keeps it beside the repository's head and refuses it when it is not the
-  baseline stated of the repository. One line goes to standard output: how many
-  repositories were read and how many documents were written.
+  --documents repositories that the census stores as one run. The document of
+  one repository larger than 32 MiB is written as pieces, named to be sent
+  before it. Nothing is written when nothing moved. A census that stores another
+  reader's version is not written for: the command fails and says so. With --at
+  owner/name@commit, and no --heads, one repository is read at that commit, a
+  fork's baseline, into a --cache that holds no other reading; its document says
+  it is apart, so the census keeps it beside the repository's head and refuses
+  it when it is not the baseline stated of the repository. One line goes to
+  standard output: how many repositories were read and how many documents were
+  written.
 
 OPTIONS:
   --cache <directory>       The directory of clones the repositories are fetched

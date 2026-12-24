@@ -34,6 +34,10 @@
             try await Self.write(self, Census.Query.Ingesting(reading))
         }
 
+        public func piece(_ reading: Census.Run.Reading, number: Swift.Int) async throws(ISO.`9075`.Error) -> Swift.Bool {
+            try await Self.write(self, Census.Query.Piecing(reading, piece: number))
+        }
+
         public func reading(of repository: Census.Repository.ID, in run: Census.Run.ID? = nil) async throws(ISO.`9075`.Error) -> Census.Run.Reading? {
             try await Self.read(self, Census.Query.Recalling(repository, in: run))
         }

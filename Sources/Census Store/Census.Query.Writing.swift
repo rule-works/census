@@ -72,6 +72,7 @@
             var referred: [Census.Package.ID: [Census.Reference.Resolved]] = [:]
             for reference in reading.resolved { referred[reference.package, default: []].append(reference) }
             var seen: Set<Int> = []
+            var completed: [Census.Revision.Record] = []
             for facts in reading.revisions {
                 let key = Key(facts.revision)
                 if !facts.revision.dirty, let id = known[key] {
@@ -82,15 +83,23 @@
                     }
                     continue
                 }
-                let id = next
-                next += 1
+                var waiting: Int?
+                if reading.pieces > 0 {
+                    let pending = try Census.Revision.Record.pending(key.repository.underlying, at: key.head, reader: key.reader).fetch.one(connection)
+                    guard let pending, pending.1 == "\(reading.pieces)" else {
+                        throw .transaction("\(key.repository.underlying): the \(reading.pieces) pieces sent before the document are not all held")
+                    }
+                    waiting = pending.0
+                }
+                let id = waiting ?? next
+                if waiting == nil { next += 1 }
                 if !facts.revision.dirty { known[key] = id }
                 seen.insert(id)
                 let revision = Census.Revision.ID(id)
                 let stands = !apart.contains(facts.revision.repository.id.underlying.lowercased())
                 if stands { joined.append(.init(run: run.id, revision: revision, repository: facts.revision.repository)) }
                 let stored = Census.Revision.Record(facts, id: revision)
-                revisions.append(stored)
+                if waiting == nil { revisions.append(stored) } else { completed.append(stored) }
                 packages += facts.packages.map { .init($0, of: facts.revision.repository.id, revision: revision) }
                 dependencies += facts.dependencies.map { .init($0, revision: revision) }
                 products += facts.products.map { .init($0, revision: revision) }
@@ -157,7 +166,8 @@
                 try Census.Query.Leaving(run.id, repositories: reading.revisions.map { $0.revision.repository.id.underlying }.filter { !apart.contains($0.lowercased()) }).run(connection)
             }
             try Census.Query.Storing(revisions).run(connection)
-            if let first = revisions.first?.id { try Census.Query.Stamping(from: Census.Revision.ID(first)).run(connection) }
+            for stored in completed { try Census.Revision.Record.completing(stored).execute(connection) }
+            if let first = (revisions + completed).map(\.id).min() { try Census.Query.Stamping(from: Census.Revision.ID(first)).run(connection) }
             try Census.Query.Storing(joined).run(connection)
             try Census.Query.Storing(packages).run(connection)
             try Census.Query.Storing(dependencies).run(connection)
@@ -182,7 +192,7 @@
             try Census.Query.Storing(references).run(connection)
             try Census.Query.Storing(resolved).run(connection)
             try Census.Query.Tracking(tracked, at: run.at).run(connection)
-            return .init(run: run.id, stored: Cardinal(UInt(revisions.count)), known: Cardinal(UInt(already)))
+            return .init(run: run.id, stored: Cardinal(UInt(revisions.count + completed.count)), known: Cardinal(UInt(already)))
         }
     }
 #endif

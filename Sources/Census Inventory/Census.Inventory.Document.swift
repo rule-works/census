@@ -11,6 +11,7 @@
             public let reader: Census.Revision.Facts.Version
             @Default(nil) public let reading: Swift.String?
             @Default(false) public let apart: Swift.Bool
+            @Default(nil) public let cut: Cut?
             public let tables: Tables
         }
     }
@@ -21,6 +22,12 @@
         static let part = "reading"
 
         static let beside = "apart"
+
+        static let severed = "cut"
+
+        static let piece = "piece"
+
+        static let pieces = "pieces"
 
         public init(_ reading: Census.Run.Reading) {
             self.init(reader: Census.Revision.Facts.version, reading: reading.name, apart: reading.apart, tables: .init(reading))
@@ -34,7 +41,18 @@
                 throw .document("\(error)")
             }
             guard document.isObject else { throw .document("not an object") }
-            guard let reader = Swift.Int(document[Self.version]) else { throw .document("no reader version") }
+            let severed = document[Self.severed]
+            guard let reader = Swift.Int(severed.isNull ? document[Self.version] : severed) else { throw .document("no reader version") }
+            let cut: Cut?
+            if severed.isNull {
+                cut = nil
+            } else if let number = Swift.Int(document[Self.piece]), number > 0 {
+                cut = .piece(number)
+            } else if let count = Swift.Int(document[Self.pieces]), count > 0 {
+                cut = .rest(pieces: count)
+            } else {
+                throw .document("a cut document states neither which piece it is nor how many went before it")
+            }
             let named = document[Self.part]
             let reading: Swift.String? = named.isNull ? nil : Swift.String(named)
             guard reading?.isEmpty != true else { throw .document("the reading is named by an empty string, or not by a string") }
@@ -47,11 +65,16 @@
                 if member.isNull { continue }
                 rows[table] = try Census.Inventory.Tables.rows(of: member, in: table)
             }
-            self.init(reader: .init(reader), reading: reading, apart: apart, tables: .init(rows: rows))
+            self.init(reader: .init(reader), reading: reading, apart: apart, cut: cut, tables: .init(rows: rows))
         }
 
         public static func bytes(of document: Self) -> [Swift.UInt8] {
-            var bytes = Swift.Array("{\"\(version)\":\(document.reader.underlying)".utf8)
+            var bytes = Swift.Array("{\"\(document.cut == nil ? version : severed)\":\(document.reader.underlying)".utf8)
+            switch document.cut {
+            case .piece(let number): bytes.append(contentsOf: Swift.Array(",\n\"\(piece)\":\(number)".utf8))
+            case .rest(let count): bytes.append(contentsOf: Swift.Array(",\n\"\(pieces)\":\(count)".utf8))
+            case nil: break
+            }
             if let reading = document.reading {
                 bytes.append(contentsOf: Swift.Array(",\n\"\(part)\":".utf8))
                 bytes.append(contentsOf: JSON.string(reading).serialize(as: [Swift.UInt8].self))

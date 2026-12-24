@@ -10,6 +10,7 @@ extension Census.Run {
         public var resolved: [Census.Reference.Resolved] = []
         public var unresolved: [Census.Reference.Unresolved] = []
         public var apart: Bool = false
+        public var pieces: Int = 0
     }
 }
 
