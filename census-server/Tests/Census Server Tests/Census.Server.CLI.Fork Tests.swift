@@ -27,4 +27,24 @@ import Time
         let none = Census.Server.CLI.Fork.stating(tests: -1, passing: -1, readme: "# outside-alpha\n", of: fork)
         #expect(none.statement == .init())
     }
+
+    @Test func `a fork is restated only where the items of its README are not the differences held`() throws {
+        let document = try JSON.parse(
+            """
+            {"owners":["stack-forks"],"placement":[
+            {"repository":"stack-forks/outside-alpha","owner":"stack-forks","visibility":"public","archived":false,"class":"fork",
+            "differences":["`first` does not exist."]}]}
+            """
+        )
+        let held = try Census.Server.Placement.held(document, from: "invented")
+        let fork = try #require(Census.Server.CLI.Fork.fork("stack-forks/outside-alpha", among: held))
+        let same = "# outside-alpha\n\n## What differs\n\n- `first` does not exist.\n"
+        #expect(Census.Server.CLI.Fork.restating(readme: same, of: fork) == nil)
+        let other = "# outside-alpha\n\n## What differs\n\n- `second` does not exist.\n- fallback `Box.parse`: UTF-16\n"
+        #expect(
+            Census.Server.CLI.Fork.restating(readme: other, of: fork)?.statement
+                == .init(differences: ["`second` does not exist."], fallbacks: ["fallback `Box.parse`: UTF-16"])
+        )
+        #expect(Census.Server.CLI.Fork.restating(readme: "# outside-alpha\n", of: fork)?.statement == .init(differences: []))
+    }
 }
