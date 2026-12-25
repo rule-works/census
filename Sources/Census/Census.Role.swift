@@ -1,30 +1,18 @@
 public import JSON
 import JSON_Macros
 import JSON_Tagged
+import Product_Macro
 public import Tagged
 
 extension Census {
     @Coded
+    @Memberwise
     public struct Role: Hashable, Sendable {
         public let holder: Census.Repository.ID
         public let `class`: Census.Repository.Class
-        public let description: String?
-        public let stated: String?
-        public let others: [Other]
-
-        public init(
-            holder: Census.Repository.ID,
-            class: Census.Repository.Class,
-            description: String? = nil,
-            stated: String? = nil,
-            others: [Other] = []
-        ) {
-            self.holder = holder
-            self.class = `class`
-            self.description = description
-            self.stated = stated
-            self.others = others
-        }
+        @Default(nil) public let description: String?
+        @Default(nil) public let stated: String?
+        @Default([]) public let others: [Other]
     }
 }
 

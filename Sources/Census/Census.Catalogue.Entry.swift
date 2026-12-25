@@ -2,45 +2,23 @@ public import Cardinal
 public import JSON
 import JSON_Macros
 import JSON_Tagged
+import Product_Macro
 public import Tagged
 
 extension Census.Catalogue {
     @Coded
+    @Memberwise
     public struct Entry: Hashable, Sendable {
         public let repository: Census.Repository.ID
         public let `class`: Census.Repository.Class?
-        public let computed: Census.Repository.Class?
-        public let depth: Cardinal
-        public let description: String?
-        public let platforms: [String]
-        public let embeddedTarget: String?
-        public let products: [String]
-        public let takes: [Census.Repository.ID]
-        public let taken: [Census.Repository.ID]
-
-        public init(
-            repository: Census.Repository.ID,
-            class: Census.Repository.Class?,
-            computed: Census.Repository.Class? = nil,
-            depth: Cardinal = 0,
-            description: String? = nil,
-            platforms: [String] = [],
-            embeddedTarget: String? = nil,
-            products: [String] = [],
-            takes: [Census.Repository.ID] = [],
-            taken: [Census.Repository.ID] = []
-        ) {
-            self.repository = repository
-            self.class = `class`
-            self.computed = computed
-            self.depth = depth
-            self.description = description
-            self.platforms = platforms
-            self.embeddedTarget = embeddedTarget
-            self.products = products
-            self.takes = takes
-            self.taken = taken
-        }
+        @Default(nil) public let computed: Census.Repository.Class?
+        @Default(0) public let depth: Cardinal
+        @Default(nil) public let description: String?
+        @Default([]) public let platforms: [String]
+        @Default(nil) public let embeddedTarget: String?
+        @Default([]) public let products: [String]
+        @Default([]) public let takes: [Census.Repository.ID]
+        @Default([]) public let taken: [Census.Repository.ID]
     }
 }
 

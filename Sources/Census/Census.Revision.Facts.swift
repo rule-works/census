@@ -1,83 +1,35 @@
 import Package
 import Package_Manager_Model
+import Product_Macro
 public import Tagged
 
 extension Census.Revision {
     // UNFROZEN: The facts read from a revision; gains a field for each new fact.
+    @Memberwise
     public struct Facts: Hashable, Sendable {
         public let revision: Census.Revision
         public var `class`: Census.Repository.Class?
         public var description: String?
         public var source: Census.Source?
-        public var packages: [Census.Package]
-        public var dependencies: [Census.Dependency]
-        public var products: [Census.Product]
-        public var targets: [Census.Target]
-        public var declarations: [Census.Declaration]
-        public var traits: [Census.Trait]
-        public var requirements: [Census.Requirement]
-        public var imports: [Census.Import]
-        public var extensions: [Census.Extension]
-        public var members: [Census.Member]
-        public var locks: [Census.Lock]
-        public var uses: [Census.Member.Use]
-        public var calls: [Census.Member.Call]
-        public var references: [Census.Reference]
-        public var bodies: [Census.Body]
-        public var parts: [Census.Parts]
-        public var passages: [Census.Passage]
-        public var mentions: [Census.Mention]
-        public var failures: [Census.Failure]
-
-        public init(
-            revision: Census.Revision,
-            class: Census.Repository.Class? = nil,
-            description: String? = nil,
-            source: Census.Source? = nil,
-            packages: [Census.Package] = [],
-            dependencies: [Census.Dependency] = [],
-            products: [Census.Product] = [],
-            targets: [Census.Target] = [],
-            declarations: [Census.Declaration] = [],
-            traits: [Census.Trait] = [],
-            requirements: [Census.Requirement] = [],
-            imports: [Census.Import] = [],
-            extensions: [Census.Extension] = [],
-            members: [Census.Member] = [],
-            locks: [Census.Lock] = [],
-            uses: [Census.Member.Use] = [],
-            calls: [Census.Member.Call] = [],
-            references: [Census.Reference] = [],
-            bodies: [Census.Body] = [],
-            parts: [Census.Parts] = [],
-            passages: [Census.Passage] = [],
-            mentions: [Census.Mention] = [],
-            failures: [Census.Failure] = []
-        ) {
-            self.revision = revision
-            self.class = `class`
-            self.description = description
-            self.source = source
-            self.packages = packages
-            self.dependencies = dependencies
-            self.products = products
-            self.targets = targets
-            self.declarations = declarations
-            self.traits = traits
-            self.requirements = requirements
-            self.imports = imports
-            self.extensions = extensions
-            self.members = members
-            self.locks = locks
-            self.uses = uses
-            self.calls = calls
-            self.references = references
-            self.bodies = bodies
-            self.parts = parts
-            self.passages = passages
-            self.mentions = mentions
-            self.failures = failures
-        }
+        public var packages: [Census.Package] = []
+        public var dependencies: [Census.Dependency] = []
+        public var products: [Census.Product] = []
+        public var targets: [Census.Target] = []
+        public var declarations: [Census.Declaration] = []
+        public var traits: [Census.Trait] = []
+        public var requirements: [Census.Requirement] = []
+        public var imports: [Census.Import] = []
+        public var extensions: [Census.Extension] = []
+        public var members: [Census.Member] = []
+        public var locks: [Census.Lock] = []
+        public var uses: [Census.Member.Use] = []
+        public var calls: [Census.Member.Call] = []
+        public var references: [Census.Reference] = []
+        public var bodies: [Census.Body] = []
+        public var parts: [Census.Parts] = []
+        public var passages: [Census.Passage] = []
+        public var mentions: [Census.Mention] = []
+        public var failures: [Census.Failure] = []
     }
 }
 
