@@ -9,6 +9,7 @@ extension Census.Sweep {
         @Default(nil) public let started: Time.Instant?
         public let at: Time.Instant
         @Default(false) public let partial: Bool
+        @Default(false) public let whole: Bool
         @Default("") public let rule: String
         @Default("") public let swift: String
         @Default("") public let image: String

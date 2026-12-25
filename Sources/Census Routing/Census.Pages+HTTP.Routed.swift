@@ -149,6 +149,13 @@
         }
     }
 
+    extension Census.Pages.Waits: HTTP.Routed {
+        public static var route: HTTP.Route<Input> {
+            .get
+            "repositories/waits.json"
+        }
+    }
+
     extension Census.Pages.Results: HTTP.Routed {
         public static var route: HTTP.Route<Input> {
             .get

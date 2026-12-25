@@ -81,4 +81,11 @@ import Time
         let readiness = Self.readiness(Self.standing(.ready, beneath: ["invented/beta"]))
         #expect(try Census.Readiness.deserialize(Census.Readiness.serialize(readiness)) == readiness)
     }
+
+    @Test func `a reason stored before causes were named reads back without one`() throws {
+        let stored = #"{"kind":"linux","state":"missing","text":"why"}"#
+        #expect(try Census.Readiness.Reason(json: JSON.parse(stored)) == .init(kind: .check(.linux), state: .missing, text: "why"))
+        let reason = Census.Readiness.Reason.unchecked(.linux).because([.compiler, .unmeasured])
+        #expect(try Census.Readiness.Reason.deserialize(Census.Readiness.Reason.serialize(reason)) == reason)
+    }
 }

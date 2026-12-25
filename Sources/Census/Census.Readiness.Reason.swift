@@ -1,3 +1,4 @@
+import Coder_Macros
 public import JSON
 import JSON_Macros
 import Product_Macro
@@ -9,6 +10,7 @@ extension Census.Readiness {
         public let kind: Kind
         public let state: State
         public let text: String
+        @Absent([]) @Default([]) public let causes: [Census.Readiness.Cause]
     }
 }
 
@@ -23,6 +25,10 @@ extension Census.Readiness.Reason {
 
     public static func unchecked(_ kind: Census.Check.Kind) -> Self {
         .init(kind: .check(kind), state: .missing, text: "waiting for a result of its present inputs")
+    }
+
+    public func because(_ causes: [Census.Readiness.Cause]) -> Self {
+        .init(kind: kind, state: state, text: text, causes: causes)
     }
 
     public static func beneath(failed: Bool) -> Self {

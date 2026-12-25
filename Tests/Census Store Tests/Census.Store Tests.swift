@@ -46,6 +46,11 @@
             #expect(try await Census.Laws.standing(on: try SQLite.Database()) == [])
         }
 
+        @Test func `the present compiler, machine and check are stated, and each wait has its cause, on SQLite`() async throws {
+            let violations = try await Census.Laws.settings(on: try SQLite.Database())
+            #expect(violations == [])
+        }
+
         @Test func `a fork's baseline stands beside its current head`() async throws {
             #expect(try await Census.Laws.comparison(on: try SQLite.Database()) == [])
         }

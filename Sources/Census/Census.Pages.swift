@@ -59,6 +59,7 @@ extension Census {
             func burden(run: Census.Run.ID?, repository: Census.Repository.ID?) async throws(Census.Absence) -> [Census.Burden]
             func counts(repository: Census.Repository.ID?) async throws(Census.Absence) -> Census.Allocations
             func ready(repository: Census.Repository.ID?) async throws(Census.Absence) -> [Census.Readiness]
+            func waits() async throws(Census.Absence) -> [Census.Readiness.Wait]
             func results(repository: Census.Repository.ID, kind: Census.Check.Kind?, limit: Cardinal?) async throws(Census.Absence) -> [Census.Result]
             func days(repository: Census.Repository.ID, kind: Census.Check.Kind?) async throws(Census.Absence) -> [Census.Result.Day]
             func catalogue(stated: Census.Repository.Class?, name: Swift.String?) async throws(Census.Absence) -> Census.Catalogue

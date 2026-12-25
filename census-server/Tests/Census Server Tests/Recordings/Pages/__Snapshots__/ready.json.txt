@@ -19,22 +19,32 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
       {
         "kind": "head",
         "state": "missing",
-        "text": "waiting for a reading of its head"
+        "text": "waiting for a reading of its head",
+        "causes": []
       },
       {
         "kind": "lint",
         "state": "unmeasured",
-        "text": "swift-linter not measured"
+        "text": "swift-linter not measured",
+        "causes": [
+          "never measured"
+        ]
       },
       {
         "kind": "lint",
         "state": "unmeasured",
-        "text": "swift-format not measured"
+        "text": "swift-format not measured",
+        "causes": [
+          "never measured"
+        ]
       },
       {
         "kind": "lint",
         "state": "unmeasured",
-        "text": "swiftlint not measured"
+        "text": "swiftlint not measured",
+        "causes": [
+          "never measured"
+        ]
       }
     ],
     "beneath": [],
@@ -56,17 +66,22 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
       {
         "kind": "lint",
         "state": "red",
-        "text": "3 findings (swift-linter 3)"
+        "text": "3 findings (swift-linter 3)",
+        "causes": []
       },
       {
         "kind": "head",
         "state": "missing",
-        "text": "waiting for a reading of its head"
+        "text": "waiting for a reading of its head",
+        "causes": []
       },
       {
         "kind": "lint",
         "state": "unmeasured",
-        "text": "swiftlint not measured"
+        "text": "swiftlint not measured",
+        "causes": [
+          "never measured"
+        ]
       }
     ],
     "beneath": [],
@@ -103,22 +118,32 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
       {
         "kind": "head",
         "state": "missing",
-        "text": "waiting for a reading of its head"
+        "text": "waiting for a reading of its head",
+        "causes": []
       },
       {
         "kind": "lint",
         "state": "unmeasured",
-        "text": "swift-linter not measured"
+        "text": "swift-linter not measured",
+        "causes": [
+          "never measured"
+        ]
       },
       {
         "kind": "lint",
         "state": "unmeasured",
-        "text": "swift-format not measured"
+        "text": "swift-format not measured",
+        "causes": [
+          "never measured"
+        ]
       },
       {
         "kind": "lint",
         "state": "unmeasured",
-        "text": "swiftlint not measured"
+        "text": "swiftlint not measured",
+        "causes": [
+          "never measured"
+        ]
       }
     ],
     "beneath": [],
@@ -141,22 +166,32 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
       {
         "kind": "head",
         "state": "missing",
-        "text": "waiting for a reading of its head"
+        "text": "waiting for a reading of its head",
+        "causes": []
       },
       {
         "kind": "lint",
         "state": "unmeasured",
-        "text": "swift-linter not measured"
+        "text": "swift-linter not measured",
+        "causes": [
+          "never measured"
+        ]
       },
       {
         "kind": "lint",
         "state": "unmeasured",
-        "text": "swift-format not measured"
+        "text": "swift-format not measured",
+        "causes": [
+          "never measured"
+        ]
       },
       {
         "kind": "lint",
         "state": "unmeasured",
-        "text": "swiftlint not measured"
+        "text": "swiftlint not measured",
+        "causes": [
+          "never measured"
+        ]
       }
     ],
     "beneath": [],
@@ -179,22 +214,30 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
       {
         "kind": "lint",
         "state": "red",
-        "text": "4 findings (swift-linter 4)"
+        "text": "4 findings (swift-linter 4)",
+        "causes": []
       },
       {
         "kind": "head",
         "state": "missing",
-        "text": "waiting for a reading of its head"
+        "text": "waiting for a reading of its head",
+        "causes": []
       },
       {
         "kind": "lint",
         "state": "unmeasured",
-        "text": "swift-format not measured"
+        "text": "swift-format not measured",
+        "causes": [
+          "never measured"
+        ]
       },
       {
         "kind": "lint",
         "state": "unmeasured",
-        "text": "swiftlint not measured"
+        "text": "swiftlint not measured",
+        "causes": [
+          "never measured"
+        ]
       }
     ],
     "beneath": [],
@@ -215,12 +258,14 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
       {
         "kind": "body copy",
         "state": "red",
-        "text": "red, Pair: Pair.copied() has the same body as stack/couple Couple: Couple.copied()"
+        "text": "red, Pair: Pair.copied() has the same body as stack/couple Couple: Couple.copied()",
+        "causes": []
       },
       {
         "kind": "head",
         "state": "missing",
-        "text": "waiting for a reading of its head"
+        "text": "waiting for a reading of its head",
+        "causes": []
       }
     ],
     "beneath": [],

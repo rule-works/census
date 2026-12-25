@@ -608,6 +608,15 @@ TABLE "signals"
   "kind" TEXT NOT NULL
   "signal" TEXT NOT NULL
   "detail" TEXT NOT NULL
+TABLE "standingSettings"
+  "kind" TEXT NOT NULL
+  "compiler" TEXT NOT NULL
+  "machine" TEXT NOT NULL
+  "judge" TEXT NOT NULL
+  "outside" TEXT NOT NULL
+  "apart" TEXT NOT NULL
+  "run" TEXT NOT NULL
+  "at" TIMESTAMP NOT NULL
 TABLE "standings"
   "repository" TEXT NOT NULL
   "head" TEXT NOT NULL

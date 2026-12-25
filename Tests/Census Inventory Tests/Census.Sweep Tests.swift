@@ -21,6 +21,7 @@
             started: String = "2026-01-02T03:00:00Z",
             finished: String = "2026-01-02T04:05:06Z",
             partial: Bool = false,
+            scope: String = "whole",
             rule: String = "",
             swift: String = "",
             image: String = "",
@@ -33,7 +34,7 @@
                 started: started,
                 finished: finished,
                 partial: partial,
-                scope: "whole",
+                scope: scope,
                 tested: [],
                 rule: rule,
                 swift: swift,
@@ -241,6 +242,13 @@
                 )
             ]
         )
+
+        @Test(arguments: [("whole", true), ("narrow", false), ("again", false), ("probe", false), ("baseline", false)])
+        func `only a sweep of the whole fleet is whole`(_ scope: String, _ isWhole: Bool) throws {
+            let sweep = try Self.parsed(.init(header: Self.header(scope: scope)))
+            #expect(sweep.whole == isWhole)
+            #expect(sweep.header.whole == isWhole)
+        }
 
         @Test func `a record holds its toolchain, jobs, reasons, test seconds and lint by rule, silenced findings apart`() throws {
             let sweep = try Self.parsed(Self.recordWithHistory)

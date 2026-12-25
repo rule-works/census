@@ -612,7 +612,7 @@
       },
       {
         "name": "census_ready",
-        "description": "Whether each repository is ready for its tag, live: state is ready, not ready or rechecking, at the head the census read last and the exact inputs it has now; missing is its own failed and awaited checks (lint findings, platform checks, validate and allocations; an excepted check without an exception whose issue is open), beneath the packages under it that are not ready, readied when it was last ready, and its exceptions with their issues. For one repository also changes: what changed in its public interface and in the platforms and tools version of its manifest since tag, its latest version tag, or, while tag is null, over the 14 days before its interface was read last, each with whether it breaks a user; empty when nothing did, null when its interface was never read. A new requirement of a protocol counts as an addition.",
+        "description": "Whether each repository is ready for its tag, live: state is ready, not ready or rechecking, at the head the census read last and the exact inputs it has now; missing is its own failed and awaited checks (lint findings, platform checks, validate and allocations; an excepted check without an exception whose issue is open), causes of a reason why an awaited check waits, beneath the packages under it that are not ready, readied when it was last ready, and its exceptions with their issues. For one repository also changes: what changed in its public interface and in the platforms and tools version of its manifest since tag, its latest version tag, or, while tag is null, over the 14 days before its interface was read last, each with whether it breaks a user; empty when nothing did, null when its interface was never read. A new requirement of a protocol counts as an addition.",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -628,6 +628,19 @@
               "description": "owner/name of one repository; every repository when not given."
             }
           }
+        },
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "census_waits",
+        "description": "How many repositories wait for a check, for each cause: own code, code beneath, compiler, machine, check (a new version of it), package from outside, or never measured. A repository with two causes counts under both; a cause nobody waits for is left out. The compiler, machine and check that count now are those of the last whole sweep of each kind, so a change of one for the whole fleet is one line.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {}
         },
         "annotations": {
           "readOnlyHint": true,
