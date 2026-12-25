@@ -23,7 +23,8 @@
                 targets: try Census.Traits.targets(of: run).fetch.all(connection, maximum: Census.Bound.run),
                 products: try Census.Traits.products(of: run).fetch.all(connection, maximum: Census.Bound.run),
                 traits: try Census.Traits.traits(of: run).fetch.all(connection, maximum: Census.Bound.run),
-                exports: try Census.Traits.exports(of: run).fetch.all(connection, maximum: Census.Bound.run)
+                exports: try Census.Traits.exports(of: run).fetch.all(connection, maximum: Census.Bound.run),
+                conditioned: try Census.Traits.conditioned(of: run).fetch.all(connection, maximum: Census.Bound.run)
             )
         }
     }

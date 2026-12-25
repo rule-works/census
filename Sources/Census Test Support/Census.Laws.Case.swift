@@ -1694,6 +1694,15 @@
             conditioned.requirements.append(
                 .init(package: conditioned.packages[0].id, target: "POSIX Kernel", name: "Loader", provider: "loader", traits: ["Glob"])
             )
+            let either = Census.Revision.Facts.library("either", targets: ["Either"], gated: [:])
+            func walking(importing conditions: [String]) -> Census.Run.Reading {
+                var walk = Census.Revision.Facts.consumer("walk", takes: "Either", of: either, asking: [])
+                let package = walk.packages[0].id
+                walk.traits.append(.init(package: package, name: "Walk"))
+                walk.requirements = [.init(package: package, target: "walk Tests", name: "Either", provider: "either")]
+                walk.imports += conditions.map { .init(package: package, target: "walk Tests", module: "Either", condition: $0) }
+                return fleet([either, walk])
+            }
             let both: [Census.Rule] = [.unnamedTrait, .unneededTrait]
             func built(asking traits: [String], as class: Census.Repository.Class?) -> Census.Run.Reading {
                 var app = Census.Revision.Facts.consumer("app", takes: "POSIX Kernel", of: posix, asking: traits, above: ["kernel"])
@@ -1788,6 +1797,18 @@
                     ]),
                     asking: [.unneededTrait],
                     finds: [.init(rule: .unneededTrait, package: "stack/kernel", detail: "posix: Glob")]
+                ),
+                .init(
+                    "a product a target imports only under a trait, taken with no condition, is found",
+                    walking(importing: ["Walk"]),
+                    asking: [.unconditionedTraitDependency],
+                    finds: [.init(rule: .unconditionedTraitDependency, package: "stack/walk", detail: "Walk: stack/either for walk Tests")]
+                ),
+                .init(
+                    "a product a target also imports with no condition is not found",
+                    walking(importing: ["Walk", ""]),
+                    asking: [.unconditionedTraitDependency],
+                    finds: []
                 ),
             ]
         }

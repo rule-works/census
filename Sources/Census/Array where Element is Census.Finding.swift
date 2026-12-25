@@ -34,6 +34,19 @@ extension Array where Element == Census.Finding {
             }
         }
 
+        var conditioned: [Census.Package.ID: [Package::Package.Target.Name: [Swift.String: Swift.Set<Swift.String>]]] = [:]
+        for imported in traits.conditioned {
+            let module = Swift.String(imported.module.prefix { $0 != "." })
+            conditioned[imported.package, default: [:]][imported.target, default: [:]][module, default: []].insert(imported.condition)
+        }
+
+        func isImportGated(_ requirement: Census.Requirement, from: Census.Package.ID?, by trait: Swift.String) -> Bool {
+            let roots = from.flatMap { graph.products[$0]?[requirement.name] }?.map(\.underlying) ?? [requirement.name]
+            let imports = conditioned[requirement.package]?[requirement.target] ?? [:]
+            let conditions = Swift.Set(roots.map(Census.Traits.module)).flatMap { imports[$0] ?? [] }
+            return !conditions.isEmpty && conditions.allSatisfy { Bool(condition: $0, requires: trait) }
+        }
+
         var findings: [Census.Finding] = []
         for package in declared.keys.sorted(by: { $0.underlying < $1.underlying }) {
             let dependencies = graph.dependencies[package] ?? []
@@ -50,12 +63,17 @@ extension Array where Element == Census.Finding {
                 if let provider = requirement.provider { indices.formUnion(byIdentity[provider.underlying.lowercased()] ?? []) }
                 for index in indices { takingOf[index, default: []].append(requirement) }
             }
-            for trait in Swift.Set(declared[package] ?? []).subtracting(implied[package] ?? []).sorted() {
+            let all = Swift.Set(declared[package] ?? [])
+            for trait in all.subtracting(implied[package] ?? []).sorted() {
                 var parts: [Swift.String] = []
                 for (index, located) in dependencies.enumerated() {
                     let taking = takingOf[index] ?? []
-                    guard !taking.isEmpty, taking.allSatisfy({ isGated($0.target, by: trait, in: package) }) else { continue }
-                    let open = Swift.Set(taking.filter { !$0.traits.contains(trait) }.map(\.target.underlying))
+                    func isBehind(_ requirement: Census.Requirement, _ trait: Swift.String) -> Bool {
+                        isGated(requirement.target, by: trait, in: package) || isImportGated(requirement, from: located.from, by: trait)
+                    }
+                    func isTraitOnly(_ requirement: Census.Requirement) -> Bool { all.contains { isBehind(requirement, $0) } }
+                    guard !taking.isEmpty, taking.allSatisfy(isTraitOnly) else { continue }
+                    let open = Swift.Set(taking.filter { isBehind($0, trait) && !$0.traits.contains(trait) }.map(\.target.underlying))
                     guard !open.isEmpty else { continue }
                     parts.append("\(Census.Burden.Graph.name(located)) for \(open.sorted().joined(separator: ", "))")
                 }

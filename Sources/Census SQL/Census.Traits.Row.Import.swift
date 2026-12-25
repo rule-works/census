@@ -1,0 +1,15 @@
+#if SQL
+    public import Census
+    public import SQL
+    import SQL_Macros
+
+    extension Census.Traits.Row {
+        @Selection
+        public struct Import: SQL::SQL.Table, Equatable, Sendable {
+            public let package: String
+            public let target: String
+            public let module: String
+            public let condition: String
+        }
+    }
+#endif

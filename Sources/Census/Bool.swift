@@ -20,3 +20,33 @@ extension Bool {
         }
     }
 }
+
+extension Bool {
+    init(condition: Swift.String, requires trait: Swift.String) {
+        var terms: [Swift.Substring] = []
+        var depth = 0
+        var start = condition.startIndex
+        var isAlternative = false
+        for index in condition.indices {
+            switch condition[index] {
+            case "(": depth += 1
+            case ")": depth -= 1
+
+            case "&" where depth == 0:
+                terms.append(condition[start..<index])
+                start = condition.index(after: index)
+
+            case "|" where depth == 0: isAlternative = true
+            default: break
+            }
+        }
+        terms.append(condition[start...])
+        self =
+            !isAlternative
+            && terms.contains { term in
+                let text = Swift.String(term.drop { $0 == " " }.reversed().drop { $0 == " " }.reversed())
+                guard text.first == "(", text.last == ")" else { return text == trait }
+                return Bool(condition: Swift.String(text.dropFirst().dropLast()), requires: trait)
+            }
+    }
+}

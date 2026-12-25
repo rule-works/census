@@ -82,6 +82,25 @@
                 .distinct()
                 .select { i, _ in Row.Export.Columns(package: i.package, target: i.target, module: i.module) }
         }
+
+        public static func conditioned(of run: Census.Run.ID) -> some SQL::SQL.Statement<Row.Import> {
+            Census.Import.Record
+                .join(Census.Run.Member.all) { i, m in m.revision.eq(i.revision) && m.run.eq(run.underlying) }
+                .where { i, _ in
+                    let unconditioned = Census.Import.Record.all.as(Unconditioned.self)
+                        .where { u in
+                            let here: some SQL::SQL.Query.Expression<Bool> = u.revision.eq(i.revision) && u.package.eq(i.package)
+                            let same: some SQL::SQL.Query.Expression<Bool> = u.target.eq(i.target) && u.module.eq(i.module)
+                            return here && same && u.condition.eq("")
+                        }
+                        .exists()
+                    return i.condition.neq("") && !unconditioned
+                }
+                .distinct()
+                .select { i, _ in
+                    Row.Import.Columns(package: i.package, target: i.target, module: i.module, condition: i.condition)
+                }
+        }
     }
 
     extension Census.Traits {
@@ -91,7 +110,8 @@
             targets: [Row.Target],
             products: [Row.Product],
             traits: [Row.Trait],
-            exports: [Row.Export]
+            exports: [Row.Export],
+            conditioned: [Row.Import] = []
         ) {
             func names(_ text: Swift.String) -> [Swift.String] {
                 do {
@@ -140,7 +160,10 @@
                     .init(package: .init(row.package), name: .init(row.name), targets: names(row.targets).map { .init($0) })
                 },
                 traits: traits.map { .init(package: .init($0.package), name: $0.name, enables: names($0.enables)) },
-                exports: exports.map { .init(package: .init($0.package), target: .init($0.target), module: $0.module, isExported: true) }
+                exports: exports.map { .init(package: .init($0.package), target: .init($0.target), module: $0.module, isExported: true) },
+                conditioned: conditioned.map {
+                    .init(package: .init($0.package), target: .init($0.target), module: $0.module, condition: $0.condition)
+                }
             )
         }
     }

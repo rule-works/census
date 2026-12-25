@@ -11,6 +11,7 @@ extension Census {
         public let products: [Census.Product]
         public let traits: [Census.Trait]
         public let exports: [Census.Import]
+        @Default([]) public let conditioned: [Census.Import]
     }
 }
 
