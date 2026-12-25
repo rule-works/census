@@ -19,6 +19,7 @@
                     target: $0.target,
                     path: $0.path,
                     kind: $0.kind,
+                    access: $0.access,
                     associated: $0.associated,
                     inherits: $0.inherits,
                     file: $0.file,

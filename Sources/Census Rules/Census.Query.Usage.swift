@@ -35,7 +35,8 @@
                         id: .init(repository),
                         class: held,
                         isRead: reader == Census.Revision.Facts.version.underlying && !failed.contains(id),
-                        isNamed: held != .fork && organization != "rule-forks" && !hidden.contains(repository.lowercased())
+                        isFork: held == .fork || organization == "rule-forks",
+                        isPublic: !hidden.contains(repository.lowercased())
                     )
                 },
                 taking: try Census.Query.Traits(of: run).run(connection)

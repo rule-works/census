@@ -31,7 +31,9 @@ extension Census.Usage.Judge {
         "ExpressibleByStringLiteral": ["init"], "ExpressibleByIntegerLiteral": ["init"], "ExpressibleByDictionaryLiteral": ["init"],
     ]
 
-    static let classes: Set<Census.Repository.Class> = [.atom, .standard, .composition, .extensions, .preInstitute]
+    static let classes = Set(Census.Repository.Class.libraries)
+
+    static let applications: Set<Census.Repository.Class> = [.product, .host]
 
     init(
         _ turn: Census.Usage.Turn,
@@ -97,10 +99,12 @@ extension Census.Usage.Judge {
     }
 
     mutating func findings(in id: Census.Repository.ID) -> [Census.Finding] {
-        guard let digest = digests[id], let repository = turn.repositories[id], repository.isRead, repository.isNamed else { return [] }
-        var findings = Set(relayed(id, digest))
-        if let held = repository.class, Self.classes.contains(held), !turn.unread.contains(id) {
-            findings.formUnion(used(digest, level: held == .atom || held == .standard ? .warning : .error))
+        guard let digest = digests[id], let repository = turn.repositories[id], repository.isRead, !repository.isFork else { return [] }
+        var findings = Set(repository.isNamed ? relayed(id, digest) : [])
+        let isLibrary = repository.class.map(Self.classes.contains) ?? false
+        let isApplication = repository.class.map(Self.applications.contains) ?? false
+        if isLibrary || isApplication || !repository.isPublic, !turn.unread.contains(id) {
+            findings.formUnion(used(digest, in: repository, forwarding: isLibrary && repository.isNamed))
         }
         return Array(findings)
     }
@@ -181,79 +185,47 @@ extension Census.Usage.Judge {
         return owner.isEmpty ? name : "\(owner).\(name)"
     }
 
-    func used(_ digest: Census.Usage.Digest, level: Census.Finding.Move.Level) -> [Census.Finding] {
+    func used(_ digest: Census.Usage.Digest, in repository: Census.Usage.Repository, forwarding: Bool) -> [Census.Finding] {
         var findings: [Census.Finding] = []
         var inherited: [Census.Usage.Digest.Owner: Set<Census.Usage.Symbol>] = [:]
         for each in digest.inherited { inherited[each.owner, default: []].insert(each.type) }
         let owned = Dictionary(grouping: digest.members.indices) {
             Census.Usage.Digest.Owner(package: digest.members[$0].target.package, path: digest.members[$0].owner)
         }
-        var alone: Set<Census.Usage.Digest.Owner> = []
         var dead: Set<Census.Usage.Digest.Owner> = []
         for declaration in digest.declarations
         where declaration.kind != .macro && declaration.kind != .typealias && digest.kinds[declaration.target] == .regular {
             let own = Census.Usage.Digest.Owner(package: declaration.target.package, path: declaration.path)
             let enclosing = Census.Usage.Digest.Owner(package: declaration.target.package, path: declaration.enclosing)
-            let (isAlone, isDead) = (alone.contains(enclosing), dead.contains(enclosing))
-            if isAlone { alone.insert(own) }
-            if isDead { dead.insert(own) }
-            guard !isAlone || !isDead, declaration.kind == .protocol || (inherited[own] ?? []).allSatisfy({ witnessed[$0] != nil }) else { continue }
-            if let last = declaration.last, turn.associated.contains(last), !(inherited[enclosing] ?? []).isEmpty { continue }
-            let reach = reach(of: declaration, members: owned[own] ?? [], in: digest)
-            let path = symbols[declaration.path]
-            if !isAlone, let user = reach.only, isNamed(user) {
-                alone.insert(own)
-                findings.append(single(declaration.target, path, declaration.file, declaration.line, user: user, level: level))
-            } else if !isDead, reach.isNone {
+            if dead.contains(enclosing) {
                 dead.insert(own)
-                findings.append(unreached(declaration.target, path, declaration.file, declaration.line, level: level))
+                continue
             }
+            guard declaration.kind == .protocol || (inherited[own] ?? []).allSatisfy({ witnessed[$0] != nil }) else { continue }
+            if let last = declaration.last, turn.associated.contains(last), !(inherited[enclosing] ?? []).isEmpty { continue }
+            guard reach(of: declaration, members: owned[own] ?? [], in: digest).isNone else { continue }
+            dead.insert(own)
+            let path = symbols[declaration.path]
+            findings.append(unreached(declaration.target, path, declaration.file, declaration.line, access: declaration.access, in: repository))
         }
         for member in digest.members where digest.kinds[member.target] == .regular {
             let isImplicit = isImplicit(member, inheriting: inherited)
             guard !isImplicit || member.kind == .`init` else { continue }
             let own = Census.Usage.Digest.Owner(package: member.target.package, path: member.owner)
-            let lower = lower(member)
+            let lower = forwarding ? lower(member) : nil
             let isForwarding = member.access == .public && lower != nil
-            let isJudged = !isImplicit && (!alone.contains(own) || !dead.contains(own))
+            let isJudged = !isImplicit && !dead.contains(own)
             guard isForwarding || isJudged else { continue }
             let reach = reach(of: member, in: digest)
             let path = written(member.owner, member.name)
-            if isJudged, !dead.contains(own), reach.isNone {
-                findings.append(unreached(member.target, path, member.file, member.line, level: level))
+            if isJudged, reach.isNone {
+                findings.append(unreached(member.target, path, member.file, member.line, access: member.access, in: repository))
             }
-            guard let user = reach.only, isNamed(user) else { continue }
-            if isJudged, !alone.contains(own), member.access != .private, lower == nil {
-                findings.append(single(member.target, path, member.file, member.line, user: user, level: level))
-            }
-            if isForwarding, let lower, isNamed(lower.target.package), isRead(user) {
+            if isForwarding, let lower, let user = reach.only, isNamed(user), isNamed(lower.target.package), isRead(user) {
                 findings.append(forwarded(member, path, to: lower, user: user))
             }
         }
         return findings
-    }
-
-    func single(
-        _ target: Census.Usage.Unit,
-        _ declaration: String,
-        _ file: Census.Usage.Symbol,
-        _ line: UInt32,
-        user: Census.Usage.Symbol,
-        level: Census.Finding.Move.Level
-    ) -> Census.Finding {
-        .init(
-            rule: .single,
-            package: .init(symbols[target.package]),
-            detail: "\(symbols[target.target]): \(declaration) is used by \(symbols[user]) alone",
-            move: .init(
-                declaration: declaration,
-                file: .init(rawValue: symbols[file]),
-                line: Int(line),
-                replacement: symbols[user],
-                users: [symbols[user]],
-                level: level
-            )
-        )
     }
 
     func unreached(
@@ -261,13 +233,26 @@ extension Census.Usage.Judge {
         _ declaration: String,
         _ file: Census.Usage.Symbol,
         _ line: UInt32,
-        level: Census.Finding.Move.Level
+        access: Census.Access,
+        in repository: Census.Usage.Repository
     ) -> Census.Finding {
-        .init(
+        let isDeletable = repository.isClosed || access != .public
+        let isFoundational = repository.class == .atom || repository.class == .standard
+        let detail = "\(symbols[target.target]): \(declaration) is reached by no product and no other package's test"
+        let judgement = "judge whether it belongs to the package"
+        return .init(
             rule: .unreached,
             package: .init(symbols[target.package]),
-            detail: "\(symbols[target.target]): \(declaration) is reached by no product and no other package's test",
-            move: .init(declaration: declaration, file: .init(rawValue: symbols[file]), line: Int(line), replacement: "delete", users: [], level: level)
+            detail: isDeletable ? detail : "\(detail); others may use it, so that is no reason to delete it: \(judgement)",
+            remedy: isDeletable ? nil : .init(kind: .nothing, named: judgement),
+            move: .init(
+                declaration: declaration,
+                file: .init(rawValue: symbols[file]),
+                line: Int(line),
+                replacement: isDeletable ? "delete" : "judge",
+                users: [],
+                level: isDeletable && !isFoundational ? .error : .warning
+            )
         )
     }
 

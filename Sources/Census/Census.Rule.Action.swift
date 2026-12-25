@@ -45,7 +45,6 @@ extension Census.Rule {
             "take in what each later document changes, or state with census_state, under later, that the package follows it or on purpose does not, each with its reason: the README then says it"
         case forward = "call the lower declaration from its one user and delete this one"
         case drop = "take the lower package and remove this dependency"
-        case join = "move the declaration into the one package that uses it, or improve the rule where the finding is false"
         case prune = "delete the declaration, or improve the rule where the finding is false"
     }
 }
@@ -85,7 +84,6 @@ extension Census.Rule.Action {
         case .changedDocument: self = .update
         case .forwarded: self = .forward
         case .relayed: self = .drop
-        case .single: self = .join
         case .unreached: self = .prune
         }
     }

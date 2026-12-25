@@ -76,6 +76,7 @@ extension Census.Usage.Digest {
                     last: path.last,
                     depth: UInt32(clamping: declaration.path.components.count),
                     kind: declaration.kind,
+                    access: declaration.access,
                     file: writer.symbol(declaration.file.rawValue),
                     line: UInt32(clamping: declaration.line)
                 )

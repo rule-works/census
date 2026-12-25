@@ -10,6 +10,7 @@ extension Census.Usage.Digest {
         let last: Census.Usage.Symbol?
         let depth: UInt32
         let kind: Census.Declaration.Kind
+        let access: Census.Access
         let file: Census.Usage.Symbol
         let line: UInt32
     }

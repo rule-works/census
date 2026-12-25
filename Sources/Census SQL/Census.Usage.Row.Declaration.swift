@@ -10,6 +10,7 @@
             public let target: String
             public let path: String
             public let kind: String
+            public let access: String
             public let associated: String
             public let inherits: String
             public let file: String

@@ -112,8 +112,10 @@ extension Census.Rule.Reading {
     static func classes(_ rule: Census.Rule) -> [Census.Repository.Class]? {
         switch rule {
         case .packageCycle, .kindPackage, .peerGlue, .lowerNamespace, .duplicatePath, .unreadManifest, .standardDependency,
-            .extensionsDependency, .forwarded, .single, .unreached:
+            .extensionsDependency, .forwarded:
             Census.Repository.Class.libraries
+
+        case .unreached: Census.Repository.Class.libraries + [.product, .host]
 
         case .gluePackage: Census.Repository.Class.libraries.filter { $0 != .extensions }
         case .duplicateDownstream: Census.Repository.Class.downstream
@@ -130,7 +132,7 @@ extension Census.Rule.Reading {
     static func needsCurrentReader(_ rule: Census.Rule) -> Bool {
         switch rule {
         case .kindPackage, .lowerNamespace, .duplicatePath, .duplicateDownstream, .frozenLayoutChange, .generalBody, .bodyCopy, .unlinkedParts, .repeatedPassage,
-            .sharedPassage, .lowerPassage, .sharedNumber, .forwarded, .relayed, .single, .unreached:
+            .sharedPassage, .lowerPassage, .sharedNumber, .forwarded, .relayed, .unreached:
             true
 
         case .packageCycle, .gluePackage, .unreadManifest, .standardDependency, .extensionsDependency, .unnamedTrait, .unneededTrait, .untraitedPartialDependency,

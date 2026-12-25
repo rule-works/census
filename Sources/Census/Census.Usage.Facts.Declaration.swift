@@ -7,6 +7,7 @@ extension Census.Usage.Facts {
         public let target: Census.Revision.Exposed
         public let path: Census.Declaration.Path
         public let kind: Census.Declaration.Kind
+        public let access: Census.Access
         public let associated: [String]
         public let inherits: [String]
         public let file: Git.Path

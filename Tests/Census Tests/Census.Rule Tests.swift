@@ -3,6 +3,11 @@ import Tagged
 import Testing
 
 @Suite struct `Census.Rule Tests` {
+    @Test func `no rule asks of a declaration that one package alone uses it`() {
+        #expect(Census.Rule(rawValue: "single user") == nil)
+        #expect(Census.Rule.usage == [.forwarded, .relayed, .unreached])
+    }
+
     @Test func `findings are ordered by their bytes, where a language's collation would skip the hyphen`() {
         let hyphen = Census.Finding(rule: .gluePackage, package: "invented/swift-a-c", detail: "A Core")
         let plain = Census.Finding(rule: .gluePackage, package: "invented/swift-ab", detail: "A Core")

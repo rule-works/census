@@ -34,6 +34,10 @@
             #expect(try await Census.Laws.usage(on: try SQLite.Database()) == [])
         }
 
+        @Test func `an unreached declaration is deleted only where every user is known, on SQLite`() async throws {
+            #expect(try await Census.Laws.unreached(on: try SQLite.Database()) == [])
+        }
+
         @Test func `a result passes only with evidence, on SQLite`() async throws {
             #expect(try await Census.Laws.evidence(on: try SQLite.Database()) == [])
         }

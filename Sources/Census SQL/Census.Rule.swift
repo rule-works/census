@@ -12,7 +12,7 @@
         ) -> Census.Finding.Statement? {
             switch rule {
             case .packageCycle, .kindPackage, .lowerNamespace, .bodyCopy, .unnamedTrait, .unneededTrait, .untraitedPartialDependency, .unconditionedTraitDependency, .peerGlue,
-                .standardDependency, .repeatedPassage, .sharedPassage, .lowerPassage, .sharedNumber, .replacedDocument, .changedDocument, .forwarded, .relayed, .single, .unreached:
+                .standardDependency, .repeatedPassage, .sharedPassage, .lowerPassage, .sharedNumber, .replacedDocument, .changedDocument, .forwarded, .relayed, .unreached:
                 nil
 
             case .duplicatePath: duplicatePath(in: run)

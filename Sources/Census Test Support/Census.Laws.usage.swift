@@ -164,26 +164,17 @@
                 ["stack/middle: taken only for what stack/base offers"]
             )
             try await expect(
-                "a declaration one other package uses is named, one two use and a witness are not",
-                .single,
-                [
-                    "lone: Alone is used by stack/user alone",
-                    "lone: Pair.alone() is used by stack/user alone",
-                    "lone: Tested is used by stack/second alone",
-                ]
-            )
-            try await expect(
                 "a declaration nothing reaches is named, one only its own tests use too; not a suite, one its own target calls or one an unread repository may use",
                 .unreached,
                 [
-                    "lone: Checked is reached by no product and no other package's test",
-                    "lone: Dead is reached by no product and no other package's test",
-                    "lone: Pair.nobody() is reached by no product and no other package's test",
+                    "lone: Checked is reached by no product and no other package's test; others may use it, so that is no reason to delete it: judge whether it belongs to the package",
+                    "lone: Dead is reached by no product and no other package's test; others may use it, so that is no reason to delete it: judge whether it belongs to the package",
+                    "lone: Pair.nobody() is reached by no product and no other package's test; others may use it, so that is no reason to delete it: judge whether it belongs to the package",
                 ]
             )
-            let levels = try await rules.findings(of: [.single]).map { $0.move?.level }
-            if levels != [.warning, .warning, .warning] {
-                violations.append(.init(law: "a finding of an atom is a warning and carries its move", expected: "3 warnings", actual: "\(levels)"))
+            let alone = try await rules.findings(of: Census.Rule.usage).map(\.detail).filter { $0.contains("used by") }
+            if !alone.isEmpty {
+                violations.append(.init(law: "a declaration one other package uses is no finding", expected: "none", actual: "\(alone)"))
             }
             return violations
         }
