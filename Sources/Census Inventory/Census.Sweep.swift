@@ -313,7 +313,7 @@
             }
         }
 
-        static let order: [Census.Check.Kind] = [.allocations, .validate, .hops, .hidden, .readme, .interface, .coverage, .conformances, .settings]
+        static let order: [Census.Check.Kind] = [.allocations, .validate, .hops, .hidden, .readme, .interface, .coverage, .conformances, .laws, .settings]
 
         static func linted(_ lint: Sweep::Sweep.Lint, repository: Census.Repository.ID, head: Git.Object.ID, run: Swift.String, at: Time.Instant) -> Part {
             var read: Sweep::Sweep.Lint.Reading?

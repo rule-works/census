@@ -14,7 +14,7 @@ extension Bool {
             let found = Int(counted: "possible and missing", in: detail) + Int(counted: "declared and inferred", in: detail)
             self = found == 0 && Int(counted: "not asked", in: detail) > 0
 
-        case .linux, .macos, .windows, .embedded, .linuxRelease, .linuxDefault, .allocations, .validate, .hops, .hidden, .interface, .coverage,
+        case .linux, .macos, .windows, .embedded, .linuxRelease, .linuxDefault, .allocations, .validate, .hops, .hidden, .interface, .coverage, .laws,
             .ios, .tvos, .watchos, .visionos, .lint, .growth, .replay:
             self = false
         }

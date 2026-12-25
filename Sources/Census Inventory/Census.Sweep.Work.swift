@@ -35,6 +35,7 @@
             public var interface: [Sweep::Sweep.Check] = []
             public var coverage: [Sweep::Sweep.Check] = []
             public var conformances: [Sweep::Sweep.Check] = []
+            public var laws: [Sweep::Sweep.Check] = []
             public var settings: [Sweep::Sweep.Settings] = []
             public var expectations: [Sweep::Sweep.Loosening] = []
             public var measures: [Sweep::Sweep.Measures] = []

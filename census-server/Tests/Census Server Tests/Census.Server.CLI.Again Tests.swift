@@ -19,6 +19,7 @@ import Testing
         arguments: [
             (Census.Check.Kind.linuxRelease, Census.Check.Kind.linuxRelease),
             (.conformances, .linuxRelease),
+            (.laws, .linuxRelease),
             (.coverage, .linuxRelease),
             (.allocations, .linuxRelease),
             (.validate, .linuxRelease),

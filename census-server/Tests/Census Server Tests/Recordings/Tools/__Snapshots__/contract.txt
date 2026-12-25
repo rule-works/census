@@ -140,6 +140,7 @@
                     "interface",
                     "coverage",
                     "conformances",
+                    "laws",
                     "settings",
                     "readme",
                     "ios",
@@ -155,7 +156,7 @@
                   "type": "null"
                 }
               ],
-              "description": "One kind of build; every kind when not given. One of: linux, macos, windows, embedded, linux-release, linux-default, allocations, validate, hops, hidden, interface, coverage, conformances, settings, readme, ios, tvos, watchos, visionos, lint, growth, replay."
+              "description": "One kind of build; every kind when not given. One of: linux, macos, windows, embedded, linux-release, linux-default, allocations, validate, hops, hidden, interface, coverage, conformances, laws, settings, readme, ios, tvos, watchos, visionos, lint, growth, replay."
             },
             "state": {
               "anyOf": [
@@ -283,6 +284,7 @@
                     "interface",
                     "coverage",
                     "conformances",
+                    "laws",
                     "settings",
                     "readme",
                     "ios",
@@ -298,7 +300,7 @@
                   "type": "null"
                 }
               ],
-              "description": "One kind of build; every kind when not given. One of: linux, macos, windows, embedded, linux-release, linux-default, allocations, validate, hops, hidden, interface, coverage, conformances, settings, readme, ios, tvos, watchos, visionos, lint, growth, replay."
+              "description": "One kind of build; every kind when not given. One of: linux, macos, windows, embedded, linux-release, linux-default, allocations, validate, hops, hidden, interface, coverage, conformances, laws, settings, readme, ios, tvos, watchos, visionos, lint, growth, replay."
             },
             "sweep": {
               "anyOf": [
@@ -676,6 +678,7 @@
                     "interface",
                     "coverage",
                     "conformances",
+                    "laws",
                     "settings",
                     "readme",
                     "ios",
@@ -691,7 +694,7 @@
                   "type": "null"
                 }
               ],
-              "description": "One kind of build; every kind when not given. One of: linux, macos, windows, embedded, linux-release, linux-default, allocations, validate, hops, hidden, interface, coverage, conformances, settings, readme, ios, tvos, watchos, visionos, lint, growth, replay."
+              "description": "One kind of build; every kind when not given. One of: linux, macos, windows, embedded, linux-release, linux-default, allocations, validate, hops, hidden, interface, coverage, conformances, laws, settings, readme, ios, tvos, watchos, visionos, lint, growth, replay."
             },
             "limit": {
               "anyOf": [
@@ -743,6 +746,7 @@
                     "interface",
                     "coverage",
                     "conformances",
+                    "laws",
                     "settings",
                     "readme",
                     "ios",
@@ -758,7 +762,7 @@
                   "type": "null"
                 }
               ],
-              "description": "One kind of build; every kind when not given. One of: linux, macos, windows, embedded, linux-release, linux-default, allocations, validate, hops, hidden, interface, coverage, conformances, settings, readme, ios, tvos, watchos, visionos, lint, growth, replay."
+              "description": "One kind of build; every kind when not given. One of: linux, macos, windows, embedded, linux-release, linux-default, allocations, validate, hops, hidden, interface, coverage, conformances, laws, settings, readme, ios, tvos, watchos, visionos, lint, growth, replay."
             }
           },
           "required": [
@@ -1595,6 +1599,7 @@
                                 "interface",
                                 "coverage",
                                 "conformances",
+                                "laws",
                                 "settings",
                                 "readme",
                                 "ios",

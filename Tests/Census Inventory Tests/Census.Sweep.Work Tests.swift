@@ -131,12 +131,13 @@
             #expect(String(state["lint"]["alpha"]) == "000000000000000000000000000000000000000a 000000000000000000000000000000000000000e")
         }
 
-        @Test func `the record holds the interface, coverage, conformances and settings lines, each read as a check of its kind`() throws {
+        @Test func `the record holds the interface, coverage, conformances, laws and settings lines, each read as a check of its kind`() throws {
             var work = try Self.work()
             let check = `Census.Sweep Tests`.check
             work.interface = [check("alpha", "a", .green, "41 symbols")]
             work.coverage = [check("alpha", "a", .red, "3 of 40 functions never ran")]
             work.conformances = [check("alpha", "a", .excepted, "no public value type")]
+            work.laws = [check("alpha", "a", .red, "1 of 2 protocols have no law function")]
             work.settings = [
                 .init(
                     check: check("alpha", "a", .red, "no ci.yml"),
@@ -146,9 +147,9 @@
             let record = JSON(record: work)
             #expect(record["settings"].array?.map { String($0["detail"]) } == ["no ci.yml"])
             let sweep = try Census.Sweep(parsing: Array(record.serialize().utf8), organization: "stack")
-            #expect(sweep.gates.map(\.kind) == [.interface, .coverage, .conformances, .settings])
-            #expect(sweep.gates.map(\.state) == [.green, .red, .excepted, .red])
-            #expect(sweep.gates.map(\.detail) == ["41 symbols", "3 of 40 functions never ran", "no public value type", "no ci.yml"])
+            #expect(sweep.gates.map(\.kind) == [.interface, .coverage, .conformances, .laws, .settings])
+            #expect(sweep.gates.map(\.state) == [.green, .red, .excepted, .red, .red])
+            #expect(sweep.gates.map(\.detail) == ["41 symbols", "3 of 40 functions never ran", "no public value type", "1 of 2 protocols have no law function", "no ci.yml"])
         }
 
         @Test func `the record holds each readme line, and the census reads it as a check of kind readme`() throws {

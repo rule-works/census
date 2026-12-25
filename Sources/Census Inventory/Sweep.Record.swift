@@ -42,6 +42,7 @@
                 interface: work.interface.sorted { $0.name < $1.name },
                 coverage: work.coverage.sorted { $0.name < $1.name },
                 conformances: work.conformances.sorted { $0.name < $1.name },
+                laws: work.laws.sorted { $0.name < $1.name },
                 settings: work.settings.sorted { $0.check.name < $1.check.name },
                 measures: work.measures.sorted { $0.name < $1.name },
                 expectations: work.expectations.sorted { ($0.name, $0.commit.description, $0.file, $0.line) < ($1.name, $1.commit.description, $1.file, $1.line) }

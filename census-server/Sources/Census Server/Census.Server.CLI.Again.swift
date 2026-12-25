@@ -26,7 +26,7 @@ extension Census.Server.CLI.Again {
                 what it holds, and --pushed the repositories pushed lately, one owner/name a line. A check is run \
                 again when it is red, the commit it was measured at is not the head the census holds, and its \
                 repository is in --pushed. Each is run by the sweep of its platform: linux-release (with the \
-                allocations, validate, readme, interface, coverage, conformances and hidden checks), linux-default, \
+                allocations, validate, readme, interface, coverage, conformances, laws and hidden checks), linux-default, \
                 windows and embedded. Linux and lint are measured after every push already, and no check of a hosted \
                 macOS runner is run again. Standard output gets {"<sweep>": ["name", …]}. With --output the line \
                 <sweep>=<names separated by spaces> is added to that file for each of the four sweeps, empty when \
@@ -100,7 +100,7 @@ extension Census.Check.Kind {
     /// The sweep that runs a check of this kind again; nil where none does.
     init?(again kind: Self) {
         switch kind {
-        case .linuxRelease, .allocations, .validate, .readme, .interface, .coverage, .conformances, .hidden: self = .linuxRelease
+        case .linuxRelease, .allocations, .validate, .readme, .interface, .coverage, .conformances, .laws, .hidden: self = .linuxRelease
         case .linuxDefault, .windows, .embedded: self = kind
         case .linux, .lint, .macos, .hops, .settings, .growth, .replay, .ios, .tvos, .watchos, .visionos: return nil
         }

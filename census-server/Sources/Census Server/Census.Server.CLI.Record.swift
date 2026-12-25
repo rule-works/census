@@ -46,7 +46,7 @@ extension Census.Server.CLI.Record {
             discussion: """
                 --work holds plan.json and heads.json, and what each part wrote: results-*.jsonl, timing-*.json and \
                 toolchain-*.json, lint-*.jsonl from the lint, and allocations-*.jsonl, validate-*.jsonl, hops-*.jsonl, \
-                hidden-*.jsonl, readme-*.jsonl, interface-*.jsonl, coverage-*.jsonl, conformances-*.jsonl and settings-*.jsonl from the \
+                hidden-*.jsonl, readme-*.jsonl, interface-*.jsonl, coverage-*.jsonl, conformances-*.jsonl, laws-*.jsonl and settings-*.jsonl from the \
                 checks, one line per repository, and expectations-*.jsonl, one line of `rule codes sweep expectations` \
                 per loosened test expectation, with the repository as name, and measures-*.jsonl, one line per repository with \
                 its owner, name, sha and measures: each a suite, a metric (wall or cpu in nanoseconds, compile in milliseconds, allocations, or \
@@ -152,6 +152,7 @@ extension Census.Server.CLI.Record {
                 interface: try await lines("interface-"),
                 coverage: try await lines("coverage-"),
                 conformances: try await lines("conformances-"),
+                laws: try await lines("laws-"),
                 settings: try await lines("settings-"),
                 expectations: try await lines("expectations-"),
                 measures: try await lines("measures-")

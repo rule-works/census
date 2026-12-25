@@ -33,6 +33,7 @@
             #expect(value.interface.isEmpty)
             #expect(value.coverage.isEmpty)
             #expect(value.conformances.isEmpty)
+            #expect(value.laws.isEmpty)
             #expect(value.settings.isEmpty)
             #expect(value.expectations.isEmpty)
             #expect(value.measures.isEmpty)
