@@ -49,10 +49,10 @@ import Time
 
     @Test func `the own failed and awaited checks are named`() {
         let failed = Census.Readiness.Reason(kind: .check(.linux), state: .red, text: "red")
-        let notReady = Self.readiness(Self.standing(.notReady, failed: [failed], waiting: [.awaited(.macos)]))
+        let notReady = Self.readiness(Self.standing(.notReady, failed: [failed], waiting: [.unchecked(.macos)]))
         #expect(notReady.state == .notReady)
         #expect(notReady.missing == ["linux: red", "macos: waiting for a result of its present inputs"])
-        let rechecking = Self.readiness(Self.standing(.rechecking, waiting: [.awaited(.macos)]))
+        let rechecking = Self.readiness(Self.standing(.rechecking, waiting: [.unchecked(.macos)]))
         #expect(rechecking.state == .rechecking)
     }
 

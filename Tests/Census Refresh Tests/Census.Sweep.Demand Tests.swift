@@ -26,7 +26,7 @@
             var failed: [Census.Readiness.Reason] = []
             if let red { failed.append(.init(kind: .check(red), state: .red, text: "red")) }
             if findings > 0 { failed.append(.init(kind: .check(.lint), state: .red, text: "lint")) }
-            let waiting = gates.filter { !current.contains($0) && $0 != red }.map(Census.Readiness.Reason.awaited)
+            let waiting = gates.filter { !current.contains($0) && $0 != red }.map(Census.Readiness.Reason.unchecked)
             return .init(repository: repository, head: head, state: failed.isEmpty ? .rechecking : .notReady, failed: failed, waiting: waiting)
         }
 

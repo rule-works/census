@@ -34,7 +34,7 @@ extension Array where Element == Census.Standing {
                 } else {
                     for kind in Census.Check.Kind.allCases where kind.isGate {
                         guard let row = rows[.init(repository: .init(repository), kind: kind)] else {
-                            waiting.append(.awaited(kind))
+                            waiting.append(.unchecked(kind))
                             continue
                         }
                         if let text = Census.Check.State.refusal(of: row.check, exceptions: excepted[repository] ?? []) {

@@ -21,7 +21,7 @@ extension Census.Readiness.Reason {
 
     public static var unread: Self { .init(kind: .head, state: .missing, text: "waiting for a reading of its head") }
 
-    public static func awaited(_ kind: Census.Check.Kind) -> Self {
+    public static func unchecked(_ kind: Census.Check.Kind) -> Self {
         .init(kind: .check(kind), state: .missing, text: "waiting for a result of its present inputs")
     }
 
