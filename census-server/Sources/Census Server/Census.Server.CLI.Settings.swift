@@ -34,8 +34,8 @@ extension Census.Server.CLI.Settings {
             discussion: """
                 --work holds heads.json, the sweep's repositories with their owners and heads. For each repository of \
                 one slice of it, or of those --only names (as name or owner/name), and of each public repository of an \
-                owner --also names, it asks GitHub, at the owner its line names (--owner for a line that names none), \
-                for the repository itself. Of a repository that holds a root Package.swift and whose class in \
+                owner --also names, it takes the description --inventory holds, and asks GitHub for the repository, at \
+                the owner its line names (--owner for a line that names none), only where the inventory holds none. Of a repository that holds a root Package.swift and whose class in \
                 --inventory is a library or control, or is not stated, it reads .github/workflows/ci.yml at its head \
                 from raw.githubusercontent.com and compares it with the standard one, which may pass inputs to the \
                 shared workflow and add jobs of its own. The token is GH_TOKEN, or else what gh auth token prints; \
@@ -70,7 +70,7 @@ extension Census.Server.CLI.Settings {
                 \.inventory,
                 name: .long(.literal("inventory")),
                 placeholder: "url",
-                help: .init(abstract: "Where census's inventory states each repository's class; <CENSUS_SITE>/repositories/placement.json when not given.")
+                help: .init(abstract: "Where census's inventory states each repository's class and description; <CENSUS_SITE>/repositories/placement.json when not given.")
             )
         }
     }
@@ -92,11 +92,13 @@ extension Census.Server.CLI.Settings {
             let names = Self.chosen(Swift.Array(heads.values), only: only, slice: slice, of: slices)
             let http = HTTP.Client.network(limit: 33_554_432, timeout: .seconds(60))
             if inventory.isEmpty { inventory = Census.Server.CLI.site("repositories/placement.json") }
-            let classes = Self.classes(try await Census.Server.Placement.held(from: inventory, http: http))
+            let placements = try await Census.Server.Placement.held(from: inventory, http: http)
+            let classes = Self.classes(placements)
+            let descriptions = Self.descriptions(placements)
             var lines = ""
             var counts: [Swift.String: Swift.Int] = [:]
             for head in names {
-                let line = await Self.line(of: head, github: github) { sha in
+                let line = await Self.line(of: head, described: descriptions[head.repository.lowercased()], github: github) { sha in
                     await Self.workflow(class: classes[head.repository.lowercased()]) { path in
                         await Self.file(path, owner: head.owner, name: head.name, sha: sha, http: http)
                     }
@@ -142,6 +144,7 @@ extension Census.Server.CLI.Settings {
 
     static func line(
         of head: Head,
+        described: Swift.String? = nil,
         github: GitHub.API,
         workflow: (Swift.String) async -> Census.Server.Settings.Workflow?
     ) async -> Sweep::Sweep.Settings? {
@@ -153,8 +156,9 @@ extension Census.Server.CLI.Settings {
             let sha: Git.Object.ID
             if let commit { sha = commit } else { sha = try await github.branches.head(repository, name: "main").commit }
             commit = sha
-            let metadata = try await github.repositories.metadata(repository)
-            let settings = Census.Server.Settings(description: metadata.description, workflow: await workflow(sha.description))
+            let description: Swift.String?
+            if let described { description = described } else { description = try await github.repositories.metadata(repository).description }
+            let settings = Census.Server.Settings(description: description, workflow: await workflow(sha.description))
             return settings.line(owner: head.owner, name: head.name, sha: sha)
         } catch {
             return commit.map { Census.Server.Settings.notrun(owner: head.owner, name: head.name, sha: $0, detail: "GitHub did not answer about \(repository): \(error)") }
@@ -164,6 +168,14 @@ extension Census.Server.CLI.Settings {
     static func classes(_ placements: [Census.Placement]) -> [Swift.String: Census.Repository.Class] {
         Swift.Dictionary(
             placements.compactMap { placement in placement.class.map { ("\(placement.repository)".lowercased(), $0) } },
+            uniquingKeysWith: { first, _ in first }
+        )
+    }
+
+    static func descriptions(_ placements: [Census.Placement]) -> [Swift.String: Swift.String] {
+        Swift.Dictionary(
+            placements.compactMap { placement in placement.description.map { ("\(placement.repository)".lowercased(), $0) } }
+                .filter { !$0.1.allSatisfy(\.isWhitespace) },
             uniquingKeysWith: { first, _ in first }
         )
     }

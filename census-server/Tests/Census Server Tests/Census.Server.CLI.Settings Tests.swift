@@ -149,9 +149,10 @@ import Testing
         #expect(undescribed.check.detail == "the repository has no description, GitHub did not answer about ci.yml")
     }
 
-    static func refused() async -> Sweep::Sweep.Settings? {
+    static func refused(described: String? = nil) async -> Sweep::Sweep.Settings? {
         await Census.Server.CLI.Settings.line(
             of: .init(owner: "invented", name: "a", sha: "0123456789abcdef0123456789abcdef01234567"),
+            described: described,
             github: GitHub.API(sending: { _ in
                 `Census.Server Tests`.answer(.forbidden, .object([("message", .string("Resource not accessible"))]))
             })
@@ -162,5 +163,19 @@ import Testing
         let line = await Self.refused()
         #expect(line?.check.state == .notrun)
         #expect(line?.standing == nil)
+    }
+
+    @Test func `a repository whose description the inventory holds is read without asking GitHub for it`() async {
+        let line = await Self.refused(described: "A package.")
+        #expect(line?.check.state == .green)
+        #expect(line?.standing == .init(described: true, ci: "standard"))
+    }
+
+    @Test func `the inventory's descriptions are found by name in any case, and a blank one is none`() {
+        func placed(_ name: String, _ description: String?) -> Census.Placement {
+            .init(repository: .init(owner: "Invented", name: .init(name)), visibility: .public, archived: false, description: description)
+        }
+        let held = Census.Server.CLI.Settings.descriptions([placed("A", "A package."), placed("b", " "), placed("c", nil)])
+        #expect(held == ["invented/a": "A package."])
     }
 }

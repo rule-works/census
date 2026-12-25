@@ -12,9 +12,10 @@ OVERVIEW: Read from GitHub whether each repository has a description and the
 DISCUSSION:
   --work holds heads.json, the sweep's repositories with their owners and heads.
   For each repository of one slice of it, or of those --only names (as name or
-  owner/name), and of each public repository of an owner --also names, it asks
-  GitHub, at the owner its line names (--owner for a line that names none), for
-  the repository itself. Of a repository that holds a root Package.swift and
+  owner/name), and of each public repository of an owner --also names, it takes
+  the description --inventory holds, and asks GitHub for the repository, at the
+  owner its line names (--owner for a line that names none), only where the
+  inventory holds none. Of a repository that holds a root Package.swift and
   whose class in --inventory is a library or control, or is not stated, it reads
   .github/workflows/ci.yml at its head from raw.githubusercontent.com and
   compares it with the standard one, which may pass inputs to the shared
@@ -39,8 +40,9 @@ OPTIONS:
   --also <owner>...         Read the public repositories of this owner too,
                             which heads.json does not hold; repeatable.
   --inventory <url>         Where census's inventory states each repository's
-                            class; <CENSUS_SITE>/repositories/placement.json
-                            when not given.
+                            class and description;
+                            <CENSUS_SITE>/repositories/placement.json when not
+                            given.
   -h, --help                Show help information.
 
 --- standard error
