@@ -72,6 +72,14 @@
             expect("the comparison lists what did not pass in the original, by platform", linux?.before?.unpassed, named)
             expect("a platform's list holds no test of another platform", macos?.before?.unpassed, [])
             expect("what fails in the fork stands on its own side", linux?.after?.unpassed, mine)
+            func shown(_ kind: Census.Check.Kind, _ state: Census.Check.State? = nil) async throws(ISO.`9075`.`3`.Error) -> [Census.Check.State] {
+                try await store.checks(repository: "stack-forks/owner-coder", kind: kind, state: state).map(\.state)
+            }
+            expect("a test that fails in the fork alone leaves the fork red", try await shown(.linux), [.red])
+            try await record(.linuxDefault, head, .red, [.init(test: "Box/testInvalid", outcome: .failed)], at: 5_000)
+            expect("a test that fails in the original too is no red of the fork", try await shown(.linuxDefault), [.green])
+            expect("the fork is found green when green is asked", try await shown(.linuxDefault, .green), [.green])
+            expect("and not found when red is asked", try await shown(.linuxDefault, .red), [])
             try await state(fork.underlying, .init(class: .fork, platforms: ["apple"], baselines: [.init(commit: head)]))
             expect("a baseline stated anew is measured, on the platforms stated", try await missing(1_000_000), ["macos"])
             return violations

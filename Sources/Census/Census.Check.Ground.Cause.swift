@@ -5,6 +5,7 @@ extension Census.Check.Ground {
         case nothingToJudge = "nothing-to-judge"
         case exception
         case refusal
+        case original
     }
 }
 

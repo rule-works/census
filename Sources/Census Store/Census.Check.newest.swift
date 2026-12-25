@@ -18,7 +18,8 @@
         ) throws(ISO.`9075`.`3`.Error) -> [Self] {
             let (kind, state) = (asked.kind, asked.state)
             let run = isCurrent ? try Census.Query.Current.run(on: connection) : nil
-            let rows = try Census.Check.Record.latest(asked)
+            let recorded = Census.Pages.Checks.Input(repository: asked.repository, kind: kind, state: state == .green ? nil : state)
+            let rows = try Census.Check.Record.latest(recorded)
                 .where { if let run { $0.repository.held(in: run) } }
                 .where { if !visibilities.isEvery { $0.repository.shown(to: visibilities) } }
                 .fetch.all(connection, maximum: Census.Bound.fleet)
@@ -51,6 +52,11 @@
                 guard let held = try Census.Query.Conformances(repository: check.repository).run(connection) else { continue }
                 latest["\(check.repository.underlying)\u{0}\(check.kind.rawValue)"] = check.judged(by: held.answers, at: held.head, refusing: refusals, controls: controls)
             }
+            let forks = try Census.Check.Forks(judging: latest.values, on: connection)
+            for (key, check) in latest {
+                latest[key] = forks.judged(check)
+            }
+            if let state { latest = latest.filter { $0.value.state == state } }
             let kinds = Census.Check.Kind.allCases
             return latest.values.sorted { first, second in
                 if first.repository != second.repository {

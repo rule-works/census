@@ -7,6 +7,11 @@ extension Census.Standing {
         public struct Gate: Hashable, Sendable {
             public let repository: Census.Repository.ID
             public let kind: Census.Check.Kind
+
+            public init(repository: Census.Repository.ID, kind: Census.Check.Kind) {
+                self.repository = repository
+                self.kind = kind
+            }
         }
 
         public let packages: [Census.Standing.Package]

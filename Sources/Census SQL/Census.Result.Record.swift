@@ -133,3 +133,19 @@
         }
     }
 #endif
+
+#if SQL
+    extension Census.Result.Record {
+        public static func unpassed(
+            of repositories: [String],
+            at heads: [String]
+        ) -> some SQL::SQL.Statement<(String, String, String, String, String?)> {
+            Census.Result.Record
+                .join(Census.Sweep.Record.all) { r, s in
+                    let found: some SQL::SQL.Query.Expression<Bool> = r.sweep.eq(s.id) && r.repository.in(repositories)
+                    return found && r.head.in(heads)
+                }
+                .select { r, s in (r.repository, r.head, s.kind, s.run, r.unpassed) }
+        }
+    }
+#endif

@@ -6,6 +6,7 @@
     public import ISO_9075_3
     public import SQL
     import Standard_Library_Extensions
+    import Sweep
     public import Time
 
     extension Census.Query {
@@ -77,9 +78,16 @@
             for (repository, moment) in try Census.Standing.Record.readiness.fetch.all(connection, maximum: Census.Bound.fleet) {
                 if let moment { readied[.init(repository)] = moment }
             }
+            let forks = try Census.Check.Forks(judging: keyed.map(\.check), on: connection)
+            var judged: [Census.Standing.Present.Gate: Census.Check] = [:]
+            for row in keyed where row.state == .red {
+                let gate = Census.Standing.Present.Gate(repository: .init(row.repository.underlying.lowercased()), kind: row.kind)
+                if present.keys[gate] == row.measurement.key { judged[gate] = forks.judged(row.check) }
+            }
             let standings = [Census.Standing](
                 present,
                 keyed: keyed,
+                judged: judged,
                 lint: lint,
                 exceptions: try Census.Query.Exceptions().run(connection),
                 refused: refused,

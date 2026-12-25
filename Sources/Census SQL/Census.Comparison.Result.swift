@@ -4,6 +4,7 @@
     import Git
     public import SQL
     import SQL_Macros
+    public import Sweep
     import Tagged
     public import Time
 
@@ -106,6 +107,21 @@
                 },
                 where: { row, excluded in row.at.lte(excluded.at) }
             )
+        }
+    }
+#endif
+
+#if SQL
+    extension Census.Comparison.Result {
+        public static func unpassed(of repositories: [String], at heads: [String]) -> some SQL::SQL.Statement<(String, String, String, String?)> {
+            Self.where { $0.repository.in(repositories) && $0.head.in(heads) }.select { ($0.repository, $0.head, $0.kind, $0.unpassed) }
+        }
+    }
+
+    extension [Sweep::Sweep.Unpassed] {
+        public init?(stored text: String) {
+            guard let tests = Census.Stored.unpassed(text) else { return nil }
+            self = tests
         }
     }
 #endif

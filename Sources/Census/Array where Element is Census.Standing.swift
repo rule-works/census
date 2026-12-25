@@ -6,6 +6,7 @@ extension Array where Element == Census.Standing {
     public init(
         _ present: Census.Standing.Present,
         keyed: [Census.Measured],
+        judged: [Census.Standing.Present.Gate: Census.Check] = [:],
         lint: [Census.Lint],
         exceptions: [Census.Exception.Held] = [],
         refused: [Census.Repository.ID: [Census.Readiness.Reason]] = [:],
@@ -40,8 +41,9 @@ extension Array where Element == Census.Standing {
                             waiting.append(.unchecked(kind).because(present.causes[gate] ?? [.unmeasured]))
                             continue
                         }
-                        if let text = Census.Check.State.refusal(of: row.check, exceptions: excepted[repository] ?? []) {
-                            failed.append(.init(row.check, text: text))
+                        let check = judged[gate] ?? row.check
+                        if let text = Census.Check.State.refusal(of: check, exceptions: excepted[repository] ?? []) {
+                            failed.append(.init(check, text: text))
                         }
                     }
                 }
