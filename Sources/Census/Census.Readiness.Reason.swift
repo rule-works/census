@@ -27,12 +27,21 @@ extension Census.Readiness.Reason {
         .init(kind: .check(kind), state: .missing, text: "waiting for a result of its present inputs")
     }
 
+    public var isFailing: Bool { state == .red || state == .excepted }
+
+    public var isAwaited: Bool { state == .missing || (state == .unmeasured && kind == .check(.lint)) }
+
     public func because(_ causes: [Census.Readiness.Cause]) -> Self {
         .init(kind: kind, state: state, text: text, causes: causes)
     }
 
     public static func beneath(failed: Bool) -> Self {
-        .init(kind: .beneath, state: failed ? .red : .missing, text: failed ? "a package beneath it is not ready" : "a package beneath it is rechecking")
+        .init(
+            kind: .beneath,
+            state: failed ? .red : .missing,
+            text: failed ? "a package beneath it is not ready" : "a package beneath it is rechecking",
+            causes: failed ? [.beneath] : []
+        )
     }
 
     public static func unmeasured(_ tool: Census.Lint.Tool) -> Self { .init(kind: .check(.lint), state: .unmeasured, text: "\(tool) not measured") }

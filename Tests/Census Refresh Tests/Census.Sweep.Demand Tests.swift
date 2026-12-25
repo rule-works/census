@@ -90,6 +90,17 @@
             #expect(passed.candidates == 0)
         }
 
+        @Test func `a package above a failed one is asked for only when no other candidate waits for the workflow`() async {
+            let fake = Fake()
+            var above = Self.standing("rule-codes/beta", current: Self.gates.filter { $0 != .macos && $0 != .windows })
+            above.beneath = ["rule-codes/alpha"]
+            let lowest = Self.standing("rule-codes/gamma", current: Self.gates.filter { $0 != .macos })
+            let passed = await fake.sweeping([Self.standing("rule-codes/alpha", red: .linux), above, lowest]).pass()
+            #expect(passed.started["sweep-macos.yml"] == ["gamma"])
+            #expect(passed.started["sweep-windows.yml"] == ["beta"])
+            #expect(passed.candidates == 2)
+        }
+
         @Test func `a second pass starts nothing again, and a later candidate waits while the run started for the first runs`() async {
             let fake = Fake()
             _ = await fake.sweeping([Self.standing("rule-codes/alpha", current: [.linux, .windows, .embedded, .linuxRelease, .allocations, .validate, .linuxDefault])]).pass()

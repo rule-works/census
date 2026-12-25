@@ -81,14 +81,14 @@
                     )
                 )
             }
-            func linted(_ head: Swift.UInt, of name: Swift.String, at seconds: Swift.Int64) -> [Census.Lint] {
+            func linted(_ head: Swift.UInt, of name: Swift.String, at seconds: Swift.Int64, findings: Swift.UInt = 0) -> [Census.Lint] {
                 Census.Lint.Tool.allCases.map { tool in
                     .init(
                         repository: .init("stack/\(name)"),
                         head: .invented(head),
                         tool: tool,
                         measured: true,
-                        findings: 0,
+                        findings: .init(findings),
                         notes: 0,
                         run: "https://invented.example/standing/lint",
                         at: at(seconds)
@@ -147,6 +147,30 @@
             try await record(1_200, [measured("middle", .linux, .red, at: 1_200, content: "middle-9")])
             found = try await standings(1_300)
             expect("a result of other inputs does not count", ready(found), [true, true, true])
+
+            func causes(_ found: [Swift.String: Census.Standing], of kind: Census.Check.Kind) -> [[Census.Readiness.Cause]?] {
+                names.map { found["stack/\($0)"]?.failed.first { $0.kind == .check(kind) }?.causes }
+            }
+            try await record(1_400, [measured("middle", .linux, .red, at: 1_400), measured("top", .linux, .red, at: 1_400)])
+            found = try await standings(1_500)
+            expect("a failed build above a ready package is own code", causes(found, of: .linux), [nil, [.code], [.beneath]])
+
+            try await record(1_600, [measured("base", .linux, .red, at: 1_600)])
+            found = try await standings(1_700)
+            expect("a failed build beneath moves the same build of every package above it to code beneath", causes(found, of: .linux), [[.code], [.beneath], [.beneath]])
+            let answers = try await store.readiness(of: ["stack/base", "stack/middle", "stack/top"])
+            expect("no package counts as waiting for the cause of a failed check", [Census.Readiness.Wait](answers), [])
+
+            try await record(1_800, [measured("base", .linux, .green, at: 1_800)])
+            found = try await standings(1_900)
+            expect("its repair moves them back without a new run", causes(found, of: .linux), [nil, [.code], [.beneath]])
+            try await record(2_000, [measured("middle", .linux, .green, at: 2_000)])
+            found = try await standings(2_100)
+            expect("the repair of the last failure beneath is own code again", causes(found, of: .linux), [nil, nil, [.code]])
+
+            try await record(2_200, [], lint: linted(1, of: "base", at: 2_200, findings: 1) + linted(1, of: "middle", at: 2_200, findings: 1))
+            found = try await standings(2_300)
+            expect("a lint failure above a lint failure stays own code", causes(found, of: .lint), [[.code], [.code], nil])
             return violations
         }
     }

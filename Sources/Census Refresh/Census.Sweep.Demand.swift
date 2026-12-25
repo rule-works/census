@@ -61,8 +61,14 @@
                 return passed
             }
             let at = now()
+            let red = Swift.Set(all.filter { $0.state == .notReady }.map { $0.repository.underlying.lowercased() })
             let waited = all.filter { $0.state == .rechecking && $0.head != nil }.map { standing in
-                (repository: standing.repository, head: standing.head, kinds: standing.waiting.compactMap(\.kind.gate))
+                (
+                    repository: standing.repository,
+                    head: standing.head,
+                    kinds: standing.waiting.compactMap(\.kind.gate),
+                    isAboveFailure: standing.beneath.contains { red.contains($0.underlying.lowercased()) }
+                )
             }
             let heads = Swift.Dictionary(waited.map { ($0.repository.underlying.lowercased(), (head: $0.head, kinds: $0.kinds)) }) { first, _ in first }
             func key(_ repository: Census.Repository.ID, _ head: Git.Object.ID, _ kind: Census.Check.Kind) -> Swift.String {
@@ -77,11 +83,14 @@
             }
             let candidates = waited.filter { !$0.kinds.isEmpty && $0.repository.underlying.lowercased().hasPrefix(prefix) }
             passed.candidates = candidates.count
+            let lowest = candidates.filter { !$0.isAboveFailure }
+            let above = candidates.filter(\.isAboveFailure)
             for workflow in Self.workflows {
                 let file = workflow.file.description
                 var named: [Swift.String] = []
                 var made: [Census.Check.Request] = []
-                for candidate in candidates {
+                let waits = lowest.contains { candidate in workflow.kinds.contains { candidate.kinds.contains($0) } }
+                for candidate in waits ? lowest : above {
                     guard let head = candidate.head else { continue }
                     let kinds = workflow.kinds.filter { candidate.kinds.contains($0) && !asked.contains(key(candidate.repository, head, $0)) }
                     guard !kinds.isEmpty else { continue }

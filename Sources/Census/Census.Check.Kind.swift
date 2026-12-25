@@ -40,6 +40,8 @@ extension Census.Check.Kind {
     public var isPlatform: Bool { Bool(platform: self) }
 
     public var isGate: Bool { Bool(gate: self) }
+
+    public var isBuild: Bool { isPlatform || self == .allocations }
 }
 
 extension Bool {

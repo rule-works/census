@@ -68,7 +68,12 @@ extension Array where Element == Census.Standing {
                 .map(\.repository)
                 .sorted { $0.underlying < $1.underlying }
             standing.readied = standing.isReady ? at : before[repository]
-            return standing
+            let failing = (present.beneath[repository] ?? []).compactMap { own[$0] }.reduce(into: Set<Census.Check.Kind>()) { kinds, under in
+                for reason in under.failed where reason.isFailing {
+                    if case .check(let kind) = reason.kind, kind.isBuild { kinds.insert(kind) }
+                }
+            }
+            return standing.attributed(beneath: failing)
         }
     }
 }

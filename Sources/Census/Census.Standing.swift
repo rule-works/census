@@ -24,3 +24,20 @@ extension Bool {
         self = standing.state == .ready && standing.beneath.isEmpty
     }
 }
+
+extension Census.Standing {
+    func attributed(beneath failing: Set<Census.Check.Kind>) -> Self {
+        .init(
+            repository: repository,
+            head: head,
+            state: state,
+            failed: failed.map { reason in
+                if case .check(let kind) = reason.kind, failing.contains(kind) { return reason.because([.beneath]) }
+                return reason.because([.code])
+            },
+            waiting: waiting,
+            beneath: beneath,
+            readied: readied
+        )
+    }
+}
