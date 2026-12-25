@@ -935,6 +935,43 @@
             _ = try await store.place(.init(owners: [organization], placements: listed, at: at(3), complete: true))
             expect("an older interface under a former name does not replace a newer one", try await held(under: renamed), ["Chart.Late"])
             expect("and is dropped", try await held(under: former), nil)
+            let under = Census.Repository.ID("\(former)")
+            let now = Census.Repository.ID("\(renamed)")
+            func covered(_ function: Swift.String, run: Swift.String, at moment: Swift.Int64) -> Census.Coverage {
+                .init(
+                    repository: under,
+                    head: .invented(1),
+                    platform: "linux",
+                    run: run,
+                    at: at(moment),
+                    state: .green,
+                    lines: .init(total: 1, executed: 1),
+                    passed: true,
+                    functions: [.init(target: "Chart", name: function, state: .absent)]
+                )
+            }
+            _ = try await store.record(covered("Chart.draw()", run: "1", at: 1))
+            _ = try await store.record(
+                Census.Unused(
+                    repository: under,
+                    head: .invented(1),
+                    platform: "linux",
+                    run: "1",
+                    at: at(1),
+                    dependents: [],
+                    symbols: [.init(module: "Chart", name: "Chart", kind: "struct", word: "Chart")]
+                )
+            )
+            _ = try await store.record(.invented(.linux, at: 1, checks: [], lint: [(under, .invented(1), .swiftLinter, 3)]))
+            _ = try await store.place(.init(owners: [organization], placements: listed, at: at(3), complete: true))
+            expect("coverage moves with its functions", try await store.coverage(repository: now)?.functions.map(\.name), ["Chart.draw()"])
+            expect("unused names move with their list", try await store.unused(repository: now)?.symbols.map(\.name), ["Chart"])
+            expect("lint counts move", try await store.lint(repository: now).map(\.findings), [3])
+            expect("and none is left under the former name", try await store.lint(repository: under).map(\.findings), [])
+            expect("nor coverage", try await store.coverage(repository: under)?.run, nil)
+            _ = try await store.record(covered("Chart.old()", run: "0", at: 0))
+            _ = try await store.place(.init(owners: [organization], placements: listed, at: at(3), complete: true))
+            expect("facts under the current name are not replaced", try await store.coverage(repository: now)?.functions.map(\.name), ["Chart.draw()"])
             let placing = [Census.Placement(repository: renamed, visibility: .public, archived: false)]
             _ = try await store.state([(former, stated)], placing: [.init(repository: former, visibility: .public, archived: false)], at: at(4))
             expect(
@@ -1159,7 +1196,11 @@
                 read("stack/HTTP", [symbol("HTTP", "struct", "HTTP.Bearer", "struct Bearer"), symbol("HTTP", "property", "HTTP.Retry.wait", "var wait: Rate.Limit.Backoff")]),
                 read("stack/Secret", [symbol("Secret", "struct", "Secret.Backoff", "struct Backoff")]),
                 read("stack/Free", [symbol("Free", "func", "Free.backOff()", "func backOff()")]),
+                read("stack/Gone", [symbol("Gone", "struct", "Gone.Backoff.delay", "struct Backoff_delay")]),
             ]
+            let placed = ["rate", "http", "secret", "free"].map {
+                Census.Placement(repository: slug($0), visibility: .public, archived: false)
+            }
             let run = Census.Run.ID(7)
             let entries: [Census.Catalogue.Entry] = [
                 .init(repository: "stack/Rate", class: .composition, depth: 2),
@@ -1169,6 +1210,7 @@
             let hidden: [Census.Repository.ID] = ["stack/Secret"]
             let found = try await database.withRollback { connection throws(ISO.`9075`.`3`.Error) -> [Census.Interface.Matches] in
                 for interface in interfaces { _ = try Census.Query.Interfacing(interface).run(connection) }
+                try Census.Query.Inserting(placed.map { Census.Placement.Record($0, at: .init(secondsSinceUnixEpoch: 1_795_000_000)) }).run(connection)
                 try Census.Query.Inserting([Census.Run.Record(Census.Run(id: run, name: "matches", at: .init(secondsSinceUnixEpoch: 1_795_000_000)))]).run(connection)
                 try Census.Query.Inserting([Census.Run.Derived(run: run)]).run(connection)
                 try Census.Query.Inserting(entries.map { Census.Catalogue.Record($0, run: run) }).run(connection)

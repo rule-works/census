@@ -211,7 +211,7 @@
             if let old = GitHub.API.Repository.Slug(fork.underlying), let new = GitHub.API.Repository.Slug("stack/renamed") {
                 _ = try await store.state([(new, .init(.init(), naming: []))], renaming: [.init(of: old, to: new)], at: at(7_000))
                 let renamed = try await store.comparison(repository: "stack/renamed")
-                expect("a renamed fork keeps its baseline", builds(renamed), ["linux green 8 - -"])
+                expect("a renamed fork keeps its baseline and what was measured at its head", builds(renamed), ["linux green 8 red 6"])
             }
             try await state(other, .init(baselines: [.init(commit: after)]))
             expect(

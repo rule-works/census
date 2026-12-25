@@ -2,7 +2,7 @@
     import Cardinal
     import Census
     import Census_SQL
-    import Census_Store
+    @testable import Census_Store
     import Census_Test_Support
     import Git
     import ISO_9075_3
@@ -74,6 +74,19 @@
         @Test func `a repository renamed after it was stated is stated under its new name and keeps one row, on SQLite`() async throws {
             let violations = try await Census.Laws.renames(on: try SQLite.Database())
             #expect(violations == [])
+        }
+
+        @Test func `every table that a rename moves has the columns that are asked of it, on SQLite`() async throws {
+            let database = try SQLite.Database()
+            try await Census.Store(database).install()
+            let renamed = [Census.Query.Following.Renamed(current: "stack/new", spelled: "stack/New", former: ["stack/old"])]
+            try await database.write { connection throws(ISO.`9075`.`3`.Error) in
+                for table in Census.Query.Following.Table.all {
+                    let moving = Census.Query.Following.Moving(table: table, renamed: renamed)
+                    try moving.run(connection)
+                    try moving.remove("stack/old", held: "stack/new", connection)
+                }
+            }
         }
 
         @Test func `a repository that leaves the inventory leaves its lint counts, on SQLite`() async throws {

@@ -2,6 +2,7 @@
     public import Cardinal
     public import Census
     public import SQL
+    import GitHub_API
     import Git
     import SQL_Macros
     public import Tagged
@@ -53,6 +54,8 @@
             for word in words { found = found.where { $0.holds(word) } }
             return found
         }
+
+        public func placed() -> Self { self.where { $0.repository.in(Census.Placement.Record.slugs(of: .every)) } }
 
         public func shown(hiding hidden: [Swift.String]) -> Self {
             guard !hidden.isEmpty else { return self }

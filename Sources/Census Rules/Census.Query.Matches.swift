@@ -32,7 +32,7 @@
         public func run(_ connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.`3`.Error) -> Census.Interface.Matches {
             guard !words.isEmpty else { return Census.Interface.Matches(words: [], matches: [], left: 0) }
             let visibilities = visibilities
-            let symbols = Census.Interface.Symbol.Record.all.holding(words).shown(hiding: hidden)
+            let symbols = Census.Interface.Symbol.Record.all.holding(words).placed().shown(hiding: hidden)
                 .where { if !visibilities.isEvery { $0.repository.shown(to: visibilities) } }
             let total = try symbols.fetch.count(connection)
             let run = try Census.Query.Latest().run(connection) ?? Census.Run.ID(0)
