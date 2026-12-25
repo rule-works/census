@@ -2,15 +2,18 @@ public import Cardinal
 public import JSON
 import JSON_Macros
 import JSON_Tagged
+import JSON_Time
 import Product_Macro
+public import Time
 
 extension Census.Rule {
-    @Coded
+    @Coded(nulls: .omitted)
     @Memberwise
     public struct Reading: Hashable, Sendable {
         public let rule: Census.Rule
         public let read: Cardinal
         @Default([]) public let unread: [Unread]
+        @Default(nil) public let at: Time.Instant?
     }
 }
 
@@ -47,6 +50,12 @@ extension Census.Rule.Reading {
         public let forks: Cardinal
     }
 
+    @Memberwise
+    public struct Documents: Hashable, Sendable {
+        public let packages: Cardinal
+        public let at: Time.Instant?
+    }
+
     public var isRead: Bool { read > 0 }
 
     public static func served(_ reading: Self) -> Self {
@@ -54,7 +63,7 @@ extension Census.Rule.Reading {
         return .init(rule: reading.rule, read: 0, unread: [.init(reason: "only the census command computes it", packages: reading.read)])
     }
 
-    public init(_ rule: Census.Rule, packages: [Population], forks: [Forks]) {
+    public init(_ rule: Census.Rule, packages: [Population], forks: [Forks], documents: Documents = .init(packages: 0, at: nil)) {
         var read: Cardinal = 0
         var unread: [String: Cardinal] = [:]
         switch rule {
@@ -65,6 +74,13 @@ extension Census.Rule.Reading {
                 } else {
                     read += group.forks
                 }
+            }
+
+        case .replacedDocument, .changedDocument:
+            if documents.at == nil, documents.packages > 0 {
+                unread["the RFC Editor's index was not read"] = documents.packages
+            } else {
+                read = documents.packages
             }
 
         default:
@@ -88,7 +104,8 @@ extension Census.Rule.Reading {
         self.init(
             rule: rule,
             read: read,
-            unread: unread.sorted { $0.key.utf8.lexicographicallyPrecedes($1.key.utf8) }.map { .init(reason: $0.key, packages: $0.value) }
+            unread: unread.sorted { $0.key.utf8.lexicographicallyPrecedes($1.key.utf8) }.map { .init(reason: $0.key, packages: $0.value) },
+            at: Census.Rule.documents.contains(rule) ? documents.at : nil
         )
     }
 
@@ -105,7 +122,7 @@ extension Census.Rule.Reading {
 
         case .upstreamFork, .productBoundary, .privateDependency, .platformLayer, .frozenLayoutChange, .bodyCopy, .repeatedPassage, .sharedPassage, .lowerPassage,
             .sharedNumber, .unnamedTrait, .unneededTrait,
-            .untraitedPartialDependency, .unconditionedTraitDependency, .staleFork, .upstreamTag, .relayed:
+            .untraitedPartialDependency, .unconditionedTraitDependency, .staleFork, .upstreamTag, .relayed, .replacedDocument, .changedDocument:
             nil
         }
     }
@@ -117,7 +134,8 @@ extension Census.Rule.Reading {
             true
 
         case .packageCycle, .gluePackage, .unreadManifest, .standardDependency, .extensionsDependency, .unnamedTrait, .unneededTrait, .untraitedPartialDependency,
-            .unconditionedTraitDependency, .privateDependency, .upstreamFork, .productBoundary, .staleFork, .upstreamTag, .platformLayer, .peerGlue:
+            .unconditionedTraitDependency, .privateDependency, .upstreamFork, .productBoundary, .staleFork, .upstreamTag, .platformLayer, .peerGlue,
+            .replacedDocument, .changedDocument:
             false
         }
     }
@@ -133,7 +151,8 @@ extension Census.Rule.Reading {
 extension Census.Rule.Reading: CustomStringConvertible {
     public var description: String {
         let lacked = unread.map { "\($0.packages) not read: \($0.reason)" }.joined(separator: "; ")
-        let counted = isRead ? "\(rule): read \(read)" : "\(rule): not read"
+        let dated = at.map { " by the RFC Editor's index of " + Census.Result.Day.date(Census.Result.Day.day(Int64($0.seconds))) } ?? ""
+        let counted = isRead ? "\(rule): read \(read)\(dated)" : "\(rule): not read"
         return lacked.isEmpty ? counted : counted + "; " + lacked
     }
 }

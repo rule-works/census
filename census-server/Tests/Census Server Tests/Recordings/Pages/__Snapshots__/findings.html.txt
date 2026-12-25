@@ -153,6 +153,12 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
 <li>
 <a href="/repositories/findings?rule=shared-number">shared number (0, 1 packages not read)</a>
 </li>
+<li>
+<a href="/repositories/findings?rule=replaced-document">replaced document (not read)</a>
+</li>
+<li>
+<a href="/repositories/findings?rule=changed-document">changed document (not read)</a>
+</li>
 </ul>
 <table class="site-table">
 <thead>

@@ -255,6 +255,7 @@ extension Census {
         public let daysOfTitle: @Sendable (Swift.String) -> Swift.String
         public let findingsOfTitle: @Sendable (Swift.String) -> Swift.String
         public let ruleNotRead: @Sendable (Swift.String) -> Swift.String
+        public let ruleAsOf: @Sendable (Swift.String, Swift.String, Swift.String) -> Swift.String
         public let rulePartlyRead: @Sendable (Swift.String, Swift.String, Swift.String) -> Swift.String
         public let harnessOfTitle: @Sendable (Swift.String) -> Swift.String
         public let interfaceOfTitle: @Sendable (Swift.String) -> Swift.String

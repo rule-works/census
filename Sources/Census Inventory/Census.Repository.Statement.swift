@@ -84,6 +84,16 @@
                 }
                 names = listed.map { Swift.String($0) }.filter { !$0.isEmpty }
             }
+            var later: [Census.RFC.Answer] = []
+            if !row["later"].isNull {
+                guard let listed = row["later"].array else { throw .placement("\(repository) states later documents that are no list") }
+                do throws(JSON.Error) {
+                    later = try listed.map { item throws(JSON.Error) in try Census.RFC.Answer(json: item) }
+                } catch {
+                    throw .placement("\(repository) states a later document that is no document, follows and reason: \(error)")
+                }
+                if let refusal = Census.RFC.Answer.refusal(of: later) { throw .placement("\(repository) \(refusal)") }
+            }
             var exceptions: [Census.Exception] = []
             if !row["exceptions"].isNull {
                 guard let listed = row["exceptions"].array else {
@@ -124,6 +134,7 @@
                 differences: differences,
                 tagged: tagged,
                 names: names,
+                later: later,
                 exceptions: exceptions
             )
         }

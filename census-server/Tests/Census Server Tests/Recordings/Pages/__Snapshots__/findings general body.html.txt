@@ -153,6 +153,12 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
 <li>
 <a href="/repositories/findings?rule=shared-number">shared number (0)</a>
 </li>
+<li>
+<a href="/repositories/findings?rule=replaced-document">replaced document (0)</a>
+</li>
+<li>
+<a href="/repositories/findings?rule=changed-document">changed document (0)</a>
+</li>
 </ul>
 <table class="site-table">
 <thead>

@@ -34,6 +34,7 @@
             public let exceptions: String?
             public let names: String?
             public let former: String?
+            public let later: String?
             public let id: Int?
             public let at: Time.Instant
             public let gone: Time.Instant
@@ -67,6 +68,7 @@
                 exceptions = row.exceptions
                 names = row.names
                 former = row.former
+                later = row.later
                 id = row.id
                 at = row.at
                 self.gone = gone
@@ -104,6 +106,7 @@
             exceptions = departure.exceptions
             names = departure.names
             former = departure.former
+            later = departure.later
             id = departure.id
             at = departure.at
         }

@@ -27,6 +27,7 @@ extension Census.Repository {
         public var fallbacks: [String]
         public var tagged: [String]?
         public var names: [String]
+        public var later: [Census.RFC.Answer]
         public var exceptions: [Census.Exception]
         public var former: [String]
 
@@ -51,6 +52,7 @@ extension Census.Repository {
             fallbacks: [String] = [],
             tagged: [String]? = nil,
             names: [String] = [],
+            later: [Census.RFC.Answer] = [],
             exceptions: [Census.Exception] = [],
             former: [String] = []
         ) {
@@ -74,6 +76,7 @@ extension Census.Repository {
             self.fallbacks = (differences ?? []).filter(Self.isFallback) + fallbacks
             self.tagged = tagged
             self.names = names
+            self.later = later
             self.exceptions = exceptions
             self.former = former
         }

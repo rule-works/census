@@ -23,7 +23,7 @@ import Testing
 
     @Test func `a row can name every field`() throws {
         let words = ["class", "readme", "vendor", "clash", "embedded-target", "upstream", "matches", "baseline", "ci", "role", "latest", "organization", "layer"]
-        let others = ["governs", "platforms", "upstream-tests", "differences", "tagged", "names", "exceptions"]
+        let others = ["governs", "platforms", "upstream-tests", "differences", "tagged", "names", "later", "exceptions"]
         let cleared = try Self.change((words + others).map { "\"\($0)\":null" }.joined(separator: ","))
         #expect(cleared == .init(.init(), naming: Set(Census.Repository.Statement.Field.allCases)))
     }
@@ -79,6 +79,19 @@ import Testing
         for fields in [#""upstream-tests":3"#, #""upstream-tests":2,"upstream-passing":3"#] {
             #expect(throws: Census.Statements.Refusal.self) { try Self.change(fields) }
         }
+    }
+
+    @Test func `a row states the later documents it answers, each with a reason on one line`() throws {
+        let stated = try Self.stated(#""later":[{"document":"RFC 9846","follows":false,"reason":"Peers still speak it."}]"#, of: .init(class: .standard))
+        #expect(stated == .init(class: .standard, later: [.init(document: .init(9846), follows: false, reason: "Peers still speak it.")]))
+        #expect(try Self.stated(#""later":null"#, of: stated) == .init(class: .standard))
+        let answer = #"{"document":"RFC 9846","follows":true,"reason":"It does."}"#
+        for list in [
+            #"{"document":"RFC 9846","follows":true,"reason":" "}"#, #"{"document":"RFC 9846","follows":true,"reason":"a\nb"}"#, "\(answer),\(answer)",
+        ] {
+            #expect(throws: Census.Statements.Refusal.self) { try Self.change("\"later\":[\(list)]") }
+        }
+        #expect(throws: JSON.Error.self) { try Self.change(#""later":[{"document":"BCP 47","follows":true,"reason":"It does."}]"#) }
     }
 
     @Test func `a row states its exceptions, each with an issue and who states it`() throws {

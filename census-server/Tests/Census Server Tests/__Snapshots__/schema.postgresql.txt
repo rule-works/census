@@ -117,6 +117,11 @@ column declarations 011 shape text NOT NULL DEFAULT ''::text
 column declarations 012 isFrozen boolean NOT NULL DEFAULT false
 column declarations 013 staysUnfrozen boolean NOT NULL DEFAULT false
 column declarations 014 layout text NOT NULL DEFAULT ''::text
+column documentIndexes 001 name text NOT NULL
+column documentIndexes 002 at timestamp with time zone NOT NULL
+column documentLinks 001 document integer NOT NULL
+column documentLinks 002 relation text NOT NULL
+column documentLinks 003 later integer NOT NULL
 column extensions 001 revision integer NOT NULL
 column extensions 002 package text NOT NULL
 column extensions 003 target text NOT NULL
@@ -407,6 +412,7 @@ column placementDepartures 028 vendor text
 column placementDepartures 029 clash text
 column placementDepartures 030 names text
 column placementDepartures 031 reason text
+column placementDepartures 032 later text
 column placementTurns 001 id integer NOT NULL
 column placementTurns 002 taken bigint NOT NULL
 column placements 001 owner text NOT NULL
@@ -438,6 +444,7 @@ column placements 026 governs boolean
 column placements 027 vendor text
 column placements 028 clash text
 column placements 029 names text
+column placements 030 later text
 column products 001 revision integer NOT NULL
 column products 002 package text NOT NULL
 column products 003 name text NOT NULL
@@ -684,6 +691,8 @@ constraint bodyDigests bodyDigests_revision_fkey FOREIGN KEY (revision) REFERENC
 constraint bodyPassages bodyPassages_revision_fkey FOREIGN KEY (revision) REFERENCES "repositoryRevisions"(id) ON DELETE CASCADE
 constraint checkRequests checkRequests_pkey PRIMARY KEY (repository, head, kind)
 constraint declarations declarations_revision_fkey FOREIGN KEY (revision) REFERENCES "repositoryRevisions"(id) ON DELETE CASCADE
+constraint documentIndexes documentIndexes_pkey PRIMARY KEY (name)
+constraint documentLinks documentLinks_pkey PRIMARY KEY (document, relation, later)
 constraint extensions extensions_revision_fkey FOREIGN KEY (revision) REFERENCES "repositoryRevisions"(id) ON DELETE CASCADE
 constraint failures failures_revision_fkey FOREIGN KEY (revision) REFERENCES "repositoryRevisions"(id) ON DELETE CASCADE
 constraint generalBodies generalBodies_revision_fkey FOREIGN KEY (revision) REFERENCES "repositoryRevisions"(id) ON DELETE CASCADE
@@ -744,6 +753,8 @@ index conformancesKey CREATE UNIQUE INDEX "conformancesKey" ON public.conformanc
 index coverageFunctionsKey CREATE UNIQUE INDEX "coverageFunctionsKey" ON public."coverageFunctions" USING btree (repository, ordinal)
 index coveragesKey CREATE UNIQUE INDEX "coveragesKey" ON public.coverages USING btree (repository)
 index declarationsTarget CREATE INDEX "declarationsTarget" ON public.declarations USING btree (revision, package, target)
+index documentIndexes_pkey CREATE UNIQUE INDEX "documentIndexes_pkey" ON public."documentIndexes" USING btree (name)
+index documentLinks_pkey CREATE UNIQUE INDEX "documentLinks_pkey" ON public."documentLinks" USING btree (document, relation, later)
 index extensionsRevision CREATE INDEX "extensionsRevision" ON public.extensions USING btree (revision)
 index failuresPackage CREATE INDEX "failuresPackage" ON public.failures USING btree (revision, package)
 index generalBodiesRevision CREATE INDEX "generalBodiesRevision" ON public."generalBodies" USING btree (revision)

@@ -386,6 +386,14 @@
             try await Self.write(self, Census.Query.Issuing(states, at: at))
         }
 
+        public func record(_ index: Census.RFC.Index) async throws(ISO.`9075`.Error) -> Swift.Bool {
+            try await Self.write(self, Census.Query.Indexing(index))
+        }
+
+        public func indexed() async throws(ISO.`9075`.Error) -> Time.Instant? {
+            try await Self.read(self, Census.Query.Indexed())
+        }
+
         public func readiness(of repositories: [Census.Repository.ID]) async throws(ISO.`9075`.Error) -> [Census.Readiness] {
             try await Self.read(self, Census.Query.Readiness(of: repositories))
         }

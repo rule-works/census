@@ -30,6 +30,7 @@ extension Census.Statements {
         @Named("upstream-passing") public var passing: JSON.Change<Cardinal> = .kept
         public var differences: JSON.Change<[String]> = .kept
         public var exceptions: JSON.Change<[Census.Statements.Exception]> = .kept
+        public var later: JSON.Change<[Census.RFC.Answer]> = .kept
         public var tagged: JSON.Change<[String]> = .kept
         public var names: JSON.Change<[String]> = .kept
         public var visibility: GitHub.API.Repository.Visibility?

@@ -32,6 +32,8 @@ extension Census {
         case sharedPassage = "shared passage"
         case lowerPassage = "lower passage"
         case sharedNumber = "shared number"
+        case replacedDocument = "replaced document"
+        case changedDocument = "changed document"
         case forwarded = "forwarded declaration"
         case relayed = "relayed dependency"
         case single = "single user"
@@ -65,6 +67,8 @@ extension Census.Rule {
     public static let listed: [Self] = allCases.filter { !usage.contains($0) }
 
     public static let passages: [Self] = [.repeatedPassage, .sharedPassage, .lowerPassage, .sharedNumber]
+
+    public static let documents: [Self] = [.replacedDocument, .changedDocument]
 
     public static let ratchets: [Self] = [.unlinkedParts, .bodyCopy]
 

@@ -34,6 +34,11 @@
                     "repositories.upstream-passing": "How many of them passed.",
                     "repositories.differences":
                         "The items a fork's README lists under what differs from its upstream, one text each: its accepted differences and, each beginning with fallback and a name in code, the inputs it still sends to its upstream's engine, which are kept apart under fallbacks; census fork reads them.",
+                    "repositories.later":
+                        "For a package that implements an RFC: each later RFC that replaced or changed it and that was judged, the whole list, one answer per document. Its README then says it, one line for each, and the findings replaced document and changed document no longer name that document. Empty when none was judged.",
+                    "repositories.later.document": "The later document, such as RFC 9846.",
+                    "repositories.later.follows": "Whether the package does what the later document says; false when it stays with its own document on purpose.",
+                    "repositories.later.reason": "Why, on one line.",
                     "repositories.exceptions":
                         "The repository's exceptions, the whole list: each excepts it from one kind of check while its issue is open. An excepted check passes only with one. Empty when it has none.",
                     "repositories.tagged":
@@ -47,7 +52,7 @@
                     "repositories.exceptions.issue": "The open issue whose work ends the exception, as owner/name#number.",
                     "repositories.exceptions.who": "Who states the exception.",
                 ],
-                "States what census's inventory holds of repositories: the class of each one that is no atom or composition (census computes those), README family, platforms, Embedded target, a fork's upstream, the version it matches, the commit it was measured at before gutting (baseline), its upstream's newest version, the counts of its upstream's tests and its accepted differences, a fork's tags on its upstream's history, the organization it belongs in, the layer of a platform package, how its CI runs, the words that name a private one (names), and its exceptions, each from one kind of check with the open issue that ends it. Each field a row names takes its value; each field it does not name keeps what was stated of it. A field named as null, an empty text or an empty list clears it. A repository the inventory does not hold yet needs its visibility and whether it is archived; a renamed one needs the name it had instead (formerly), and keeps its one row."
+                "States what census's inventory holds of repositories: the class of each one that is no atom or composition (census computes those), README family, platforms, Embedded target, a fork's upstream, the version it matches, the commit it was measured at before gutting (baseline), its upstream's newest version, the counts of its upstream's tests and its accepted differences, a fork's tags on its upstream's history, the organization it belongs in, the layer of a platform package, how its CI runs, the words that name a private one (names), the later RFCs it follows or on purpose does not follow, with the reason (later), and its exceptions, each from one kind of check with the open issue that ends it. Each field a row names takes its value; each field it does not name keeps what was stated of it. A field named as null, an empty text or an empty list clears it. A repository the inventory does not hold yet needs its visibility and whether it is archived; a renamed one needs the name it had instead (formerly), and keeps its one row."
             ),
             ModelContextProtocol.Server.Tool.Description(
                 Census.Statements.Judge.self,

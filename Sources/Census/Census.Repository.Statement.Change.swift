@@ -39,6 +39,7 @@ extension Census.Repository.Statement {
             case .differences: stated.listed = values.listed
             case .tagged: stated.tagged = values.tagged
             case .names: stated.names = values.names
+            case .later: stated.later = values.later
             case .exceptions: stated.exceptions = values.exceptions
             }
         }
@@ -68,6 +69,7 @@ extension Census.Repository.Statement.Change {
             (.differences, values.differences != nil),
             (.tagged, values.tagged != nil),
             (.names, !values.names.isEmpty),
+            (.later, !values.later.isEmpty),
             (.exceptions, !values.exceptions.isEmpty),
         ]
         self.init(values, naming: Set(stated.filter(\.1).map(\.0)))
@@ -99,6 +101,8 @@ extension Census.Repository.Statement.Change {
             named.insert(.proof)
             values.proof = try Census.Repository.Statement.Proof(row)
         }
+        Self.take(row.later, as: .later, in: &self) { $0.later = $1 ?? [] }
+        if let refusal = Census.RFC.Answer.refusal(of: values.later) { throw .init("\(row.repository) \(refusal)") }
         if row.exceptions != .kept {
             named.insert(.exceptions)
             values.exceptions = try (row.exceptions.applied(to: nil) ?? []).map { stated throws(Census.Statements.Refusal) in

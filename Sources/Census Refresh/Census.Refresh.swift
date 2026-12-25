@@ -98,6 +98,7 @@
                     while !Task.isCancelled {
                         await self.list()
                         await self.issues()
+                        await self.documents()
                         await self.derive()
                         do { try await clock.sleep(for: interval) } catch { return }
                     }
@@ -1063,7 +1064,7 @@
                 case .full(let reason):
                     return Self.json(.init(507), .object([("error", .string(reason))]))
 
-                case .listing, .start, .database, .issues, .keys:
+                case .listing, .start, .database, .issues, .index, .keys:
                     return Self.json(.serviceUnavailable, .object([("error", .string("the census could not be written just now"))]))
                 }
             }

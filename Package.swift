@@ -79,6 +79,7 @@ let package = Package(
         .package(url: "https://github.com/rule-interfaces/github-api", branch: "main", traits: ["HTTPClient", .trait(name: "Identity", condition: .when(traits: ["Refresh"]))]),
         .package(url: "https://github.com/rule-codes/http-client", branch: "main"),
         .package(url: "https://github.com/rule-codes/http", branch: "main"),
+        .package(url: "https://github.com/rule-codes/xml", branch: "main"),
         .package(url: "https://github.com/rule-codes/dependency", branch: "main"),
         .package(url: "https://github.com/rule-codes/http-router", branch: "main", traits: ["Dependency", "Interface", "JSON"]),
         .package(url: "https://github.com/rule-codes/coder", branch: "main", traits: ["Macros"]),
@@ -366,6 +367,7 @@ let package = Package(
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110", condition: .when(traits: ["Refresh"])),
                 .product(name: "Tagged", package: "tagged", condition: .when(traits: ["Refresh"])),
                 .product(name: "Time", package: "time", condition: .when(traits: ["Refresh"])),
+                .product(name: "XML", package: "xml", condition: .when(traits: ["Refresh"])),
                 .product(name: "Product Macro", package: "product", condition: .when(traits: ["Refresh"])),
             ]
         ),

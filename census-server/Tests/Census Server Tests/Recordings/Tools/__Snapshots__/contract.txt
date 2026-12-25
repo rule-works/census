@@ -58,7 +58,7 @@
       },
       {
         "name": "census_findings",
-        "description": "What the fleet rules find, rule by rule, each with the verdict stated on it; a finding of copied code also carries remedy, the action computed from the stored facts. A finding that an exception with an open issue holds is not here but in census_worklist, under exceptions. A body that only has the same shape as another is no finding of body copy: it is apart, under sameShapes, with what differs. rules says for each rule how many packages it read and how many it could not, with the reason; a rule that read none was not read, and no finding of it says nothing.",
+        "description": "What the fleet rules find, rule by rule, each with the verdict stated on it; a finding of copied code also carries remedy, the action computed from the stored facts. A finding that an exception with an open issue holds is not here but in census_worklist, under exceptions. A body that only has the same shape as another is no finding of body copy: it is apart, under sameShapes, with what differs. rules says for each rule how many packages it read and how many it could not, with the reason; a rule that read none was not read, and no finding of it says nothing. replaced document and changed document name, for a package that implements an RFC, the later RFCs that replaced or changed it and that the package does not answer: they are information, make no job and turn no check red. Their facts are from the RFC Editor's index, read once a day; at says when it was last read. An answer is stated with census_state, under later.",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -82,7 +82,7 @@
                   "type": "null"
                 }
               ],
-              "description": "One rule; every rule but the four of the use graph when not given, and those four are computed by the census command alone. One of: package cycle, duplicate path, kind package, glue package, unread manifest, standard dependency, extensions dependency, unnamed trait, unneeded trait, untraited partial dependency, unconditioned trait dependency, private dependency, upstream fork, product boundary, duplicate downstream, stale fork, frozen layout change, upstream tag, platform layer, lower namespace, general body, unlinked parts, body copy, peer glue, repeated passage, shared passage, lower passage, shared number, forwarded declaration, relayed dependency, single user, unreached declaration."
+              "description": "One rule; every rule but the four of the use graph when not given, and those four are computed by the census command alone. One of: package cycle, duplicate path, kind package, glue package, unread manifest, standard dependency, extensions dependency, unnamed trait, unneeded trait, untraited partial dependency, unconditioned trait dependency, private dependency, upstream fork, product boundary, duplicate downstream, stale fork, frozen layout change, upstream tag, platform layer, lower namespace, general body, unlinked parts, body copy, peer glue, repeated passage, shared passage, lower passage, shared number, replaced document, changed document, forwarded declaration, relayed dependency, single user, unreached declaration."
             }
           }
         },
@@ -847,7 +847,7 @@
       },
       {
         "name": "census_placement",
-        "description": "census's inventory of each repository, by owner and then by name, the one place a repository's data is kept: its repository (owner/name), visibility, whether it is archived, its description, its depth in the latest run when it is a library the run places, and computed: the class census computes, atom or composition, of a library that states none, and under statement what is stated of it: class (never atom or composition), whether it governs the fleet's work (governs, absent where not stated), readme (its README's family, absent where none is stated), the vendor whose API it is an interface for (vendor), the other software that declares its module (clash), platforms, embeddedTarget, a fork's upstream and the version it matches (matches), the commit it was measured at before gutting (baseline), its upstream's newest version (latest), how many tests of its upstream its latest test run ran and passed (proof), the accepted differences its README lists, the inputs it still sends to its upstream's engine, so that it is not finished (fallbacks), a fork's tags on its upstream's history (tagged), the organization it belongs in, the layer of a platform package, how its CI runs (ci), its role, its exceptions and its former names.",
+        "description": "census's inventory of each repository, by owner and then by name, the one place a repository's data is kept: its repository (owner/name), visibility, whether it is archived, its description, its depth in the latest run when it is a library the run places, and computed: the class census computes, atom or composition, of a library that states none, and under statement what is stated of it: class (never atom or composition), whether it governs the fleet's work (governs, absent where not stated), readme (its README's family, absent where none is stated), the vendor whose API it is an interface for (vendor), the other software that declares its module (clash), platforms, embeddedTarget, a fork's upstream and the version it matches (matches), the commit it was measured at before gutting (baseline), its upstream's newest version (latest), how many tests of its upstream its latest test run ran and passed (proof), the accepted differences its README lists, the inputs it still sends to its upstream's engine, so that it is not finished (fallbacks), a fork's tags on its upstream's history (tagged), the organization it belongs in, the layer of a platform package, how its CI runs (ci), its role, its exceptions, the later RFCs it follows or on purpose does not follow, each with its reason (later), and its former names.",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -1293,7 +1293,7 @@
       },
       {
         "name": "census_state",
-        "description": "States what census's inventory holds of repositories: the class of each one that is no atom or composition (census computes those), README family, platforms, Embedded target, a fork's upstream, the version it matches, the commit it was measured at before gutting (baseline), its upstream's newest version, the counts of its upstream's tests and its accepted differences, a fork's tags on its upstream's history, the organization it belongs in, the layer of a platform package, how its CI runs, the words that name a private one (names), and its exceptions, each from one kind of check with the open issue that ends it. Each field a row names takes its value; each field it does not name keeps what was stated of it. A field named as null, an empty text or an empty list clears it. A repository the inventory does not hold yet needs its visibility and whether it is archived; a renamed one needs the name it had instead (formerly), and keeps its one row.",
+        "description": "States what census's inventory holds of repositories: the class of each one that is no atom or composition (census computes those), README family, platforms, Embedded target, a fork's upstream, the version it matches, the commit it was measured at before gutting (baseline), its upstream's newest version, the counts of its upstream's tests and its accepted differences, a fork's tags on its upstream's history, the organization it belongs in, the layer of a platform package, how its CI runs, the words that name a private one (names), the later RFCs it follows or on purpose does not follow, with the reason (later), and its exceptions, each from one kind of check with the open issue that ends it. Each field a row names takes its value; each field it does not name keeps what was stated of it. A field named as null, an empty text or an empty list clears it. A repository the inventory does not hold yet needs its visibility and whether it is archived; a renamed one needs the name it had instead (formerly), and keeps its one row.",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -1589,6 +1589,39 @@
                       }
                     ],
                     "description": "The repository's exceptions, the whole list: each excepts it from one kind of check while its issue is open. An excepted check passes only with one. Empty when it has none."
+                  },
+                  "later": {
+                    "anyOf": [
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "document": {
+                              "type": "string",
+                              "description": "The later document, such as RFC 9846."
+                            },
+                            "follows": {
+                              "type": "boolean",
+                              "description": "Whether the package does what the later document says; false when it stays with its own document on purpose."
+                            },
+                            "reason": {
+                              "type": "string",
+                              "description": "Why, on one line."
+                            }
+                          },
+                          "required": [
+                            "document",
+                            "follows",
+                            "reason"
+                          ]
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "For a package that implements an RFC: each later RFC that replaced or changed it and that was judged, the whole list, one answer per document. Its README then says it, one line for each, and the findings replaced document and changed document no longer name that document. Empty when none was judged."
                   },
                   "tagged": {
                     "anyOf": [

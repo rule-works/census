@@ -38,6 +38,7 @@
             let counted = rule.rawValue + " (" + count + ")"
             guard let reading else { return counted }
             guard reading.isRead else { return words.ruleNotRead(rule.rawValue) }
+            if let at = reading.at { return words.ruleAsOf(rule.rawValue, count, Census.HTML.moment(at)) }
             let unread = reading.unread.reduce(0) { $0 + Swift.Int(clamping: $1.packages) }
             return unread == 0 ? counted : words.rulePartlyRead(rule.rawValue, count, Swift.String(unread))
         }

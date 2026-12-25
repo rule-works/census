@@ -127,6 +127,17 @@ struct `Census.Laws on PostgreSQL: the comparison` {
     .postgreSQL(configuration: .test, setUp: []),
     .timeLimit(.minutes(1))
 )
+struct `Census.Laws on PostgreSQL: the later documents` {
+    @Test func `the later documents of a package are found, answered and found again`() async throws {
+        #expect(try await Census.Laws.later(on: PostgreSQL.Test.Database.database) == [])
+    }
+}
+
+@Suite(
+    .enabled(if: postgreSQL, "POSTGRES_HOST is not set: no PostgreSQL server to ask"),
+    .postgreSQL(configuration: .test, setUp: []),
+    .timeLimit(.minutes(1))
+)
 struct `Census.Laws on PostgreSQL: the speed` {
     @Test func `a fork's speed stands beside its original's, and its gaps are ranked`() async throws {
         #expect(try await Census.Laws.speed(on: PostgreSQL.Test.Database.database) == [])

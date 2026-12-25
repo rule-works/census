@@ -329,6 +329,16 @@ answered
           "packages": 1
         }
       ]
+    },
+    {
+      "rule": "replaced document",
+      "read": 0,
+      "unread": []
+    },
+    {
+      "rule": "changed document",
+      "read": 0,
+      "unread": []
     }
   ]
 }

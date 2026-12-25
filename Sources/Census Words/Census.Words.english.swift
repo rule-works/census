@@ -247,6 +247,7 @@ extension Census.Words {
         daysOfTitle: { "Days of \($0)" },
         findingsOfTitle: { "Findings of \($0)" },
         ruleNotRead: { "\($0) (not read)" },
+        ruleAsOf: { "\($0) (\($1), by the RFC Editor's index of \($2))" },
         rulePartlyRead: { "\($0) (\($1), \($2) packages not read)" },
         harnessOfTitle: { "Harness of \($0)" },
         interfaceOfTitle: { "Interface of \($0)" },

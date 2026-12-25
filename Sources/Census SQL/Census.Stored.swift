@@ -106,6 +106,14 @@
             }
         }
 
+        static func answers(_ text: Swift.String) -> [Census.RFC.Answer]? {
+            do throws(JSON.Error) {
+                return try (try JSON.parse(text).array ?? []).map { row throws(JSON.Error) in try Census.RFC.Answer(json: row) }
+            } catch {
+                return nil
+            }
+        }
+
         static func count(_ stored: Swift.Int) -> Cardinal {
             Cardinal(Swift.UInt(Swift.max(0, stored)))
         }

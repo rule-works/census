@@ -130,6 +130,13 @@ TABLE "declarations"
   "isFrozen" BOOL NOT NULL
   "staysUnfrozen" BOOL NOT NULL
   "layout" TEXT NOT NULL
+TABLE "documentIndexes"
+  "name" TEXT NOT NULL
+  "at" TIMESTAMP NOT NULL
+TABLE "documentLinks"
+  "document" INT NOT NULL
+  "relation" TEXT NOT NULL
+  "later" INT NOT NULL
 TABLE "extensions"
   "revision" INT NOT NULL
   "package" TEXT NOT NULL
@@ -453,6 +460,7 @@ TABLE "placementDepartures"
   "clash" TEXT
   "names" TEXT
   "reason" TEXT
+  "later" TEXT
 TABLE "placementTurns"
   "id" INT NOT NULL
   "taken" INT NOT NULL
@@ -486,6 +494,7 @@ TABLE "placements"
   "vendor" TEXT
   "clash" TEXT
   "names" TEXT
+  "later" TEXT
 TABLE "products"
   "revision" INT NOT NULL
   "package" TEXT NOT NULL

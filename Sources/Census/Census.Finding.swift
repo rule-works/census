@@ -35,3 +35,23 @@ extension Census.Finding {
 }
 
 extension Census.Finding: JSON.Coded {}
+
+extension Census.Finding {
+    public init?(of package: Census.Package.ID, in succession: Census.RFC.Succession, answered answers: [Census.RFC.Answer]) {
+        let answered = Set(answers.map(\.document))
+        var isReplaced = false
+        var sentences: [String] = []
+        for document in [Census.RFC](named: package) {
+            let open = succession.later(than: document).filter { !answered.contains($0.document) }
+            let parts = Census.RFC.Relation.allCases.compactMap { relation in
+                let named = open.filter { $0.relation == relation }.map(\.description)
+                return named.isEmpty ? nil : "\(relation) by " + named.joined(separator: ", ")
+            }
+            guard !parts.isEmpty else { continue }
+            if open.contains(where: { $0.relation == .replaced }) { isReplaced = true }
+            sentences.append("\(document) was " + parts.joined(separator: " and "))
+        }
+        guard !sentences.isEmpty else { return nil }
+        self.init(rule: isReplaced ? .replacedDocument : .changedDocument, package: package, detail: sentences.joined(separator: "; "))
+    }
+}

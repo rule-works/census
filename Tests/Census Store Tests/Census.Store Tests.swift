@@ -50,6 +50,10 @@
             #expect(try await Census.Laws.speed(on: try SQLite.Database()) == [])
         }
 
+        @Test func `the later documents of a package are found, answered and found again, on SQLite`() async throws {
+            #expect(try await Census.Laws.later(on: try SQLite.Database()) == [])
+        }
+
         @Test func `a sweep's signals follow from its kind's results, on SQLite`() async throws {
             #expect(try await Census.Laws.signalling(on: try SQLite.Database()) == [])
         }

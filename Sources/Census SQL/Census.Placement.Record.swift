@@ -39,6 +39,7 @@
             public let exceptions: String?
             public let names: String?
             public let former: String?
+            public let later: String?
             public let id: Int?
             public let at: Time.Instant
 
@@ -71,6 +72,7 @@
                 exceptions = statement.exceptions.isEmpty ? nil : JSON.array(statement.exceptions.map(JSON.init(stored:))).serialize()
                 names = statement.names.isEmpty ? nil : JSON.array(statement.names.map(JSON.string)).serialize()
                 former = statement.former.isEmpty ? nil : JSON.array(statement.former.map(JSON.string)).serialize()
+                later = statement.later.isEmpty ? nil : JSON.array(statement.later.map(\.json)).serialize()
                 id = placement.id
                 self.at = at
             }
@@ -131,6 +133,11 @@
                     return nil
                 }
             }
+            var later: [Census.RFC.Answer] = []
+            if let text = record.later {
+                guard let listed = Census.Stored.answers(text) else { return nil }
+                later = listed
+            }
             var exceptions: [Census.Exception] = []
             if let text = record.exceptions {
                 do throws(JSON.Error) {
@@ -167,6 +174,7 @@
                     differences: differences,
                     tagged: tagged,
                     names: names,
+                    later: later,
                     exceptions: exceptions,
                     former: former
                 ),
