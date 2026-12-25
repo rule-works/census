@@ -75,9 +75,10 @@
                 guard !from.isEmpty else { return .init(candidates: []) }
                 chain = from + chain.dropFirst()
             }
-            if let found = resolver.lookup(chain, from: from, visible: visible) { return .init(candidates: found) }
+            let scope = module.isEmpty ? from : []
+            if let found = resolver.lookup(chain, from: scope, visible: visible) { return .init(candidates: found) }
             if chain.count > 1, resolver.modules.contains(chain[0]) {
-                if let found = resolver.lookup(Swift.Array(chain.dropFirst()), from: from, visible: visible) {
+                if let found = resolver.lookup(Swift.Array(chain.dropFirst()), from: scope, visible: visible) {
                     return .init(candidates: found)
                 }
             }

@@ -67,6 +67,16 @@
         }
 
         @Test
+        func `a module selector names the top level, not the enclosing scope`() {
+            let resolver = Census.Reader.Resolver(
+                declarations: [(["String"], 0), (["Swift", "String", "Underlying"], 1)],
+                modules: ["Swift", "String"]
+            )
+            let resolution = resolver.resolve(chain: ["String"], module: "String", from: ["Swift", "String"], visible: [0, 1])
+            #expect(resolution.candidates.map { "\($0.path)@\($0.target)" } == ["String@0"])
+        }
+
+        @Test
         func `Self names the enclosing type and generic parameters stay unresolved`() {
             #expect(paths(["Self", "Pixel"], from: ["Picture", "Encoded"], visible: [0]) == ["Picture.Encoded.Pixel@0"])
             #expect(resolver.resolve(chain: ["Picture"], from: [], generic: true, visible: [0]).candidates.isEmpty)
