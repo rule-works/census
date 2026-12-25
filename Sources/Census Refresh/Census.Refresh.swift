@@ -1089,7 +1089,7 @@
             } catch {
                 return false
             }
-            return try await workflows.admits(bearer.token, from: source.workflows)
+            return try await workflows.admits(bearer.token, on: route)
         }
 
         static func json(_ status: IETF.RFC.`9110`.Status, _ json: JSON) -> Answer {

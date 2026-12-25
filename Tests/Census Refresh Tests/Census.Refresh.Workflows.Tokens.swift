@@ -2,6 +2,8 @@
     import Byte
     import Census
     import Census_Refresh
+    import Git
+    import GitHub_API
     import GitHub_API_Identity
     import HTTP
     import HTTP_Client
@@ -11,8 +13,15 @@
     enum Tokens {
         static func workflows() -> Census.Refresh.Workflows {
             let published = HTTP.Client.answered { _ in .init(status: .ok, headers: [], content: [Byte](utf8: Self.published)) }
-            return .init(keys: .init(over: published, now: { .init(secondsSinceUnixEpoch: 1_800_000_000) }), audience: "https://census.example")
+            return .init(keys: .init(over: published, now: { .init(secondsSinceUnixEpoch: 1_800_000_000) }), audience: "https://census.example", senders: [.fleet(of: "stack"), Self.sender])
         }
+
+        static let sender = Census.Refresh.Workflows.Sender(
+            repository: .init(owner: "stack", name: "runner"),
+            files: [".github/workflows/sweep.yml"],
+            branch: "main",
+            kinds: [.readings, .sweeps]
+        )
 
         static let published =
             #"{"keys":[{"use":"sig","alg":"RS256","kid":"invented","kty":"RSA","n":"ofgWCuLjybRlzo0tZWJjNiuSfb4p4fAkd_wWJcyQ"#
@@ -89,5 +98,35 @@
             + "WYziFylUllPBocOgIu7FolSLCE0do9WzDGmWXpTCRZu8QuECJfOfIjQZuhzHF3-OcnUm7c425iXuw8XOEg07gTA08xm4vrnOf_WJgUuRaHtvl0"
             + "UjIexu_ZzPICA77Zpki7bsF9wtdzFQsFx3EhqKHXfh5Kfx73R3oj974hzcTQy5EKymZ8mgXFmQHt8QnwCb97Evpax9QTT3elw80oPyfHwpvXvf"
             + "gyvLWy0xY3-5g95NNwYdksTnk_pS9DOFMuNsK24lBIpEKlFuZmVQ"
+
+        static let runner =
+            "eyJhbGciOiJSUzI1NiIsImtpZCI6ImludmVudGVkIiwidHlwIjoiSldUIn0.eyJpc3MiOiJodHRwczovL3Rva2VuLmFjdGlvbnMuZ2l0aHVidX"
+            + "NlcmNvbnRlbnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9jZW5zdXMuZXhhbXBsZSIsImV4cCI6MTgwMDAwMDMwMCwicmVwb3NpdG9yeSI6InN0YWNr"
+            + "L3J1bm5lciIsInJlZiI6InJlZnMvaGVhZHMvbWFpbiIsIndvcmtmbG93X3JlZiI6InN0YWNrL3J1bm5lci8uZ2l0aHViL3dvcmtmbG93cy9zd2"
+            + "VlcC55bWxAcmVmcy9oZWFkcy9tYWluIiwiam9iX3dvcmtmbG93X3JlZiI6InN0YWNrL3J1bm5lci8uZ2l0aHViL3dvcmtmbG93cy9zd2VlcC55"
+            + "bWxAcmVmcy9oZWFkcy9tYWluIn0.Jk1cdk3OdCN8AuQAF8UbML6rlqNIT_ajk6Fp5nlzBByktuJlJJhv8U4ikyertW93un4dMTwGrkGw70GrV2"
+            + "tYBMNTSeV3Naw3DO1-_wtr2t5mYhlWZcN0KwaSvk2xAfGG7ydNgbN3QzkhpVIQ-2QDaM_dK_6LLMXhQgt1nhOFDUUhtEqeJTk5tRft_oHp8Ayd"
+            + "k0AxanBxNOQqAoxHgwKO8rhil8CRSYo87G2knPUzoXkaBwKV2jACeTg_5ny6chuoT3kSx79n_YiYBYF76-rqjMafuvzG8QECbCYAPV44BjXxI1"
+            + "gWDpRReSpWgnSCynLPasboOcfDAsNMUCMhwiJ91g"
+
+        static let runnerWorkflow =
+            "eyJhbGciOiJSUzI1NiIsImtpZCI6ImludmVudGVkIiwidHlwIjoiSldUIn0.eyJpc3MiOiJodHRwczovL3Rva2VuLmFjdGlvbnMuZ2l0aHVidX"
+            + "NlcmNvbnRlbnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9jZW5zdXMuZXhhbXBsZSIsImV4cCI6MTgwMDAwMDMwMCwicmVwb3NpdG9yeSI6InN0YWNr"
+            + "L3J1bm5lciIsInJlZiI6InJlZnMvaGVhZHMvbWFpbiIsIndvcmtmbG93X3JlZiI6InN0YWNrL3J1bm5lci8uZ2l0aHViL3dvcmtmbG93cy9idW"
+            + "lsZC55bWxAcmVmcy9oZWFkcy9tYWluIiwiam9iX3dvcmtmbG93X3JlZiI6InN0YWNrL3J1bm5lci8uZ2l0aHViL3dvcmtmbG93cy9idWlsZC55"
+            + "bWxAcmVmcy9oZWFkcy9tYWluIn0.mOFQk_XPdsYEr3EGxY0djAoPP1l0TOwQVJQlYq_gxizJPqQdY-ozNYgH6A79T2wLO2GIz5zezEz-HJnduf"
+            + "IS5gG5zW1Y8FQTelBRR20aVC0lch7APNuSwk3vVUIYfNMdYJFAe8EKt4Fv5jR7PINFGxb70yZi_SIZpm9JKM1kO44n9iXNzX5dMCTXxLzMmIDR"
+            + "I6cwS195IMlM7NoCqoWEoH9-ue2VBW8vg8zeopyeYGVwSu6hZy7qWYulz2BM9ECrHlgVsZ1cbqo-CvAMIi3SMuAxDumhSPNWXMX9sRZAYJVS8p"
+            + "p3luzl2QWBnJqULH-gVU-D--G4UcDg_062y2-67w"
+
+        static let runnerBranch =
+            "eyJhbGciOiJSUzI1NiIsImtpZCI6ImludmVudGVkIiwidHlwIjoiSldUIn0.eyJpc3MiOiJodHRwczovL3Rva2VuLmFjdGlvbnMuZ2l0aHVidX"
+            + "NlcmNvbnRlbnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9jZW5zdXMuZXhhbXBsZSIsImV4cCI6MTgwMDAwMDMwMCwicmVwb3NpdG9yeSI6InN0YWNr"
+            + "L3J1bm5lciIsInJlZiI6InJlZnMvaGVhZHMvb3RoZXIiLCJ3b3JrZmxvd19yZWYiOiJzdGFjay9ydW5uZXIvLmdpdGh1Yi93b3JrZmxvd3Mvc3"
+            + "dlZXAueW1sQHJlZnMvaGVhZHMvb3RoZXIiLCJqb2Jfd29ya2Zsb3dfcmVmIjoic3RhY2svcnVubmVyLy5naXRodWIvd29ya2Zsb3dzL3N3ZWVw"
+            + "LnltbEByZWZzL2hlYWRzL290aGVyIn0.OcrFGfTWzYMuzGjAhzsxII6WPWBBA16a8Dr833ZBVONlUjK1Qgv6RwVPxMNxz_uRI6S5_g-ugdp0JC"
+            + "Xx_CoU0nI-Tc9sCawyX7hiHe81qaksqc1FUThj96T46vLemSAXJyCzSkReQ2rNShPQClMIxISz1-LIk9FU3K3LvopeDRPeMMvq_p1arqoKz1CV"
+            + "2WYl98GyzROQDCjdtZLTYGsWvZXjFs7MXiT2kvcuz-_9P69KjK_9VcaclcK8HoPxBES43tiaCbsQGrGlr8IQYUJ4nqpJ9z0oPjHowpJRGhPuNi"
+            + "PVdDswh2cNir5sccKnkTKaoi5a7Lda9qYAwLr1eJGqag"
     }
 #endif

@@ -1150,7 +1150,7 @@
                 now: { .init(secondsSinceUnixEpoch: 1_800_000_000) }
             )
             let sent = try Self.posting(Self.plan(["absorption"]), to: Census.Refresh.Hook.plans, with: Tokens.sweep)
-            #expect(await refresh.answer(sent, from: .init(keys: keys, audience: "https://census.example"), signed: nil)?.status == .serviceUnavailable)
+            #expect(await refresh.answer(sent, from: .init(keys: keys, audience: "https://census.example", senders: [.fleet(of: "stack")]), signed: nil)?.status == .serviceUnavailable)
         }
 
         static func signing(_ body: [UInt8], to target: IETF.RFC.`9110`.Target?) throws -> Census.Refresh.Request {
@@ -1176,6 +1176,31 @@
                 let without = await refresh.answer(try Self.signing(body, to: route.target), from: nil, signed: nil)
                 #expect(without?.status == .notFound, "\(route)")
             }
+        }
+
+        @Test func `a sender's token is taken for its kinds of document alone, from its workflow on its branch`() async throws {
+            let database = try SQLite.Database()
+            try await Census.Store(database).install()
+            let refresh = Self.refresh(over: database)
+            let body = Array("not json".utf8)
+            func status(_ route: Census.Refresh.Hook.Route, _ token: String) async throws -> IETF.RFC.`9110`.Status? {
+                await refresh.answer(try Self.posting(body, to: route.target, with: token), from: Tokens.workflows(), signed: "secret")?.status
+            }
+            for route in Census.Refresh.Hook.Route.allCases {
+                #expect(try await status(route, Tokens.runner) == (route == .readings || route == .sweeps ? .badRequest : .unauthorized), "\(route)")
+                #expect(try await status(route, Tokens.runnerWorkflow) == .unauthorized, "\(route)")
+                #expect(try await status(route, Tokens.runnerBranch) == .unauthorized, "\(route)")
+            }
+        }
+
+        @Test func `a reading sent with another sender's token is stored`() async throws {
+            let database = try SQLite.Database()
+            try await Census.Store(database).install()
+            let reading = Self.fleet
+            try await Self.place(reading.revisions.map(\.revision.repository.id), on: database)
+            let body = Census.Inventory.Document.bytes(of: .init(reading)).map(\.bitPattern)
+            let sent = try Self.posting(body, to: Census.Refresh.Hook.readings, with: Tokens.runner)
+            #expect(await Self.refresh(over: database).answer(sent, from: Tokens.workflows(), signed: nil)?.status == .created)
         }
 
         static func summary(_ id: Swift.Int, _ name: Swift.String, archived: Bool = false, disabled: Bool = false, visibility: Swift.String = "public") -> Swift.String {
