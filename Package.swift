@@ -551,6 +551,7 @@ let package = Package(
                 .product(name: "HTTP Router Dependency", package: "http-router"),
                 .product(name: "HTTP Router", package: "http-router"),
                 .product(name: "JSON", package: "json"),
+                .product(name: "Path", package: "path"),
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
                 .product(name: "ISO 9075-3", package: "iso-9075-3"),
                 .product(name: "Time", package: "time"),
