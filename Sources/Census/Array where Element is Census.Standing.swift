@@ -11,7 +11,8 @@ extension Array where Element == Census.Standing {
         refused: [Census.Repository.ID: [Census.Readiness.Reason]] = [:],
         zeroed: Set<String> = [],
         readied: [Census.Repository.ID: Time.Instant] = [:],
-        at: Time.Instant
+        at: Time.Instant,
+        controls: Census.Controls = .made
     ) {
         func key(_ repository: Census.Repository.ID) -> String { repository.underlying.lowercased() }
         var rows: [Census.Standing.Present.Gate: Census.Measured] = [:]
@@ -23,6 +24,7 @@ extension Array where Element == Census.Standing {
         let excepted = Dictionary(grouping: exceptions) { key($0.repository) }
         let refusals = Dictionary(refused.map { (key($0.key), $0.value) }, uniquingKeysWith: +)
         let before = Dictionary(readied.map { (key($0.key), $0.value) }, uniquingKeysWith: { first, _ in first })
+        let judgesLint = controls.fails(.lint)
         var own: [String: Census.Standing] = [:]
         for package in present.packages {
             let repository = key(package.repository)
@@ -43,14 +45,14 @@ extension Array where Element == Census.Standing {
                         }
                     }
                 }
-                let counts = (linted[repository] ?? []).filter { $0.head == head }
+                let counts = judgesLint ? (linted[repository] ?? []).filter { $0.head == head } : []
                 let isMeasured = Census.Check.Kind.allCases.contains { present.keys[.init(repository: .init(repository), kind: $0)] != nil }
                 for tool in Census.Lint.Tool.allCases where !counts.contains(where: { $0.tool == tool }) {
                     waiting.append(.unmeasured(tool).because([isMeasured ? .code : .unmeasured]))
                 }
-                if counts.contains(where: { $0.findings > 0 }) {
+                if let judged = Census.Lint.judged(counts), judged.state == .red {
                     let lead = zeroed.contains(repository) ? "red, " : ""
-                    failed.append(.init(kind: .check(.lint), state: .red, text: "\(lead)\(Census.Lint.named(counts))"))
+                    failed.append(.init(kind: .check(.lint), state: .red, text: "\(lead)\(judged.detail)"))
                 }
             } else {
                 waiting.append(.headless)

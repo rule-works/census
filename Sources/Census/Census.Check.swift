@@ -90,16 +90,15 @@ extension Census.Check {
 }
 
 extension Census.Check {
-    public init?(lint counts: [Census.Lint]) {
-        guard let newest = counts.max(by: { $0.at.seconds < $1.at.seconds }) else { return nil }
-        let held = counts.filter { $0.head == newest.head && $0.measured }
-        let found = held.filter { $0.findings > 0 }
+    public init?(lint counts: [Census.Lint], controls: Census.Controls = .made) {
+        guard let newest = counts.max(by: { $0.at.seconds < $1.at.seconds }), let judged = Census.Lint.judged(counts) else { return nil }
+        let holds = controls.fails(.lint)
         self.init(
             repository: newest.repository,
             head: newest.head,
             kind: .lint,
-            state: found.isEmpty ? .green : .red,
-            detail: found.isEmpty ? "zero findings" : Census.Lint.named(found),
+            state: holds ? judged.state : .notrun,
+            detail: holds ? judged.detail : Census.Controls.unmeasured,
             run: newest.run,
             at: newest.at
         )
@@ -107,15 +106,29 @@ extension Census.Check {
 }
 
 extension Census.Check {
-    public func judged(by answers: [Census.Conformances.Answer], at answered: Git.Object.ID, refusing verdicts: [Census.Verdict]) -> Self {
-        guard kind == .conformances, !outcome.isPassing, state == .green || state == .red, answered == head else { return self }
+    public func judged(
+        by answers: [Census.Conformances.Answer],
+        at answered: Git.Object.ID,
+        refusing verdicts: [Census.Verdict],
+        controls: Census.Controls = .made
+    ) -> Self {
+        guard isRefused(by: answers, at: answered, refusing: verdicts) else { return self }
+        var judged = self
+        if controls.fails(.conformances) {
+            judged.outcome = .passed
+            judged.ground = .init(cause: .refusal, name: "\(answers.filter(\.isOpen).count) refused with a reason")
+        } else {
+            judged.outcome = .notMeasured
+            judged.ground = nil
+        }
+        return judged
+    }
+
+    func isRefused(by answers: [Census.Conformances.Answer], at answered: Git.Object.ID, refusing verdicts: [Census.Verdict]) -> Bool {
+        guard kind == .conformances, !outcome.isPassing, state == .green || state == .red, answered == head else { return false }
         let open = answers.filter(\.isOpen)
         let refused = Set(verdicts.filter { $0.report == .conformance }.map(\.key))
-        guard !open.isEmpty, open.allSatisfy({ refused.contains(Census.Verdict.key(conformance: $0, of: repository)) }) else { return self }
-        var judged = self
-        judged.outcome = .passed
-        judged.ground = .init(cause: .refusal, name: "\(open.count) refused with a reason")
-        return judged
+        return !open.isEmpty && open.allSatisfy { refused.contains(Census.Verdict.key(conformance: $0, of: repository)) }
     }
 }
 

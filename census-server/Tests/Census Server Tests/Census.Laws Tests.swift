@@ -106,6 +106,10 @@ struct `Census.Laws on PostgreSQL: the exceptions` {
     .timeLimit(.minutes(1))
 )
 struct `Census.Laws on PostgreSQL: the packages` {
+    @Test func `a check census decides counts only while its made-up package fails`() async throws {
+        #expect(try await Census.Laws.controls(on: PostgreSQL.Test.Database.database) == [])
+    }
+
     @Test func `a repository without a package misses no check`() async throws {
         #expect(try await Census.Laws.packages(on: PostgreSQL.Test.Database.database) == [])
     }

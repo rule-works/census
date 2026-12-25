@@ -96,6 +96,7 @@ extension Census.Server.CLI.Settings {
             let classes = Self.classes(placements)
             let descriptions = Self.descriptions(placements)
             var lines = ""
+            let holds = Census.Server.Settings.fails()
             var counts: [Swift.String: Swift.Int] = [:]
             for head in names {
                 let line = await Self.line(of: head, described: descriptions[head.repository.lowercased()], github: github) { sha in
@@ -103,7 +104,7 @@ extension Census.Server.CLI.Settings {
                         await Self.file(path, owner: head.owner, name: head.name, sha: sha, http: http)
                     }
                 }
-                guard let line else {
+                guard let line = line.map({ Census.Server.Settings.counted($0, holds: holds) }) else {
                     print("\(head.repository): its commit is not known, so it has no line")
                     continue
                 }

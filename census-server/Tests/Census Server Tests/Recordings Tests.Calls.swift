@@ -211,7 +211,8 @@ extension `Recordings Tests` {
         case .fork: ("fork", [], .settings(.init()))
         case .settings: ("settings", [], .trial(.init()))
         case .trial: ("trial", [], .launch(.init()))
-        case .launch: ("launch", [asked[0] + ["--repository", "stack/unknown"], asked[0] + ["--repository", "unknown"], []], nil)
+        case .launch: ("launch", [asked[0] + ["--repository", "stack/unknown"], asked[0] + ["--repository", "unknown"], []], .controls(.init()))
+        case .controls: ("controls", [], nil)
         }
     }
 }

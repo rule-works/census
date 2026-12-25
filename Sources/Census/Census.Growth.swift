@@ -19,8 +19,8 @@ extension Census {
 }
 
 extension Census.Check {
-    public init(growth: Census.Growth, after earlier: Census.Growth.Held?) {
-        let (state, detail) = Census.Growth.judged(growth, after: earlier)
+    public init(growth: Census.Growth, after earlier: Census.Growth.Held?, controls: Census.Controls = .made) {
+        let (state, detail) = controls.fails(.growth) ? Census.Growth.judged(growth, after: earlier) : (.notrun, Census.Controls.unmeasured)
         self.init(repository: growth.repository, head: growth.head, kind: .growth, state: state, detail: detail, run: growth.run, at: growth.at)
     }
 }

@@ -17,8 +17,8 @@ extension Census {
 }
 
 extension Census.Check {
-    public init(replay: Census.Replay) {
-        let (state, detail) = Census.Replay.judged(replay)
+    public init(replay: Census.Replay, controls: Census.Controls = .made) {
+        let (state, detail) = controls.fails(.replay) ? Census.Replay.judged(replay) : (.notrun, Census.Controls.unmeasured)
         self.init(repository: replay.repository, head: replay.head, kind: .replay, state: state, detail: detail, run: replay.run, at: replay.at)
     }
 }

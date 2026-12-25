@@ -107,11 +107,12 @@
             kind: Census.Check.Kind? = nil,
             state: Census.Check.State? = nil,
             showing visibilities: Swift.Set<GitHub.API.Repository.Visibility> = .every,
-            current isCurrent: Swift.Bool = false
+            current isCurrent: Swift.Bool = false,
+            controls: Census.Controls = .made
         ) async throws(ISO.`9075`.`3`.Error) -> [Census.Check] {
             let asked = Census.Pages.Checks.Input(repository: repository, kind: kind, state: state)
             return try await database.read { connection throws(ISO.`9075`.`3`.Error) -> [Census.Check] in
-                try Census.Check.newest(asked, on: connection, showing: visibilities, current: isCurrent)
+                try Census.Check.newest(asked, on: connection, showing: visibilities, current: isCurrent, controls: controls)
             }
         }
 
@@ -398,8 +399,8 @@
             try await Self.read(self, Census.Query.Readiness(of: repositories))
         }
 
-        public func standings(at: Time.Instant) async throws(ISO.`9075`.`3`.Error) -> [Census.Standing] {
-            try await Self.write(self, Census.Query.Standings(at: at))
+        public func standings(at: Time.Instant, controls: Census.Controls = .made) async throws(ISO.`9075`.`3`.Error) -> [Census.Standing] {
+            try await Self.write(self, Census.Query.Standings(at: at, controls: controls))
         }
 
         public func built(kind: Census.Check.Kind, limit: Cardinal = 60) async throws(ISO.`9075`.`3`.Error) -> [Census.Sweep.Built] {
@@ -439,12 +440,12 @@
             try await Self.write(self, Census.Query.Testing(testing))
         }
 
-        public func record(_ growth: Census.Growth) async throws(ISO.`9075`.`3`.Error) -> Census.Check {
-            try await Self.write(self, Census.Query.Growing(growth))
+        public func record(_ growth: Census.Growth, controls: Census.Controls = .made) async throws(ISO.`9075`.`3`.Error) -> Census.Check {
+            try await Self.write(self, Census.Query.Growing(growth, controls: controls))
         }
 
-        public func record(_ replay: Census.Replay) async throws(ISO.`9075`.`3`.Error) -> Census.Check {
-            let check = Census.Check(replay: replay)
+        public func record(_ replay: Census.Replay, controls: Census.Controls = .made) async throws(ISO.`9075`.`3`.Error) -> Census.Check {
+            let check = Census.Check(replay: replay, controls: controls)
             _ = try await Self.write(self, Census.Query.Checking([.init(check)]))
             return check
         }

@@ -28,6 +28,7 @@ extension Census.Server {
         case settings(Settings)
         case trial(Trial)
         case launch(Launch)
+        case controls(Controls)
 
         public static var configuration: Command::Command.Configuration {
             .init(
@@ -184,6 +185,12 @@ extension Census.Server {
                         map: Self.tally
                     )
                     Command::Command.Subcommand.Case(
+                        "controls",
+                        help: .init(abstract: "Judge the made-up package that must fail of each check census decides."),
+                        initial: { .init() },
+                        map: Self.controls
+                    )
+                    Command::Command.Subcommand.Case(
                         "launch",
                         help: .init(abstract: "Record that a product has had its public launch. The owner's command."),
                         initial: { .init() },
@@ -266,6 +273,10 @@ extension Census.Server {
             case .launch(var command):
                 try await command.run()
                 self = .launch(command)
+
+            case .controls(var command):
+                try await command.run()
+                self = .controls(command)
 
             case .record(var command):
                 try await command.run()

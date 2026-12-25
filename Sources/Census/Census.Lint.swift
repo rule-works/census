@@ -50,4 +50,12 @@ extension Census.Lint {
     }
 }
 
+extension Census.Lint {
+    static func judged(_ counts: [Census.Lint]) -> (state: Census.Check.State, detail: String)? {
+        guard let newest = counts.max(by: { $0.at.seconds < $1.at.seconds }) else { return nil }
+        let found = counts.filter { $0.head == newest.head && $0.measured && $0.findings > 0 }
+        return found.isEmpty ? (.green, "zero findings") : (.red, named(found))
+    }
+}
+
 extension Census.Lint: JSON.Coded {}

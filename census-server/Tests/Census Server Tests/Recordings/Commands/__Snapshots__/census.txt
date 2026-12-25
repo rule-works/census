@@ -58,6 +58,8 @@ SUBCOMMANDS:
                             or of the requests of a server, from its --json
                             lines.
   tally                     Print how many rows each table holds.
+  controls                  Judge the made-up package that must fail of each
+                            check census decides.
   launch                    Record that a product has had its public launch. The
                             owner's command.
 

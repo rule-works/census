@@ -12,8 +12,11 @@
         public struct Standings: Sendable {
             public let at: Time.Instant
 
-            public init(at: Time.Instant) {
+            public let controls: Census.Controls
+
+            public init(at: Time.Instant, controls: Census.Controls = .made) {
                 self.at = at
+                self.controls = controls
             }
         }
     }
@@ -82,7 +85,8 @@
                 refused: refused,
                 zeroed: zeroed,
                 readied: readied,
-                at: at
+                at: at,
+                controls: controls
             )
             try standings.map(Census.Standing.Record.init).forEach(maximum: SQL::SQL.Batch.maximum) { chunk throws(ISO.`9075`.`3`.Error) in
                 try Census.Standing.Record.upsertion(Swift.Array(chunk)).execute(connection)

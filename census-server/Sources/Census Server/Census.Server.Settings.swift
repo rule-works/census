@@ -26,6 +26,28 @@ extension Census.Server.Settings {
         self.init(described: description.map { !$0.allSatisfy(\.isWhitespace) } ?? false, workflow: workflow)
     }
 
+    public static func fails(
+        description: Swift.String? = "",
+        ci text: Swift.String? = "name: Must fail"
+    ) -> Swift.Bool {
+        let settings = Self(description: description, workflow: workflow(of: text))
+        return !settings.described && settings.workflow == .differs
+            && settings.missing == ["the repository has no description", "ci.yml differs from the standard one"]
+    }
+
+    public static func counted(_ line: Sweep::Sweep.Settings, holds: Swift.Bool) -> Sweep::Sweep.Settings {
+        guard !holds else { return line }
+        return .init(
+            check: .init(
+                name: line.check.name,
+                owner: line.check.owner,
+                sha: line.check.sha,
+                state: .notrun,
+                detail: Census.Controls.unmeasured
+            )
+        )
+    }
+
     public var missing: [Swift.String] {
         var missing: [Swift.String] = []
         if !described { missing.append("the repository has no description") }

@@ -1,0 +1,17 @@
+census controls --help
+exited(code: 0)
+--- standard output
+USAGE: census controls
+
+OVERVIEW: Judge the made-up package that must fail of each check census decides.
+
+DISCUSSION:
+  One line for each check census decides from stored facts, "<check> measured"
+  when its made-up package fails for its stated reason and "<check> unmeasured"
+  when it does not: the check's results then do not count, and the sweep raises
+  the alarm of that check. It reads and writes nothing else.
+
+OPTIONS:
+  -h, --help                Show help information.
+
+--- standard error

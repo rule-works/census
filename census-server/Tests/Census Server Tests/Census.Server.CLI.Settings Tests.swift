@@ -149,6 +149,30 @@ import Testing
         #expect(undescribed.check.detail == "the repository has no description, GitHub did not answer about ci.yml")
     }
 
+    @Test func `the made-up repository of settings fails for its stated reason, and one made to pass is refused`() {
+        #expect(Census.Server.Settings.fails())
+        #expect(!Census.Server.Settings.fails(description: "A package."))
+        #expect(!Census.Server.Settings.fails(ci: Census.Server.Settings.standardWorkflow))
+        #expect(
+            !Census.Server.Settings.fails(description: "A package.", ci: Census.Server.Settings.standardWorkflow)
+        )
+    }
+
+    @Test func `settings lines are not measured when the made-up repository passes`() {
+        let line = Census.Server.Settings(description: "A package.", workflow: .standard).line(owner: "invented", name: "a", sha: sha)
+        #expect(Census.Server.Settings.counted(line, holds: true) == line)
+        let refused = Census.Server.Settings.counted(line, holds: false)
+        #expect(refused.check.state == .notrun)
+        #expect(refused.check.detail == Census.Controls.unmeasured)
+        #expect(refused.standing == nil)
+    }
+
+    @Test func `census controls names each check it decides and whether it measures`() {
+        let checks = ["settings", "conformances", "lint", "growth", "replay"]
+        #expect(Census.Server.CLI.Controls.lines() == checks.map { "\($0) measured" })
+        #expect(Census.Server.CLI.Controls.lines(settings: false).first == "settings unmeasured")
+    }
+
     static func refused(described: String? = nil) async -> Sweep::Sweep.Settings? {
         await Census.Server.CLI.Settings.line(
             of: .init(owner: "invented", name: "a", sha: "0123456789abcdef0123456789abcdef01234567"),

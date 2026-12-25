@@ -13,7 +13,8 @@
             _ asked: Census.Pages.Checks.Input,
             on connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable,
             showing visibilities: Swift.Set<GitHub.API.Repository.Visibility> = .every,
-            current isCurrent: Swift.Bool = false
+            current isCurrent: Swift.Bool = false,
+            controls: Census.Controls = .made
         ) throws(ISO.`9075`.`3`.Error) -> [Self] {
             let (kind, state) = (asked.kind, asked.state)
             let run = isCurrent ? try Census.Query.Current.run(on: connection) : nil
@@ -35,7 +36,7 @@
                     standing[count.repository.underlying, default: []].append(count)
                 }
                 for (name, counts) in standing {
-                    guard let check = Census.Check(lint: counts), state == nil || state == check.state else { continue }
+                    guard let check = Census.Check(lint: counts, controls: controls), state == nil || state == check.state else { continue }
                     latest["\(name)\u{0}\(check.kind.rawValue)"] = check
                 }
             }
@@ -48,7 +49,7 @@
             }
             for check in judging {
                 guard let held = try Census.Query.Conformances(repository: check.repository).run(connection) else { continue }
-                latest["\(check.repository.underlying)\u{0}\(check.kind.rawValue)"] = check.judged(by: held.answers, at: held.head, refusing: refusals)
+                latest["\(check.repository.underlying)\u{0}\(check.kind.rawValue)"] = check.judged(by: held.answers, at: held.head, refusing: refusals, controls: controls)
             }
             let kinds = Census.Check.Kind.allCases
             return latest.values.sorted { first, second in

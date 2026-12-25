@@ -144,6 +144,10 @@
             #expect(try await Census.Laws.packages(on: try SQLite.Database()) == [])
         }
 
+        @Test func `a check census decides counts only while its made-up package fails, on SQLite`() async throws {
+            #expect(try await Census.Laws.controls(on: try SQLite.Database()) == [])
+        }
+
         @Test func `a lint finding makes a repository red only once it was at zero, on SQLite`() async throws {
             #expect(try await Census.Laws.lint(on: try SQLite.Database()) == [])
         }
