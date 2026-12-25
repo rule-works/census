@@ -10,6 +10,6 @@ extension Census.Server {
 extension Census.Server.Clock {
     /// Now, to the second.
     public static func now() -> Time.Instant {
-        .init(secondsSinceUnixEpoch: Time.Instant.realtime().seconds)
+        Time.Instant.realtime().floored(to: Time.Second.self)
     }
 }
