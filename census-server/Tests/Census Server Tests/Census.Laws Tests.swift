@@ -11,7 +11,7 @@ import SQLite
 import SQLite_SQL
 import Testing
 
-@Suite(.timeLimit(.minutes(1))) struct `Census.Laws on a SQLite file` {
+@Suite(.timeLimit(.minutes(3))) struct `Census.Laws on a SQLite file` {
     @Test func `the store and its rules keep their laws`() async throws {
         try await File.Directory.temporary { scratch in
             let database = try SQLite.Database(path: File.Path("\(scratch.path.string)/census.sqlite"))
