@@ -23,10 +23,8 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
 </a>
 <button class="site-icon" type="button" data-site-side aria-label="Hide or show the sidebar" aria-controls="site-side" aria-expanded="true" aria-keyshortcuts="Meta+Shift+S Control+Shift+S">
 <svg stroke-linejoin="round" aria-hidden="true" stroke-linecap="round" stroke-width="2" stroke="currentColor" fill="none" viewBox="0 0 24 24" height="20" width="20">
-<rect rx="3" height="16" width="18" y="4" x="3">
-</rect>
-<path d="M9 4v16">
-</path>
+<rect rx="3" height="16" width="18" y="4" x="3"/>
+<path d="M9 4v16"/>
 </svg>
 <span class="site-tip" aria-hidden="true">Hide or show the sidebar<kbd>⇧⌘S</kbd>
 </span>
@@ -41,10 +39,8 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
 <header class="site-bar">
 <button class="site-icon site-burger" type="button" data-site-side aria-label="Menu" aria-controls="site-side" aria-expanded="false">
 <svg stroke-linejoin="round" aria-hidden="true" stroke-linecap="round" stroke-width="2" stroke="currentColor" fill="none" viewBox="0 0 24 24" height="20" width="20">
-<rect rx="3" height="16" width="18" y="4" x="3">
-</rect>
-<path d="M9 4v16">
-</path>
+<rect rx="3" height="16" width="18" y="4" x="3"/>
+<path d="M9 4v16"/>
 </svg>
 </button>
 <a class="site-mark" href="/packages">census</a>
