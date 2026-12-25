@@ -136,6 +136,7 @@ let package = Package(
                 .product(name: "Census Site", package: "census"),
                 .product(name: "Model Context Protocol Server", package: "model-context-protocol"),
                 .product(name: "Process", package: "process"),
+                .product(name: "Process Current", package: "process"),
                 .product(name: "Test", package: "test"),
                 .product(name: "SQL", package: "sql"),
                 .product(name: "SQL Macros", package: "sql"),
