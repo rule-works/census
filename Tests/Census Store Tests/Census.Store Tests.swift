@@ -228,26 +228,12 @@
             #expect(checks.map(\.detail) == [detail])
         }
 
-        @Test func `a head is a candidate from the verdicts of an older head, and a check is asked of a head once`() async throws {
+        @Test func `a check is asked of a head once, and a later asking takes its place`() async throws {
             let store = Census.Store(try SQLite.Database())
             try await store.install()
             _ = try await store.ingest(Census.Run.Reading.sound)
             let (repository, read) = try #require(try await store.heads().min { $0.key.underlying < $1.key.underlying })
             let head = try #require(Git.Object.ID(rawValue: read))
-            let older = Git.Object.ID.invented(77)
-            let gates = Census.Check.Kind.allCases.filter(\.isGate)
-            for (index, kind) in gates.enumerated() {
-                let state: Census.Check.State = kind == .macos ? .notrun : .green
-                var checks = [(repository, older, Census.Check.State.green)]
-                if kind == .linux || kind == .macos { checks.append((repository, head, state)) }
-                _ = try await store.record(
-                    .invented(kind, at: 100 + Int64(index), checks: checks, lint: Census.Lint.Tool.allCases.map { (repository, head, $0, 0) })
-                )
-            }
-            let candidacy = try #require(try await store.candidacy(of: [repository, "invented/nowhere"]).first)
-            #expect(candidacy.refused == [])
-            #expect(candidacy.stale == gates.filter { $0 != .linux })
-            #expect(try await store.candidacy(of: ["invented/nowhere"]).first?.refused == ["no head read"])
             let asked = Census.Check.Request(repository: repository, head: head, kind: .macos, at: .init(secondsSinceUnixEpoch: 200))
             #expect(try await store.request([asked, asked]) == 1)
             #expect(try await store.request([asked]) == 0)
@@ -255,21 +241,6 @@
             let later = Census.Check.Request(repository: repository, head: head, kind: .macos, at: .init(secondsSinceUnixEpoch: 300))
             #expect(try await store.request([later]) == 1)
             #expect(try await store.requests() == [later])
-        }
-
-        @Test func `a head's candidacy reads only the newest verdict of an older head on each kind`() async throws {
-            let store = Census.Store(try SQLite.Database())
-            try await store.install()
-            _ = try await store.ingest(Census.Run.Reading.sound)
-            let (repository, _) = try #require(try await store.heads().min { $0.key.underlying < $1.key.underlying })
-            _ = try await store.record(.invented(.linux, at: 100, checks: [(repository, .invented(77), .green)]))
-            _ = try await store.record(.invented(.linux, at: 200, checks: [(repository, .invented(78), .red)]))
-            let verdicts = try await store.database.read { connection throws(ISO.`9075`.`3`.Error) -> [Census.Check.Record] in
-                try Census.Check.Record.verdicts(of: [repository.underlying.lowercased()]).fetch.all(connection)
-            }
-            #expect(verdicts.map(\.head) == [Git.Object.ID.invented(78).rawValue])
-            let candidacy = try #require(try await store.candidacy(of: [repository]).first)
-            #expect(candidacy.refused.contains("linux: red at an older head"))
         }
 
         @Test func `the organization of a repository and a fork's proof and differences are kept`() async throws {

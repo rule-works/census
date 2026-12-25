@@ -1,19 +1,21 @@
-import Cardinal
 public import Git
 import Git_JSON
 public import JSON
 import JSON_Macros
 import JSON_Tagged
 public import Tagged
-import Time
+public import Time
 
 extension Census {
     @Coded
     public struct Readiness: Hashable, Sendable {
         public let repository: Census.Repository.ID
         public let head: Git.Object.ID?
+        public let state: Census.Standing.State
         public let missing: [String]
         public let reasons: [Reason]
+        public let beneath: [Census.Repository.ID]
+        public let readied: Time.Instant?
         public let exceptions: [Census.Exception.Held]
         public var changes: [Census.Interface.Change]?
         public var tag: Census.Interface.Tag?
@@ -21,26 +23,59 @@ extension Census {
         init(
             repository: Census.Repository.ID,
             head: Git.Object.ID?,
+            state: Census.Standing.State,
             missing: [String],
             reasons: [Reason],
+            beneath: [Census.Repository.ID],
+            readied: Time.Instant?,
             exceptions: [Census.Exception.Held],
             changes: [Census.Interface.Change]? = nil,
             tag: Census.Interface.Tag? = nil
         ) {
             self.repository = repository
             self.head = head
+            self.state = state
             self.missing = missing
             self.reasons = reasons
+            self.beneath = beneath
+            self.readied = readied
             self.exceptions = exceptions
             self.changes = changes
             self.tag = tag
         }
 
-        public init(repository: Census.Repository.ID, head: Git.Object.ID?, reasons: [Reason] = [], exceptions: [Census.Exception.Held] = []) {
-            self.init(repository: repository, head: head, missing: reasons.map(\.description), reasons: reasons, exceptions: exceptions)
+        public init(
+            repository: Census.Repository.ID,
+            head: Git.Object.ID?,
+            state: Census.Standing.State? = nil,
+            reasons: [Reason] = [],
+            beneath: [Census.Repository.ID] = [],
+            readied: Time.Instant? = nil,
+            exceptions: [Census.Exception.Held] = []
+        ) {
+            self.init(
+                repository: repository,
+                head: head,
+                state: state ?? .init(head: head, reasons: reasons),
+                missing: reasons.map(\.description),
+                reasons: reasons,
+                beneath: beneath,
+                readied: readied,
+                exceptions: exceptions
+            )
         }
 
         public var isReady: Bool { head != nil && missing.isEmpty }
+    }
+}
+
+extension Census.Standing.State {
+    init(head: Git.Object.ID?, reasons: [Census.Readiness.Reason]) {
+        if reasons.contains(where: { $0.state == .red || $0.state == .excepted }) {
+            self = .notReady
+        } else {
+            self = head != nil && reasons.isEmpty ? .ready : .rechecking
+        }
     }
 }
 
@@ -48,13 +83,9 @@ extension Census.Readiness {
     public init(
         repository: Census.Repository.ID,
         head: Git.Object.ID?,
-        checks: [Census.Check],
-        lint: [Census.Lint],
-        exceptions: [Census.Exception.Held] = [],
-        earlier: [Census.Check] = [],
-        zeroed: Bool = false,
-        risen: [Census.Finding] = [],
-        cycles: [Census.Finding] = []
+        standing: Census.Standing?,
+        below: [Census.Repository.ID: Census.Standing.State] = [:],
+        exceptions: [Census.Exception.Held] = []
     ) {
         let key = repository.underlying.lowercased()
         let exceptions = exceptions.filter { $0.repository.underlying.lowercased() == key }
@@ -62,36 +93,26 @@ extension Census.Readiness {
             self.init(repository: repository, head: nil, reasons: [.headless], exceptions: exceptions)
             return
         }
-        var reasons: [Reason] = []
-        let measured = lint.filter { $0.head == head && $0.measured }
-        for tool in Census.Lint.Tool.allCases where !measured.contains(where: { $0.tool == tool }) {
-            reasons.append(.unmeasured(tool))
+        guard let standing, standing.head == head else {
+            self.init(repository: repository, head: head, reasons: [.unread], readied: standing?.readied, exceptions: exceptions)
+            return
         }
-        if measured.contains(where: { $0.findings > 0 }) {
-            reasons.append(.init(kind: .check(.lint), state: .red, text: "\(zeroed ? "red, " : "")\(Census.Lint.named(measured))"))
+        var reasons = standing.failed + standing.waiting
+        var state = standing.state
+        if !standing.beneath.isEmpty {
+            let failed = standing.beneath.contains { below[$0] == .notReady }
+            reasons.append(.beneath(failed: failed))
+            if state == .ready { state = failed ? .notReady : .rechecking }
         }
-        var standing: [Census.Check.Kind: Census.Check] = [:]
-        for check in checks.sorted(by: { $0.at.seconds < $1.at.seconds }) where check.head == head {
-            if let held = standing[check.kind], held.state.isVerdict, !check.state.isVerdict { continue }
-            standing[check.kind] = check
-        }
-        var latest: [Census.Check.Kind: Census.Check] = [:]
-        for check in earlier.sorted(by: { $0.at.seconds < $1.at.seconds }) where check.state.isVerdict { latest[check.kind] = check }
-        standing.merge(latest) { atHead, _ in atHead }
-        for kind in Census.Check.Kind.allCases where kind.isGate {
-            guard let check = standing[kind] else {
-                reasons.append(.unchecked(kind))
-                continue
-            }
-            if let text = Census.Check.State.refusal(of: check, exceptions: exceptions) {
-                reasons.append(.init(check, text: text))
-            }
-        }
-        reasons += risen.map { .init(kind: .rule($0.rule), state: .red, text: "red, \($0.detail)") }
-        for finding in cycles where finding.cycle.contains(where: { $0.underlying.lowercased() == key }) {
-            reasons.append(.init(kind: .rule(finding.rule), state: .red, text: finding.detail))
-        }
-        self.init(repository: repository, head: head, reasons: reasons, exceptions: exceptions)
+        self.init(
+            repository: repository,
+            head: head,
+            state: state,
+            reasons: reasons,
+            beneath: standing.beneath,
+            readied: standing.readied,
+            exceptions: exceptions
+        )
     }
 }
 

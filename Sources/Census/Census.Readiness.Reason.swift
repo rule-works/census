@@ -19,7 +19,15 @@ extension Census.Readiness.Reason: CustomStringConvertible {
 extension Census.Readiness.Reason {
     public static var headless: Self { .init(kind: .head, state: .missing, text: "no head read") }
 
-    public static func unchecked(_ kind: Census.Check.Kind) -> Self { .init(kind: .check(kind), state: .missing, text: "no check") }
+    public static var unread: Self { .init(kind: .head, state: .missing, text: "waiting for a reading of its head") }
+
+    public static func awaited(_ kind: Census.Check.Kind) -> Self {
+        .init(kind: .check(kind), state: .missing, text: "waiting for a result of its present inputs")
+    }
+
+    public static func beneath(failed: Bool) -> Self {
+        .init(kind: .beneath, state: failed ? .red : .missing, text: failed ? "a package beneath it is not ready" : "a package beneath it is rechecking")
+    }
 
     public static func unmeasured(_ tool: Census.Lint.Tool) -> Self { .init(kind: .check(.lint), state: .unmeasured, text: "\(tool) not measured") }
 

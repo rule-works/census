@@ -224,10 +224,13 @@
                             var shown = Census.Readiness(
                                 repository: readiness.repository,
                                 head: readiness.head,
+                                state: readiness.state,
                                 reasons: readiness.reasons.map {
                                     Self.names(hidden, in: $0.text) ? .init(kind: $0.kind, state: $0.state, text: Self.withheld) : $0
                                 },
-                                exceptions: readiness.exceptions
+                                beneath: readiness.beneath.filter { !Self.names(hidden, in: $0.underlying) },
+                                readied: readiness.readied,
+                                exceptions: readiness.exceptions.filter { !Self.names(hidden, in: "\($0.exception.issue)") }
                             )
                             shown.changes = changes
                             shown.tag = readiness.tag

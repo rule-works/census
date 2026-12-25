@@ -53,6 +53,7 @@
             for plan in Self.plans { try await Census.Sweep.Plan.record(plan, in: database) }
             if let issue = Self.issue { _ = try await store.issues([(issue, .open)], at: at(4_000)) }
             _ = try await store.judge(Self.verdicts, at: at(4_100))
+            _ = try await store.standings(at: at(4_200))
         }
     }
 

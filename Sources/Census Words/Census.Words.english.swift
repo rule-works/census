@@ -159,6 +159,8 @@ extension Census.Words {
         products: "Products",
         property: "Property",
         readAt: "Read at",
+        beneathNotReady: "Not ready beneath",
+        lastReady: "Last ready",
         readiness: "Readiness",
         readme: "README",
         reads: "Reads",

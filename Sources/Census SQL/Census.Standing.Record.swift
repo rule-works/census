@@ -1,6 +1,7 @@
 #if SQL
     public import Census
     import Git
+    import JSON
     public import SQL
     import SQL_Macros
     import Tagged
@@ -21,15 +22,37 @@
                 repository = standing.repository.underlying.lowercased()
                 head = standing.head?.rawValue ?? ""
                 state = standing.state.rawValue
-                failed = standing.failed.map(\.rawValue).joined(separator: "\n")
-                waiting = standing.waiting.map(\.rawValue).joined(separator: "\n")
+                failed = standing.failed.json.serialize()
+                waiting = standing.waiting.json.serialize()
                 beneath = standing.beneath.map(\.underlying).joined(separator: "\n")
                 readied = standing.readied
             }
         }
     }
 
+    extension Census.Standing {
+        public init?(_ record: Record) {
+            func reasons(_ text: String) -> [Census.Readiness.Reason]? {
+                try? JSON.parse(text).array?.map { row throws(JSON.Error) in try Census.Readiness.Reason(json: row) }
+            }
+            guard let state = State(rawValue: record.state), let failed = reasons(record.failed), let waiting = reasons(record.waiting) else { return nil }
+            self.init(
+                repository: .init(record.repository),
+                head: Git.Object.ID(rawValue: record.head),
+                state: state,
+                failed: failed,
+                waiting: waiting,
+                beneath: record.beneath.split(separator: "\n").map { .init(String($0)) },
+                readied: record.readied
+            )
+        }
+    }
+
     extension Census.Standing.Record {
+        public static func of(_ repositories: [String]) -> SQL::SQL.Where<Self> {
+            Self.where { $0.repository.in(repositories) }
+        }
+
         public static func upsertion(_ rows: [Self]) -> SQL::SQL.Insert<Self, ()> {
             Self.insert(
                 values: { rows },

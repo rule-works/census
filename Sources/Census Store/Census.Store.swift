@@ -406,8 +406,9 @@
             try await Self.read(self, Census.Query.Built(kind: kind, limit: limit))
         }
 
-        public func candidacy(of repositories: [Census.Repository.ID]) async throws(ISO.`9075`.`3`.Error) -> [Census.Candidacy] {
-            try await Self.read(self, Census.Query.Candidacy(of: repositories))
+        public func standing(of repositories: [Census.Repository.ID]) async throws(ISO.`9075`.`3`.Error) -> [Census.Standing] {
+            let held = try await Self.read(self, Census.Query.Stood(of: repositories.map { $0.underlying.lowercased() }))
+            return held.values.sorted { $0.repository.underlying < $1.repository.underlying }
         }
 
         public func request(_ requests: [Census.Check.Request]) async throws(ISO.`9075`.`3`.Error) -> Cardinal {

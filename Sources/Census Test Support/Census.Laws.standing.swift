@@ -118,7 +118,11 @@
             try await read(400, base: (2, "base-2"))
             found = try await standings(500)
             expect("a change at the bottom moves every package above it to rechecking", states(found), [.rechecking, .rechecking, .rechecking])
-            expect("it waits for every gate", found["stack/top"]?.waiting, gates.map(Census.Readiness.Reason.Kind.check))
+            expect("it waits for every gate", found["stack/top"]?.waiting.map(\.kind), gates.map(Census.Readiness.Reason.Kind.check))
+            let answer = try await store.readiness(of: ["stack/top"]).first
+            expect("the answer of a package above the change says rechecking", answer?.state, .rechecking)
+            expect("the answer names what beneath it is not ready", answer?.beneath, ["stack/base", "stack/middle"])
+            expect("the answer says when it was last ready", answer?.readied, at(300))
             expect("the packages beneath that are not ready are named", below(found, "top"), ["stack/base", "stack/middle"])
             expect("when it was last ready is kept", found["stack/top"]?.readied, at(300))
 
@@ -130,9 +134,11 @@
             try await record(750, [measured("middle", .linux, .green, at: 750)])
             found = try await standings(900)
             expect("a failure is not hidden by an older pass", states(found), [.ready, .notReady, .ready])
-            expect("the failed check is named", found["stack/middle"]?.failed, [.check(.linux)])
+            expect("the failed check is named", found["stack/middle"]?.failed.map(\.kind), [.check(.linux)])
             expect("a package above a failed one is not ready", ready(found), [true, false, false])
             expect("the failed package is named beneath", below(found, "top"), ["stack/middle"])
+            let above = try await store.readiness(of: ["stack/top"]).first
+            expect("the answer of a package above a failed one is not ready", above?.state, .notReady)
 
             try await record(1_000, [measured("middle", .linux, .green, at: 1_000)])
             found = try await standings(1_100)

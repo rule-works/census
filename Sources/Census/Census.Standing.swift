@@ -8,8 +8,8 @@ extension Census {
         public let repository: Census.Repository.ID
         public let head: Git.Object.ID?
         public let state: State
-        @Default([]) public let failed: [Census.Readiness.Reason.Kind]
-        @Default([]) public let waiting: [Census.Readiness.Reason.Kind]
+        @Default([]) public let failed: [Census.Readiness.Reason]
+        @Default([]) public let waiting: [Census.Readiness.Reason]
         public var beneath: [Census.Repository.ID] = []
         public var readied: Time.Instant? = nil
     }

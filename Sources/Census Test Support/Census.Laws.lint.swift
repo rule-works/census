@@ -7,6 +7,7 @@
     import SQL
     import SQL_Migrations
     import Tagged
+    import Time
 
     extension Census.Laws {
         public static func lint<Database: ISO.`9075`.`3`.Database>(
@@ -34,7 +35,8 @@
                 _ = try await store.record(.invented(.linux, at: at, checks: [], lint: counts))
             }
             func ready() async throws(ISO.`9075`.`3`.Error) -> [Swift.String] {
-                (try await store.readiness(of: [repository]).first?.missing ?? ["no answer"]).filter { $0.hasPrefix("lint") }
+                _ = try await store.standings(at: .init(secondsSinceUnixEpoch: 600))
+                return (try await store.readiness(of: [repository]).first?.missing ?? ["no answer"]).filter { $0.hasPrefix("lint") }
             }
             func lint() async throws(ISO.`9075`.`3`.Error) -> [Census.Check.State] {
                 try await store.checks(kind: .lint).filter { $0.repository == repository }.map(\.state)

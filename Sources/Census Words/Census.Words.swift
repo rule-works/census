@@ -169,6 +169,8 @@ extension Census {
         public let products: Swift.String
         public let property: Swift.String
         public let readAt: Swift.String
+        public let beneathNotReady: Swift.String
+        public let lastReady: Swift.String
         public let readiness: Swift.String
         public let readme: Swift.String
         public let reads: Swift.String

@@ -7,8 +7,12 @@
     public import ISO_9075_3
     import SQL
     import SQL_Migrations
+    import Sweep
     import Tagged
     import Time
+    import Version
+    import Package
+    import Package_Manager_Model
 
     extension Census.Laws {
         public static func exceptions<Database: ISO.`9075`.`3`.Database>(
@@ -25,15 +29,20 @@
             } catch {
                 return [.init(law: "the schema installs", expected: "no error", actual: "\(error)")]
             }
-            _ = try await store.ingest(Census.Run.Reading.sound)
+            var facts = Census.Revision.Facts(
+                revision: .init(repository: .init(id: .init("stack/alpha"), origin: nil, organization: "stack"), commit: .invented(1)),
+                source: .init(content: "alpha-1", named: [])
+            )
+            facts.packages = [.init(id: .init("stack/alpha"), name: .init("alpha"), tools: .init(major: 6, minor: 4, patch: 0))]
+            _ = try await store.ingest(.init(name: "excepting", at: at(1), revisions: [facts]))
             guard
                 let (repository, read) = try await store.heads().min(by: { $0.key.underlying < $1.key.underlying }),
                 let head = Git.Object.ID(rawValue: read),
                 let slug = GitHub.API.Repository.Slug(repository.underlying)
             else {
-                return [.init(law: "a sound reading holds a head", expected: "a head", actual: "none")]
+                return [.init(law: "a reading holds a head", expected: "a head", actual: "none")]
             }
-            for (index, kind) in Census.Check.Kind.allCases.filter(\.isGate).enumerated() {
+            let measured = Census.Check.Kind.allCases.filter(\.isGate).map { kind -> Census.Measured in
                 let state: Census.Check.State =
                     switch kind {
                     case .windows: .excepted
@@ -41,12 +50,26 @@
                     case .allocations: .empty
                     default: .green
                     }
-                _ = try await store.record(
-                    .invented(kind, at: 100 + Swift.Int64(index), checks: [(repository, head, state)], lint: Census.Lint.Tool.allCases.map { (repository, head, $0, 0) })
+                return .init(
+                    repository: repository,
+                    head: head,
+                    kind: kind,
+                    measurement: .init(content: "alpha-1", beneath: [:], outside: [:], compiler: "swift 6.4", machine: "image-1", check: kind.rawValue),
+                    state: state,
+                    detail: "",
+                    tests: 1,
+                    passed: state == .green ? 1 : 0,
+                    run: "https://invented.example/excepting",
+                    at: at(100)
                 )
             }
+            let counts = Census.Lint.Tool.allCases.map { tool in
+                Census.Lint(repository: repository, head: head, tool: tool, measured: true, findings: 0, notes: 0, run: "https://invented.example/excepting", at: at(100))
+            }
+            _ = try await store.record(.init(kind: .linux, run: "https://invented.example/excepting", at: at(100), results: [], lint: counts, measured: measured))
             func ready() async throws(ISO.`9075`.`3`.Error) -> [Swift.String] {
-                try await store.readiness(of: [repository]).first?.missing ?? ["no answer"]
+                _ = try await store.standings(at: at(200))
+                return try await store.readiness(of: [repository]).first?.missing ?? ["no answer"]
             }
             expect("an excepted check without an exception does not pass", try await ready(), ["windows: exception without an open issue"])
             _ = try await store.place(

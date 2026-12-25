@@ -64,14 +64,16 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
 <a href="/repositories/ready.json">JSON</a>
 </nav>
 <h1>Readiness</h1>
-<p>0 of 6 repositories are ready: at the head the census read last, their lint finds nothing, every platform check and allocations pass, and validate is green. A check passes when it passed, only builds and says why, or does not apply: empty, off platform, or excepted while an exception whose issue is open excepts it. A green build or test without a test count or a reason is not measured.</p>
+<p>0 of 6 repositories are ready: at the head the census read last, their lint finds nothing, every platform check, allocations and validate passed for the exact inputs they have now, and every package beneath them is ready. A repository whose inputs changed is rechecking until its checks ran again; no result of older inputs counts. A check passes when it passed, only builds and says why, or does not apply: empty, off platform, or excepted while an exception whose issue is open excepts it. A green build or test without a test count or a reason is not measured.</p>
 <table class="site-table">
 <thead>
 <tr>
 <th scope="col">Repository</th>
-<th scope="col">Ready</th>
+<th scope="col">State</th>
 <th scope="col">Head</th>
 <th scope="col">Missing</th>
+<th scope="col">Not ready beneath</th>
+<th scope="col">Last ready</th>
 <th scope="col">Exceptions</th>
 </tr>
 </thead>
@@ -80,9 +82,13 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
 <td data-head="Repository">
 <a href="/repositories/acme/orchard">acme/orchard</a>
 </td>
-<td data-head="Ready">no</td>
+<td data-head="State">rechecking</td>
 <td data-head="Head">00000000000000000000000000000000000000f5</td>
-<td data-head="Missing">lint: swift-linter not measured; lint: swift-format not measured; lint: swiftlint not measured; linux: no check; macos: no check; windows: no check; embedded: no check; linux-release: no check; linux-default: no check; allocations: no check; validate: no check</td>
+<td data-head="Missing">waiting for a reading of its head; lint: swift-linter not measured; lint: swift-format not measured; lint: swiftlint not measured</td>
+<td data-head="Not ready beneath">
+</td>
+<td data-head="Last ready">
+</td>
 <td data-head="Exceptions">
 </td>
 </tr>
@@ -90,18 +96,26 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
 <td data-head="Repository">
 <a href="/repositories/stack/couple">stack/couple</a>
 </td>
-<td data-head="Ready">no</td>
+<td data-head="State">not ready</td>
 <td data-head="Head">00000000000000000000000000000000000000f5</td>
-<td data-head="Missing">lint: swiftlint not measured; lint: 3 findings (swift-linter 3); linux: red; macos: red; linux-release: no check; allocations: no check; validate: no check</td>
+<td data-head="Missing">lint: 3 findings (swift-linter 3); waiting for a reading of its head; lint: swiftlint not measured</td>
+<td data-head="Not ready beneath">
+</td>
+<td data-head="Last ready">
+</td>
 <td data-head="Exceptions">windows: stack/couple#3 (open)</td>
 </tr>
 <tr>
 <td data-head="Repository">
 <a href="/repositories/stack/flame">stack/flame</a>
 </td>
-<td data-head="Ready">no</td>
+<td data-head="State">rechecking</td>
 <td data-head="Head">00000000000000000000000000000000000000f5</td>
-<td data-head="Missing">lint: swift-linter not measured; lint: swift-format not measured; lint: swiftlint not measured; linux: no check; macos: no check; windows: no check; embedded: no check; linux-release: no check; linux-default: no check; allocations: no check; validate: no check</td>
+<td data-head="Missing">waiting for a reading of its head; lint: swift-linter not measured; lint: swift-format not measured; lint: swiftlint not measured</td>
+<td data-head="Not ready beneath">
+</td>
+<td data-head="Last ready">
+</td>
 <td data-head="Exceptions">
 </td>
 </tr>
@@ -109,9 +123,13 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
 <td data-head="Repository">
 <a href="/repositories/stack/lamp">stack/lamp</a>
 </td>
-<td data-head="Ready">no</td>
+<td data-head="State">rechecking</td>
 <td data-head="Head">00000000000000000000000000000000000000f5</td>
-<td data-head="Missing">lint: swift-linter not measured; lint: swift-format not measured; lint: swiftlint not measured; linux: no check; macos: no check; windows: no check; embedded: no check; linux-release: no check; linux-default: no check; allocations: no check; validate: no check</td>
+<td data-head="Missing">waiting for a reading of its head; lint: swift-linter not measured; lint: swift-format not measured; lint: swiftlint not measured</td>
+<td data-head="Not ready beneath">
+</td>
+<td data-head="Last ready">
+</td>
 <td data-head="Exceptions">
 </td>
 </tr>
@@ -119,9 +137,13 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
 <td data-head="Repository">
 <a href="/repositories/stack/lantern">stack/lantern</a>
 </td>
-<td data-head="Ready">no</td>
+<td data-head="State">not ready</td>
 <td data-head="Head">00000000000000000000000000000000000000f5</td>
-<td data-head="Missing">lint: swift-format not measured; lint: swiftlint not measured; lint: 4 findings (swift-linter 4); linux: no check; windows: no check; embedded: no check; linux-release: no check; linux-default: no check; allocations: no check; validate: no check</td>
+<td data-head="Missing">lint: 4 findings (swift-linter 4); waiting for a reading of its head; lint: swift-format not measured; lint: swiftlint not measured</td>
+<td data-head="Not ready beneath">
+</td>
+<td data-head="Last ready">
+</td>
 <td data-head="Exceptions">
 </td>
 </tr>
@@ -129,9 +151,13 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
 <td data-head="Repository">
 <a href="/repositories/stack/pair">stack/pair</a>
 </td>
-<td data-head="Ready">no</td>
+<td data-head="State">not ready</td>
 <td data-head="Head">00000000000000000000000000000000000000f5</td>
-<td data-head="Missing">windows: notbuilt; allocations: red; body copy: red, Pair: Pair.copied() has the same body as stack/couple Couple: Couple.copied()</td>
+<td data-head="Missing">body copy: red, Pair: Pair.copied() has the same body as stack/couple Couple: Couple.copied(); waiting for a reading of its head</td>
+<td data-head="Not ready beneath">
+</td>
+<td data-head="Last ready">
+</td>
 <td data-head="Exceptions">
 </td>
 </tr>

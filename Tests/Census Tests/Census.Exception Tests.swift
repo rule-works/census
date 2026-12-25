@@ -24,12 +24,6 @@ import Time
         )
     }
 
-    static var clean: [Census.Lint] {
-        Census.Lint.Tool.allCases.map {
-            .init(repository: "invented/alpha", head: head, tool: $0, findings: 0, run: "", at: .init(secondsSinceUnixEpoch: 1))
-        }
-    }
-
     static func checks(windows state: Census.Check.State, head: Git.Object.ID = head) -> [Census.Check] {
         Census.Check.Kind.allCases.map { check($0, $0 == .windows ? state : .green, head: head) }
     }
@@ -52,14 +46,9 @@ import Time
     }
 
     @Test(arguments: [Census.Check.State.empty, .offplatform])
-    func `a check with nothing to judge or off its platform is ready and is not counted as excepted`(state: Census.Check.State) {
-        let readiness = Census.Readiness(repository: "invented/alpha", head: Self.head, checks: Self.checks(windows: state), lint: Self.clean)
-        #expect(readiness.missing == [])
-        #expect(readiness.isReady)
+    func `a check with nothing to judge or off its platform passes and is not counted as excepted`(state: Census.Check.State) {
+        #expect(Census.Check.State.refusal(of: Self.check(.windows, state), exceptions: []) == nil)
         #expect(state.isVerdict)
-        let candidacy = Census.Candidacy(repository: "invented/alpha", head: Self.head, checks: Self.checks(windows: state, head: Self.older), lint: Self.clean)
-        #expect(candidacy.refused == [])
-        #expect(candidacy.stale.contains(.windows))
         let status = Census.Status(packages: 1, checks: Self.checks(windows: state), work: 0)
         let windows = status.platforms.first { $0.kind == .windows }
         #expect(windows?.unexcepted == 0)
@@ -67,26 +56,9 @@ import Time
         #expect(Self.check(.windows, state).ground?.cause == (state == .empty ? .nothingToJudge : .platform))
     }
 
-    @Test func `an excepted check with an exception whose issue is open is ready and lists its issue`() {
+    @Test func `an excepted check with an exception whose issue is open passes`() {
         let exceptions = [Self.held(.open)]
-        let readiness = Census.Readiness(
-            repository: "invented/alpha",
-            head: Self.head,
-            checks: Self.checks(windows: .excepted),
-            lint: Self.clean,
-            exceptions: exceptions
-        )
-        #expect(readiness.missing == [])
-        #expect(readiness.isReady)
-        #expect(readiness.exceptions.map(\.exception.issue) == [Self.issue])
-        let candidacy = Census.Candidacy(
-            repository: "invented/alpha",
-            head: Self.head,
-            checks: Self.checks(windows: .excepted, head: Self.older),
-            lint: Self.clean,
-            exceptions: exceptions
-        )
-        #expect(candidacy.refused == [])
+        #expect(Census.Check.State.refusal(of: Self.check(.windows, .excepted), exceptions: exceptions) == nil)
         let status = Census.Status(packages: 1, checks: Self.checks(windows: .excepted), exceptions: exceptions, work: 0)
         let windows = status.platforms.first { $0.kind == .windows }
         #expect(windows?.doesNotApply == 1)
@@ -99,27 +71,35 @@ import Time
     }
 
     @Test(arguments: [nil, GitHub.API.Issue.State.closed])
-    func `an excepted check without an exception whose issue is open is not ready`(state: GitHub.API.Issue.State?) {
+    func `an excepted check without an exception whose issue is open does not pass`(state: GitHub.API.Issue.State?) {
         for exceptions in [[], [Self.held(state)], [Self.held(.open, kind: .linux)]] {
-            let readiness = Census.Readiness(
-                repository: "invented/alpha",
-                head: Self.head,
-                checks: Self.checks(windows: .excepted),
-                lint: Self.clean,
-                exceptions: exceptions
-            )
-            #expect(readiness.missing == ["windows: exception without an open issue"])
-            #expect(!readiness.isReady)
-            let candidacy = Census.Candidacy(
-                repository: "invented/alpha",
-                head: Self.head,
-                checks: Self.checks(windows: .excepted, head: Self.older),
-                lint: Self.clean,
-                exceptions: exceptions
-            )
-            #expect(candidacy.refused == ["windows: exception without an open issue at an older head"])
+            #expect(Census.Check.State.refusal(of: Self.check(.windows, .excepted), exceptions: exceptions) == "exception without an open issue")
             let status = Census.Status(packages: 1, checks: Self.checks(windows: .excepted), exceptions: exceptions, work: 0)
             #expect(status.platforms.first { $0.kind == .windows }?.unexcepted == 1)
         }
+    }
+
+    @Test func `a green build without a test count or a reason does not pass`() {
+        func linux(tests: Cardinal? = nil, passed: Cardinal? = nil, untested: Swift.String? = nil) -> Swift.String? {
+            let check = Census.Check(
+                repository: "invented/alpha",
+                head: Self.head,
+                kind: .linux,
+                state: .green,
+                detail: "",
+                tests: tests,
+                passed: passed,
+                untested: untested,
+                run: "",
+                at: .init(secondsSinceUnixEpoch: 2)
+            )
+            return Census.Check.State.refusal(of: check, exceptions: [])
+        }
+        let refused = "not measured: green without a test count or a reason"
+        #expect(linux() == refused)
+        #expect(linux(tests: 0, passed: 0) == refused)
+        #expect(linux(tests: 2, passed: 1) == refused)
+        #expect(linux(tests: 2, passed: 2) == nil)
+        #expect(linux(untested: "it declares no test target") == nil)
     }
 }

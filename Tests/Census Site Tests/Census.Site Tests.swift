@@ -34,6 +34,7 @@
             let store = Census.Store(database)
             try await store.install()
             _ = try await store.ingest(.unsound)
+            _ = try await store.standings(at: .init(secondsSinceUnixEpoch: 1_500))
             let pages = try await `Census.Site Tests`.pages(database, hiding: hidden)
             return (Census.Site(pages: pages), pages)
         }

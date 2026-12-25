@@ -1,5 +1,4 @@
 #if Store
-    import Cardinal
     public import Census
     public import ISO_9075_3
     public import SQL
@@ -22,47 +21,16 @@
     extension Census.Query.Readiness: SQL::SQL.Transaction {
         public func run(_ connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.`3`.Error) -> [Census.Readiness] {
             var heads: [Swift.String: Git.Object.ID] = [:]
-            var texts: [Swift.String: Swift.String] = [:]
-            var names: [Swift.String: Swift.String] = [:]
             for (repository, head) in try Census.Query.Heads().run(connection) {
-                if let id = Git.Object.ID(rawValue: head) {
-                    heads[repository.underlying.lowercased()] = id
-                    texts[repository.underlying.lowercased()] = head
-                    names[repository.underlying.lowercased()] = repository.underlying
-                }
+                heads[repository.underlying.lowercased()] = Git.Object.ID(rawValue: head)
             }
-            let asked = repositories.compactMap { texts[$0.underlying.lowercased()] }
-            var checks: [Swift.String: [Census.Check]] = [:]
-            var lint: [Swift.String: [Census.Lint]] = [:]
-            try asked.forEach(maximum: SQL::SQL.Batch.maximum) { chunk throws(ISO.`9075`.`3`.Error) in
-                let named = Swift.Array(chunk)
-                for check in try Census.Check.Record.of(heads: named).fetch.all(connection, maximum: Census.Bound.fleet).compactMap({ row in try? row.value() }) {
-                    checks[check.repository.underlying.lowercased(), default: []].append(check)
-                }
-                for count in try Census.Lint.Record.of(heads: named).fetch.all(connection, maximum: Census.Bound.fleet).compactMap(Census.read) {
-                    lint[count.repository.underlying.lowercased(), default: []].append(count)
-                }
-            }
-            var earlier: [Swift.String: [Census.Check]] = [:]
-            try repositories.compactMap { names[$0.underlying.lowercased()] }.forEach(maximum: SQL::SQL.Batch.maximum) { chunk throws(ISO.`9075`.`3`.Error) in
-                for check in try Census.Check.Record.verdicts(of: Swift.Array(chunk)).fetch.all(connection, maximum: Census.Bound.fleet).compactMap({ row in try? row.value() }) {
-                    earlier[check.repository.underlying.lowercased(), default: []].append(check)
-                }
-            }
-            var zeroed: Swift.Set<Swift.String> = []
-            try repositories.map { $0.underlying.lowercased() }.forEach(maximum: SQL::SQL.Batch.maximum) { chunk throws(ISO.`9075`.`3`.Error) in
-                zeroed.formUnion(try Census.Lint.Record.zeroed(in: Swift.Array(chunk)).fetch.all(connection, maximum: Census.Bound.fleet))
-            }
-            let risen = Swift.Dictionary(grouping: try Census.Query.Risen(in: repositories).run(connection)) { $0.repository.underlying.lowercased() }
+            let asked = repositories.map { $0.underlying.lowercased() }
+            let standings = try Census.Query.Stood(of: asked).run(connection)
+            let unfetched = Swift.Set(standings.values.flatMap(\.beneath).map { $0.underlying.lowercased() }).subtracting(standings.keys)
+            let beneath = try Census.Query.Stood(of: unfetched.sorted()).run(connection)
+            var below: [Census.Repository.ID: Census.Standing.State] = [:]
+            for standing in [standings, beneath].flatMap(\.values) { below[standing.repository] = standing.state }
             let exceptions = try Census.Query.Exceptions().run(connection)
-            var cycles: [Census.Finding] = []
-            if let run = try Census.Query.Shown(or: nil).run(connection) {
-                if try Census.Query.Derived(run).run(connection) {
-                    cycles = try Census.Query.Stored(of: [.packageCycle], in: run).run(connection)
-                } else {
-                    cycles = try Census.Query.Findings(of: [.packageCycle], in: run).run(connection)
-                }
-            }
             var unpackaged: Swift.Set<Swift.String> = []
             if let run = try Census.Query.Latest().run(connection) {
                 unpackaged = Swift.Set(try Census.Revision.Record.unpackaged(in: run).fetch.all(connection, maximum: Census.Bound.fleet))
@@ -79,13 +47,9 @@
                 var readiness = Census.Readiness(
                     repository: repository,
                     head: heads[key],
-                    checks: checks[key] ?? [],
-                    lint: lint[key] ?? [],
-                    exceptions: exceptions.filter { $0.repository.underlying.lowercased() == key },
-                    earlier: earlier[key] ?? [],
-                    zeroed: zeroed.contains(key),
-                    risen: risen[key] ?? [],
-                    cycles: cycles
+                    standing: standings[key],
+                    below: below,
+                    exceptions: exceptions
                 )
                 readiness.tag = tags[key]
                 return readiness

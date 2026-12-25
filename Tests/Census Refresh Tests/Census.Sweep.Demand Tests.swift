@@ -17,15 +17,17 @@
 
         static var gates: [Census.Check.Kind] { Census.Check.Kind.allCases.filter(\.isGate) }
 
-        static func candidacy(_ repository: Census.Repository.ID, current: [Census.Check.Kind] = [], red: Census.Check.Kind? = nil, lint findings: Cardinal = 0) -> Census.Candidacy {
-            var checks = gates.map {
-                Census.Check(repository: repository, head: older, kind: $0, state: $0 == red ? .red : .green, detail: "", tests: 1, passed: 1, run: "", at: .init(secondsSinceUnixEpoch: 1))
-            }
-            checks += current.map { Census.Check(repository: repository, head: head, kind: $0, state: .green, detail: "", tests: 1, passed: 1, run: "", at: .init(secondsSinceUnixEpoch: 2)) }
-            let lint = Census.Lint.Tool.allCases.map {
-                Census.Lint(repository: repository, head: head, tool: $0, findings: $0 == .swiftLinter ? findings : 0, run: "", at: .init(secondsSinceUnixEpoch: 2))
-            }
-            return .init(repository: repository, head: head, checks: checks, lint: lint)
+        static func standing(
+            _ repository: Census.Repository.ID,
+            current: [Census.Check.Kind] = [],
+            red: Census.Check.Kind? = nil,
+            lint findings: Cardinal = 0
+        ) -> Census.Standing {
+            var failed: [Census.Readiness.Reason] = []
+            if let red { failed.append(.init(kind: .check(red), state: .red, text: "red")) }
+            if findings > 0 { failed.append(.init(kind: .check(.lint), state: .red, text: "lint")) }
+            let waiting = gates.filter { !current.contains($0) && $0 != red }.map(Census.Readiness.Reason.awaited)
+            return .init(repository: repository, head: head, state: failed.isEmpty ? .rechecking : .notReady, failed: failed, waiting: waiting)
         }
 
         final class Fake: Swift.Sendable {
@@ -37,10 +39,10 @@
 
             init(refusing: Swift.Bool = false) { self.refusing = refusing }
 
-            func sweeping(_ candidacy: [Census.Candidacy], originals: [Census.Original] = [], at seconds: Swift.Int64 = 1_000) -> Demand {
+            func sweeping(_ standings: [Census.Standing], originals: [Census.Original] = [], at seconds: Swift.Int64 = 1_000) -> Demand {
                 .init(
                     owner: "rule-codes",
-                    candidacy: { candidacy },
+                    standings: { standings },
                     originals: { originals },
                     requests: { self.held.withLock { $0 } },
                     request: { made in
@@ -58,9 +60,9 @@
             }
         }
 
-        @Test func `a candidate with green results at an older head gets one start per workflow that takes only`() async {
+        @Test func `a rechecking package gets one start per workflow that takes only, for the checks it waits for`() async {
             let fake = Fake()
-            let passed = await fake.sweeping([Self.candidacy("rule-codes/alpha", current: [.linux])]).pass()
+            let passed = await fake.sweeping([Self.standing("rule-codes/alpha", current: [.linux])]).pass()
             #expect(
                 fake.started.withLock { $0 } == [
                     "sweep-macos.yml only=alpha", "sweep-windows.yml only=alpha", "sweep-embedded.yml only=alpha",
@@ -81,7 +83,7 @@
         @Test func `a repository with lint findings, a red result or another owner gets no start`() async {
             let fake = Fake()
             let passed = await fake.sweeping([
-                Self.candidacy("rule-codes/alpha", lint: 3), Self.candidacy("rule-codes/beta", red: .macos), Self.candidacy("rule-forks/gamma"),
+                Self.standing("rule-codes/alpha", lint: 3), Self.standing("rule-codes/beta", red: .macos), Self.standing("rule-forks/gamma"),
             ])
             .pass()
             #expect(fake.started.withLock { $0 } == [])
@@ -90,21 +92,29 @@
 
         @Test func `a second pass starts nothing again, and a later candidate waits while the run started for the first runs`() async {
             let fake = Fake()
-            _ = await fake.sweeping([Self.candidacy("rule-codes/alpha", current: [.linux, .windows, .embedded, .linuxRelease, .allocations, .validate, .linuxDefault])]).pass()
+            _ = await fake.sweeping([Self.standing("rule-codes/alpha", current: [.linux, .windows, .embedded, .linuxRelease, .allocations, .validate, .linuxDefault])]).pass()
             #expect(fake.started.withLock { $0 } == ["sweep-macos.yml only=alpha"])
             let again = await fake.sweeping([
-                Self.candidacy("rule-codes/alpha", current: [.linux, .windows, .embedded, .linuxRelease, .allocations, .validate, .linuxDefault]),
-                Self.candidacy("rule-codes/beta", current: [.linux, .windows, .embedded, .linuxRelease, .allocations, .validate, .linuxDefault]),
+                Self.standing("rule-codes/alpha", current: [.linux, .windows, .embedded, .linuxRelease, .allocations, .validate, .linuxDefault]),
+                Self.standing("rule-codes/beta", current: [.linux, .windows, .embedded, .linuxRelease, .allocations, .validate, .linuxDefault]),
             ]).pass()
             #expect(fake.started.withLock { $0 } == ["sweep-macos.yml only=alpha"])
             #expect(again.running == ["sweep-macos.yml"])
             let recorded = await fake.sweeping([
-                Self.candidacy("rule-codes/alpha", current: [.linux, .windows, .embedded, .macos, .linuxRelease, .allocations, .validate, .linuxDefault]),
-                Self.candidacy("rule-codes/beta", current: [.linux, .windows, .embedded, .linuxRelease, .allocations, .validate, .linuxDefault]),
+                Self.standing("rule-codes/alpha", current: [.linux, .windows, .embedded, .macos, .linuxRelease, .allocations, .validate, .linuxDefault]),
+                Self.standing("rule-codes/beta", current: [.linux, .windows, .embedded, .linuxRelease, .allocations, .validate, .linuxDefault]),
             ])
             .pass()
             #expect(recorded.started == ["sweep-macos.yml": ["beta"]])
             #expect(fake.started.withLock { $0 } == ["sweep-macos.yml only=alpha", "sweep-macos.yml only=beta"])
+        }
+
+        @Test func `a check asked of the same head long ago is asked again, because the inputs can change without the head`() async {
+            let fake = Fake()
+            let standing = [Self.standing("rule-codes/alpha", current: Self.gates.filter { $0 != .macos })]
+            _ = await fake.sweeping(standing).pass()
+            _ = await fake.sweeping(standing, at: 1_000 + Demand.running).pass()
+            #expect(fake.started.withLock { $0 } == ["sweep-macos.yml only=alpha", "sweep-macos.yml only=alpha"])
         }
 
         static func original(_ repository: Census.Repository.ID, platforms: [Swift.String] = [], measured: [Census.Result] = []) -> Census.Original {
@@ -148,7 +158,7 @@
 
         @Test func `a start that is refused is not kept, so a later pass tries it again`() async {
             let fake = Fake(refusing: true)
-            _ = await fake.sweeping([Self.candidacy("rule-codes/alpha")]).pass()
+            _ = await fake.sweeping([Self.standing("rule-codes/alpha")]).pass()
             #expect(fake.held.withLock { $0 } == [])
         }
     }

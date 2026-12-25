@@ -12,7 +12,7 @@
         @Memberwise
         public struct Demand: Swift.Sendable {
             public let owner: GitHub.API.Owner.Login
-            public let candidacy: @Sendable () async -> [Census.Candidacy]?
+            public let standings: @Sendable () async -> [Census.Standing]?
             public let originals: @Sendable () async -> [Census.Original]?
             public let requests: @Sendable () async -> [Census.Check.Request]?
             public let request: @Sendable ([Census.Check.Request]) async -> Swift.Bool
@@ -52,8 +52,8 @@
         public func pass() async -> Passed {
             var passed = Passed()
             passed.originals = await measure()
-            guard let all = await candidacy() else {
-                say("sweep on demand: the candidates could not be read")
+            guard let all = await standings() else {
+                say("sweep on demand: the standings could not be read")
                 return passed
             }
             guard let requests = await requests() else {
@@ -61,17 +61,21 @@
                 return passed
             }
             let at = now()
-            let heads = Swift.Dictionary(all.compactMap { each in each.head.map { (each.repository.underlying.lowercased(), (head: $0, stale: each.stale)) } }) { first, _ in first }
+            let waited = all.filter { $0.state == .rechecking && $0.head != nil }.map { standing in
+                (repository: standing.repository, head: standing.head, kinds: standing.waiting.compactMap(\.kind.gate))
+            }
+            let heads = Swift.Dictionary(waited.map { ($0.repository.underlying.lowercased(), (head: $0.head, kinds: $0.kinds)) }) { first, _ in first }
             func key(_ repository: Census.Repository.ID, _ head: Git.Object.ID, _ kind: Census.Check.Kind) -> Swift.String {
                 "\(repository.underlying.lowercased())\u{0}\(head)\u{0}\(kind)"
             }
-            let asked = Swift.Set(requests.map { key($0.repository, $0.head, $0.kind) })
+            let asked = Swift.Set(requests.filter { at.seconds - $0.at.seconds < Self.running }.map { key($0.repository, $0.head, $0.kind) })
             let prefix = "\(owner.underlying.lowercased())/"
             let outstanding = requests.filter { request in
                 guard let held = heads[request.repository.underlying.lowercased()] else { return false }
-                return request.repository.underlying.lowercased().hasPrefix(prefix) && held.head == request.head && held.stale.contains(request.kind) && at.seconds - request.at.seconds < Self.running
+                return request.repository.underlying.lowercased().hasPrefix(prefix) && held.head == request.head && held.kinds.contains(request.kind)
+                    && at.seconds - request.at.seconds < Self.running
             }
-            let candidates = all.filter { $0.isCandidate && $0.repository.underlying.lowercased().hasPrefix(prefix) }
+            let candidates = waited.filter { !$0.kinds.isEmpty && $0.repository.underlying.lowercased().hasPrefix(prefix) }
             passed.candidates = candidates.count
             for workflow in Self.workflows {
                 let file = workflow.file.description
@@ -79,7 +83,7 @@
                 var made: [Census.Check.Request] = []
                 for candidate in candidates {
                     guard let head = candidate.head else { continue }
-                    let kinds = workflow.kinds.filter { candidate.stale.contains($0) && !asked.contains(key(candidate.repository, head, $0)) }
+                    let kinds = workflow.kinds.filter { candidate.kinds.contains($0) && !asked.contains(key(candidate.repository, head, $0)) }
                     guard !kinds.isEmpty else { continue }
                     named.append(Swift.String(candidate.repository.underlying.lowercased().dropFirst(prefix.count)))
                     made += kinds.map { .init(repository: candidate.repository, head: head, kind: $0, at: at) }
@@ -152,11 +156,11 @@
             let store = Census.Store(database)
             self.init(
                 owner: owner,
-                candidacy: {
+                standings: {
                     guard let heads = try? await store.heads(), let placements = try? await store.placements(owner: nil, repository: nil) else { return nil }
                     let shown = Swift.Set(placements.filter { $0.visibility == .public }.map { $0.repository.description.lowercased() })
                     let repositories = heads.keys.filter { shown.contains($0.underlying.lowercased()) }.sorted { $0.underlying < $1.underlying }
-                    return try? await store.candidacy(of: repositories)
+                    return try? await store.standing(of: repositories)
                 },
                 originals: { try? await store.originals() },
                 requests: { try? await store.requests() },
@@ -179,6 +183,15 @@
                 say: say,
                 now: now
             )
+        }
+    }
+#endif
+
+#if Refresh
+    extension Census.Readiness.Reason.Kind {
+        var gate: Census.Check.Kind? {
+            guard case .check(let kind) = self, kind.isGate else { return nil }
+            return kind
         }
     }
 #endif

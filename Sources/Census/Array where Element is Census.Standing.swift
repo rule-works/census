@@ -8,7 +8,8 @@ extension Array where Element == Census.Standing {
         keyed: [Census.Measured],
         lint: [Census.Lint],
         exceptions: [Census.Exception.Held] = [],
-        refused: [Census.Repository.ID: [Census.Readiness.Reason.Kind]] = [:],
+        refused: [Census.Repository.ID: [Census.Readiness.Reason]] = [:],
+        zeroed: Set<String> = [],
         readied: [Census.Repository.ID: Time.Instant] = [:],
         at: Time.Instant
     ) {
@@ -25,25 +26,32 @@ extension Array where Element == Census.Standing {
         var own: [String: Census.Standing] = [:]
         for package in present.packages {
             let repository = key(package.repository)
-            var failed: [Census.Readiness.Reason.Kind] = []
-            var waiting: [Census.Readiness.Reason.Kind] = []
-            if let head = package.head, present.beneath[repository] != nil {
-                for kind in Census.Check.Kind.allCases where kind.isGate {
-                    guard let row = rows[.init(repository: .init(repository), kind: kind)] else {
-                        waiting.append(.check(kind))
-                        continue
-                    }
-                    if Census.Check.State.refusal(of: row.check, exceptions: excepted[repository] ?? []) != nil {
-                        failed.append(.check(kind))
+            var failed: [Census.Readiness.Reason] = []
+            var waiting: [Census.Readiness.Reason] = []
+            if let head = package.head {
+                if present.beneath[repository] == nil {
+                    waiting.append(.unread)
+                } else {
+                    for kind in Census.Check.Kind.allCases where kind.isGate {
+                        guard let row = rows[.init(repository: .init(repository), kind: kind)] else {
+                            waiting.append(.awaited(kind))
+                            continue
+                        }
+                        if let text = Census.Check.State.refusal(of: row.check, exceptions: excepted[repository] ?? []) {
+                            failed.append(.init(row.check, text: text))
+                        }
                     }
                 }
                 let counts = (linted[repository] ?? []).filter { $0.head == head }
-                if Census.Lint.Tool.allCases.contains(where: { tool in !counts.contains { $0.tool == tool } }) {
-                    waiting.append(.check(.lint))
+                for tool in Census.Lint.Tool.allCases where !counts.contains(where: { $0.tool == tool }) {
+                    waiting.append(.unmeasured(tool))
                 }
-                if counts.contains(where: { $0.findings > 0 }) { failed.append(.check(.lint)) }
+                if counts.contains(where: { $0.findings > 0 }) {
+                    let lead = zeroed.contains(repository) ? "red, " : ""
+                    failed.append(.init(kind: .check(.lint), state: .red, text: "\(lead)\(Census.Lint.named(counts))"))
+                }
             } else {
-                waiting.append(.head)
+                waiting.append(.headless)
             }
             failed += refusals[repository] ?? []
             let state: Census.Standing.State = !failed.isEmpty ? .notReady : waiting.isEmpty ? .ready : .rechecking

@@ -8,20 +8,19 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
   {
     "repository": "acme/orchard",
     "head": "00000000000000000000000000000000000000f5",
+    "state": "rechecking",
     "missing": [
+      "waiting for a reading of its head",
       "lint: swift-linter not measured",
       "lint: swift-format not measured",
-      "lint: swiftlint not measured",
-      "linux: no check",
-      "macos: no check",
-      "windows: no check",
-      "embedded: no check",
-      "linux-release: no check",
-      "linux-default: no check",
-      "allocations: no check",
-      "validate: no check"
+      "lint: swiftlint not measured"
     ],
     "reasons": [
+      {
+        "kind": "head",
+        "state": "missing",
+        "text": "waiting for a reading of its head"
+      },
       {
         "kind": "lint",
         "state": "unmeasured",
@@ -36,48 +35,10 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
         "kind": "lint",
         "state": "unmeasured",
         "text": "swiftlint not measured"
-      },
-      {
-        "kind": "linux",
-        "state": "missing",
-        "text": "no check"
-      },
-      {
-        "kind": "macos",
-        "state": "missing",
-        "text": "no check"
-      },
-      {
-        "kind": "windows",
-        "state": "missing",
-        "text": "no check"
-      },
-      {
-        "kind": "embedded",
-        "state": "missing",
-        "text": "no check"
-      },
-      {
-        "kind": "linux-release",
-        "state": "missing",
-        "text": "no check"
-      },
-      {
-        "kind": "linux-default",
-        "state": "missing",
-        "text": "no check"
-      },
-      {
-        "kind": "allocations",
-        "state": "missing",
-        "text": "no check"
-      },
-      {
-        "kind": "validate",
-        "state": "missing",
-        "text": "no check"
       }
     ],
+    "beneath": [],
+    "readied": null,
     "exceptions": [],
     "changes": null,
     "tag": null
@@ -85,52 +46,31 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
   {
     "repository": "stack/couple",
     "head": "00000000000000000000000000000000000000f5",
+    "state": "not ready",
     "missing": [
-      "lint: swiftlint not measured",
       "lint: 3 findings (swift-linter 3)",
-      "linux: red",
-      "macos: red",
-      "linux-release: no check",
-      "allocations: no check",
-      "validate: no check"
+      "waiting for a reading of its head",
+      "lint: swiftlint not measured"
     ],
     "reasons": [
-      {
-        "kind": "lint",
-        "state": "unmeasured",
-        "text": "swiftlint not measured"
-      },
       {
         "kind": "lint",
         "state": "red",
         "text": "3 findings (swift-linter 3)"
       },
       {
-        "kind": "linux",
-        "state": "red",
-        "text": "red"
-      },
-      {
-        "kind": "macos",
-        "state": "red",
-        "text": "red"
-      },
-      {
-        "kind": "linux-release",
+        "kind": "head",
         "state": "missing",
-        "text": "no check"
+        "text": "waiting for a reading of its head"
       },
       {
-        "kind": "allocations",
-        "state": "missing",
-        "text": "no check"
-      },
-      {
-        "kind": "validate",
-        "state": "missing",
-        "text": "no check"
+        "kind": "lint",
+        "state": "unmeasured",
+        "text": "swiftlint not measured"
       }
     ],
+    "beneath": [],
+    "readied": null,
     "exceptions": [
       {
         "repository": "stack/couple",
@@ -152,20 +92,19 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
   {
     "repository": "stack/flame",
     "head": "00000000000000000000000000000000000000f5",
+    "state": "rechecking",
     "missing": [
+      "waiting for a reading of its head",
       "lint: swift-linter not measured",
       "lint: swift-format not measured",
-      "lint: swiftlint not measured",
-      "linux: no check",
-      "macos: no check",
-      "windows: no check",
-      "embedded: no check",
-      "linux-release: no check",
-      "linux-default: no check",
-      "allocations: no check",
-      "validate: no check"
+      "lint: swiftlint not measured"
     ],
     "reasons": [
+      {
+        "kind": "head",
+        "state": "missing",
+        "text": "waiting for a reading of its head"
+      },
       {
         "kind": "lint",
         "state": "unmeasured",
@@ -180,48 +119,10 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
         "kind": "lint",
         "state": "unmeasured",
         "text": "swiftlint not measured"
-      },
-      {
-        "kind": "linux",
-        "state": "missing",
-        "text": "no check"
-      },
-      {
-        "kind": "macos",
-        "state": "missing",
-        "text": "no check"
-      },
-      {
-        "kind": "windows",
-        "state": "missing",
-        "text": "no check"
-      },
-      {
-        "kind": "embedded",
-        "state": "missing",
-        "text": "no check"
-      },
-      {
-        "kind": "linux-release",
-        "state": "missing",
-        "text": "no check"
-      },
-      {
-        "kind": "linux-default",
-        "state": "missing",
-        "text": "no check"
-      },
-      {
-        "kind": "allocations",
-        "state": "missing",
-        "text": "no check"
-      },
-      {
-        "kind": "validate",
-        "state": "missing",
-        "text": "no check"
       }
     ],
+    "beneath": [],
+    "readied": null,
     "exceptions": [],
     "changes": null,
     "tag": null
@@ -229,20 +130,19 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
   {
     "repository": "stack/lamp",
     "head": "00000000000000000000000000000000000000f5",
+    "state": "rechecking",
     "missing": [
+      "waiting for a reading of its head",
       "lint: swift-linter not measured",
       "lint: swift-format not measured",
-      "lint: swiftlint not measured",
-      "linux: no check",
-      "macos: no check",
-      "windows: no check",
-      "embedded: no check",
-      "linux-release: no check",
-      "linux-default: no check",
-      "allocations: no check",
-      "validate: no check"
+      "lint: swiftlint not measured"
     ],
     "reasons": [
+      {
+        "kind": "head",
+        "state": "missing",
+        "text": "waiting for a reading of its head"
+      },
       {
         "kind": "lint",
         "state": "unmeasured",
@@ -257,48 +157,10 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
         "kind": "lint",
         "state": "unmeasured",
         "text": "swiftlint not measured"
-      },
-      {
-        "kind": "linux",
-        "state": "missing",
-        "text": "no check"
-      },
-      {
-        "kind": "macos",
-        "state": "missing",
-        "text": "no check"
-      },
-      {
-        "kind": "windows",
-        "state": "missing",
-        "text": "no check"
-      },
-      {
-        "kind": "embedded",
-        "state": "missing",
-        "text": "no check"
-      },
-      {
-        "kind": "linux-release",
-        "state": "missing",
-        "text": "no check"
-      },
-      {
-        "kind": "linux-default",
-        "state": "missing",
-        "text": "no check"
-      },
-      {
-        "kind": "allocations",
-        "state": "missing",
-        "text": "no check"
-      },
-      {
-        "kind": "validate",
-        "state": "missing",
-        "text": "no check"
       }
     ],
+    "beneath": [],
+    "readied": null,
     "exceptions": [],
     "changes": null,
     "tag": null
@@ -306,19 +168,24 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
   {
     "repository": "stack/lantern",
     "head": "00000000000000000000000000000000000000f5",
+    "state": "not ready",
     "missing": [
-      "lint: swift-format not measured",
-      "lint: swiftlint not measured",
       "lint: 4 findings (swift-linter 4)",
-      "linux: no check",
-      "windows: no check",
-      "embedded: no check",
-      "linux-release: no check",
-      "linux-default: no check",
-      "allocations: no check",
-      "validate: no check"
+      "waiting for a reading of its head",
+      "lint: swift-format not measured",
+      "lint: swiftlint not measured"
     ],
     "reasons": [
+      {
+        "kind": "lint",
+        "state": "red",
+        "text": "4 findings (swift-linter 4)"
+      },
+      {
+        "kind": "head",
+        "state": "missing",
+        "text": "waiting for a reading of its head"
+      },
       {
         "kind": "lint",
         "state": "unmeasured",
@@ -328,48 +195,10 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
         "kind": "lint",
         "state": "unmeasured",
         "text": "swiftlint not measured"
-      },
-      {
-        "kind": "lint",
-        "state": "red",
-        "text": "4 findings (swift-linter 4)"
-      },
-      {
-        "kind": "linux",
-        "state": "missing",
-        "text": "no check"
-      },
-      {
-        "kind": "windows",
-        "state": "missing",
-        "text": "no check"
-      },
-      {
-        "kind": "embedded",
-        "state": "missing",
-        "text": "no check"
-      },
-      {
-        "kind": "linux-release",
-        "state": "missing",
-        "text": "no check"
-      },
-      {
-        "kind": "linux-default",
-        "state": "missing",
-        "text": "no check"
-      },
-      {
-        "kind": "allocations",
-        "state": "missing",
-        "text": "no check"
-      },
-      {
-        "kind": "validate",
-        "state": "missing",
-        "text": "no check"
       }
     ],
+    "beneath": [],
+    "readied": null,
     "exceptions": [],
     "changes": null,
     "tag": null
@@ -377,28 +206,25 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
   {
     "repository": "stack/pair",
     "head": "00000000000000000000000000000000000000f5",
+    "state": "not ready",
     "missing": [
-      "windows: notbuilt",
-      "allocations: red",
-      "body copy: red, Pair: Pair.copied() has the same body as stack/couple Couple: Couple.copied()"
+      "body copy: red, Pair: Pair.copied() has the same body as stack/couple Couple: Couple.copied()",
+      "waiting for a reading of its head"
     ],
     "reasons": [
-      {
-        "kind": "windows",
-        "state": "unmeasured",
-        "text": "notbuilt"
-      },
-      {
-        "kind": "allocations",
-        "state": "red",
-        "text": "red"
-      },
       {
         "kind": "body copy",
         "state": "red",
         "text": "red, Pair: Pair.copied() has the same body as stack/couple Couple: Couple.copied()"
+      },
+      {
+        "kind": "head",
+        "state": "missing",
+        "text": "waiting for a reading of its head"
       }
     ],
+    "beneath": [],
+    "readied": null,
     "exceptions": [],
     "changes": null,
     "tag": null

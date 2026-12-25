@@ -41,6 +41,7 @@
                 .init(name: "measures \(number)", at: at(1_795_000_000 + Swift.Int64(number)), revisions: facts.map { Census.Revision.Facts($0, at: .invented(number)) })
             }
             func red(_ package: Census.Package.ID) async throws(ISO.`9075`.`3`.Error) -> [Swift.String] {
+                _ = try await store.standings(at: at(1_795_000_100))
                 let missing = try await store.readiness(of: [.init(package.underlying)]).first?.missing ?? ["no answer"]
                 return missing.filter { $0.contains(": red, ") }
             }
