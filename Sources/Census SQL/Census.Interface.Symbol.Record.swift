@@ -49,4 +49,14 @@
             Self.where { $0.repository.eq(repository) }.delete()
         }
     }
+
+    extension Census.Interface.Symbol.Record {
+        public static func removal(ofAll repositories: [Swift.String]) -> SQL::SQL.DeleteOf<Self> {
+            Self.where { $0.repository.in(repositories) }.delete()
+        }
+
+        public static func renaming(_ repositories: [Swift.String], to current: Swift.String) -> SQL::SQL.UpdateOf<Self> {
+            Self.where { $0.repository.in(repositories) }.update { $0.repository = current }
+        }
+    }
 #endif

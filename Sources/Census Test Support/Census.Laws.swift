@@ -879,6 +879,20 @@
                 )
             )
             expect("a placed repository is stated", try await store.state([(former, stated)], at: at(2)), .success(1))
+            func interface(_ repository: Census.Repository.ID, run: Swift.String, at moment: Swift.Int64, naming name: Swift.String) -> Census.Interface {
+                .init(
+                    repository: repository,
+                    head: .invented(1),
+                    platform: "linux",
+                    run: run,
+                    at: at(moment),
+                    symbols: [.init(module: "Chart", kind: "struct", name: name, declaration: "struct \(name)")]
+                )
+            }
+            func held(under repository: GitHub.API.Repository.Slug) async throws(ISO.`9075`.`3`.Error) -> [Swift.String]? {
+                try await store.interface(repository: .init("\(repository)"))?.symbols.map(\.name)
+            }
+            _ = try await store.record(interface(.init("\(former)"), run: "1", at: 1, naming: "Chart"))
             _ = try await store.ingest(reading("after", "chart", commit: .invented(2)))
             let again = Census.Repository.Statement(class: .standard, readme: "E", platforms: ["linux"], embeddedTarget: "Chart")
             expect(
@@ -906,6 +920,21 @@
                     .init(repository: other, visibility: .public, archived: false, statement: .init(class: .atom)),
                 ]
             )
+            expect("a renamed repository has its interface under its new name", try await held(under: renamed), ["Chart"])
+            expect("a renamed repository has no interface under its former name", try await held(under: former), nil)
+            _ = try await store.record(interface(.init("\(former)"), run: "2", at: 2, naming: "Chart.Late"))
+            let listed = try await store.placements()
+            _ = try await store.place(.init(owners: [organization], placements: listed, at: at(3), complete: true))
+            expect(
+                "an interface left under a former name moves at the next listing, though it states nothing new",
+                try await held(under: renamed),
+                ["Chart.Late"]
+            )
+            expect("and leaves the former name", try await held(under: former), nil)
+            _ = try await store.record(interface(.init("\(former)"), run: "0", at: 0, naming: "Chart.Old"))
+            _ = try await store.place(.init(owners: [organization], placements: listed, at: at(3), complete: true))
+            expect("an older interface under a former name does not replace a newer one", try await held(under: renamed), ["Chart.Late"])
+            expect("and is dropped", try await held(under: former), nil)
             let placing = [Census.Placement(repository: renamed, visibility: .public, archived: false)]
             _ = try await store.state([(former, stated)], placing: [.init(repository: former, visibility: .public, archived: false)], at: at(4))
             expect(

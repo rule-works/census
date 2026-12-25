@@ -45,6 +45,7 @@
             settle(&held, &departures)
             let left = departures.rows != departed.rows
             try departures.run(connection, replacing: departed)
+            try Census.Query.Following(held).run(connection)
             guard !held.states(as: before) else { return .success(left) }
             try held.run(connection, replacing: before)
             try Census.Query.Unsettling().run(connection)

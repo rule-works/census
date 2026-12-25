@@ -57,4 +57,10 @@
                 }
         }
     }
+
+    extension Census.Interface.Shift.Record {
+        public static func renaming(_ repositories: [Swift.String], to current: Swift.String) -> SQL::SQL.UpdateOf<Self> {
+            Self.where { $0.repository.in(repositories) }.update { $0.repository = current }
+        }
+    }
 #endif

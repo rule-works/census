@@ -38,4 +38,22 @@
             Self.where { $0.repository.eq(repository) }.delete()
         }
     }
+
+    extension Census.Interface.Record {
+        public static func held(under repositories: [Swift.String]) -> SQL::SQL.Select<Swift.String, Self, ()> {
+            Self.where { $0.repository.in(repositories) }.select { $0.repository }
+        }
+
+        public static func newest(of repositories: [Swift.String]) -> SQL::SQL.SelectOf<Self> {
+            Self.where { $0.repository.in(repositories) }.order { ($0.at.desc(), $0.repository) }.limit(1)
+        }
+
+        public static func removal(ofAll repositories: [Swift.String]) -> SQL::SQL.DeleteOf<Self> {
+            Self.where { $0.repository.in(repositories) }.delete()
+        }
+
+        public static func renaming(_ repositories: [Swift.String], to current: Swift.String) -> SQL::SQL.UpdateOf<Self> {
+            Self.where { $0.repository.in(repositories) }.update { $0.repository = current }
+        }
+    }
 #endif

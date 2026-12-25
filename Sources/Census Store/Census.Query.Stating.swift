@@ -144,6 +144,7 @@
             guard computed.isEmpty else { return .failure(.init(computed: computed)) }
             let count = Cardinal(Swift.UInt(changes.count))
             try departures.run(connection, replacing: departed)
+            try Census.Query.Following(held).run(connection)
             guard !held.states(as: before) else { return .success(count) }
             try held.run(connection, replacing: before)
             for (key, row) in before.rows.sorted(by: { $0.key < $1.key }) {

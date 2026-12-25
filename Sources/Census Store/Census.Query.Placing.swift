@@ -83,6 +83,7 @@
             }
             let count = Cardinal(Swift.UInt(listed.count))
             try departures.run(connection, replacing: departed)
+            try Census.Query.Following(held).run(connection)
             guard !held.states(as: before) else { return .success(count) }
             try held.run(connection, replacing: before)
             try Census.Query.Unsettling().run(connection)
