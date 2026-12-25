@@ -102,30 +102,11 @@
                 try #sql(#"INSERT INTO "partedTargets" ("revision", "package", "target", "parts") VALUES (1, 'stack/alpha', 'Alpha', ''), (3, 'stack/gamma', 'Gamma', '')"#, as: Void.self)
                     .execute(connection)
             }
-            try await Census_Schema::Census_Schema.migrator().migrate(database, before: "Census 81")
-            let readers = try await database.read { connection in
-                try #sql(#"SELECT "reader" FROM "repositoryRevisions" ORDER BY "id""#, as: Swift.Int.self).fetch.all(connection)
-            }
-            #expect(readers == [-24, 24, -23])
-        }
-
-        @Test func `version 81 reads the revisions with unlinked parts again once more`() async throws {
-            let database = try SQLite.Database()
-            try await Census_Schema::Census_Schema.migrator().migrate(database, before: "Census 81")
-            try await database.write { connection in
-                try #sql(
-                    #"INSERT INTO "repositoryRevisions" ("id", "repository", "concept", "head", "reader", "dirty") VALUES (1, 'stack/alpha', 'alpha', 'a', 24, 0), (2, 'stack/beta', 'beta', 'b', 24, 0)"#,
-                    as: Void.self
-                )
-                .execute(connection)
-                try #sql(#"INSERT INTO "partedTargets" ("revision", "package", "target", "parts") VALUES (1, 'stack/alpha', 'Alpha', '')"#, as: Void.self)
-                    .execute(connection)
-            }
             try await Census_Schema::Census_Schema.migrator().migrate(database)
             let readers = try await database.read { connection in
                 try #sql(#"SELECT "reader" FROM "repositoryRevisions" ORDER BY "id""#, as: Swift.Int.self).fetch.all(connection)
             }
-            #expect(readers == [-24, 24])
+            #expect(readers == [-24, 24, -23])
         }
 
         @Test func `versions 71 to 73 keep each distinct call and reference once, and the writes of the server before them still fit`() async throws {
