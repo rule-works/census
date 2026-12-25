@@ -39,16 +39,17 @@ extension Array where Element == Census.Body {
                 named[body, default: []].insert(reference.declaring.package)
             }
         }
+        let joined = Self.joined(in: facts, named: named, owned: owned)
         var bodies: [(body: Census.Body, member: Census.Member, named: Set<Census.Package.ID>)] = []
         var seen: Set<Census.Body> = []
         for member in facts.members where member.hasLogic {
             guard !tests.contains(.init(package: member.package, target: member.target)) else { continue }
             let body = Census.Body(package: member.package, target: member.target, owner: member.owner, member: member.name)
             guard !member.isWrittenOut, !owned.contains(body), seen.insert(body).inserted else { continue }
-            if !member.isStatic, Self.isDeclared(member.owner, in: declared) { continue }
+            if !member.isStatic, joined[body] == nil, Self.isDeclared(member.owner, in: declared) { continue }
             if Self.isNamed(member.name, for: identifier) { continue }
             if member.isInExtension, Self.binds(member, in: facts.extensions, to: declared) { continue }
-            bodies.append((body, member, named[body] ?? []))
+            bodies.append((body, member, (named[body] ?? []).union(joined[body] ?? [])))
         }
         return bodies
     }
