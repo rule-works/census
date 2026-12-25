@@ -78,10 +78,19 @@ extension Array where Element == Census.Parts {
             shown.insert(key)
             filled.insert(key)
         }
+        let calling = Self.calling(in: facts, of: target, resolved: resolved)
+        var called: [(source: String, namespace: String)] = []
         for reference in resolved where reference.package == package && reference.target == target.name {
             guard reference.declaring.package == package, let source = node(reference.from, reference.member) else { continue }
             let type = reference.type.description
-            link(source, type)
+            let body = Census.Body(package: package, target: target.name, owner: reference.from, member: reference.member)
+            if reference.position == .body, calling.contains(.init(body: body, type: reference.type)) {
+                add(source)
+                add(type)
+                called.append((source, type))
+            } else {
+                link(source, type)
+            }
             shown.insert(source)
             if source != type { linked.formUnion([source, type]) }
         }
@@ -133,6 +142,19 @@ extension Array where Element == Census.Parts {
             link(key, named)
             if !shown.contains(named) { shown.remove(key) }
         }
+        var needed: [String: Set<Census.Package.ID>] = [:]
+        var peer: [Census.Declaration.Path: Set<Census.Package.ID>] = [:]
+        for reference in resolved where reference.package == package && reference.target == target.name {
+            if reference.position == .extension, reference.declaring.package != package || reference.declaring.target != target.name {
+                peer[reference.type, default: []].insert(reference.declaring.package)
+            }
+            guard reference.declaring.package != package else { continue }
+            if let source = node(reference.from, reference.member) { needed[source, default: []].insert(reference.declaring.package) }
+        }
+        if !called.isEmpty {
+            let groups = [String: String](uniqueKeysWithValues: shown.map { ($0, root($0)) })
+            for (source, namespace) in Self.linking(called, needing: needed, in: groups) { link(source, namespace) }
+        }
         var grouped: [String: [String]] = [:]
         for key in shown { grouped[root(key), default: []].append(key) }
         let stateful = Set(
@@ -149,15 +171,6 @@ extension Array where Element == Census.Parts {
             grouped[group] = nil
         }
         guard grouped.count > 1 else { return [] }
-        var needed: [String: Set<Census.Package.ID>] = [:]
-        var peer: [Census.Declaration.Path: Set<Census.Package.ID>] = [:]
-        for reference in resolved where reference.package == package && reference.target == target.name {
-            if reference.position == .extension, reference.declaring.package != package || reference.declaring.target != target.name {
-                peer[reference.type, default: []].insert(reference.declaring.package)
-            }
-            guard reference.declaring.package != package else { continue }
-            if let source = node(reference.from, reference.member) { needed[source, default: []].insert(reference.declaring.package) }
-        }
         let placement = Census.Part.Placement(
             repository: facts.revision.repository.id,
             package: package,

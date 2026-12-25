@@ -22,7 +22,8 @@ import Testing
         _ declarations: [Census.Declaration],
         _ members: [Census.Member] = [],
         _ calls: [Census.Member.Call] = [],
-        written: Set<String> = []
+        written: Set<String> = [],
+        naming: [Census.Reference.Resolved] = []
     ) throws -> [[String]] {
         let slug = GitHub.API.Repository.Slug(owner: "invented", name: "swift-alpha")
         let commit = try #require(Git.Object.ID(rawValue: Swift.String(repeating: "0", count: 40)))
@@ -45,14 +46,32 @@ import Testing
         )
         return [Census.Parts](
             parted: facts,
-            resolved: [outside],
+            resolved: [outside] + naming,
             users: .init([], tests: []),
             written: Set(written.map { .init(package: Self.package, target: "Alpha", name: $0) })
         ).flatMap(\.parts).map(\.declarations)
     }
 
+    static func named(
+        from: Census.Declaration.Path,
+        _ member: String,
+        _ type: Census.Declaration.Path,
+        _ position: Census.Reference.Position = .body,
+        in package: Census.Package.ID = Self.package
+    ) -> Census.Reference.Resolved {
+        .init(
+            package: Self.package,
+            target: "Alpha",
+            from: from,
+            member: member,
+            position: position,
+            type: type,
+            declaring: .init(package: package, target: package == Self.package ? "Alpha" : "Gamma")
+        )
+    }
+
     static func declaration(_ path: Census.Declaration.Path, _ kind: Census.Declaration.Kind, of aliased: String = "") -> Census.Declaration {
-        .init(package: Self.package, target: "Alpha", path: path, kind: kind, aliased: aliased, file: "Sources/Alpha/Alpha.swift")
+        .init(package: Self.package, target: "Alpha", path: path, kind: kind, cases: kind == .enum ? 0 : nil, aliased: aliased, file: "Sources/Alpha/Alpha.swift")
     }
 
     @Test(arguments: ["`Internet Protocol`", "`Internet Protocol`<Int>"])
@@ -157,5 +176,55 @@ import Testing
         let members = [Self.member(["Web"], "network", .var)]
         #expect(try Self.parts(declarations, members, [Self.call(from: ["Command"], "network", type: "")]) == [])
         #expect(try Self.parts(declarations, members) == [["Command"], ["extension Web"]])
+    }
+
+    enum Linking: CaseIterable {
+        case function
+        case nothingAlone
+        case constant
+        case signature
+        case instance
+        case returned
+        case namespaceAlone
+    }
+
+    @Test(arguments: Linking.allCases)
+    func `a kind that alone needs a package is no part of a namespace whose static function it calls`(linking: Linking) throws {
+        let declarations = [
+            Self.declaration(["Alpha"], .enum),
+            Self.declaration(["Alpha", "Site"], .struct),
+            Self.declaration(["Alpha", "Place"], .struct),
+        ]
+        var members = [
+            Census.Member(package: Self.package, target: "Alpha", owner: ["Alpha"], name: "name(of:)", isStatic: true, file: "Sources/Alpha/Alpha.swift"),
+            Self.member(["Alpha", "Site"], "host", .var),
+            Self.member(["Alpha", "Place"], "init(_:)", .`init`),
+        ]
+        let calls = [
+            Self.call(from: ["Alpha", "Site"], "name(of:)", type: ""),
+            Self.call(from: ["Alpha", "Place"], "name(of:)", type: ""),
+        ].map { call in
+            Census.Member.Call(
+                package: call.package,
+                target: call.target,
+                from: call.from,
+                member: call.from == ["Alpha", "Site"] ? "host" : "init(_:)",
+                name: call.name,
+                file: call.file
+            )
+        }
+        var naming = [
+            Self.named(from: ["Alpha", "Site"], "host", ["Alpha"], linking == .namespaceAlone ? .body : .parameter),
+            Self.named(from: ["Alpha", "Place"], "init(_:)", ["Alpha"]),
+        ]
+        if linking != .nothingAlone { naming.append(Self.named(from: ["Alpha", "Place"], "init(_:)", ["Domain"], .parameter, in: "invented/swift-gamma")) }
+        switch linking {
+        case .function, .nothingAlone, .namespaceAlone: break
+        case .constant: naming.append(Self.named(from: ["Alpha", "Place"], "init(_:)", ["Alpha"]))
+        case .signature: naming.append(Self.named(from: ["Alpha", "Place"], "init(_:)", ["Alpha"], .parameter))
+        case .instance: members.append(Self.member(["Alpha"], "size", .var))
+        case .returned: naming.append(Self.named(from: ["Alpha"], "name(of:)", ["Alpha", "Place"], .return))
+        }
+        #expect(try Self.parts(declarations, members, calls, naming: naming) == (linking == .function ? [["Alpha", "Alpha.Site"], ["Alpha.Place"]] : []))
     }
 }
