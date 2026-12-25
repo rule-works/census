@@ -84,11 +84,26 @@
                     results: [.init(state: .red, day: 0, reason: .compile, detail: "error: x"), .init(state: .green, day: 1)],
                     signals: []
                 ),
-                .init(law: "a result not run says nothing", results: [.init(state: .notrun, day: 0)], signals: []),
+                .init(law: "a result not run says nothing where no result ran before", results: [.init(state: .notrun, day: 0)], signals: []),
+                .init(
+                    law: "a result not run after a green one says that the check could not run",
+                    results: [.init(state: .green, day: 0), .init(state: .notrun, day: 1, detail: "the tool failed")],
+                    signals: ["could not run: the tool failed"]
+                ),
+                .init(
+                    law: "a result not run at the head of a green one says it too",
+                    results: [.init(state: .green, day: 0, head: 507), .init(state: .notrun, day: 1, head: 507, detail: "the tool failed")],
+                    signals: ["could not run: the tool failed"]
+                ),
+                .init(
+                    law: "a check that runs again is no longer one that could not run",
+                    results: [.init(state: .green, day: 0), .init(state: .notrun, day: 1, detail: "x"), .init(state: .green, day: 2)],
+                    signals: []
+                ),
                 .init(
                     law: "a result not run does not hide the red one before it",
                     results: [.init(state: .red, day: 0, detail: "error: y"), .init(state: .notrun, day: 1)],
-                    signals: ["red: error: y"]
+                    signals: ["red: error: y", "could not run: "]
                 ),
             ]
         }

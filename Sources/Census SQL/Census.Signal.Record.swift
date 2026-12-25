@@ -37,7 +37,13 @@
         }
 
         public static func removal(kind: String) -> SQL::SQL.DeleteOf<Self> {
-            Self.where { $0.kind.eq(kind) }.delete()
+            let stopped = Census.Signal.stopped.rawValue
+            return Self.where { $0.kind.eq(kind) && $0.signal.neq(stopped) }.delete()
+        }
+
+        public static func resumption(kind: String, in repositories: [String]) -> SQL::SQL.DeleteOf<Self> {
+            let stopped = Census.Signal.stopped.rawValue
+            return Self.where { $0.kind.eq(kind) && $0.signal.eq(stopped) && $0.repository.in(repositories) }.delete()
         }
     }
 

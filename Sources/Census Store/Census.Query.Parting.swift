@@ -35,7 +35,9 @@
                 let key = "\(count.repository)\u{0}\(count.head)\u{0}\(count.tool)"
                 if lint.updateValue(count, forKey: key) == nil { counted.append(key) }
             }
-            let checked = try Census.Query.Checking(order.compactMap { checks[$0] }).run(connection)
+            let rows = order.compactMap { checks[$0] }
+            let checked = try Census.Query.Checking(rows).run(connection)
+            try Census.Query.Stopping(rows).run(connection)
             let linted = try Census.Query.Linting(counted.compactMap { lint[$0] }).run(connection)
             try Census.Query.Ruling(sweep).run(connection)
             try Census.Query.Allocating(sweep).run(connection)

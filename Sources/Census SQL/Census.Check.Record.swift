@@ -64,6 +64,13 @@
             Self.where { $0.repository.eq(repository) && $0.kind.eq(kind.rawValue) }.select { $0.at.max() }
         }
 
+        public static func worked(kind: String, in repositories: [String]) -> some SQL::SQL.Statement<(String, Time.Instant?)> {
+            let ran = [Census.Check.State.green, .red, .excepted].map(\.description)
+            return Self.where { $0.repository.in(repositories) && $0.kind.eq(kind) && $0.state.in(ran) }
+                .group { $0.repository }
+                .select { ($0.repository, $0.at.max()) }
+        }
+
         public static func of(heads: [String]) -> SQL::SQL.Where<Self> {
             Self.where { $0.head.in(heads) }
         }

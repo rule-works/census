@@ -7,6 +7,7 @@ extension Census {
         case budget = "test budget"
         case slowdown
         case occasional = "now and then"
+        case stopped = "could not run"
     }
 }
 

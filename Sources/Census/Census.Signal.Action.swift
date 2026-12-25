@@ -5,6 +5,7 @@ extension Census.Signal {
         case quicken = "make its tests take at most ten seconds: split, speed up or move out the slow ones"
         case recover = "find what made its tests slower since the days before"
         case steady = "make the test that fails now and then fail always or never"
+        case restore = "find why the check can no longer run, and make it run again"
     }
 }
 
@@ -16,6 +17,7 @@ extension Census.Signal.Action {
         case .budget: self = .quicken
         case .slowdown: self = .recover
         case .occasional: self = .steady
+        case .stopped: self = .restore
         }
     }
 }
