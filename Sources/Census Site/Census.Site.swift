@@ -448,6 +448,14 @@
     extension Census.Site {
         static let caching = "public, max-age=60, stale-while-revalidate=300"
 
+        static func caching(for person: HTML.Site.Person?) -> Swift.String {
+            switch person {
+            case nil: caching
+            case .guest: "private, no-cache"
+            case .member: "no-store"
+            }
+        }
+
         static func found(in pages: Census.Pages) async throws(Census.Absence) -> [Census.Placement] {
             do throws(Census.Absence) {
                 return try await pages.placement(owner: nil, repository: nil).filter(\.isFound)
@@ -481,8 +489,7 @@
         ) -> Answer {
             let document = Census.HTML.Document(title: title, copy: copy, setting: setting, words: words, current: current, tabs: tabs, age: age, content: content)
             let bytes = Swift.Array(ContiguousArray<Byte>(document, configuration: nil))
-            guard case .member = setting.frame.sidebar.person else { return answer(.ok, type: "text/html; charset=utf-8", bytes: bytes) }
-            return answer(.ok, type: "text/html; charset=utf-8", bytes: bytes, storing: "no-store")
+            return answer(.ok, type: "text/html; charset=utf-8", bytes: bytes, storing: caching(for: setting.frame.sidebar.person))
         }
 
         static func refusal(_ status: IETF.RFC.`9110`.Status, _ reason: Swift.String, json: Swift.Bool) -> Answer {
