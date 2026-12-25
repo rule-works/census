@@ -7,6 +7,7 @@ extension Array where Element == Census.Parts {
         parted facts: Census.Revision.Facts,
         resolved: [Census.Reference.Resolved],
         users: Census.Part.Users,
+        beneath: Census.Part.Beneath = .init([]),
         written: Set<Census.Parts.Written> = []
     ) {
         let exposed = facts.exposed
@@ -14,7 +15,7 @@ extension Array where Element == Census.Parts {
         var found: [Census.Parts] = []
         for target in facts.targets where target.kind == .regular && exposed.contains(.init(package: target.package, target: target.name)) {
             guard resolving.contains(target.package) else { continue }
-            let parts = Self.parts(of: target, in: facts, resolved: resolved, users: users, written: written)
+            let parts = Self.parts(of: target, in: facts, resolved: resolved, users: users, beneath: beneath, written: written)
             if parts.count > 1 { found.append(.init(package: target.package, target: target.name, parts: parts)) }
         }
         self = found
@@ -42,6 +43,7 @@ extension Array where Element == Census.Parts {
         in facts: Census.Revision.Facts,
         resolved: [Census.Reference.Resolved],
         users: Census.Part.Users,
+        beneath: Census.Part.Beneath,
         written: Set<Census.Parts.Written>
     ) -> [Census.Part] {
         let package = target.package
@@ -143,13 +145,17 @@ extension Array where Element == Census.Parts {
             if !shown.contains(named) { shown.remove(key) }
         }
         var needed: [String: Set<Census.Package.ID>] = [:]
+        var taken: [String: Set<Census.Reference.Declaring>] = [:]
         var peer: [Census.Declaration.Path: Set<Census.Package.ID>] = [:]
         for reference in resolved where reference.package == package && reference.target == target.name {
             if reference.position == .extension, reference.declaring.package != package || reference.declaring.target != target.name {
                 peer[reference.type, default: []].insert(reference.declaring.package)
             }
             guard reference.declaring.package != package else { continue }
-            if let source = node(reference.from, reference.member) { needed[source, default: []].insert(reference.declaring.package) }
+            if let source = node(reference.from, reference.member) {
+                needed[source, default: []].insert(reference.declaring.package)
+                taken[source, default: []].insert(reference.declaring)
+            }
         }
         if !called.isEmpty {
             let groups = [String: String](uniqueKeysWithValues: shown.map { ($0, root($0)) })
@@ -178,7 +184,9 @@ extension Array where Element == Census.Parts {
             types: types,
             extended: Set(facts.extensions.filter { $0.package == package && $0.target == target.name }.map(\.extended)),
             peer: peer,
-            needed: needed
+            needed: needed,
+            taken: taken,
+            beneath: beneath
         )
         let standing = Census.Part.Placement.standing(Swift.Array(grouped.values), in: placement)
         guard standing.count > 1 else { return [] }

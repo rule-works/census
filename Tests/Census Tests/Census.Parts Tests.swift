@@ -48,6 +48,7 @@ import Testing
             parted: facts,
             resolved: [outside] + naming,
             users: .init([], tests: []),
+            beneath: .init(naming),
             written: Set(written.map { .init(package: Self.package, target: "Alpha", name: $0) })
         ).flatMap(\.parts).map(\.declarations)
     }
@@ -130,6 +131,29 @@ import Testing
         ]
         let members = [Self.member(["Alpha"], "init()", .`init`)]
         #expect(try Self.parts(declarations, members) == [])
+    }
+
+    @Test(arguments: [false, true])
+    func `a kind whose need is beneath what the others take is no part apart`(isBeneath: Bool) throws {
+        let declarations = [Self.declaration(["Alpha", "Wire"], .struct), Self.declaration(["Alpha", "Store"], .struct)]
+        var naming = [
+            Self.named(from: ["Alpha", "Wire"], "", ["Lower"], .stored, in: "invented/swift-delta"),
+            Self.named(from: ["Alpha", "Store"], "", ["Upper"], .stored, in: "invented/swift-gamma"),
+        ]
+        if isBeneath {
+            naming.append(
+                .init(
+                    package: "invented/swift-gamma",
+                    target: "Gamma",
+                    from: ["Upper"],
+                    member: "",
+                    position: .stored,
+                    type: ["Lower"],
+                    declaring: .init(package: "invented/swift-delta", target: "Gamma")
+                )
+            )
+        }
+        #expect(try Self.parts(declarations, naming: naming) == (isBeneath ? [] : [["Alpha.Store"], ["Alpha.Wire"]]))
     }
 
     @Test func `a kind of the root with an extension of a type from elsewhere is no part apart`() throws {

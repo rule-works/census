@@ -12,6 +12,8 @@ extension Census.Part {
         let extended: Set<Census.Declaration.Path>
         let peer: [Census.Declaration.Path: Set<Census.Package.ID>]
         let needed: [String: Set<Census.Package.ID>]
+        let taken: [String: Set<Census.Reference.Declaring>]
+        let beneath: Census.Part.Beneath
     }
 }
 
@@ -21,7 +23,12 @@ extension Census.Part.Placement {
         let standing = parts.indices.filter { index in
             guard Self.isPlaced(parts[index], in: placement) else { return true }
             var others: Set<Census.Package.ID> = []
-            for other in parts.indices where other != index { others.formUnion(needs[other]) }
+            var targets: Set<Census.Reference.Declaring> = []
+            for other in parts.indices where other != index {
+                others.formUnion(needs[other])
+                for key in parts[other] { targets.formUnion(placement.taken[key] ?? []) }
+            }
+            others.formUnion(Census.Part.Beneath.packages(under: targets, in: placement.beneath))
             return !needs[index].isSubset(of: others)
         }
         .map { parts[$0] }
