@@ -28,7 +28,7 @@ extension Array where Element == Census.Finding {
             guard let held = package[holder], let using = package[user] else { continue }
             guard !Self.named(using).hasPrefix(Self.named(held) + "-") else { continue }
             if let last = nesting.path.components.last,
-                Package::Package.Concept(type: [last]) == Package::Package.Concept(Census.Repository.ID(using.underlying))
+                Package::Package.Concept.claims(of: Census.Repository.ID(using.underlying)).contains(Package::Package.Concept(type: [last]))
             {
                 continue
             }

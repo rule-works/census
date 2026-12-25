@@ -70,7 +70,10 @@ extension Census.Declaration.Path: Comparable {
 
 extension Census.Declaration.Path {
     public func isClaimed(by repository: Census.Repository.ID) -> Bool {
-        let claimed = Package::Package.Concept(repository).text
+        Package::Package.Concept.claims(of: repository).contains { isClaimed(as: $0.text) }
+    }
+
+    private func isClaimed(as claimed: String) -> Bool {
         guard !claimed.isEmpty else { return false }
         var run = ""
         for component in components {

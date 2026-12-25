@@ -14,6 +14,21 @@ import Testing
         #expect(Package.Concept("invented/delta.tool" as Census.Repository.ID).text == "deltatool")
     }
 
+    @Test func `a package of a publisher's publications or API claims the publisher's name, as the bare name did`() {
+        func claims(_ repository: Census.Repository.ID, _ path: Census.Declaration.Path) -> Bool { path.isClaimed(by: repository) }
+        #expect(Package.Concept("stack/maker" as Census.Repository.ID).text == "maker")
+        #expect(Package.Concept("stack/maker-publications" as Census.Repository.ID).text == "maker")
+        #expect(Package.Concept("stack/maker-api" as Census.Repository.ID, targets: ["Maker", "Maker Client"]).text == "maker")
+        #expect(Package.Concept("stack/maker-api" as Census.Repository.ID, targets: ["Maker API"]).text == "makerapi")
+        #expect(Package.Concept("stack/maker" as Census.Repository.ID, targets: ["Maker"]).text == "maker")
+        for repository: Census.Repository.ID in ["stack/maker", "stack/maker-publications", "stack/maker-api"] {
+            #expect(claims(repository, "Maker"))
+            #expect(!claims(repository, "Zebra"))
+        }
+        #expect(claims("stack/maker-api", "Maker.API.Client"))
+        #expect(!claims("stack/maker-publications", "Publications"))
+    }
+
     @Test func `a name without the prefix claims what the name with it claims`() {
         let pairs: [(Census.Repository.ID, Census.Repository.ID)] = [
             ("invented/swift-alpha", "stack/alpha"),

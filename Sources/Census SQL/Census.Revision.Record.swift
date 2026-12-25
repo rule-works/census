@@ -28,7 +28,7 @@
                 repository = revision.repository.id.underlying
                 `class` = facts.class?.rawValue
                 description = facts.description
-                concept = Package::Package.Concept(revision.repository.id).text
+                concept = Package::Package.Concept(revision.repository.id, targets: facts.targets.map(\.name)).text
                 head = revision.commit.rawValue
                 reader = Census.Revision.Facts.version.underlying
                 dirty = revision.dirty
@@ -149,9 +149,11 @@
 
         public static func completing(_ record: Self) -> SQL::SQL.UpdateOf<Self> {
             let (description, computed, dirty) = (record.description, record.class, record.dirty)
+            let concept = record.concept
             let (content, named, tested) = (record.content, record.named, record.tested)
             return Self.where { $0.id.in([record.id]) }.update {
                 $0.description = description
+                $0.concept = concept
                 $0.class = computed
                 $0.dirty = dirty
                 $0.content = content

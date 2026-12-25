@@ -275,7 +275,7 @@ extension Census.Burden.Graph {
         }
         let taking = dependency.targets.filter(shipped.contains)
         guard taking.count == 1, let gated = taking.first else { return nil }
-        let concept = Package::Package.Concept(Census.Repository.ID(library.underlying))
+        let concept = Package::Package.Concept(Census.Repository.ID(library.underlying), targets: targets[library] ?? [])
         let primaries = (targets[library] ?? []).filter { Package::Package.Concept($0) == concept }
         for primary in primaries where gated.hasPrefix(primary.underlying + " ") {
             return Swift.String(gated.dropFirst(primary.underlying.count + 1)).replacing(" ", with: "_")

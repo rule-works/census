@@ -72,7 +72,7 @@ extension Array where Element == Census.Body {
     }
 
     static func identifier(of repository: Census.Repository.ID) -> String {
-        let name = repository.underlying.split(separator: "/").last.map(String.init) ?? repository.underlying
+        let name = repository.publisher(before: "-publications") ?? repository.publisher(before: "-api") ?? repository.name
         let words = name.split { !($0.isLetter || $0.isNumber) }.map(String.init)
         guard let first = words.first else { return "" }
         return first.lowercased() + words.dropFirst().map { $0.prefix(1).uppercased() + $0.dropFirst().lowercased() }.joined()
