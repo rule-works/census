@@ -126,6 +126,18 @@
             .select { $0.id }
         }
 
+        public static var apart: some SQL::SQL.Statement<Int> {
+            Self.where { revision in
+                let held: some SQL::SQL.Query.Expression<Bool> = Census.Run.Member.where { $0.revision.eq(revision.id) }.exists()
+                return !held && !revision.dirty && revision.reader.neq(0)
+            }
+            .select { $0.id }
+        }
+
+        public static func stripping(_ ids: [Int]) -> SQL::SQL.UpdateOf<Self> {
+            Self.where { $0.id.in(ids) }.update { $0.reader = 0 }
+        }
+
         public static func pending(_ repository: String, at head: String, reader: Int) -> some SQL::SQL.Statement<(Int, String?)> {
             Self.where { revision in
                 let held: some SQL::SQL.Query.Expression<Bool> = Census.Run.Member.where { $0.revision.eq(revision.id) }.exists()

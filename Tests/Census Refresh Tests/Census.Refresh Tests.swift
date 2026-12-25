@@ -3,6 +3,7 @@
     import Cardinal
     import Census
     import Census_Rules
+    import Census_SQL
     import Census_Store
     import Census_Test_Support
     import Clock_Concurrency
@@ -170,8 +171,8 @@
             #expect(try await refresh.held().owners == ["rule-codes", "rule-forks", "rule-interfaces", "rule-works"])
             let before = try #require(Git.Object.ID(rawValue: String(repeating: "a", count: 40)))
             let after = try #require(Git.Object.ID(rawValue: String(repeating: "b", count: 40)))
-            func document(_ commit: Git.Object.ID, apart: Bool, types: [Census.Declaration.Path]) -> [Byte] {
-                let facts = Census.Revision.Facts.invented(
+            func document(_ commit: Git.Object.ID, apart: Bool, types: [Census.Declaration.Path]) throws -> [Byte] {
+                var facts = Census.Revision.Facts.invented(
                     organization: "rule-forks",
                     name: "outside",
                     commit: commit,
@@ -179,6 +180,7 @@
                     targets: ["Outside"],
                     types: types
                 )
+                facts.mentions = [.init(package: facts.packages[0].id, target: "Outside", file: try Path(validating: "Sources/Outside/Outside.swift"), name: "Outside", lines: [1])]
                 let reading = Census.Run.Reading(name: "\(commit)", at: .init(secondsSinceUnixEpoch: 1_795_000_000), revisions: [facts], apart: apart)
                 return Census.Inventory.Document.bytes(of: .init(reading))
             }
@@ -203,6 +205,21 @@
             let types = try await store.comparison(repository: "rule-forks/outside")?.measures.first { $0.metric == .types }
             #expect(types?.before == 1)
             #expect(types?.after == 2)
+
+            func mentioning() async throws -> [Swift.String] {
+                try await database.read { connection throws(ISO.`9075`.`3`.Error) -> [Swift.String] in
+                    let revisions = try Census.Revision.Record.fetch.all(connection)
+                    return try Census.Mention.Record.fetch.all(connection).compactMap { row in revisions.first { $0.id == row.revision }?.head }
+                }
+            }
+            #expect(try await mentioning() == [after.description])
+            _ = try await store.state(
+                [(slug, .init(stating: .init(class: .fork, baselines: [.init(commit: after)])))],
+                placing: [.init(repository: slug, visibility: .public, archived: false)],
+                at: .init(secondsSinceUnixEpoch: 1_795_000_000)
+            )
+            _ = try await refresh.received(document(before, apart: false, types: ["Outside"]))
+            #expect(try await mentioning() == [before.description])
         }
 
         func listed<Element>(_ elements: [Element]) -> [Swift.String] { elements.map { "\($0)" }.sorted() }
