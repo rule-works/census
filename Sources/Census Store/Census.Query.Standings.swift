@@ -41,7 +41,8 @@
             }
             packages.sort { $0.repository.underlying < $1.repository.underlying }
             let newest = try Census.Measured.Record.newest.fetch.all(connection, maximum: Census.Bound.fleet).compactMap(Census.Measured.init)
-            let present = Census.Standing.Present(packages: packages, newest: newest)
+            let settings = try Census.Standing.Setting.Record.fetch.all(connection, maximum: Census.Bound.fleet).compactMap(Census.Standing.Setting.init)
+            let present = Census.Standing.Present(packages: packages, newest: newest, settings: settings)
             var keyed: [Census.Measured] = []
             try Swift.Set(present.keys.values).sorted().forEach(maximum: SQL::SQL.Batch.maximum) { chunk throws(ISO.`9075`.`3`.Error) in
                 keyed += try Census.Measured.Record.all.keyed(Swift.Array(chunk)).fetch.all(connection, maximum: Census.Bound.fleet).compactMap(Census.Measured.init)

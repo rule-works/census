@@ -303,6 +303,7 @@ import Version
         let value = Census.Sweep.Header(kind: .linux, run: "", at: .init(secondsSinceUnixEpoch: 0))
         #expect(value.started == nil)
         #expect(!value.partial)
+        #expect(!value.whole)
         #expect(value.rule.isEmpty)
         #expect(value.swift.isEmpty)
         #expect(value.image.isEmpty)
@@ -338,10 +339,21 @@ import Version
         #expect(value.results == 0)
     }
 
+    @Test func `Census.Readiness.Reason states its defaults`() {
+        #expect(Census.Readiness.Reason(kind: .head, state: .missing, text: "").causes.isEmpty)
+    }
+
+    @Test func `Census.Standing.Setting states its defaults`() {
+        let value = Census.Standing.Setting(kind: .linux, compiler: "", machine: "", check: "", run: "", at: .init(secondsSinceUnixEpoch: 0))
+        #expect(value.outside.isEmpty)
+        #expect(value.apart.isEmpty)
+    }
+
     @Test func `Census.Sweep states its defaults`() {
         let value = Census.Sweep(kind: .linux, run: "", at: .init(secondsSinceUnixEpoch: 0), results: [], lint: [])
         #expect(value.started == nil)
         #expect(!value.partial)
+        #expect(!value.whole)
         #expect(value.rule.isEmpty)
         #expect(value.swift.isEmpty)
         #expect(value.image.isEmpty)

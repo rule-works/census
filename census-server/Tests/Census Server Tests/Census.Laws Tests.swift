@@ -154,6 +154,10 @@ struct `Census.Laws on PostgreSQL: the evidence` {
         #expect(try await Census.Laws.standing(on: PostgreSQL.Test.Database.database) == [])
     }
 
+    @Test func `the present compiler, machine and check are stated, and each wait has its cause, on PostgreSQL`() async throws {
+        #expect(try await Census.Laws.settings(on: PostgreSQL.Test.Database.database) == [])
+    }
+
     @Test func `a result passes only with evidence`() async throws {
         #expect(try await Census.Laws.evidence(on: PostgreSQL.Test.Database.database) == [])
     }

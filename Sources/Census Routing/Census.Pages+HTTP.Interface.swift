@@ -23,6 +23,7 @@
     extension Census.Pages.Burden: HTTP.Operation {}
     extension Census.Pages.Counts: HTTP.Operation {}
     extension Census.Pages.Ready: HTTP.Operation {}
+    extension Census.Pages.Waits: HTTP.Operation {}
     extension Census.Pages.Results: HTTP.Operation {}
     extension Census.Pages.Days: HTTP.Operation {}
     extension Census.Pages.Catalogue: HTTP.Operation {}

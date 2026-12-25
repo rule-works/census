@@ -11,12 +11,13 @@ extension Census.Standing {
 
         public let packages: [Census.Standing.Package]
         public private(set) var keys: [Gate: String] = [:]
+        public private(set) var causes: [Gate: [Census.Readiness.Cause]] = [:]
         public private(set) var beneath: [String: [String]] = [:]
     }
 }
 
 extension Census.Standing.Present {
-    public init(packages: [Census.Standing.Package], newest: [Census.Measured]) {
+    public init(packages: [Census.Standing.Package], newest: [Census.Measured], settings: [Census.Standing.Setting] = []) {
         self.packages = packages
         func name(_ repository: Census.Repository.ID) -> String { String(repository.underlying.split(separator: "/").last ?? "") }
         let owners = Set(packages.compactMap { package in package.repository.underlying.split(separator: "/").first.map(String.init) })
@@ -37,36 +38,30 @@ extension Census.Standing.Present {
                 organizations: organizations
             ).among(names, organizations: organizations)
         }
-        var latest: [Census.Check.Kind: Sweep::Sweep.Measurement] = [:]
-        var resolved: [Census.Check.Kind: [String: String]] = [:]
-        var outside: [Gate: [String]] = [:]
-        for row in newest.filter(\.state.isVerdict).sorted(by: { ($0.at.seconds, $0.run) < ($1.at.seconds, $1.run) }) {
-            latest[row.kind] = row.measurement
-            var pinned: [String] = []
-            for pin in row.measurement.outside.split(separator: " ") {
-                guard let mark = pin.lastIndex(of: "@") else { continue }
-                let repository = String(pin[..<mark])
-                let revision = String(pin[pin.index(after: mark)...])
-                pinned.append(repository)
-                if revision != "unresolved" { resolved[row.kind, default: [:]][repository] = revision }
-            }
-            outside[.init(repository: .init(row.repository.underlying.lowercased()), kind: row.kind)] = pinned
-        }
+        let rows = newest.filter(\.state.isVerdict)
+        let held = Dictionary(
+            rows.map { (Gate(repository: .init($0.repository.underlying.lowercased()), kind: $0.kind), $0) },
+            uniquingKeysWith: { first, second in (first.at.seconds, first.run) < (second.at.seconds, second.run) ? second : first }
+        )
+        var present: [Census.Check.Kind: Census.Standing.Setting] = [:]
+        for (kind, rows) in Dictionary(grouping: rows, by: \.kind) { present[kind] = .init(until: kind, newest: rows) }
+        for setting in settings { present[setting.kind] = setting }
         for (own, repository) in named {
             guard let subject = Sweep::Sweep.Subject(own, in: nodes) else { continue }
             beneath[repository] = subject.beneath.keys.compactMap { named[$0] }
             for kind in Census.Check.Kind.allCases where kind.isGate {
                 let gate = Gate(repository: .init(repository), kind: kind)
-                guard let measured = latest[kind], let pinned = outside[gate] else { continue }
-                keys[gate] =
-                    Sweep::Sweep.Measurement(
-                        content: subject.content,
-                        beneath: subject.beneath,
-                        outside: Dictionary(pinned.map { ($0, resolved[kind]?[$0] ?? "unresolved") }, uniquingKeysWith: { first, _ in first }),
-                        compiler: measured.compiler,
-                        machine: measured.machine,
-                        check: measured.check
-                    ).key
+                guard let setting = present[kind], let measured = held[gate]?.measurement else { continue }
+                let measurement = Sweep::Sweep.Measurement(
+                    content: subject.content,
+                    beneath: subject.beneath,
+                    outside: .init(present: Census.Standing.Setting.pins(measured.outside), of: gate.repository, in: setting),
+                    compiler: setting.compiler,
+                    machine: setting.machine,
+                    check: setting.check
+                )
+                keys[gate] = measurement.key
+                causes[gate] = .init(measured, present: measurement)
             }
         }
     }

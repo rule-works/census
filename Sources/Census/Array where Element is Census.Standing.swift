@@ -33,8 +33,9 @@ extension Array where Element == Census.Standing {
                     waiting.append(.unread)
                 } else {
                     for kind in Census.Check.Kind.allCases where kind.isGate {
-                        guard let row = rows[.init(repository: .init(repository), kind: kind)] else {
-                            waiting.append(.unchecked(kind))
+                        let gate = Census.Standing.Present.Gate(repository: .init(repository), kind: kind)
+                        guard let row = rows[gate] else {
+                            waiting.append(.unchecked(kind).because(present.causes[gate] ?? [.unmeasured]))
                             continue
                         }
                         if let text = Census.Check.State.refusal(of: row.check, exceptions: excepted[repository] ?? []) {
@@ -43,8 +44,9 @@ extension Array where Element == Census.Standing {
                     }
                 }
                 let counts = (linted[repository] ?? []).filter { $0.head == head }
+                let isMeasured = Census.Check.Kind.allCases.contains { present.keys[.init(repository: .init(repository), kind: $0)] != nil }
                 for tool in Census.Lint.Tool.allCases where !counts.contains(where: { $0.tool == tool }) {
-                    waiting.append(.unmeasured(tool))
+                    waiting.append(.unmeasured(tool).because([isMeasured ? .code : .unmeasured]))
                 }
                 if counts.contains(where: { $0.findings > 0 }) {
                     let lead = zeroed.contains(repository) ? "red, " : ""

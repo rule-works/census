@@ -219,6 +219,9 @@
                         content: Census.HTML.Ready(ready, words: words)
                     )
                 },
+                waits: { application in
+                    Self.copy(try await application.run(on: pages).json)
+                },
                 results: { application in
                     let results = try await application.run(on: pages)
                     return shown(

@@ -74,6 +74,7 @@
                     started: header.started,
                     at: header.at,
                     partial: header.partial,
+                    whole: header.whole,
                     rule: header.rule,
                     swift: header.swift,
                     image: header.image,

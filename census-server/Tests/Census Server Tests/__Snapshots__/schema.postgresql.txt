@@ -542,6 +542,14 @@ column signals 001 repository text NOT NULL
 column signals 002 kind text NOT NULL
 column signals 003 signal text NOT NULL
 column signals 004 detail text NOT NULL
+column standingSettings 001 kind text NOT NULL
+column standingSettings 002 compiler text NOT NULL
+column standingSettings 003 machine text NOT NULL
+column standingSettings 004 judge text NOT NULL
+column standingSettings 005 outside text NOT NULL
+column standingSettings 006 apart text NOT NULL
+column standingSettings 007 run text NOT NULL
+column standingSettings 008 at timestamp with time zone NOT NULL
 column standings 001 repository text NOT NULL
 column standings 002 head text NOT NULL
 column standings 003 state text NOT NULL
@@ -729,6 +737,7 @@ constraint runNamesakes runNamesakes_run_fkey FOREIGN KEY (run) REFERENCES runs(
 constraint runUnsettled runUnsettled_pkey PRIMARY KEY (run)
 constraint runUnsettled runUnsettled_run_fkey FOREIGN KEY (run) REFERENCES runs(id) ON DELETE CASCADE
 constraint runs runs_pkey PRIMARY KEY (id)
+constraint standingSettings standingSettings_pkey PRIMARY KEY (kind)
 constraint standings standings_pkey PRIMARY KEY (repository)
 constraint sweepPlanParts sweepPlanParts_pkey PRIMARY KEY (run, "position")
 constraint sweepPlanRepositories sweepPlanRepositories_pkey PRIMARY KEY (run, "position", place)
@@ -818,6 +827,7 @@ index runNamesakesRun CREATE INDEX "runNamesakesRun" ON public."runNamesakes" US
 index runUnsettled_pkey CREATE UNIQUE INDEX "runUnsettled_pkey" ON public."runUnsettled" USING btree (run)
 index runs_pkey CREATE UNIQUE INDEX runs_pkey ON public.runs USING btree (id)
 index signalsKey CREATE UNIQUE INDEX "signalsKey" ON public.signals USING btree (repository, kind, signal)
+index standingSettings_pkey CREATE UNIQUE INDEX "standingSettings_pkey" ON public."standingSettings" USING btree (kind)
 index standings_pkey CREATE UNIQUE INDEX standings_pkey ON public.standings USING btree (repository)
 index sweepJobsSweep CREATE INDEX "sweepJobsSweep" ON public."sweepJobs" USING btree (sweep)
 index sweepPlanParts_pkey CREATE UNIQUE INDEX "sweepPlanParts_pkey" ON public."sweepPlanParts" USING btree (run, "position")

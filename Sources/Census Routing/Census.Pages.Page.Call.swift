@@ -52,7 +52,7 @@
             case .lint(let asked): self = .lint(asked.input.repository, asked.input.tool)
             case .rules(let asked): self = .rules(asked.input.repository, asked.input.tool, asked.input.rule)
             case .sweeps(let asked): self = .sweeps(asked.input.kind, asked.input.sweep, asked.input.limit)
-            case .plans: return nil
+            case .plans, .waits: return nil
             case .sites: return nil
             case .mentions, .tests: return nil
             case .harness(let asked): self = .harness(asked.input.repository, asked.input.tool)

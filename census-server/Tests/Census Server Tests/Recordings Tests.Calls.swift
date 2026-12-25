@@ -28,6 +28,7 @@ extension `Recordings Tests` {
         ("burden", ["{}", #"{"repository":"stack/flame"}"#]),
         ("counts", ["{}", one]),
         ("ready", ["{}", one, other, none]),
+        ("waits", ["{}"]),
         ("results", [other, #"{"repository":"stack/couple","kind":"linux","limit":1}"#, none]),
         ("days", [other, #"{"repository":"stack/couple","kind":"linux"}"#]),
         ("catalogue", ["{}", #"{"stated":"atom"}"#, #"{"name":"coup"}"#]),

@@ -11,6 +11,7 @@ extension Census {
         @Default(nil) public let started: Time.Instant?
         public let at: Time.Instant
         @Default(false) public let partial: Bool
+        @Default(false) public let whole: Bool
         @Default("") public let rule: String
         @Default("") public let swift: String
         @Default("") public let image: String
@@ -46,7 +47,7 @@ extension Array where Element == Census.Check {
 
 extension Census.Sweep {
     public var header: Header {
-        .init(kind: kind, run: run, started: started, at: at, partial: partial, rule: rule, swift: swift, image: image, jobs: jobs)
+        .init(kind: kind, run: run, started: started, at: at, partial: partial, whole: whole, rule: rule, swift: swift, image: image, jobs: jobs)
     }
 
     public var parts: [Part] {
@@ -117,6 +118,7 @@ extension Census.Sweep {
             started: started,
             at: at,
             partial: partial,
+            whole: whole,
             rule: rule,
             swift: swift,
             image: image,

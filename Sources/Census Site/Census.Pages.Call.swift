@@ -37,7 +37,7 @@
             case .comparison(let call): .init(repository: call.input.repository)
             case .gaps(let call): .init(repository: call.input.repository)
             case .unused(let call): .init(repository: call.input.repository)
-            case .runs, .sweeps, .plans, .catalogue, .status, .declarations: .init()
+            case .runs, .sweeps, .plans, .waits, .catalogue, .status, .declarations: .init()
             }
         }
     }

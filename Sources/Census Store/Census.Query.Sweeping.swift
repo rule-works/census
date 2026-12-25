@@ -1,5 +1,6 @@
 #if Store
     public import Cardinal
+    import Sweep
     import Tagged
     import Time
     public import Census
@@ -58,6 +59,7 @@
             var green = 0
             var red = 0
             var linted = false
+            var measurements: [Census.Check.Kind: [(repository: Census.Repository.ID, measurement: Sweep::Sweep.Measurement)]] = [:]
             try parts { part throws(ISO.`9075`.`3`.Error) in
                 if chunk.parts >= Self.chunk, !part.follows {
                     let written = try Census.Query.Parting(chunk.sweep, results: keeping ? id : nil).run(connection)
@@ -74,6 +76,9 @@
                 case .lint(_, let counted, _, _):
                     if !counted.isEmpty { linted = true }
 
+                case .measured(let measured):
+                    if header.whole { measurements[measured.kind, default: []].append((measured.repository, measured.measurement)) }
+
                 default:
                     break
                 }
@@ -82,6 +87,8 @@
             let written = try Census.Query.Parting(chunk.sweep, results: keeping ? id : nil).run(connection)
             checks += Swift.UInt(written.checks)
             lint += Swift.UInt(written.lint)
+            let settings = measurements.compactMap { Census.Standing.Setting($0.key, measurements: $0.value, run: header.run, at: header.at) }
+            if !settings.isEmpty { try Census.Standing.Setting.Record.upsertion(settings.map(Census.Standing.Setting.Record.init)).execute(connection) }
             let recorded = { (kept: Swift.Int) in
                 Census.Sweep.Recorded(checks: Cardinal(checks), lint: Cardinal(lint), results: Cardinal(Swift.UInt(kept)))
             }
