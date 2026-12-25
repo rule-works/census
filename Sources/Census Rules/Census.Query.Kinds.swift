@@ -1,7 +1,7 @@
 #if Rules
     public import Census
     import Census_SQL
-    public import ISO_9075_Call_Level_Interface
+    public import ISO_9075_3
     public import SQL
     public import Tagged
 
@@ -16,7 +16,7 @@
     }
 
     extension Census.Query.Kinds: SQL::SQL.Transaction {
-        public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> [Census.Kind] {
+        public func run(_ connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.`3`.Error) -> [Census.Kind] {
             try Census.Query.Graph(of: run).run(connection).kinds
         }
     }

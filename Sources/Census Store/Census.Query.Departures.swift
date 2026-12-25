@@ -2,7 +2,7 @@
     public import Census
     public import Census_SQL
     public import Census_Rules
-    public import ISO_9075_Call_Level_Interface
+    public import ISO_9075_3
     import SQL
 
     extension Census.Query {
@@ -20,8 +20,8 @@
 
     extension Census.Query.Departures {
         public static func held(
-            _ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable
-        ) throws(ISO.`9075`.Error) -> Self {
+            _ connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable
+        ) throws(ISO.`9075`.`3`.Error) -> Self {
             .init(try Census.Placement.Departure.fetch.all(connection, maximum: Census.Bound.fleet))
         }
 
@@ -38,9 +38,9 @@
 
     extension Census.Query.Departures {
         public func run(
-            _ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable,
+            _ connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable,
             replacing before: Self
-        ) throws(ISO.`9075`.Error) {
+        ) throws(ISO.`9075`.`3`.Error) {
             guard rows != before.rows else { return }
             try Census.Query.Proceeding().run(connection)
             try Census.Placement.Departure.removal.execute(connection)

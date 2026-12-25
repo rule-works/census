@@ -4,15 +4,15 @@
     import Census_SQL
     import Census_Store
     import Git
-    import ISO_9075_Call_Level_Interface
+    import ISO_9075_3
     import SQL
     import Tagged
 
     extension Census.Laws {
-        static func expired<Database: ISO.`9075`.Database>(
+        static func expired<Database: ISO.`9075`.`3`.Database>(
             of store: Census.Store<Database>,
             on database: Database
-        ) async throws(ISO.`9075`.Error) -> [Violation] {
+        ) async throws(ISO.`9075`.`3`.Error) -> [Violation] {
             var violations: [Violation] = []
             func expect<Value: Equatable>(_ law: String, _ actual: Value, _ expected: Value) {
                 if actual != expected { violations.append(.init(law: law, expected: "\(expected)", actual: "\(actual)")) }
@@ -29,8 +29,8 @@
             _ = try await store.record(.invented(at: start + 2 * day, checks: [(tau, heads[2], .red)], lint: counted(heads[2], 2)))
             _ = try await store.record(.invented(at: start + 3 * day, checks: [(tau, heads[3], .notrun)], lint: counted(heads[3], 1)))
             let shown = (try await store.checks(repository: tau), try await store.lint(repository: tau, tool: nil))
-            func held() async throws(ISO.`9075`.Error) -> (checks: [String], lint: [String]) {
-                try await database.read { connection throws(ISO.`9075`.Error) -> (checks: [String], lint: [String]) in
+            func held() async throws(ISO.`9075`.`3`.Error) -> (checks: [String], lint: [String]) {
+                try await database.read { connection throws(ISO.`9075`.`3`.Error) -> (checks: [String], lint: [String]) in
                     let checks = try Census.Check.Record.of(heads: heads.map(\.description)).fetch.all(connection, maximum: Census.Bound.run).map(\.head)
                     let lint = try Census.Lint.Record.of(heads: heads.map(\.description)).fetch.all(connection, maximum: Census.Bound.run).map(\.head)
                     return (Set(checks).sorted(), Set(lint).sorted())

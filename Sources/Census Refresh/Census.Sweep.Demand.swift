@@ -3,7 +3,7 @@
     import Census_Store
     import Git
     public import GitHub_API
-    public import ISO_9075_Call_Level_Interface
+    public import ISO_9075_3
     import Product_Macro
     public import Time
 
@@ -142,7 +142,7 @@
     }
 
     extension Census.Sweep.Demand {
-        public init<Database: ISO.`9075`.Database>(
+        public init<Database: ISO.`9075`.`3`.Database>(
             census database: Database,
             github: GitHub.API,
             owner: GitHub.API.Owner.Login = "rule-codes",

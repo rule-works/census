@@ -10,7 +10,7 @@
     import GitHub_API
     import GitHub_API_Identity
     import HTTP_Client
-    import ISO_9075_Call_Level_Interface
+    import ISO_9075_3
     import JSON
     import IETF_RFC_9110
     import SQLite
@@ -37,7 +37,7 @@
             Census.Refresh(database: database, source: source(), clock: Clock.Test(), now: { .init(secondsSinceUnixEpoch: 1_800_000_000) }, say: { _ in })
         }
 
-        struct Overrunning: ISO.`9075`.Database {
+        struct Overrunning: ISO.`9075`.`3`.Database {
             let base: SQLite.Database
             let clock: Clock.Test
 
@@ -445,7 +445,7 @@
         @Test func `a cancelled store is rolled back`() async throws {
             let database = try SQLite.Database()
             try await Census.Store(database).install()
-            await #expect(throws: ISO.`9075`.Error.self) {
+            await #expect(throws: ISO.`9075`.`3`.Error.self) {
                 try await withThrowingTaskGroup(of: Census.Run.Ingestion.self) { group in
                     group.cancelAll()
                     group.addTask {

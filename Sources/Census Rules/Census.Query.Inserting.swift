@@ -1,6 +1,6 @@
 #if Rules
     import Cardinal
-    public import ISO_9075_Call_Level_Interface
+    public import ISO_9075_3
     public import Census
     import Census_SQL
     public import SQL
@@ -17,8 +17,8 @@
     }
 
     extension Census.Query.Inserting: SQL::SQL.Transaction {
-        public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) {
-            try rows.forEach(maximum: SQL::SQL.Batch.maximum) { chunk throws(ISO.`9075`.Error) in
+        public func run(_ connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.`3`.Error) {
+            try rows.forEach(maximum: SQL::SQL.Batch.maximum) { chunk throws(ISO.`9075`.`3`.Error) in
                 try Row.insertion(Swift.Array(chunk)).execute(connection)
             }
         }

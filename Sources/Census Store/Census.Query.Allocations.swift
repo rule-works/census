@@ -1,7 +1,7 @@
 #if Store
     public import GitHub_API
     public import Census
-    public import ISO_9075_Call_Level_Interface
+    public import ISO_9075_3
     import Product_Macro
     public import SQL
     public import Tagged
@@ -18,7 +18,7 @@
     }
 
     extension Census.Query.Allocations: SQL::SQL.Transaction {
-        public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> Census.Allocations {
+        public func run(_ connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.`3`.Error) -> Census.Allocations {
             let name = repository?.underlying.lowercased()
             let visibilities = visibilities
             let run = isCurrent ? try Census.Query.Current.run(on: connection) : nil

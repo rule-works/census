@@ -1,10 +1,10 @@
 #if Refresh
     public import Census
-    public import ISO_9075_Call_Level_Interface
+    public import ISO_9075_3
 
     extension Census.Statements.Refusal {
         public init(
-            _ error: ISO.`9075`.Error,
+            _ error: ISO.`9075`.`3`.Error,
             writing what: Swift.String,
             in tool: Swift.String,
             say: @Sendable (Swift.String) -> Swift.Void

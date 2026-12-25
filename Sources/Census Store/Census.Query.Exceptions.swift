@@ -3,7 +3,7 @@
     public import Census_Rules
     import Census_SQL
     public import GitHub_API
-    public import ISO_9075_Call_Level_Interface
+    public import ISO_9075_3
     public import SQL
     import Tagged
 
@@ -18,7 +18,7 @@
     }
 
     extension Census.Query.Exceptions: SQL::SQL.Transaction {
-        public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> [Census.Exception.Held] {
+        public func run(_ connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.`3`.Error) -> [Census.Exception.Held] {
             var states: [Swift.String: GitHub.API.Issue.State] = [:]
             for row in try Census.Exception.Issue.Record.fetch.all(connection, maximum: Census.Bound.fleet) {
                 states[row.issue.lowercased()] = GitHub.API.Issue.State(rawValue: row.state)

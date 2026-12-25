@@ -3,7 +3,7 @@
     import Census_Refresh
     import Census_Store
     import GitHub_API
-    import ISO_9075_Call_Level_Interface
+    import ISO_9075_3
     import JSON
     import SQLite
     import SQLite_SQL
@@ -34,7 +34,7 @@
             // SAFETY: `say` is a synchronous closure that may run on any thread, so no actor can stand in.
             let said = Mutex<[Swift.String]>([])
             @Sendable func say(_ line: Swift.String) { said.withLock { $0.append(line) } }
-            let refused = ISO.`9075`.Error.execution("function substr(text, bigint) does not exist")
+            let refused = ISO.`9075`.`3`.Error.execution("function substr(text, bigint) does not exist")
             let failed = Census.Statements.Refusal(refused, writing: "census's inventory", in: "census_state", say: say)
             #expect(failed == .init(kind: .failed, reason: "census's inventory could not be written: \(refused)"))
             let passing = Census.Statements.Refusal(.connection("closed"), writing: "census's verdicts", in: "census_verdict", say: say)
@@ -42,7 +42,7 @@
             #expect(
                 said.withLock { $0 } == [
                     "census_state: census could not be written: \(refused)",
-                    "census_verdict: census could not be written: \(ISO.`9075`.Error.connection("closed"))",
+                    "census_verdict: census could not be written: \(ISO.`9075`.`3`.Error.connection("closed"))",
                 ]
             )
         }

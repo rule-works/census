@@ -5,12 +5,12 @@
     import Census_Store
     import Git
     import GitHub_API
-    public import ISO_9075_Call_Level_Interface
+    public import ISO_9075_3
     import Tagged
     import Time
 
     extension Census.Laws {
-        public static func speed<Database: ISO.`9075`.Database>(on database: Database) async throws(ISO.`9075`.Error) -> [Violation] {
+        public static func speed<Database: ISO.`9075`.`3`.Database>(on database: Database) async throws(ISO.`9075`.`3`.Error) -> [Violation] {
             var violations: [Violation] = []
             func expect<Value: Equatable>(_ law: String, _ actual: Value, _ expected: Value) {
                 if actual != expected { violations.append(.init(law: law, expected: "\(expected)", actual: "\(actual)")) }
@@ -53,14 +53,14 @@
                     amounts: amounts.map { .init(suite: $0.0, metric: $0.1, before: $0.2, after: $0.3) }
                 )
             }
-            func rows(_ repository: Census.Repository.ID) async throws(ISO.`9075`.Error) -> [String] {
+            func rows(_ repository: Census.Repository.ID) async throws(ISO.`9075`.`3`.Error) -> [String] {
                 (try await store.comparison(repository: repository)?.measures ?? []).map { row in
                     let sides = [row.before, row.after].map { $0.map { "\(Int(clamping: $0))" } ?? "-" }
                     return "\(row.platform.map(\.rawValue) ?? "") \(row.metric) \(row.suite) \(sides[0]) \(sides[1]) \(row.factor.map { "\($0)" } ?? "-") "
                         + "\(row.reached.map { "\($0)" } ?? "-") \(row.load.map(\.rawValue) ?? "-")"
                 }
             }
-            func gaps(_ repository: Census.Repository.ID? = nil, hiding hidden: [String] = [], limit: Cardinal = 50) async throws(ISO.`9075`.Error) -> [String] {
+            func gaps(_ repository: Census.Repository.ID? = nil, hiding hidden: [String] = [], limit: Cardinal = 50) async throws(ISO.`9075`.`3`.Error) -> [String] {
                 let held = try await Census.Rules(database).gaps(of: repository, hiding: hidden, limit: limit)
                 return held.gaps.map { "\($0.repository.underlying) \($0.suite) \($0.factor) \(Int(clamping: $0.users))" } + ["\(Int(clamping: held.left)) left"]
             }

@@ -1,7 +1,7 @@
 #if Store
     public import Census
     public import GitHub_API
-    public import ISO_9075_Call_Level_Interface
+    public import ISO_9075_3
     public import SQL
     public import Census_Rules
     import Census_SQL
@@ -19,7 +19,7 @@
     }
 
     extension Census.Query.Disclosed: SQL::SQL.Transaction {
-        public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> [Swift.String] {
+        public func run(_ connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.`3`.Error) -> [Swift.String] {
             guard !names.isEmpty else { return [] }
             let asked = names.map { $0.lowercased() }
             let listed = visibilities.map(\.rawValue).sorted()

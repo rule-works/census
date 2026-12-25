@@ -3,7 +3,7 @@
     public import Census_Rules
     import Census_SQL
     import Git
-    public import ISO_9075_Call_Level_Interface
+    public import ISO_9075_3
     public import SQL
     import Tagged
 
@@ -20,7 +20,7 @@
     }
 
     extension Census.Query.Piecing: SQL::SQL.Transaction {
-        public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> Swift.Bool {
+        public func run(_ connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.`3`.Error) -> Swift.Bool {
             try Census.Query.Proceeding().run(connection)
             guard let facts = reading.revisions.first else { return false }
             let repository = facts.revision.repository.id.underlying

@@ -5,7 +5,7 @@
     public import Census_Rules
     import Git
     import Census_SQL
-    public import ISO_9075_Call_Level_Interface
+    public import ISO_9075_3
     public import SQL
 
     extension Census.Query {
@@ -16,7 +16,7 @@
     }
 
     extension Census.Query.Interface: SQL::SQL.Transaction {
-        public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> Census.Interface? {
+        public func run(_ connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.`3`.Error) -> Census.Interface? {
             let key = repository.underlying.lowercased()
             let first = try Census.Interface.Record.of(key).fetch.one(connection)
             guard let held = first, let head = Git.Object.ID(rawValue: held.head) else { return nil }

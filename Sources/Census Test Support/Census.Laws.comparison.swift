@@ -4,14 +4,14 @@
     import Census_Store
     import Git
     import GitHub_API
-    public import ISO_9075_Call_Level_Interface
+    public import ISO_9075_3
     import Tagged
     import Time
 
     extension Census.Laws {
-        public static func comparison<Database: ISO.`9075`.Database>(
+        public static func comparison<Database: ISO.`9075`.`3`.Database>(
             on database: Database
-        ) async throws(ISO.`9075`.Error) -> [Violation] {
+        ) async throws(ISO.`9075`.`3`.Error) -> [Violation] {
             var violations: [Violation] = []
             func expect<Value: Equatable>(_ law: String, _ actual: Value, _ expected: Value) {
                 if actual != expected { violations.append(.init(law: law, expected: "\(expected)", actual: "\(actual)")) }
@@ -74,7 +74,7 @@
                     "\(build.platform) \(build.before?.state.description ?? "-") \(text(build.before?.tests)) \(build.after?.state.description ?? "-") \(text(build.after?.tests))"
                 }
             }
-            func state(_ repository: Census.Repository.ID, _ statement: Census.Repository.Statement) async throws(ISO.`9075`.Error) {
+            func state(_ repository: Census.Repository.ID, _ statement: Census.Repository.Statement) async throws(ISO.`9075`.`3`.Error) {
                 guard let slug = GitHub.API.Repository.Slug(repository.underlying) else { return }
                 let stated = try await store.state(
                     [(slug, .init(stating: statement))],
@@ -133,7 +133,7 @@
                     measures: [("parse", .wall, 2_000), ("print", .wall, 9), ("Fork", .compile, 700), ("Fork_Tests", .compile, 90)]
                 )
             )
-            func compiled() async throws(ISO.`9075`.Error) -> [String] {
+            func compiled() async throws(ISO.`9075`.`3`.Error) -> [String] {
                 try await store.compiled(repository: fork).map { "\($0.platform?.rawValue ?? "") \($0.suite) \($0.value)" }
             }
             expect("the compile time of each module is held at the current head", try await compiled(), ["linux Fork 700", "linux Fork_Tests 90"])

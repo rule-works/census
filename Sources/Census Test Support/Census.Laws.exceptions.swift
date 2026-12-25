@@ -4,16 +4,16 @@
     import Census_Store
     import Git
     import GitHub_API
-    public import ISO_9075_Call_Level_Interface
+    public import ISO_9075_3
     import SQL
     import SQL_Migrations
     import Tagged
     import Time
 
     extension Census.Laws {
-        public static func exceptions<Database: ISO.`9075`.Database>(
+        public static func exceptions<Database: ISO.`9075`.`3`.Database>(
             on database: Database
-        ) async throws(ISO.`9075`.Error) -> [Violation] {
+        ) async throws(ISO.`9075`.`3`.Error) -> [Violation] {
             var violations: [Violation] = []
             func expect<Value: Equatable>(_ law: Swift.String, _ actual: Value, _ expected: Value) {
                 if actual != expected { violations.append(.init(law: law, expected: "\(expected)", actual: "\(actual)")) }
@@ -45,7 +45,7 @@
                     .invented(kind, at: 100 + Swift.Int64(index), checks: [(repository, head, state)], lint: Census.Lint.Tool.allCases.map { (repository, head, $0, 0) })
                 )
             }
-            func ready() async throws(ISO.`9075`.Error) -> [Swift.String] {
+            func ready() async throws(ISO.`9075`.`3`.Error) -> [Swift.String] {
                 try await store.readiness(of: [repository]).first?.missing ?? ["no answer"]
             }
             expect("an excepted check without an exception does not pass", try await ready(), ["windows: exception without an open issue"])

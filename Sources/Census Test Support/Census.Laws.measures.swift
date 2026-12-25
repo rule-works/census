@@ -5,7 +5,7 @@
     import Census_Store
     import Git
     import GitHub_API
-    public import ISO_9075_Call_Level_Interface
+    public import ISO_9075_3
     import Package
     import Package_Manager_Model
     import SQL
@@ -14,9 +14,9 @@
     import Time
 
     extension Census.Laws {
-        public static func measures<Database: ISO.`9075`.Database>(
+        public static func measures<Database: ISO.`9075`.`3`.Database>(
             on database: Database
-        ) async throws(ISO.`9075`.Error) -> [Violation] {
+        ) async throws(ISO.`9075`.`3`.Error) -> [Violation] {
             var violations: [Violation] = []
             func expect<Value: Equatable>(_ law: Swift.String, _ actual: Value, _ expected: Value) {
                 if actual != expected { violations.append(.init(law: law, expected: "\(expected)", actual: "\(actual)")) }
@@ -40,11 +40,11 @@
             func reading(_ number: Swift.UInt, _ facts: [Census.Revision.Facts]) -> Census.Run.Reading {
                 .init(name: "measures \(number)", at: at(1_795_000_000 + Swift.Int64(number)), revisions: facts.map { Census.Revision.Facts($0, at: .invented(number)) })
             }
-            func red(_ package: Census.Package.ID) async throws(ISO.`9075`.Error) -> [Swift.String] {
+            func red(_ package: Census.Package.ID) async throws(ISO.`9075`.`3`.Error) -> [Swift.String] {
                 let missing = try await store.readiness(of: [.init(package.underlying)]).first?.missing ?? ["no answer"]
                 return missing.filter { $0.contains(": red, ") }
             }
-            func levels(_ package: Census.Package.ID, _ rule: Census.Rule) async throws(ISO.`9075`.Error) -> [[Cardinal]] {
+            func levels(_ package: Census.Package.ID, _ rule: Census.Rule) async throws(ISO.`9075`.`3`.Error) -> [[Cardinal]] {
                 try await rules.levels(of: .init(package.underlying)).filter { $0.rule == rule }.map { [$0.findings, $0.exceptions] }
             }
 
@@ -104,7 +104,7 @@
                 )
             ]
             _ = try await store.ingest(carrying: reading(4, [entire]))
-            try await database.write { connection throws(ISO.`9075`.Error) in
+            try await database.write { connection throws(ISO.`9075`.`3`.Error) in
                 try Census.Query.Outdating(.init(fig.underlying)).run(connection)
             }
             _ = try await store.ingest(carrying: reading(5, [copies[0]]))

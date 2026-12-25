@@ -1,7 +1,7 @@
 #if Store
     public import Cardinal
     public import Census
-    public import ISO_9075_Call_Level_Interface
+    public import ISO_9075_3
     public import SQL
     public import Time
     public import Census_Rules
@@ -20,7 +20,7 @@
     }
 
     extension Census.Query.Judging: SQL::SQL.Transaction {
-        public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> Cardinal {
+        public func run(_ connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.`3`.Error) -> Cardinal {
             for verdict in verdicts {
                 try Census.Query.Proceeding().run(connection)
                 try Census.Verdict.Record.removal(of: verdict).execute(connection)

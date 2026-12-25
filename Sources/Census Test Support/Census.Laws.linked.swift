@@ -3,16 +3,16 @@
     import Census_Rules
     import Census_Store
     import Git
-    public import ISO_9075_Call_Level_Interface
+    public import ISO_9075_3
     import Package
     import Path
     import Tagged
     import Time
 
     extension Census.Laws {
-        public static func linked<Database: ISO.`9075`.Database>(
+        public static func linked<Database: ISO.`9075`.`3`.Database>(
             on database: Database
-        ) async throws(ISO.`9075`.Error) -> [Violation] {
+        ) async throws(ISO.`9075`.`3`.Error) -> [Violation] {
             func file(_ target: Swift.String) -> Path { .invented("Sources/\(target)/\(target).swift") }
             func declared(_ words: Swift.String, _ target: Package::Package.Target.Name, _ path: Census.Declaration.Path) -> Census.Declaration {
                 .init(package: package(words), target: target, path: path, kind: .struct, file: file(target.underlying))

@@ -4,7 +4,7 @@
     public import Census_Rules
     import Census_SQL
     import Git
-    public import ISO_9075_Call_Level_Interface
+    public import ISO_9075_3
     public import SQL
     import Standard_Library_Extensions
 
@@ -19,7 +19,7 @@
     }
 
     extension Census.Query.Speeding: SQL::SQL.Transaction {
-        public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> Cardinal {
+        public func run(_ connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.`3`.Error) -> Cardinal {
             let repository = speed.repository.underlying.lowercased()
             let baseline = speed.baseline.description
             let placement = try Census.Placement.Record.all.compared(repository, at: baseline).fetch.one(connection).flatMap(Census.Placement.init)
@@ -35,7 +35,7 @@
             }
             try own.outside(baselines.filter { $0 != baseline }).delete().execute(connection)
             let rows = (speed.original + speed.measures(reached: reached)).map(Census.Measure.Record.init)
-            try rows.forEach(maximum: SQL::SQL.Batch.maximum) { stored throws(ISO.`9075`.Error) in
+            try rows.forEach(maximum: SQL::SQL.Batch.maximum) { stored throws(ISO.`9075`.`3`.Error) in
                 try Census.Measure.Record.upsertion(Swift.Array(stored)).execute(connection)
             }
             return Cardinal(UInt(speed.amounts.count))

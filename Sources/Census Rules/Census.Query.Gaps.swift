@@ -2,7 +2,7 @@
     public import Cardinal
     public import Census
     import Census_SQL
-    public import ISO_9075_Call_Level_Interface
+    public import ISO_9075_3
     public import SQL
     import Tagged
 
@@ -21,7 +21,7 @@
     }
 
     extension Census.Query.Gaps: SQL::SQL.Transaction {
-        public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> Census.Gaps {
+        public func run(_ connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.`3`.Error) -> Census.Gaps {
             let slower = Census.Measure.Record.all.gaps(of: repository, hiding: hidden)
             let total = try slower.fetch.count(connection)
             guard total > 0 else { return .init(gaps: []) }

@@ -1,16 +1,16 @@
 #if Store && Rules
     public import Census
     import Census_Store
-    public import ISO_9075_Call_Level_Interface
+    public import ISO_9075_3
     import SQL
     import SQL_Migrations
     import Tagged
     import Time
 
     extension Census.Laws {
-        public static func packages<Database: ISO.`9075`.Database>(
+        public static func packages<Database: ISO.`9075`.`3`.Database>(
             on database: Database
-        ) async throws(ISO.`9075`.Error) -> [Violation] {
+        ) async throws(ISO.`9075`.`3`.Error) -> [Violation] {
             let store = Census.Store(database)
             do throws(SQL.Migrator<Database>.Error) {
                 try await store.install()

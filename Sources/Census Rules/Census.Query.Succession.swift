@@ -1,7 +1,7 @@
 #if Rules
     public import Census
     import Census_SQL
-    public import ISO_9075_Call_Level_Interface
+    public import ISO_9075_3
     import Product_Macro
     public import SQL
     public import Tagged
@@ -14,7 +14,7 @@
     }
 
     extension Census.Query.Succession: SQL::SQL.Transaction {
-        public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> [Census.Finding] {
+        public func run(_ connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.`3`.Error) -> [Census.Finding] {
             let packages = try Census.RFC.Named.packages(of: run).fetch.all(connection, maximum: Census.Bound.run)
             let named = Swift.Set(packages.flatMap { [Census.RFC](named: .init($0.package)) })
             var links = try Census.RFC.Link.Record.all.of(named.sorted()).fetch.all(connection, maximum: Census.Bound.run).compactMap(Census.RFC.Link.init)

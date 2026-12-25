@@ -12,7 +12,7 @@
     import Environment
     import File_System
     import IETF_RFC_9110
-    import ISO_9075_Call_Level_Interface
+    import ISO_9075_3
     import JSON
     import Model_Context_Protocol_Server
     import PostgreSQL
@@ -62,7 +62,12 @@
             let tools = Self.tools
             let addresses = Self.addresses
             requests.reserveCapacity(tools.count + addresses.count)
-            let pages = Census.Pages(database, showing: `Recordings Tests`.everyone, measuring: { .init(bytes: 4_096, bound: 8_192, tables: [.init(name: "mentions", bytes: 2_048, rows: 8, dead: 1)]) }, now: { Census.Laws.Instance.now })
+            let pages = Census.Pages(
+                database,
+                showing: `Recordings Tests`.everyone,
+                measuring: { .init(bytes: 4_096, bound: 8_192, tables: [.init(name: "mentions", bytes: 2_048, rows: 8, dead: 1)]) },
+                now: { Census.Laws.Instance.now }
+            )
             let server = Census.MCP.server(pages, version: "0")
             for (name, arguments) in tools {
                 let line = #"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"census_\#(name)","arguments":\#(arguments)}}"#
@@ -73,7 +78,9 @@
                     }
                 )
             }
-            let site = Census.Site(pages: Census.Pages(database, measuring: { .init(bytes: 4_096, bound: 8_192, tables: [.init(name: "mentions", bytes: 2_048, rows: 8, dead: 1)]) }, now: { Census.Laws.Instance.now }))
+            let site = Census.Site(
+                pages: Census.Pages(database, measuring: { .init(bytes: 4_096, bound: 8_192, tables: [.init(name: "mentions", bytes: 2_048, rows: 8, dead: 1)]) }, now: { Census.Laws.Instance.now })
+            )
             for address in addresses {
                 requests.append(
                     .init(name: "GET \(address)") {

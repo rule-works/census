@@ -1,7 +1,7 @@
 #if Rules
     public import Census
     import Census_SQL
-    public import ISO_9075_Call_Level_Interface
+    public import ISO_9075_3
     public import SQL
     public import Tagged
 
@@ -16,7 +16,7 @@
     }
 
     extension Census.Query.Latest: SQL::SQL.Transaction {
-        public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> Census.Run.ID? {
+        public func run(_ connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.`3`.Error) -> Census.Run.ID? {
             let latest = try Census.Run.Record.latest.fetch.one(connection).flatMap { $0 }.map { Census.Run.ID($0) }
             return asked.map { $0 == latest } ?? true ? latest : nil
         }

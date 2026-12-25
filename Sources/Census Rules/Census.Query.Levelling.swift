@@ -2,7 +2,7 @@
     import Cardinal
     public import Census
     import Census_SQL
-    public import ISO_9075_Call_Level_Interface
+    public import ISO_9075_3
     public import SQL
     public import Tagged
 
@@ -19,7 +19,7 @@
     }
 
     extension Census.Query.Levelling: SQL::SQL.Transaction {
-        public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) {
+        public func run(_ connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.`3`.Error) {
             let judged = try Census.Query.Judged(findings.filter { Census.Rule.measures.contains($0.rule) }).run(connection)
             var counts: [Swift.String: [Census.Rule: (findings: Cardinal, exceptions: Cardinal)]] = [:]
             for finding in judged.findings {

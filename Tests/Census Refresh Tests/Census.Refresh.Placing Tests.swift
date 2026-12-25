@@ -6,7 +6,7 @@
     import Census_Store
     import Census_Test_Support
     import GitHub_API
-    import ISO_9075_Call_Level_Interface
+    import ISO_9075_3
     import JSON
     import SQL
     import SQLite
@@ -74,7 +74,7 @@
         }
 
         static func stored(in database: SQLite.Database) async throws -> Stored {
-            try await database.read { connection throws(ISO.`9075`.Error) in
+            try await database.read { connection throws(ISO.`9075`.`3`.Error) in
                 Stored(
                     placements: try Census.Placement.Record.fetch.all(connection),
                     derived: try Census.Run.Derived.fetch.all(connection),
@@ -87,7 +87,7 @@
         }
 
         static func rows(in database: SQLite.Database) async throws -> (catalogue: Int, findings: Int) {
-            try await database.read { connection throws(ISO.`9075`.Error) in
+            try await database.read { connection throws(ISO.`9075`.`3`.Error) in
                 (try Census.Catalogue.Record.fetch.all(connection).count, try Census.Finding.Stored.fetch.all(connection).count)
             }
         }

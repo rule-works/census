@@ -3,7 +3,7 @@
     public import Census_Rules
     import Census_SQL
     import Git
-    public import ISO_9075_Call_Level_Interface
+    public import ISO_9075_3
     public import SQL
 
     extension Census.Query {
@@ -19,7 +19,7 @@
     }
 
     extension Census.Query.Comparison: SQL::SQL.Transaction {
-        public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> Census.Comparison? {
+        public func run(_ connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.`3`.Error) -> Census.Comparison? {
             let name = repository.underlying.lowercased()
             let parts = name.split(separator: "/", maxSplits: 1).map(Swift.String.init)
             guard

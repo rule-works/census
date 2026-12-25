@@ -4,7 +4,7 @@
     public import Census_Rules
     import Census_SQL
     import Git
-    public import ISO_9075_Call_Level_Interface
+    public import ISO_9075_3
     public import SQL
     import Tagged
 
@@ -27,7 +27,7 @@
     }
 
     extension Census.Query.Sites: SQL::SQL.Transaction {
-        public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> Census.Lint.Sites {
+        public func run(_ connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.`3`.Error) -> Census.Lint.Sites {
             let key = repository.underlying.lowercased()
             let asked = Census.Lint.Site.Record.of(repository: key, tool: tool?.rawValue, rule: rule)
             let sites = try asked.ordered()

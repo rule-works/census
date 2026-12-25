@@ -4,7 +4,7 @@
     public import Census_Rules
     import Census_SQL
     import Git
-    public import ISO_9075_Call_Level_Interface
+    public import ISO_9075_3
     public import SQL
     import Tagged
 
@@ -33,7 +33,7 @@
     }
 
     extension Census.Query.Mentions: SQL::SQL.Transaction {
-        public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> Census.Mention.Report {
+        public func run(_ connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.`3`.Error) -> Census.Mention.Report {
             let nothing = Census.Mention.Report(module: module, name: name, declaring: [], uses: [], left: 0, unread: [])
             guard let run = try Census.Query.Latest().run(connection) else { return nothing }
             let targets = [module, module.replacing("_", with: " "), module.replacing("_", with: "-")]

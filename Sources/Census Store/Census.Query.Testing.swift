@@ -3,7 +3,7 @@
     public import Census
     public import Census_Rules
     import Census_SQL
-    public import ISO_9075_Call_Level_Interface
+    public import ISO_9075_3
     public import SQL
     import Tagged
     import Time
@@ -23,7 +23,7 @@
     }
 
     extension Census.Query.Testing: SQL::SQL.Transaction {
-        public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> Cardinal {
+        public func run(_ connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.`3`.Error) -> Cardinal {
             let rows = testing.counts.map { Census.Testing.Count.Record($0, of: testing) }
             guard let held = rows.first else { return 0 }
             let counts = Census.Testing.Count.Record.of(held.repository)

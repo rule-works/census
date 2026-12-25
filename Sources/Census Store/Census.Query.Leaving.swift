@@ -3,7 +3,7 @@
     public import Census
     public import Census_Rules
     import Census_SQL
-    public import ISO_9075_Call_Level_Interface
+    public import ISO_9075_3
     public import SQL
     import Standard_Library_Extensions
     public import Tagged
@@ -21,9 +21,9 @@
     }
 
     extension Census.Query.Leaving: SQL::SQL.Transaction {
-        public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) {
+        public func run(_ connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.`3`.Error) {
             let names = Swift.Array(Swift.Set(repositories.map { $0.lowercased() }))
-            try names.forEach(maximum: SQL::SQL.Batch.maximum) { chunk throws(ISO.`9075`.Error) in
+            try names.forEach(maximum: SQL::SQL.Batch.maximum) { chunk throws(ISO.`9075`.`3`.Error) in
                 try Census.Query.Proceeding().run(connection)
                 try Census.Run.Member.removal(of: run, repositories: Swift.Array(chunk)).execute(connection)
             }

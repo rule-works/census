@@ -1,7 +1,7 @@
 #if Rules
     public import Census
     import Census_SQL
-    public import ISO_9075_Call_Level_Interface
+    public import ISO_9075_3
     public import SQL
     public import Tagged
 
@@ -16,7 +16,7 @@
     }
 
     extension Census.Query.Using: SQL::SQL.Transaction {
-        public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> Census.Usage.Facts {
+        public func run(_ connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.`3`.Error) -> Census.Usage.Facts {
             .init(
                 targets: try Census.Usage.Row.targets(of: revision).fetch.all(connection, maximum: Census.Bound.run),
                 declarations: try Census.Usage.Row.declarations(of: revision).fetch.all(connection, maximum: Census.Bound.run),

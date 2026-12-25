@@ -2,15 +2,15 @@
     import Census
     import Census_Rules
     import Census_Store
-    import ISO_9075_Call_Level_Interface
+    import ISO_9075_3
     import SQL
     import Tagged
 
     extension Census.Laws {
-        static func copies<Database: ISO.`9075`.Database>(
+        static func copies<Database: ISO.`9075`.`3`.Database>(
             of store: Census.Store<Database>,
             on database: Database
-        ) async throws(ISO.`9075`.Error) -> [Violation] {
+        ) async throws(ISO.`9075`.`3`.Error) -> [Violation] {
             var violations: [Violation] = []
             func expect<Value: Equatable>(_ law: String, _ actual: Value, _ expected: Value) {
                 if actual != expected { violations.append(.init(law: law, expected: "\(expected)", actual: "\(actual)")) }
@@ -21,7 +21,7 @@
             let one = try await store.tally()
             expect("a run that holds another fleet takes the place of the one before", one, Census.Tally(fleet))
             for version in 1...3 {
-                try await database.write { connection throws(ISO.`9075`.Error) in
+                try await database.write { connection throws(ISO.`9075`.`3`.Error) in
                     for facts in fleet.revisions { try Census.Query.Outdating(facts.revision.repository.id).run(connection) }
                 }
                 for revision in fleet.revisions {

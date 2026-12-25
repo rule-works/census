@@ -3,7 +3,7 @@
     public import Census
     public import Census_Rules
     import Census_SQL
-    public import ISO_9075_Call_Level_Interface
+    public import ISO_9075_3
     public import SQL
     import Standard_Library_Extensions
     public import Time
@@ -25,10 +25,10 @@
     }
 
     extension Census.Query.Measuring: SQL::SQL.Transaction {
-        public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) {
+        public func run(_ connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.`3`.Error) {
             for (platform, rows) in Swift.Dictionary(grouping: measures.map(Census.Measure.Record.init), by: \.platform).sorted(by: { $0.key < $1.key }) {
                 let repositories = Swift.Set(rows.map(\.repository)).sorted()
-                try repositories.forEach(maximum: SQL::SQL.Batch.maximum) { chunk throws(ISO.`9075`.Error) in
+                try repositories.forEach(maximum: SQL::SQL.Batch.maximum) { chunk throws(ISO.`9075`.`3`.Error) in
                     let named = Swift.Set(chunk)
                     let own = rows.filter { named.contains($0.repository) }
                     let metrics = Swift.Set(own.map(\.metric)).sorted()
@@ -43,7 +43,7 @@
                     guard !fresh.isEmpty else { return }
                     let left = Swift.Array(later)
                     try held.outside(run: run).where { !$0.repository.in(left) }.delete().execute(connection)
-                    try fresh.keys.sorted().compactMap { fresh[$0] }.forEach(maximum: SQL::SQL.Batch.maximum) { stored throws(ISO.`9075`.Error) in
+                    try fresh.keys.sorted().compactMap { fresh[$0] }.forEach(maximum: SQL::SQL.Batch.maximum) { stored throws(ISO.`9075`.`3`.Error) in
                         try Census.Measure.Record.upsertion(Swift.Array(stored)).execute(connection)
                     }
                 }

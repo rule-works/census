@@ -1,7 +1,7 @@
 #if Rules
     import Census
     import Census_SQL
-    import ISO_9075_Call_Level_Interface
+    import ISO_9075_3
     import SQL
     import Tagged
 
@@ -23,7 +23,7 @@
     }
 
     extension Census.Query.Remedying: SQL::SQL.Transaction {
-        func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> Census.Finding.Remedies {
+        func run(_ connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.`3`.Error) -> Census.Finding.Remedies {
             let held = copies.map(\.copy.package) + passages.map(\.passage.package)
             let named = Swift.Set(held.map(\.underlying)).sorted()
             let chunks = Swift.stride(from: 0, to: named.count, by: Self.together).map {

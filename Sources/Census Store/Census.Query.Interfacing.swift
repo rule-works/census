@@ -3,7 +3,7 @@
     public import Census
     public import Census_Rules
     import Census_SQL
-    public import ISO_9075_Call_Level_Interface
+    public import ISO_9075_3
     public import SQL
     import Time
 
@@ -18,7 +18,7 @@
     }
 
     extension Census.Query.Interfacing: SQL::SQL.Transaction {
-        public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> Cardinal {
+        public func run(_ connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.`3`.Error) -> Cardinal {
             let held = Census.Interface.Record(interface)
             let later = try Census.Interface.Record.later(than: held).fetch.count(connection)
             guard later == 0 else { return 0 }

@@ -2,7 +2,7 @@
     public import Cardinal
     public import Census
     import Census_SQL
-    public import ISO_9075_Call_Level_Interface
+    public import ISO_9075_3
     public import SQL
     public import Tagged
 
@@ -19,7 +19,7 @@
     }
 
     extension Census.Query.Levels: SQL::SQL.Transaction {
-        public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> [Census.Finding.Level] {
+        public func run(_ connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.`3`.Error) -> [Census.Finding.Level] {
             let runs = try Census.Finding.Level.Record.counted(of: repository, limit: limit).fetch.all(connection, maximum: Census.Bound.fleet)
             var held: [Swift.Int: [Swift.String: Census.Finding.Level.Record]] = [:]
             for row in try Census.Finding.Level.Record.of(repository, in: runs.map(\.0)).fetch.all(connection, maximum: Census.Bound.fleet) {

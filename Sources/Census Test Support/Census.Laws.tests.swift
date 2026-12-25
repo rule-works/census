@@ -3,20 +3,20 @@
     import Census
     import Census_Store
     import Git
-    import ISO_9075_Call_Level_Interface
+    import ISO_9075_3
     import Tagged
     import Time
 
     extension Census.Laws {
-        static func tests<Database: ISO.`9075`.Database>(
+        static func tests<Database: ISO.`9075`.`3`.Database>(
             of store: Census.Store<Database>
-        ) async throws(ISO.`9075`.Error) -> [Violation] {
+        ) async throws(ISO.`9075`.`3`.Error) -> [Violation] {
             var violations: [Violation] = []
             func expect(_ law: String, _ actual: [String], _ expected: [String]) {
                 if actual != expected { violations.append(.init(law: law, expected: "\(expected)", actual: "\(actual)")) }
             }
             let rho: Census.Repository.ID = "stack/rho"
-            func record(_ commit: UInt, day: Int64, _ unmet: Cardinal, bodies: Int) async throws(ISO.`9075`.Error) -> String {
+            func record(_ commit: UInt, day: Int64, _ unmet: Cardinal, bodies: Int) async throws(ISO.`9075`.`3`.Error) -> String {
                 let testing = Census.Testing(
                     repository: rho,
                     head: .invented(commit),
@@ -28,7 +28,7 @@
                 )
                 return "\(Int(clamping: try await store.record(testing)))"
             }
-            func held() async throws(ISO.`9075`.Error) -> [String] {
+            func held() async throws(ISO.`9075`.`3`.Error) -> [String] {
                 (try await store.tests(repository: rho)?.heads ?? []).map { head in
                     "\(head.head.description.suffix(3)) " + head.counts.map { "\($0.rule) \(Int(clamping: $0.findings))" }.joined(separator: " ")
                 }

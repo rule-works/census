@@ -5,7 +5,7 @@
     import Census_Store
     import Git
     import GitHub_API
-    public import ISO_9075_Call_Level_Interface
+    public import ISO_9075_3
     import Package
     import Path
     import SQL
@@ -14,9 +14,9 @@
     import Time
 
     extension Census.Laws {
-        public static func usage<Database: ISO.`9075`.Database>(
+        public static func usage<Database: ISO.`9075`.`3`.Database>(
             on database: Database
-        ) async throws(ISO.`9075`.Error) -> [Violation] {
+        ) async throws(ISO.`9075`.`3`.Error) -> [Violation] {
             func file(_ words: Swift.String) -> Path { .invented("Sources/\(words)/\(words).swift") }
             func made(
                 _ class: Census.Repository.Class,
@@ -140,7 +140,7 @@
             _ = try await store.derive()
 
             var violations: [Violation] = []
-            let kept = try await database.read { connection throws(ISO.`9075`.Error) in
+            let kept = try await database.read { connection throws(ISO.`9075`.`3`.Error) in
                 try Census.Finding.Stored.of(1, rules: Census.Rule.usage).fetch.count(connection)
             }
             if kept != 0 {
@@ -149,7 +149,7 @@
             if !(try await rules.findings()).allSatisfy({ !Census.Rule.usage.contains($0.rule) }) {
                 violations.append(.init(law: "the use graph only counts: no list holds it unasked", expected: "none", actual: "some"))
             }
-            func expect(_ law: Swift.String, _ rule: Census.Rule, _ expected: [Swift.String]) async throws(ISO.`9075`.Error) {
+            func expect(_ law: Swift.String, _ rule: Census.Rule, _ expected: [Swift.String]) async throws(ISO.`9075`.`3`.Error) {
                 let found = try await rules.findings(of: [rule]).map(\.detail).sorted()
                 if found != expected.sorted() { violations.append(.init(law: law, expected: "\(expected.sorted())", actual: "\(found)")) }
             }

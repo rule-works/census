@@ -2,7 +2,7 @@
     public import Census
     public import Census_Rules
     import Census_SQL
-    public import ISO_9075_Call_Level_Interface
+    public import ISO_9075_3
     public import SQL
 
     extension Census.Query {
@@ -12,7 +12,7 @@
     }
 
     extension Census.Query.Runs: SQL::SQL.Transaction {
-        public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> [Census.Run] {
+        public func run(_ connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.`3`.Error) -> [Census.Run] {
             try Census.Run.Record.ordered.fetch.all(connection, maximum: Census.Bound.run).compactMap(Census.read)
         }
     }

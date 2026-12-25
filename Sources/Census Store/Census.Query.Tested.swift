@@ -4,7 +4,7 @@
     public import Census_Rules
     import Census_SQL
     import Git
-    public import ISO_9075_Call_Level_Interface
+    public import ISO_9075_3
     public import SQL
     import Tagged
 
@@ -21,7 +21,7 @@
     }
 
     extension Census.Query.Tested: SQL::SQL.Transaction {
-        public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> Census.Testing.Report? {
+        public func run(_ connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.`3`.Error) -> Census.Testing.Report? {
             let key = repository.underlying.lowercased()
             let rows = try Census.Testing.Count.Record.of(key).newest()
                 .limit(Swift.Int(clamping: Census.Testing.Report.bound) * Census.Testing.Rule.allCases.count)
@@ -62,8 +62,8 @@
 
         static func below(
             _ repository: Census.Repository.ID,
-            on connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable
-        ) throws(ISO.`9075`.Error) -> [Swift.String: Census.Repository.ID] {
+            on connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable
+        ) throws(ISO.`9075`.`3`.Error) -> [Swift.String: Census.Repository.ID] {
             let asked = repository.underlying.lowercased()
             guard let run = try Census.Query.Latest().run(connection) else { return [:] }
             var names: [Swift.Int: Swift.String] = [:]

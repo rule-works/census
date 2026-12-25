@@ -4,7 +4,7 @@
     import Census_SQL
     import Census_Store
     import Git
-    public import ISO_9075_Call_Level_Interface
+    public import ISO_9075_3
     import SQL
     import Tagged
     import Time
@@ -16,9 +16,9 @@
             public var totals: [Swift.Int]
         }
 
-        public static func retaining<Database: ISO.`9075`.Database>(
+        public static func retaining<Database: ISO.`9075`.`3`.Database>(
             on database: Database
-        ) async throws(ISO.`9075`.Error) -> [Violation] {
+        ) async throws(ISO.`9075`.`3`.Error) -> [Violation] {
             var violations: [Violation] = []
             func expect<Value: Equatable>(_ law: String, _ actual: Value, _ expected: Value) {
                 if actual != expected { violations.append(.init(law: law, expected: "\(expected)", actual: "\(actual)")) }
@@ -73,7 +73,7 @@
             )
 
             for newest in [3, 2, 1] {
-                let (expected, actual) = try await database.write { connection throws(ISO.`9075`.Error) -> (Kept, Kept) in
+                let (expected, actual) = try await database.write { connection throws(ISO.`9075`.`3`.Error) -> (Kept, Kept) in
                     let expected = Self.retained(
                         newest: newest,
                         sweeps: try Census.Sweep.Record.all.fetch.all(connection, maximum: Census.Bound.run),

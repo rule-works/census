@@ -3,7 +3,7 @@
     public import Census
     public import Census_Rules
     import Census_SQL
-    public import ISO_9075_Call_Level_Interface
+    public import ISO_9075_3
     public import SQL
     import Standard_Library_Extensions
 
@@ -18,12 +18,12 @@
     }
 
     extension Census.Query.Loosening: SQL::SQL.Transaction {
-        public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) {
+        public func run(_ connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.`3`.Error) {
             var rows: [Swift.String: Census.Loosening.Record] = [:]
             for row in sweep.loosenings.map(Census.Loosening.Record.init) {
                 rows["\(row.repository)\u{0}\(row.commit)\u{0}\(row.file)\u{0}\(row.line)\u{0}\(row.kind)"] = row
             }
-            try Swift.Array(rows.values).forEach(maximum: SQL::SQL.Batch.maximum) { chunk throws(ISO.`9075`.Error) in
+            try Swift.Array(rows.values).forEach(maximum: SQL::SQL.Batch.maximum) { chunk throws(ISO.`9075`.`3`.Error) in
                 try Census.Query.Proceeding().run(connection)
                 try Census.Loosening.Record.upsertion(Swift.Array(chunk)).execute(connection)
             }

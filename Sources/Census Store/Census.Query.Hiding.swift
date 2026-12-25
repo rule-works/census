@@ -1,6 +1,6 @@
 #if Store
     public import Census
-    public import ISO_9075_Call_Level_Interface
+    public import ISO_9075_3
     public import SQL
     public import Census_Rules
     import Census_SQL
@@ -17,7 +17,7 @@
     }
 
     extension Census.Query.Hiding: SQL::SQL.Transaction {
-        public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) {
+        public func run(_ connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.`3`.Error) {
             var named = Swift.Set(sweep.gates.filter { $0.kind == .hidden }.map { $0.repository.underlying.lowercased() })
             named.formUnion(sweep.hidden.map { $0.repository.underlying.lowercased() })
             guard !named.isEmpty else { return }

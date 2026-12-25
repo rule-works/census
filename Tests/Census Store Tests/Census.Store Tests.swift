@@ -5,7 +5,7 @@
     import Census_Store
     import Census_Test_Support
     import Git
-    import ISO_9075_Call_Level_Interface
+    import ISO_9075_3
     import GitHub_API
     import Package
     import Package_Manager_Model
@@ -264,7 +264,7 @@
             let (repository, _) = try #require(try await store.heads().min { $0.key.underlying < $1.key.underlying })
             _ = try await store.record(.invented(.linux, at: 100, checks: [(repository, .invented(77), .green)]))
             _ = try await store.record(.invented(.linux, at: 200, checks: [(repository, .invented(78), .red)]))
-            let verdicts = try await store.database.read { connection throws(ISO.`9075`.Error) -> [Census.Check.Record] in
+            let verdicts = try await store.database.read { connection throws(ISO.`9075`.`3`.Error) -> [Census.Check.Record] in
                 try Census.Check.Record.verdicts(of: [repository.underlying.lowercased()]).fetch.all(connection)
             }
             #expect(verdicts.map(\.head) == [Git.Object.ID.invented(78).rawValue])

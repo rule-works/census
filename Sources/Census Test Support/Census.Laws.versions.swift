@@ -4,13 +4,13 @@
     import Census_Store
     import Git
     import GitHub_API
-    import ISO_9075_Call_Level_Interface
+    import ISO_9075_3
     import Sweep
     import Tagged
     import Time
 
     extension Census.Laws {
-        static func versions<Database: ISO.`9075`.Database>(on store: Census.Store<Database>) async throws(ISO.`9075`.Error) -> [Violation] {
+        static func versions<Database: ISO.`9075`.`3`.Database>(on store: Census.Store<Database>) async throws(ISO.`9075`.`3`.Error) -> [Violation] {
             var violations: [Violation] = []
             func expect<Value: Equatable>(_ law: String, _ actual: Value, _ expected: Value) {
                 if actual != expected { violations.append(.init(law: law, expected: "\(expected)", actual: "\(actual)")) }
@@ -19,11 +19,11 @@
             let (first, second, wrong) = (Git.Object.ID.invented(801), Git.Object.ID.invented(802), Git.Object.ID.invented(803))
             let (older, newer) = (Git.Object.ID.invented(811), Git.Object.ID.invented(812))
             func at(_ seconds: Int64) -> Time.Instant { .init(secondsSinceUnixEpoch: seconds) }
-            func state(_ statement: Census.Repository.Statement) async throws(ISO.`9075`.Error) {
+            func state(_ statement: Census.Repository.Statement) async throws(ISO.`9075`.`3`.Error) {
                 guard let slug = GitHub.API.Repository.Slug(fork.underlying) else { return }
                 _ = try await store.state([(slug, .init(stating: statement))], placing: [.init(repository: slug, visibility: .public, archived: false)], at: at(1))
             }
-            func record(_ head: Git.Object.ID, tests: Cardinal, failing names: [String], at seconds: Int64) async throws(ISO.`9075`.Error) {
+            func record(_ head: Git.Object.ID, tests: Cardinal, failing names: [String], at seconds: Int64) async throws(ISO.`9075`.`3`.Error) {
                 let run = "https://invented.example/versions/\(seconds)"
                 let result = Census.Result(
                     repository: fork,
@@ -38,7 +38,7 @@
                 )
                 _ = try await store.record(Census.Sweep(kind: .linux, run: run, at: at(seconds), results: [result], lint: [], gates: []))
             }
-            func speed(_ head: Git.Object.ID, beside baseline: Git.Object.ID, _ before: Cardinal, _ after: Cardinal, at seconds: Int64) async throws(ISO.`9075`.Error) -> Cardinal {
+            func speed(_ head: Git.Object.ID, beside baseline: Git.Object.ID, _ before: Cardinal, _ after: Cardinal, at seconds: Int64) async throws(ISO.`9075`.`3`.Error) -> Cardinal {
                 try await store.record(
                     Census.Speed(
                         repository: fork,

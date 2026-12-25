@@ -4,14 +4,14 @@
     import Census_SQL
     import Census_Store
     import GitHub_API
-    public import ISO_9075_Call_Level_Interface
+    public import ISO_9075_3
     import Package_Manager_Model
     import Tagged
 
     extension Census.Laws {
-        public static func computed<Database: ISO.`9075`.Database>(
+        public static func computed<Database: ISO.`9075`.`3`.Database>(
             on database: Database
-        ) async throws(ISO.`9075`.Error) -> [Violation] {
+        ) async throws(ISO.`9075`.`3`.Error) -> [Violation] {
             var violations: [Violation] = []
             func expect<Value: Equatable>(_ law: String, _ actual: Value, _ expected: Value) {
                 if actual != expected { violations.append(.init(law: law, expected: "\(expected)", actual: "\(actual)")) }
@@ -21,8 +21,8 @@
                 facts.class = `class`
                 return facts
             }
-            func classes() async throws(ISO.`9075`.Error) -> [String] {
-                let graph = try await database.read { connection throws(ISO.`9075`.Error) -> Census.Graph in
+            func classes() async throws(ISO.`9075`.`3`.Error) -> [String] {
+                let graph = try await database.read { connection throws(ISO.`9075`.`3`.Error) -> Census.Graph in
                     guard let run = try Census.Query.Latest().run(connection) else { return Census.Graph(nodes: [], edges: [], candidates: []) }
                     return try Census.Query.Graph(of: run).run(connection)
                 }

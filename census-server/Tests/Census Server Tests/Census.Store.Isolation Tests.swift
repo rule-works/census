@@ -3,7 +3,7 @@ import Census_Rules
 import Census_Store
 import Census_Test_Support
 import Git
-import ISO_9075_Call_Level_Interface
+import ISO_9075_3
 import PostgreSQL
 import PostgreSQL_SQL
 import PostgreSQL_Test_Support
@@ -87,24 +87,24 @@ extension `Isolation Tests` {
         let lint: [Census.Lint]
     }
 
-    static func isolation<Database: ISO.`9075`.Database>(
+    static func isolation<Database: ISO.`9075`.`3`.Database>(
         of database: Database
-    ) async throws(ISO.`9075`.Error) -> [ISO.`9075`.Value] {
-        try await database.read { connection throws(ISO.`9075`.Error) -> [ISO.`9075`.Value] in
-            try connection.fetchAll("SHOW transaction_isolation") { row throws(ISO.`9075`.Error) in try row.value(at: 0) }
+    ) async throws(ISO.`9075`.`3`.Error) -> [ISO.`9075`.`2`.Value] {
+        try await database.read { connection throws(ISO.`9075`.`3`.Error) -> [ISO.`9075`.`2`.Value] in
+            try connection.fetchAll("SHOW transaction_isolation") { row throws(ISO.`9075`.`3`.Error) in try row.value(at: 0) }
         }
     }
 
-    static func twice<Database: ISO.`9075`.Database>(
+    static func twice<Database: ISO.`9075`.`3`.Database>(
         on database: Database,
         _ moment: Moment
-    ) async throws(ISO.`9075`.Error) -> Twice {
-        try await database.read { connection throws(ISO.`9075`.Error) -> Twice in
+    ) async throws(ISO.`9075`.`3`.Error) -> Twice {
+        try await database.read { connection throws(ISO.`9075`.`3`.Error) -> Twice in
             let before = try Census.Check.newest(.init(repository: nil, kind: nil, state: nil), on: connection)
             moment.taken.store(true, ordering: .releasing)
             var waits = 0
             while !moment.written.load(ordering: .acquiring), waits < 600 {
-                _ = try connection.fetchAll("SELECT pg_sleep(0.05)") { _ throws(ISO.`9075`.Error) in () }
+                _ = try connection.fetchAll("SELECT pg_sleep(0.05)") { _ throws(ISO.`9075`.`3`.Error) in () }
                 waits += 1
             }
             let written = moment.written.load(ordering: .acquiring)
@@ -113,11 +113,11 @@ extension `Isolation Tests` {
         }
     }
 
-    static func writing<Database: ISO.`9075`.Database>(
+    static func writing<Database: ISO.`9075`.`3`.Database>(
         _ sweep: Census.Sweep,
         on database: Database
-    ) async throws(ISO.`9075`.Error) -> Seen {
-        try await database.write { connection throws(ISO.`9075`.Error) -> Seen in
+    ) async throws(ISO.`9075`.`3`.Error) -> Seen {
+        try await database.write { connection throws(ISO.`9075`.`3`.Error) -> Seen in
             _ = try Census.Query.Sweeping(
                 sweep,
                 sweeps: Census.Store<Database>.Kept.sweeps,

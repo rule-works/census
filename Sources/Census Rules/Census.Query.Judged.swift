@@ -1,7 +1,7 @@
 #if Rules
     public import Census
     import Census_SQL
-    public import ISO_9075_Call_Level_Interface
+    public import ISO_9075_3
     public import SQL
 
     extension Census.Query {
@@ -15,7 +15,7 @@
     }
 
     extension Census.Query.Judged: SQL::SQL.Transaction {
-        public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> Census.Judged {
+        public func run(_ connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.`3`.Error) -> Census.Judged {
             Census.Judged(findings, by: try Census.Query.Verdicts().run(connection), open: try Census.Query.Opened().run(connection))
         }
     }

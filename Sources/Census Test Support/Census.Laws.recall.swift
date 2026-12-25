@@ -2,14 +2,14 @@
     import Cardinal
     public import Census
     public import Census_Store
-    public import ISO_9075_Call_Level_Interface
+    public import ISO_9075_3
     import Tagged
     import Time
 
     extension Census.Laws {
-        public static func recall<Database: ISO.`9075`.Database>(
+        public static func recall<Database: ISO.`9075`.`3`.Database>(
             of store: Census.Store<Database>
-        ) async throws(ISO.`9075`.Error) -> [Violation] {
+        ) async throws(ISO.`9075`.`3`.Error) -> [Violation] {
             var violations: [Violation] = []
             func expect<Value: Equatable>(_ law: String, _ actual: Value, _ expected: Value) {
                 if actual != expected { violations.append(.init(law: law, expected: "\(expected)", actual: "\(actual)")) }

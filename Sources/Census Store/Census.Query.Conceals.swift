@@ -1,7 +1,7 @@
 #if Store
     public import Census
     public import GitHub_API
-    public import ISO_9075_Call_Level_Interface
+    public import ISO_9075_3
     public import SQL
     public import Census_Rules
     import Census_SQL
@@ -20,7 +20,7 @@
     }
 
     extension Census.Query.Conceals: SQL::SQL.Transaction {
-        public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> Swift.Bool {
+        public func run(_ connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.`3`.Error) -> Swift.Bool {
             guard !visibilities.isEvery else { return false }
             let parts = repository.underlying.lowercased().split(separator: "/", maxSplits: 1).map(Swift.String.init)
             guard parts.count == 2 else { return false }

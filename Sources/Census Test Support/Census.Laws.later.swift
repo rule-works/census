@@ -3,12 +3,12 @@
     import Census_Rules
     import Census_Store
     import GitHub_API
-    public import ISO_9075_Call_Level_Interface
+    public import ISO_9075_3
     import Tagged
     import Time
 
     extension Census.Laws {
-        public static func later<Database: ISO.`9075`.Database>(on database: Database) async throws(ISO.`9075`.Error) -> [Violation] {
+        public static func later<Database: ISO.`9075`.`3`.Database>(on database: Database) async throws(ISO.`9075`.`3`.Error) -> [Violation] {
             var violations: [Violation] = []
             func expect<Value: Equatable>(_ law: String, _ actual: Value, _ expected: Value) {
                 if actual != expected { violations.append(.init(law: law, expected: "\(expected)", actual: "\(actual)")) }
@@ -24,11 +24,11 @@
             func link(_ document: Int, _ relation: Census.RFC.Relation, _ later: Int) -> Census.RFC.Link {
                 .init(document: .init(document), relation: relation, later: .init(later))
             }
-            func findings() async throws(ISO.`9075`.Error) -> [String] {
+            func findings() async throws(ISO.`9075`.`3`.Error) -> [String] {
                 _ = try await store.derive()
                 return try await rules.findings(of: Census.Rule.documents).map { "\($0.rule): \($0.package.underlying): \($0.detail)" }
             }
-            func reading() async throws(ISO.`9075`.Error) -> [String] {
+            func reading() async throws(ISO.`9075`.`3`.Error) -> [String] {
                 try await rules.reading(of: Census.Rule.documents, hiding: ["stack/ietf-rfc-7"]).map(\.description)
             }
 
@@ -72,7 +72,7 @@
             expect("the date of the index is the last", try await store.indexed(), at(172_800))
             expect("the findings stay", try await findings(), found)
 
-            func state(_ slug: GitHub.API.Repository.Slug, _ answers: [Census.RFC.Answer]) async throws(ISO.`9075`.Error) {
+            func state(_ slug: GitHub.API.Repository.Slug, _ answers: [Census.RFC.Answer]) async throws(ISO.`9075`.`3`.Error) {
                 let change = Census.Repository.Statement.Change(.init(later: answers), naming: [.later])
                 _ = try await store.state([(slug, change)], at: at(200))
             }

@@ -1,5 +1,5 @@
 import Census
-import ISO_9075_Call_Level_Interface
+import ISO_9075_3
 import PostgreSQL
 import PostgreSQL_SQL
 import PostgreSQL_Test_Support
@@ -83,7 +83,7 @@ extension Census.Server.Statements {
                 observer: statements.observer { line in said.withLock { $0.append(line) } }
             )
             await #expect(throws: (any Swift.Error).self) {
-                try await database.read { connection throws(ISO.`9075`.Error) in
+                try await database.read { connection throws(ISO.`9075`.`3`.Error) in
                     _ = try connection.execute(#"SELECT * FROM "no such table""#)
                 }
             }
@@ -104,7 +104,7 @@ extension Census.Server.Statements {
                 observer: statements.observer { line in said.withLock { $0.append(line) } }
             )
             await #expect(throws: (any Swift.Error).self) {
-                try await database.read { connection throws(ISO.`9075`.Error) in
+                try await database.read { connection throws(ISO.`9075`.`3`.Error) in
                     _ = try connection.execute("SELECT pg_sleep(5)")
                 }
             }

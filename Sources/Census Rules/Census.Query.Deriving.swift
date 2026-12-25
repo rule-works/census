@@ -1,7 +1,7 @@
 #if Rules
     public import Census
     import Census_SQL
-    public import ISO_9075_Call_Level_Interface
+    public import ISO_9075_3
     import Product_Macro
     public import SQL
     public import Tagged
@@ -14,7 +14,7 @@
     }
 
     extension Census.Query.Deriving: SQL::SQL.Transaction {
-        public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> Swift.Void {
+        public func run(_ connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.`3`.Error) -> Swift.Void {
             try Census.Query.Classing(run: run).run(connection)
             let graph = try Census.Query.Graph(of: run).run(connection)
             let catalogue = try Census.Query.Catalogue(of: run, graph: graph).run(connection)

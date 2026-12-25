@@ -2,15 +2,15 @@
     public import Census
     public import Census_Store
     import GitHub_API
-    public import ISO_9075_Call_Level_Interface
+    public import ISO_9075_3
     import Time
 
     extension Census.Store {
-        public func state(classes: [(Swift.String, Census.Repository.Class)]) async throws(ISO.`9075`.Error) {
+        public func state(classes: [(Swift.String, Census.Repository.Class)]) async throws(ISO.`9075`.`3`.Error) {
             try await Self.state(self, classes: classes)
         }
 
-        static func state(_ store: Self, classes: [(Swift.String, Census.Repository.Class)]) async throws(ISO.`9075`.Error) {
+        static func state(_ store: Self, classes: [(Swift.String, Census.Repository.Class)]) async throws(ISO.`9075`.`3`.Error) {
             let slugs = classes.compactMap { name, stated in GitHub.API.Repository.Slug(name).map { ($0, stated) } }
             _ = try await store.state(
                 slugs.map { ($0.0, Census.Repository.Statement(class: Census.Repository.Class.computed.contains($0.1) ? nil : $0.1)) },
@@ -19,11 +19,11 @@
             )
         }
 
-        public func place(holding hidden: Swift.Set<Census.Repository.ID> = []) async throws(ISO.`9075`.Error) {
+        public func place(holding hidden: Swift.Set<Census.Repository.ID> = []) async throws(ISO.`9075`.`3`.Error) {
             try await Self.place(self, holding: hidden)
         }
 
-        static func place(_ store: Self, holding hidden: Swift.Set<Census.Repository.ID>) async throws(ISO.`9075`.Error) {
+        static func place(_ store: Self, holding hidden: Swift.Set<Census.Repository.ID>) async throws(ISO.`9075`.`3`.Error) {
             let placed = try await store.placements()
             var held = Swift.Set(placed.map { $0.repository.description.lowercased() })
             let closed = Swift.Set(hidden.map { $0.underlying.lowercased() })

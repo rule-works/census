@@ -2,7 +2,7 @@
     public import Census
     public import Census_SQL
     public import Census_Rules
-    public import ISO_9075_Call_Level_Interface
+    public import ISO_9075_3
     public import SQL
 
     extension Census.Query {
@@ -33,16 +33,16 @@
 
     extension Census.Query.Inventory {
         public func run(
-            _ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable,
+            _ connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable,
             replacing before: Self
-        ) throws(ISO.`9075`.Error) {
+        ) throws(ISO.`9075`.`3`.Error) {
             try run(connection)
             try Census.Query.Unlinting(before.rows.keys.filter { rows[$0] == nil }.sorted()).run(connection)
         }
     }
 
     extension Census.Query.Inventory: SQL::SQL.Transaction {
-        public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) {
+        public func run(_ connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.`3`.Error) {
             try Census.Query.Proceeding().run(connection)
             try Census.Placement.Record.removal.execute(connection)
             try Census.Query.Storing(rows.keys.sorted().compactMap { rows[$0] }).run(connection)
