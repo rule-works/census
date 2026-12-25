@@ -5,6 +5,7 @@
     import Census_Rules
     import Census_Store
     import Census_Test_Support
+    import Clock_Concurrency
     import Git
     import GitHub_API
     import GitHub_API_Identity
@@ -33,7 +34,32 @@
         }
 
         static func refresh(over database: SQLite.Database) -> Census.Refresh {
-            Census.Refresh(database: database, source: source(), clock: ContinuousClock(), now: { .init(secondsSinceUnixEpoch: 1_800_000_000) }, say: { _ in })
+            Census.Refresh(database: database, source: source(), clock: Clock.Test(), now: { .init(secondsSinceUnixEpoch: 1_800_000_000) }, say: { _ in })
+        }
+
+        struct Overrunning: ISO.`9075`.Database {
+            let base: SQLite.Database
+            let clock: Clock.Test
+
+            nonisolated(nonsending) func read<Value, Thrown: Swift.Error>(
+                _ body: sending (borrowing SQLite.Connection) throws(Thrown) -> sending Value
+            ) async throws(ISO.`9075`.`3`.Failure<Thrown>) -> sending Value {
+                try await base.read(body)
+            }
+
+            nonisolated(nonsending) func write<Value, Thrown: Swift.Error>(
+                _ body: sending (borrowing SQLite.Connection) throws(Thrown) -> sending Value
+            ) async throws(ISO.`9075`.`3`.Failure<Thrown>) -> sending Value {
+                await clock.advance(by: .seconds(25))
+                do { try await clock.sleep(for: .seconds(1)) } catch {}
+                return try await base.write(body)
+            }
+
+            nonisolated(nonsending) func withRollback<Value, Thrown: Swift.Error>(
+                _ body: sending (borrowing SQLite.Connection) throws(Thrown) -> sending Value
+            ) async throws(ISO.`9075`.`3`.Failure<Thrown>) -> sending Value {
+                try await base.withRollback(body)
+            }
         }
 
         static var fleet: Census.Run.Reading {
@@ -266,6 +292,30 @@
                 _ = try await refresh.received(bytes)
             }
             #expect(try await Census.Store(database).tally().references == 80_000)
+        }
+
+        @Test func `a piece whose store passes the limit is cancelled and rolled back`() async throws {
+            let database = try SQLite.Database()
+            try await Census.Store(database).install()
+            let clock = Clock.Test()
+            let late = Census.Refresh(
+                database: Overrunning(base: database, clock: clock),
+                source: Self.source(),
+                clock: clock,
+                now: { .init(secondsSinceUnixEpoch: 1_800_000_000) },
+                say: { _ in }
+            )
+            try await Self.place(Swift.Array(Self.pushed(Self.fleet).keys), on: database)
+            let part = try #require(Census.Run.Reading.parts(of: Self.fleet, holding: 1).first)
+            let documents = Census.Inventory.Document.documents(of: .init(part), holding: 64)
+            #expect(documents.count > 2)
+            await #expect(throws: Census.Refresh.Failure.database("the piece was not stored within 25.0 seconds: its store was cancelled and is rolled back")) {
+                try await late.received(Census.Inventory.Document.bytes(of: documents[0]))
+            }
+            let refresh = Self.refresh(over: database)
+            await #expect(throws: Census.Refresh.Failure.refused("the pieces before piece 2 are not held")) {
+                try await refresh.received(Census.Inventory.Document.bytes(of: documents[1]))
+            }
         }
 
         @Test func `a part holds no more facts than it may, unless one repository alone holds more`() {
