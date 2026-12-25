@@ -4,6 +4,7 @@ import Census_Server
 import Compiler
 import Compiler_Symbol_Graph
 import JSON
+import Path
 import Testing
 
 @Suite struct `Census.Server.CLI.Interface Tests` {

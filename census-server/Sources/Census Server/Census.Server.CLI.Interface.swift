@@ -5,7 +5,7 @@ public import Compiler
 public import Compiler_Symbol_Graph
 import Git
 public import JSON
-import Path
+public import Path
 import Process
 import Product_Macro
 import Tagged
@@ -107,7 +107,7 @@ extension Census.Server.CLI.Interface {
         run: Swift.String,
         started: Swift.String,
         tag: Swift.String = "",
-        directories: [Swift.String: Swift.String] = [:],
+        directories: [Swift.String: Path] = [:],
         platforms: [(name: Swift.String, version: Swift.String)] = [],
         tools: Swift.String = ""
     ) -> JSON {
@@ -184,14 +184,14 @@ extension Census.Server.CLI.Interface {
         }
     }
 
-    static func directories(in description: JSON) -> [Swift.String: Swift.String] {
+    static func directories(in description: JSON) -> [Swift.String: Path] {
         let root = Swift.String(description["path"])
-        var directories: [Swift.String: Swift.String] = [:]
+        var directories: [Swift.String: Path] = [:]
         for target in description["targets"].array ?? [] {
             let module = Swift.String(target["c99name"])
             let path = Swift.String(target["path"])
             guard !module.isEmpty, !path.isEmpty else { continue }
-            directories[module] = path.hasPrefix("/") ? path : root + "/" + path
+            directories[module] = Path(checking: path.hasPrefix("/") ? path : root + "/" + path)
         }
         return directories
     }

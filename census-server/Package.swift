@@ -122,6 +122,7 @@ let package = Package(
             name: "Census Server Tests",
             dependencies: [
                 .target(name: "Census Server"),
+                .product(name: "Path", package: "path"),
                 .product(name: "Census", package: "census"),
                 .product(name: "Census Store", package: "census"),
                 .product(name: "Census Rules", package: "census"),
