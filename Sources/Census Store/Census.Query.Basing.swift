@@ -18,28 +18,38 @@
         }
     }
 
+    extension Census.Query.Basing {
+        static func baselines(
+            of repositories: [Swift.String],
+            _ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable
+        ) throws(ISO.`9075`.Error) -> [Swift.String: [Swift.String]] {
+            var baselines: [Swift.String: [Swift.String]] = [:]
+            try repositories.forEach(maximum: SQL::SQL.Batch.maximum) { chunk throws(ISO.`9075`.Error) in
+                for (repository, listed, commit, version) in try Census.Placement.Record.baselines(of: Swift.Array(chunk)).fetch.all(connection, maximum: Census.Bound.fleet) {
+                    baselines[repository] = Census.Placement.Record.stated(listed, or: commit, of: version)?.map(\.commit.description)
+                }
+            }
+            return baselines
+        }
+    }
+
     extension Census.Query.Basing: SQL::SQL.Transaction {
         public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> Census.Sweep {
             let named = Swift.Set(sweep.repositories.map { $0.underlying.lowercased() }).sorted()
-            var baselines: [Swift.String: Swift.String] = [:]
-            try named.forEach(maximum: SQL::SQL.Batch.maximum) { chunk throws(ISO.`9075`.Error) in
-                for (repository, baseline) in try Census.Placement.Record.baselines(of: Swift.Array(chunk)).fetch.all(connection, maximum: Census.Bound.fleet) {
-                    baselines[repository] = baseline
-                }
-            }
+            let baselines = try Self.baselines(of: named, connection)
             func based(_ repository: Census.Repository.ID, _ head: Git.Object.ID) -> Swift.Bool {
-                baselines[repository.underlying.lowercased()] == head.description
+                baselines[repository.underlying.lowercased()]?.contains(head.description) ?? false
             }
             let measured = sweep.filtered(by: based)
             var moved: Swift.Set<Swift.String> = []
             if !measured.repositories.isEmpty {
                 try Census.Query.Proceeding().run(connection)
                 let standing = Swift.Set(measured.repositories.map { $0.underlying.lowercased() }).sorted()
-                let heads = standing.compactMap { baselines[$0] }
+                let heads = standing.flatMap { baselines[$0] ?? [] }
                 moved = Swift.Set(try Census.Check.Record.elsewhere(of: standing, than: heads).fetch.all(connection, maximum: Census.Bound.fleet))
                 if let latest = try Census.Run.Record.latest.fetch.one(connection).flatMap({ $0 }) {
                     moved.formUnion(
-                        try Census.Revision.Record.apart(of: standing, read: heads, in: Census.Run.ID(latest)).fetch.all(connection, maximum: Census.Bound.fleet)
+                        try Census.Revision.Record.apart(of: standing, in: Census.Run.ID(latest)).fetch.all(connection, maximum: Census.Bound.fleet)
                     )
                 }
                 var results: [Swift.String: Census.Comparison.Result] = [:]

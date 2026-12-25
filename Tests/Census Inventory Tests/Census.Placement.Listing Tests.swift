@@ -2,6 +2,7 @@
     import Cardinal
     import Census
     import Census_Inventory
+    import Git
     import GitHub_API
     import JSON
     import Tagged
@@ -77,6 +78,24 @@
             #expect(try Census.Placement.Listing(parsing: Array(written.utf8)) == listing)
             #expect(written.contains(#""tagged":["1.0.0 abc"]"#))
             #expect(written.contains(#""tagged":[]"#))
+        }
+
+        @Test func `a listing gives every baseline with its version and the one in use, reads them back, and refuses one without its version`() throws {
+            let first = try #require(Git.Object.ID(rawValue: Swift.String(repeating: "a", count: 40)))
+            let second = try #require(Git.Object.ID(rawValue: Swift.String(repeating: "b", count: 40)))
+            let fork = Census.Placement(
+                repository: .init(owner: "invented-forks", name: "outside-alpha"),
+                visibility: .public,
+                archived: false,
+                statement: .init(class: .fork, matches: "6.1.0", baselines: [.init(version: "6.0.1", commit: first), .init(version: "6.1.0", commit: second)])
+            )
+            let listing = Census.Placement.Listing(owners: ["invented-forks"], placements: [fork], at: .init(secondsSinceUnixEpoch: 2), complete: false)
+            let written = JSON(listing).serialize()
+            #expect(try Census.Placement.Listing(parsing: Array(written.utf8)) == listing)
+            #expect(written.contains(#""baseline":"\#(second)""#))
+            #expect(written.contains(#"{"version":"6.0.1","commit":"\#(first)"}"#))
+            let text = #"{"owners":["invented-forks"],"at":1,"placements":[{"repository":"invented-forks/outside-alpha","visibility":"public","archived":false,"baseline":"\#(first)"}]}"#
+            #expect(throws: Census.Inventory.Error.self) { try Census.Placement.Listing(parsing: Array(text.utf8)) }
         }
 
         @Test func `a row with more passing tests than tests, or one count alone, is refused`() {

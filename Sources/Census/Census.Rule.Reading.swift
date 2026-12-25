@@ -67,7 +67,7 @@ extension Census.Rule.Reading {
         var read: Cardinal = 0
         var unread: [String: Cardinal] = [:]
         switch rule {
-        case .staleFork, .upstreamTag:
+        case .staleFork, .missingBaseline, .upstreamTag:
             for group in forks {
                 if let reason = Self.lacking(rule, group) {
                     unread[reason, default: 0] += group.forks
@@ -124,7 +124,7 @@ extension Census.Rule.Reading {
 
         case .upstreamFork, .productBoundary, .privateDependency, .platformLayer, .frozenLayoutChange, .bodyCopy, .repeatedPassage, .sharedPassage, .lowerPassage,
             .sharedNumber, .unnamedTrait, .unneededTrait,
-            .untraitedPartialDependency, .unconditionedTraitDependency, .staleFork, .upstreamTag, .relayed, .replacedDocument, .changedDocument:
+            .untraitedPartialDependency, .unconditionedTraitDependency, .staleFork, .missingBaseline, .upstreamTag, .relayed, .replacedDocument, .changedDocument:
             nil
         }
     }
@@ -136,7 +136,7 @@ extension Census.Rule.Reading {
             true
 
         case .packageCycle, .gluePackage, .unreadManifest, .standardDependency, .extensionsDependency, .unnamedTrait, .unneededTrait, .untraitedPartialDependency,
-            .unconditionedTraitDependency, .privateDependency, .upstreamFork, .productBoundary, .staleFork, .upstreamTag, .platformLayer, .peerGlue,
+            .unconditionedTraitDependency, .privateDependency, .upstreamFork, .productBoundary, .staleFork, .missingBaseline, .upstreamTag, .platformLayer, .peerGlue,
             .replacedDocument, .changedDocument:
             false
         }
@@ -146,6 +146,7 @@ extension Census.Rule.Reading {
         guard forks.upstream else { return "no upstream is stated" }
         if rule == .upstreamTag { return forks.tagged ? nil : "the upstream's tags were not read" }
         guard forks.matches else { return "no matched version is stated" }
+        if rule == .missingBaseline { return nil }
         return forks.latest ? nil : "the upstream's newest version was not read"
     }
 }

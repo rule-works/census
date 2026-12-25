@@ -32,12 +32,17 @@
                 }
                 platforms = listed.map { Swift.String($0) }
             }
-            var baseline: Git.Object.ID?
-            if !row["baseline"].isNull, !(row["baseline"].isString && Swift.String(row["baseline"]).isEmpty) {
-                guard let commit = text("baseline").flatMap({ Git.Object.ID(rawValue: $0) }) else {
-                    throw .placement("\(repository) states a baseline that is no whole commit id")
+            var baselines: [Census.Repository.Statement.Baseline] = []
+            if !row["baselines"].isNull {
+                guard let listed = row["baselines"].array else { throw .placement("\(repository) states baselines that are no list") }
+                do throws(JSON.Error) {
+                    baselines = try listed.map { item throws(JSON.Error) in try Census.Repository.Statement.Baseline(json: item) }
+                } catch {
+                    throw .placement("\(repository) states a baseline that is no version and whole commit id: \(error)")
                 }
-                baseline = commit
+            }
+            if !row["baseline"].isNull, text("baseline") != baselines.first(where: { $0.version == text("matches") })?.commit.rawValue {
+                throw .placement("\(repository) states a baseline without its version: state it under baselines, with version and commit")
             }
             var proof: Census.Repository.Statement.Proof?
             if !row["upstream-tests"].isNull || !row["upstream-passing"].isNull {
@@ -124,7 +129,7 @@
                 embeddedTarget: text("embedded-target"),
                 upstream: text("upstream"),
                 matches: text("matches"),
-                baseline: baseline,
+                baselines: baselines,
                 ci: text("ci"),
                 role: text("role"),
                 latest: text("latest"),

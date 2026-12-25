@@ -371,6 +371,30 @@
             #expect(try await rules.findings(of: [.staleFork], in: ingestion.run) == [])
         }
 
+        @Test func `a fork that matches a version with no baseline gives a missing baseline finding`() async throws {
+            let database = try SQLite.Database()
+            let store = Census.Store(database)
+            try await store.install()
+            let slug = GitHub.API.Repository.Slug(owner: "stack-forks", name: "swift-tagged")
+            let upstream = "https://github.com/outside/swift-tagged"
+            let fork = Census.Revision.Facts.invented(organization: "stack-forks", name: "swift-tagged", class: .fork, products: ["Tagged"], targets: ["Tagged"], types: ["Tagged"])
+            let reading = Census.Run.Reading(name: "forks", at: .init(secondsSinceUnixEpoch: 100), revisions: [fork])
+            let stated = Census.Repository.Statement(class: .fork, upstream: upstream, matches: "1.1.0", baselines: [.init(version: "1.0.0", commit: .invented(1))])
+            _ = try await store.place(
+                .init(owners: ["stack-forks"], placements: [.init(repository: slug, visibility: .public, archived: false, statement: stated)], at: reading.at, complete: true)
+            )
+            let ingestion = try await store.ingest(reading)
+            let rules = Census.Rules(database)
+            #expect(
+                try await rules.findings(of: [.missingBaseline], in: ingestion.run) == [
+                    .init(rule: .missingBaseline, package: "stack-forks/swift-tagged", detail: "https://github.com/outside/swift-tagged: matches 1.1.0, which has no baseline")
+                ]
+            )
+            _ = try await store.state([(slug, .init(stating: .init(baselines: [.init(version: "1.1.0", commit: .invented(2))])))], at: reading.at)
+            _ = try await store.derive()
+            #expect(try await rules.findings(of: [.missingBaseline], in: ingestion.run) == [])
+        }
+
         @Test func `a fork that holds tags on its upstream's history gives an upstream tag finding`() async throws {
             let database = try SQLite.Database()
             let store = Census.Store(database)

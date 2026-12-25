@@ -21,7 +21,7 @@
             public init(_ comparison: Census.Comparison, words: Census.Words = .english) {
                 self.words = words
                 summary =
-                    "Before gutting, at " + comparison.baseline.description + ", beside "
+                    "Before gutting, at " + (comparison.version.map { "version " + $0 + ", " } ?? "") + comparison.baseline.description + ", beside "
                     + (comparison.head.map { "the current head, " + $0.description } ?? "the current head, which no run has read") + "."
                 builds = Table(
                     heads: [words.platform, words.before, words.testsBefore, words.after, words.testsAfter],

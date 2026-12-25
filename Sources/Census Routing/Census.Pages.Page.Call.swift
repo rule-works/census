@@ -35,7 +35,7 @@
             case .declarations(let words, let limit): .declarations(.init(words: words, limit: limit))
             case .coverage(let repository): .coverage(.init(repository: repository))
             case .conformances(let repository): .conformances(.init(repository: repository))
-            case .comparison(let repository): .comparison(.init(repository: repository))
+            case .comparison(let repository, let version): .comparison(.init(repository: repository, version: version))
             case .gaps(let repository, let limit): .gaps(.init(repository: repository, limit: limit))
             case .unused(let repository): .unused(.init(repository: repository))
             }
@@ -81,7 +81,7 @@
             case .declarations(let asked): self = .declarations(asked.input.words, asked.input.limit)
             case .coverage(let asked): self = .coverage(asked.input.repository)
             case .conformances(let asked): self = .conformances(asked.input.repository)
-            case .comparison(let asked): self = .comparison(asked.input.repository)
+            case .comparison(let asked): self = .comparison(asked.input.repository, asked.input.version)
             case .gaps(let asked): self = .gaps(asked.input.repository, asked.input.limit)
             case .unused(let asked): self = .unused(asked.input.repository)
             }

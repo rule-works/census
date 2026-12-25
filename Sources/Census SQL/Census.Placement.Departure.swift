@@ -22,6 +22,7 @@
             public let upstream: String?
             public let matches: String?
             public let baseline: String?
+            public let baselines: String?
             public let ci: String?
             public let role: String?
             public let latest: String?
@@ -56,6 +57,7 @@
                 upstream = row.upstream
                 matches = row.matches
                 baseline = row.baseline
+                baselines = row.baselines
                 ci = row.ci
                 role = row.role
                 latest = row.latest
@@ -94,6 +96,7 @@
             upstream = departure.upstream
             matches = departure.matches
             baseline = departure.baseline
+            baselines = departure.baselines
             ci = departure.ci
             role = departure.role
             latest = departure.latest

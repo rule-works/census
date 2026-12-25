@@ -19,15 +19,18 @@
             let placements = try forks.order { ($0.owner, $0.name.lower()) }.fetch.all(connection, maximum: Census.Bound.fleet).compactMap(Census.Placement.init)
             var measured: [Swift.String: [Census.Comparison.Result]] = [:]
             for result in try Census.Comparison.Result.all.at(forks).fetch.all(connection, maximum: Census.Bound.run) { measured[result.head, default: []].append(result) }
-            return placements.compactMap { placement in
-                guard let baseline = placement.statement.baseline else { return nil }
+            return placements.flatMap { placement in
                 let names = Swift.Set(([placement.repository.description] + placement.statement.former).map { $0.lowercased() })
-                return Census.Original(
-                    repository: .init(placement.repository.description),
-                    baseline: baseline,
-                    platforms: placement.statement.platforms,
-                    measured: (measured[baseline.description] ?? []).filter { names.contains($0.repository) }.compactMap { Census.Result($0) }
-                )
+                let matched = placement.statement.baseline
+                let commits = [matched].compactMap { $0 } + placement.statement.baselines.map(\.commit).filter { $0 != matched }
+                return commits.map { commit in
+                    Census.Original(
+                        repository: .init(placement.repository.description),
+                        baseline: commit,
+                        platforms: placement.statement.platforms,
+                        measured: (measured[commit.description] ?? []).filter { names.contains($0.repository) }.compactMap { Census.Result($0) }
+                    )
+                }
             }
         }
     }

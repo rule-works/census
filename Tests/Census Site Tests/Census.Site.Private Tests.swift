@@ -141,7 +141,7 @@
                     .entry(repository),
                     .interface(repository),
                     .coverage(repository),
-                    .comparison(repository),
+                    .comparison(repository, nil),
                     .gaps(repository, nil),
                     .conformances(repository),
                     .unused(repository),

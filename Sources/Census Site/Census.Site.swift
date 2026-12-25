@@ -108,7 +108,7 @@
                     let checks = worklist.checks ?? []
                     let lint = worklist.lint ?? []
                     let placement = worklist.placement
-                    let comparison = placement?.statement.baseline == nil ? nil : try await pages.comparison(repository: repository)
+                    let comparison = placement?.statement.baseline == nil ? nil : try await pages.comparison(repository: repository, version: nil)
                     return Self.page(
                         in: setting,
                         age: age,
@@ -413,7 +413,7 @@
                     return shown(
                         held.json,
                         title: words.comparisonOfTitle(held.repository.underlying),
-                        address: Census.Pages.Page.comparison(held.repository).copy,
+                        address: Census.Pages.Page.comparison(held.repository, application.input.version).copy,
                         content: Census.HTML.Comparison(held, words: words)
                     )
                 },

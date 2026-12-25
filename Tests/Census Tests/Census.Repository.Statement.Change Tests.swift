@@ -28,11 +28,11 @@ import Testing
         #expect(cleared == .init(.init(), naming: Set(Census.Repository.Statement.Field.allCases)))
     }
 
-    @Test func `a row that names the class, the layer or the baseline as null or empty clears it`() throws {
+    @Test func `a row that names the class or the layer as null or empty, or the baseline as null, clears it`() throws {
         let commit = try #require(Git.Object.ID(rawValue: "00000000000000000000000000000000000000ab"))
-        let held = Census.Repository.Statement(class: .atom, platforms: ["linux"], baseline: commit, layer: .standard)
+        let held = Census.Repository.Statement(class: .atom, platforms: ["linux"], baselines: [.init(version: "1.0.0", commit: commit)], layer: .standard)
         for value in ["null", #""""#] {
-            #expect(try Self.stated(#""class":\#(value),"layer":\#(value),"baseline":\#(value)"#, of: held) == .init(platforms: ["linux"]))
+            #expect(try Self.stated(#""class":\#(value),"layer":\#(value),"baseline":null"#, of: held) == .init(platforms: ["linux"]))
         }
     }
 
@@ -52,10 +52,27 @@ import Testing
         #expect(try Self.stated(#""differences":null"#, of: stated) == .init(class: .fork))
     }
 
-    @Test func `a row states a baseline as a whole commit id`() throws {
+    @Test func `a row states a baseline as a whole commit id with its version, and one without its version is refused`() throws {
         let text = "00000000000000000000000000000000000000ab"
-        #expect(try Self.stated(#""baseline":"\#(text)""#, of: .init(class: .fork)) == .init(class: .fork, baseline: Git.Object.ID(rawValue: text)))
-        #expect(throws: JSON.Error.self) { try Self.change(#""baseline":"1.0.0""#) }
+        let commit = try #require(Git.Object.ID(rawValue: text))
+        let stated = try Self.stated(#""matches":"1.0.0","baseline":{"version":"1.0.0","commit":"\#(text)"}"#, of: .init(class: .fork))
+        #expect(stated == .init(class: .fork, matches: "1.0.0", baselines: [.init(version: "1.0.0", commit: commit)]))
+        #expect(stated.baseline == commit)
+        #expect(throws: JSON.Error.self) { try Self.change(#""baseline":{"version":"1.0.0","commit":"1.0.0"}"#) }
+        #expect(throws: JSON.Error.self) { try Self.change(#""baseline":"\#(text)""#) }
+        #expect(throws: JSON.Error.self) { try Self.change(#""baseline":{"commit":"\#(text)"}"#) }
+    }
+
+    @Test func `a baseline of a new version is added, that of a version stated before is replaced, and the one in use is that of the version matched`() throws {
+        let (first, second) = (Swift.String(repeating: "a", count: 40), Swift.String(repeating: "b", count: 40))
+        let old = try Self.stated(#""matches":"6.0.1","baseline":{"version":"6.0.1","commit":"\#(first)"}"#, of: .init(class: .fork))
+        let added = try Self.stated(#""baseline":{"version":"6.1.0","commit":"\#(second)"}"#, of: old)
+        #expect(added.baselines.map(\.version) == ["6.0.1", "6.1.0"])
+        #expect(added.baseline?.rawValue == first)
+        #expect(try Self.stated(#""matches":"6.1.0""#, of: added).baseline?.rawValue == second)
+        #expect(try Self.stated(#""matches":"7.0.0""#, of: added).baseline == nil)
+        let corrected = try Self.stated(#""baseline":{"version":"6.0.1","commit":"\#(second)"}"#, of: added)
+        #expect(corrected.baselines.map(\.commit.rawValue) == [second, second])
     }
 
     @Test(arguments: [true, false])

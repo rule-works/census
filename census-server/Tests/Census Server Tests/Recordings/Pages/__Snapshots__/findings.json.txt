@@ -209,6 +209,11 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
       "unread": []
     },
     {
+      "rule": "missing baseline",
+      "read": 1,
+      "unread": []
+    },
+    {
       "rule": "frozen layout change",
       "read": 6,
       "unread": [

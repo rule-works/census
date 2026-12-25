@@ -24,6 +24,7 @@
             case .productBoundary: productBoundary(in: run)
             case .duplicateDownstream: duplicateDownstream(in: run)
             case .staleFork: staleFork(in: run)
+            case .missingBaseline: missingBaseline(in: run)
             case .frozenLayoutChange: frozenLayoutChange(in: run)
             case .upstreamTag: upstreamTag(in: run)
             case .platformLayer: platformLayer(in: run)
@@ -311,6 +312,26 @@
                 let matches: some SQL::SQL.Query.Expression<Swift.String> = f.matches ?? ""
                 let latest: some SQL::SQL.Query.Expression<Swift.String> = f.latest ?? ""
                 let detail: some SQL::SQL.Query.Expression<Swift.String> = upstream + ": matches " + matches + ", latest " + latest
+                return Census.Finding.Record.Columns(rule: rule, package: o.package, detail: detail)
+            }
+            return SQL.Expression(rows)
+        }
+
+        static func missingBaseline(in run: Census.Run.ID) -> Census.Finding.Statement {
+            let rule = Census.Rule.missingBaseline.description
+            let fork = Census.Repository.Class.fork.description
+            let members = Census.Package.Record
+                .join(Census.Run.Member.all) { o, m in m.revision.eq(o.revision) && m.run.eq(run.underlying) }
+            let placed = members.join(Census.Placement.Record.all) { _, m, f in
+                let slug: some SQL::SQL.Query.Expression<Swift.String> = f.owner + "/" + f.name.lower()
+                let forked: some SQL::SQL.Query.Expression<Bool> = f.class.eq(fork) && !f.archived
+                return m.origin.eq(slug) && forked
+            }
+            let unbased = placed.where { _, _, f in f.upstream.isNot(nil) && f.matches.isNot(nil) && f.baseline.is(nil) }
+            let rows = unbased.distinct().select { o, _, f in
+                let upstream: some SQL::SQL.Query.Expression<Swift.String> = f.upstream ?? ""
+                let matches: some SQL::SQL.Query.Expression<Swift.String> = f.matches ?? ""
+                let detail: some SQL::SQL.Query.Expression<Swift.String> = upstream + ": matches " + matches + ", which has no baseline"
                 return Census.Finding.Record.Columns(rule: rule, package: o.package, detail: detail)
             }
             return SQL.Expression(rows)

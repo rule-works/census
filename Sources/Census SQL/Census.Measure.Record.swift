@@ -38,6 +38,10 @@
             self.where { $0.head.in(heads) }
         }
 
+        public func outside(_ heads: [String]) -> Self {
+            self.where { !$0.head.in(heads) }
+        }
+
         public func current() -> Self {
             self.where { !Census.Placement.Record.all.based($0.repository, at: $0.head).exists() }
         }
@@ -46,8 +50,8 @@
             self.where { $0.load.isNot(nil) }
         }
 
-        public func reached(outside baseline: String, under load: Census.Measure.Load) -> some SQL::SQL.Statement<(String, String, Int?)> {
-            self.where { $0.head.neq(baseline) && $0.load.eq(String?.some(load.rawValue)) }.select { ($0.suite, $0.metric, $0.reached) }
+        public func reached(under load: Census.Measure.Load) -> some SQL::SQL.Statement<(String, String, Int?)> {
+            self.where { $0.load.eq(String?.some(load.rawValue)) }.select { ($0.suite, $0.metric, $0.reached) }
         }
 
         public func gaps(of repository: Census.Repository.ID?, hiding hidden: [String]) -> Self {

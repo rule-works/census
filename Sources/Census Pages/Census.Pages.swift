@@ -416,7 +416,7 @@
                 comparison: { input throws(Census.Absence) in
                     try await Self.ask(on: database, showing: visibilities, input.repository)
                     guard try await Self.reveals(input.repository, on: database, showing: visibilities) else { throw .notFound }
-                    let held = try await Self.stored(try await Census.Store(database).comparison(repository: input.repository))
+                    let held = try await Self.stored(try await Census.Store(database).comparison(repository: input.repository, version: input.version))
                     guard let held else { throw .notFound }
                     return held
                 },

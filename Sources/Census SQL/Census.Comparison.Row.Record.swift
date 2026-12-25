@@ -28,16 +28,17 @@
             _ repository: String,
             formerly names: [String],
             baseline: String,
+            outside baselines: [String],
             revisions: (before: Int?, after: Int?)
         ) -> SQL.Expression<Self> {
             let before = revisions.before ?? 0
             let after = revisions.after ?? 0
             let sides = Side.measured(of: [repository] + names, at: baseline)
-                .union(.all, Side.timed(of: repository, outside: baseline))
-                .union(.all, Side.linted(of: repository, outside: baseline))
-                .union(.all, Side.allocated(of: repository, outside: baseline))
-                .union(.all, Side.switching(of: repository, outside: baseline))
-                .union(.all, Side.spawning(of: repository, outside: baseline))
+                .union(.all, Side.timed(of: repository, outside: baselines))
+                .union(.all, Side.linted(of: repository, outside: baselines))
+                .union(.all, Side.allocated(of: repository, outside: baselines))
+                .union(.all, Side.switching(of: repository, outside: baselines))
+                .union(.all, Side.spawning(of: repository, outside: baselines))
                 .union(.all, Side.files(of: before, based: true))
                 .union(.all, Side.files(of: after, based: false))
                 .union(.all, Side.targets(of: before, based: true))

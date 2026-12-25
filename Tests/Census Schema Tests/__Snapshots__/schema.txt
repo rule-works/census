@@ -461,6 +461,7 @@ TABLE "placementDepartures"
   "names" TEXT
   "reason" TEXT
   "later" TEXT
+  "baselines" TEXT
 TABLE "placementTurns"
   "id" INT NOT NULL
   "taken" INT NOT NULL
@@ -495,6 +496,7 @@ TABLE "placements"
   "clash" TEXT
   "names" TEXT
   "later" TEXT
+  "baselines" TEXT
 TABLE "products"
   "revision" INT NOT NULL
   "package" TEXT NOT NULL

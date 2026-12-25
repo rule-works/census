@@ -29,7 +29,7 @@ extension Census.Repository.Statement {
             case .embeddedTarget: stated.embeddedTarget = values.embeddedTarget
             case .upstream: stated.upstream = values.upstream
             case .matches: stated.matches = values.matches
-            case .baseline: stated.baseline = values.baseline
+            case .baselines: if values.baselines.isEmpty { stated.baselines = [] } else { stated.add(values.baselines) }
             case .ci: stated.ci = values.ci
             case .role: stated.role = values.role
             case .latest: stated.latest = values.latest
@@ -59,7 +59,7 @@ extension Census.Repository.Statement.Change {
             (.embeddedTarget, values.embeddedTarget != nil),
             (.upstream, values.upstream != nil),
             (.matches, values.matches != nil),
-            (.baseline, values.baseline != nil),
+            (.baselines, !values.baselines.isEmpty),
             (.ci, values.ci != nil),
             (.role, values.role != nil),
             (.latest, values.latest != nil),
@@ -85,7 +85,7 @@ extension Census.Repository.Statement.Change {
         Self.take(row.clash, as: .clash, in: &self) { $0.clash = $1 }
         Self.take(row.upstream, as: .upstream, in: &self) { $0.upstream = $1 }
         Self.take(row.matches, as: .matches, in: &self) { $0.matches = $1 }
-        Self.take(row.baseline, as: .baseline, in: &self) { $0.baseline = $1 }
+        Self.take(row.baseline, as: .baselines, in: &self) { $0.baselines = $1.map { [.init(version: $0.version, commit: $0.commit)] } ?? [] }
         Self.take(row.ci, as: .ci, in: &self) { $0.ci = $1 }
         Self.take(row.role, as: .role, in: &self) { $0.role = $1 }
         Self.take(row.latest, as: .latest, in: &self) { $0.latest = $1 }

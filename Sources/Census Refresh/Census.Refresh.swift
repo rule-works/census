@@ -240,9 +240,9 @@
             }
             for revision in reading.revisions.map(\.revision) {
                 let name = revision.repository.id.underlying
-                let stated = placements.first { $0.repository.description.lowercased() == name.lowercased() }?.statement.baseline
-                guard stated == revision.commit else {
-                    throw .refused("\(name) was read at \(revision.commit), which is not the baseline stated of it: state it first")
+                let stated = placements.first { $0.repository.description.lowercased() == name.lowercased() }?.statement.baselines.map(\.commit) ?? []
+                guard stated.contains(revision.commit) else {
+                    throw .refused("\(name) was read at \(revision.commit), which is no baseline stated of it: state it first, with its version")
                 }
             }
         }

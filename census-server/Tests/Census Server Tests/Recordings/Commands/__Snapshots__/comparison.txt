@@ -2,16 +2,19 @@ census comparison --help
 exited(code: 0)
 --- standard output
 USAGE: census comparison [--database <url-or-file>] [--repository <owner/name>]
+                         [--version <version>]
 
 OVERVIEW: Print a thin fork at its baseline, before gutting, beside the same
           fork at its current head.
 
 DISCUSSION:
-  Standard output gets a line with the repository, its baseline and its head,
-  then one line per platform with the result of its build and tests before and
-  after, then one line per measure with its metric, platform, suite, before and
-  after. A side that was not measured is null or absent. The command fails where
-  the inventory states no baseline of the repository; census_state states one.
+  Standard output gets a line with the repository, the upstream version
+  compared, its baseline and its head, then one line per platform with the
+  result of its build and tests before and after, then one line per measure with
+  its metric, platform, suite, before and after. A side that was not measured is
+  null or absent. The command fails where the inventory states no baseline of
+  the repository at that version; census_state states one. An earlier version
+  keeps its measures and is asked with --version.
 
 OPTIONS:
   --database <url-or-file>  postgres://user@host:port/database, with the
@@ -19,6 +22,8 @@ OPTIONS:
                             SQLite file.
   --repository <owner/name>
                             The fork.
+  --version <version>       The upstream version whose baseline is compared
+                            (default: the one the fork matches now).
   -h, --help                Show help information.
 
 --- standard error
@@ -26,7 +31,7 @@ OPTIONS:
 census comparison --database DATABASE --repository stack/lantern
 exited(code: 0)
 --- standard output
-{"repository":"stack/lantern","baseline":"00000000000000000000000000000000000000b0","head":"00000000000000000000000000000000000000f5"}
+{"repository":"stack/lantern","version":"1.4.2","baseline":"00000000000000000000000000000000000000b0","head":"00000000000000000000000000000000000000f5"}
 {"platform":"macos","before":{"repository":"stack/lantern","head":"00000000000000000000000000000000000000b0","kind":"macos","state":"green","reason":null,"detail":"","tests":9,"passed":9,"untested":null,"unpassed":null,"outcome":"passed","ground":null,"testSeconds":9,"seconds":null,"run":"https://invented.example/runs/macos/259200","at":1795259200},"after":{"repository":"stack/lantern","head":"00000000000000000000000000000000000000f5","kind":"macos","state":"green","reason":null,"detail":"","tests":4,"passed":4,"untested":null,"unpassed":null,"outcome":"passed","ground":null,"testSeconds":4,"seconds":null,"run":"https://invented.example/runs/macos/259200","at":1795259200}}
 {"metric":"files","platform":null,"suite":"","before":null,"after":1,"head":"00000000000000000000000000000000000000f5","load":null,"factor":null,"reached":null}
 {"metric":"files","platform":"macos","suite":"","before":9,"after":4,"head":"00000000000000000000000000000000000000f5","load":null,"factor":null,"reached":null}

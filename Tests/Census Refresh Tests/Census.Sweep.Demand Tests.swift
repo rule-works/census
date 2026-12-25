@@ -13,6 +13,7 @@
 
         static let head = Git.Object.ID(rawValue: Swift.String(repeating: "a", count: 40))!
         static let older = Git.Object.ID(rawValue: Swift.String(repeating: "b", count: 40))!
+        static let newer = Git.Object.ID(rawValue: Swift.String(repeating: "c", count: 40))!
 
         static var gates: [Census.Check.Kind] { Census.Check.Kind.allCases.filter(\.isGate) }
 
@@ -131,6 +132,18 @@
             ]
             let later = await fake.sweeping([], originals: measured, at: 1_000 + Demand.running).pass()
             #expect(later.originals == ["sweep-macos.yml": ["rule-forks/beta"]])
+        }
+
+        @Test func `two baselines of one fork are measured in two starts, each once`() async {
+            let fake = Fake()
+            let newer = Census.Original(repository: "rule-forks/alpha", baseline: Self.newer, platforms: ["linux"], measured: [])
+            let forks = [newer, Self.original("rule-forks/alpha", platforms: ["linux"])]
+            _ = await fake.sweeping([], originals: forks).pass()
+            #expect(fake.started.withLock { $0 } == ["sweep-linux.yml only=alpha at=alpha@\(Self.newer)"])
+            _ = await fake.sweeping([], originals: forks, at: 1_100).pass()
+            #expect(fake.started.withLock { $0 }.last == "sweep-linux.yml only=alpha at=alpha@\(Self.older)")
+            _ = await fake.sweeping([], originals: forks, at: 1_200).pass()
+            #expect(fake.started.withLock { $0 }.count == 2)
         }
 
         @Test func `a start that is refused is not kept, so a later pass tries it again`() async {

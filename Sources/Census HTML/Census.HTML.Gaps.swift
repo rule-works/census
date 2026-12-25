@@ -26,7 +26,7 @@
                                 gap.load.isWeak ? "\(gap.load) (weak)" : "\(gap.load)", Swift.String(Swift.Int(clamping: gap.before)),
                                 Swift.String(Swift.Int(clamping: gap.after)), Swift.String(Swift.Int(clamping: gap.users)),
                             ],
-                            link: (0, Census.Pages.Page.comparison(gap.repository).address)
+                            link: (0, Census.Pages.Page.comparison(gap.repository, nil).address)
                         )
                     },
                     numbers: [1, 6, 7, 8]

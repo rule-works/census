@@ -115,13 +115,15 @@
             var started: [Swift.String: [Swift.String]] = [:]
             for workflow in Self.workflows {
                 guard let kind = workflow.kinds.first, workflow.kinds.count == 1 else { continue }
-                let due = originals.filter { original in
+                let lacking = originals.filter { original in
                     original.missing(at: at).contains(kind)
                         && !requests.contains { request in
                             request.kind == kind && request.head == original.baseline && at.seconds - request.at.seconds < Self.running
                                 && request.repository.underlying.lowercased() == original.repository.underlying.lowercased()
                         }
                 }
+                var taken: Swift.Set<Swift.String> = []
+                let due = lacking.filter { taken.insert($0.repository.underlying.lowercased()).inserted }
                 guard !due.isEmpty else { continue }
                 let named = due.map(\.repository.underlying)
                 let file = workflow.file.description

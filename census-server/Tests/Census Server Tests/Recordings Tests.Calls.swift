@@ -176,7 +176,7 @@ extension `Recordings Tests` {
         case .interface: ("interface", .declarations("pair", nil))
         case .declarations: ("declarations", .coverage(pair))
         case .coverage: ("coverage", .conformances(pair))
-        case .conformances: ("conformances", .comparison(Instance.lantern))
+        case .conformances: ("conformances", .comparison(Instance.lantern, nil))
         case .comparison: ("comparison", .gaps(nil, nil))
         case .gaps: ("gaps", .unused(pair))
         case .unused: ("unused", nil)

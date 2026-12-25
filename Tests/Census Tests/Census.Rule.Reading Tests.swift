@@ -35,6 +35,15 @@ import Testing
         #expect(tag.description == "upstream tag: not read; 9 not read: the upstream's tags were not read")
     }
 
+    @Test func `a fork is asked for its baseline once it states an upstream and a version, whatever is newest`() {
+        let forks: [Census.Rule.Reading.Forks] = [
+            .init(upstream: true, matches: true, latest: false, tagged: false, forks: 4), .init(upstream: true, matches: false, latest: true, tagged: false, forks: 1),
+        ]
+        let missing = Census.Rule.Reading(.missingBaseline, packages: [], forks: forks)
+        #expect(missing.read == 4)
+        #expect(missing.unread == [.init(reason: "no matched version is stated", packages: 1)])
+    }
+
     @Test func `a rule that judges no class of the run reads nothing`() {
         let reading = Census.Rule.Reading(.generalBody, packages: [.init(class: .atom, packages: 2)], forks: [])
         #expect(reading == .init(rule: .generalBody, read: 0))

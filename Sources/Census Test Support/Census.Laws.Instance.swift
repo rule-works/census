@@ -180,7 +180,7 @@
                         class: .fork,
                         upstream: "https://github.com/elsewhere/lantern",
                         matches: "1.4.2",
-                        baseline: .invented(0xb0),
+                        baselines: [.init(version: "1.4.2", commit: .invented(0xb0))],
                         ci: "per-issue",
                         latest: "1.4.3",
                         proof: .init(tests: 12, passing: 11),

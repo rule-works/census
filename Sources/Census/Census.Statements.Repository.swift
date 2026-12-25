@@ -1,8 +1,6 @@
 public import Cardinal
 import Coder_Macros
-public import Git
 public import GitHub_API
-import Git_JSON
 public import JSON
 import JSON_Macros
 
@@ -20,7 +18,7 @@ extension Census.Statements {
         @Named("embedded-target") public var target: JSON.Change<Census.Statements.Text<String>> = .kept
         public var upstream: JSON.Change<Census.Statements.Text<String>> = .kept
         public var matches: JSON.Change<Census.Statements.Text<String>> = .kept
-        public var baseline: JSON.Change<Census.Statements.Text<Git.Object.ID>> = .kept
+        public var baseline: JSON.Change<Census.Statements.Baseline> = .kept
         public var ci: JSON.Change<Census.Statements.Text<String>> = .kept
         public var role: JSON.Change<Census.Statements.Text<String>> = .kept
         public var latest: JSON.Change<Census.Statements.Text<String>> = .kept

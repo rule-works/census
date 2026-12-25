@@ -46,8 +46,8 @@
                 try await store.originals().filter { $0.repository == fork }.flatMap { $0.missing(at: at(seconds)) }.map(\.rawValue)
             }
             try await state("stack-forks/unmeasured", .init(class: .fork))
-            try await state("stack/standard", .init(class: .standard, baseline: baseline))
-            try await state(fork.underlying, .init(class: .fork, baseline: baseline))
+            try await state("stack/standard", .init(class: .standard, baselines: [.init(commit: baseline)]))
+            try await state(fork.underlying, .init(class: .fork, baselines: [.init(commit: baseline)]))
             expect("only a fork with a baseline has an original, under the name GitHub spells", try await store.originals().map(\.repository), [fork])
             expect("an original nothing was measured of lacks Linux and macOS", try await missing(100), ["linux", "macos"])
 
@@ -72,7 +72,7 @@
             expect("the comparison lists what did not pass in the original, by platform", linux?.before?.unpassed, named)
             expect("a platform's list holds no test of another platform", macos?.before?.unpassed, [])
             expect("what fails in the fork stands on its own side", linux?.after?.unpassed, mine)
-            try await state(fork.underlying, .init(class: .fork, platforms: ["apple"], baseline: head))
+            try await state(fork.underlying, .init(class: .fork, platforms: ["apple"], baselines: [.init(commit: head)]))
             expect("a baseline stated anew is measured, on the platforms stated", try await missing(1_000_000), ["macos"])
             return violations
         }

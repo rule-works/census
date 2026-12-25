@@ -20,6 +20,7 @@ extension Census {
         case productBoundary = "product boundary"
         case duplicateDownstream = "duplicate downstream"
         case staleFork = "stale fork"
+        case missingBaseline = "missing baseline"
         case frozenLayoutChange = "frozen layout change"
         case upstreamTag = "upstream tag"
         case platformLayer = "platform layer"

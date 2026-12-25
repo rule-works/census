@@ -10,6 +10,7 @@ import Testing
         let lines = Census.Server.CLI.Comparison.lines(
             of: .init(
                 repository: "stack/fork",
+                version: "1.4.2",
                 baseline: baseline,
                 builds: [.init(platform: .linux)],
                 measures: [.init(metric: .wall, platform: .linux, suite: "parse", before: 9, after: 4)]
@@ -17,6 +18,7 @@ import Testing
         )
         #expect(lines.count == 3)
         #expect(lines.first.map { Swift.String($0["baseline"]) } == baseline.description)
+        #expect(lines.first.map { Swift.String($0["version"]) } == "1.4.2")
         #expect(lines.first?["head"].isNull == true)
         #expect(lines.last.flatMap { Swift.Int($0["before"]) } == 9)
         #expect(lines.last.flatMap { Swift.Int($0["after"]) } == 4)

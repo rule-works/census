@@ -22,4 +22,10 @@ extension Census.Comparison {
     }
 }
 
+extension Census.Comparison.Row {
+    public var unjudged: Self {
+        .init(metric: metric, platform: platform, suite: suite, before: before, after: after, head: head)
+    }
+}
+
 extension Census.Comparison.Row: JSON.Coded {}

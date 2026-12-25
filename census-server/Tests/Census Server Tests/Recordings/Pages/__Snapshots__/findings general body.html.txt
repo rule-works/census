@@ -118,6 +118,9 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[]}
 <a href="/repositories/findings?rule=stale-fork">stale fork (0)</a>
 </li>
 <li>
+<a href="/repositories/findings?rule=missing-baseline">missing baseline (0)</a>
+</li>
+<li>
 <a href="/repositories/findings?rule=frozen-layout-change">frozen layout change (0)</a>
 </li>
 <li>

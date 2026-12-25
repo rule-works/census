@@ -306,6 +306,7 @@
             "packages"
             Census.Repository.Segments()
             "comparison.json"
+            Census.Pages.Parameter.text("version")
         }
     }
 

@@ -76,7 +76,7 @@ extension Census {
             func coverage(repository: Census.Repository.ID) async throws(Census.Absence) -> Census.Coverage
             func conformances(repository: Census.Repository.ID) async throws(Census.Absence) -> Census.Conformances
             func tests(repository: Census.Repository.ID) async throws(Census.Absence) -> Census.Testing.Report
-            func comparison(repository: Census.Repository.ID) async throws(Census.Absence) -> Census.Comparison
+            func comparison(repository: Census.Repository.ID, version: Swift.String?) async throws(Census.Absence) -> Census.Comparison
             func gaps(repository: Census.Repository.ID?, limit: Cardinal?) async throws(Census.Absence) -> Census.Gaps
             func unused(repository: Census.Repository.ID) async throws(Census.Absence) -> Census.Unused
         }

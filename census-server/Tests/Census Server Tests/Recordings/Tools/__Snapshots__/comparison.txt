@@ -2,8 +2,15 @@
 answered
 {
   "repository": "stack/lantern",
+  "version": "1.4.2",
   "baseline": "00000000000000000000000000000000000000b0",
   "head": "00000000000000000000000000000000000000f5",
+  "baselines": [
+    {
+      "version": "1.4.2",
+      "commit": "00000000000000000000000000000000000000b0"
+    }
+  ],
   "builds": [
     {
       "platform": "macos",

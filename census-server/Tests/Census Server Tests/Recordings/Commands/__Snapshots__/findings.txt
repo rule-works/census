@@ -15,13 +15,13 @@ DISCUSSION:
   duplicate path, kind package, glue package, unread manifest, standard
   dependency, extensions dependency, unnamed trait, unneeded trait, untraited
   partial dependency, unconditioned trait dependency, private dependency,
-  upstream fork, product boundary, duplicate downstream, stale fork, frozen
-  layout change, upstream tag, platform layer, lower namespace, general body,
-  unlinked parts, body copy, peer glue, repeated passage, shared passage, lower
-  passage, shared number, replaced document, changed document, forwarded
-  declaration, relayed dependency, unreached declaration. Nothing is stored: a
-  finding is an answer to a rule's query over the run. A run with no finding
-  prints nothing and exits 0.
+  upstream fork, product boundary, duplicate downstream, stale fork, missing
+  baseline, frozen layout change, upstream tag, platform layer, lower namespace,
+  general body, unlinked parts, body copy, peer glue, repeated passage, shared
+  passage, lower passage, shared number, replaced document, changed document,
+  forwarded declaration, relayed dependency, unreached declaration. Nothing is
+  stored: a finding is an answer to a rule's query over the run. A run with no
+  finding prints nothing and exits 0.
 
 OPTIONS:
   --database <url-or-file>  postgres://user@host:port/database, with the
@@ -67,6 +67,7 @@ census: upstream fork: 0 findings, 0 packages, 0 details
 census: product boundary: 0 findings, 0 packages, 0 details
 census: duplicate downstream: 2 findings, 2 packages, 1 details
 census: stale fork: 1 findings, 1 packages, 1 details
+census: missing baseline: 0 findings, 0 packages, 0 details
 census: frozen layout change: 0 findings, 0 packages, 0 details
 census: upstream tag: 1 findings, 1 packages, 1 details
 census: platform layer: 0 findings, 0 packages, 0 details
@@ -97,6 +98,7 @@ census: upstream fork: read 7; 1 not read: its manifest does not evaluate
 census: product boundary: read 7; 1 not read: its manifest does not evaluate
 census: duplicate downstream: read 2
 census: stale fork: read 1
+census: missing baseline: read 1
 census: frozen layout change: read 7; 1 not read: its manifest does not evaluate
 census: upstream tag: read 1
 census: platform layer: read 7; 1 not read: its manifest does not evaluate
@@ -132,6 +134,7 @@ census: upstream fork: 0 findings, 0 packages, 0 details
 census: product boundary: 0 findings, 0 packages, 0 details
 census: duplicate downstream: 0 findings, 0 packages, 0 details
 census: stale fork: 0 findings, 0 packages, 0 details
+census: missing baseline: 0 findings, 0 packages, 0 details
 census: frozen layout change: 0 findings, 0 packages, 0 details
 census: upstream tag: 0 findings, 0 packages, 0 details
 census: platform layer: 0 findings, 0 packages, 0 details
@@ -167,6 +170,7 @@ census: upstream fork: 0 findings, 0 packages, 0 details
 census: product boundary: 0 findings, 0 packages, 0 details
 census: duplicate downstream: 0 findings, 0 packages, 0 details
 census: stale fork: 0 findings, 0 packages, 0 details
+census: missing baseline: 0 findings, 0 packages, 0 details
 census: frozen layout change: 0 findings, 0 packages, 0 details
 census: upstream tag: 0 findings, 0 packages, 0 details
 census: platform layer: 0 findings, 0 packages, 0 details

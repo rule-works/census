@@ -426,7 +426,7 @@ answered
       "embeddedTarget": "Pair",
       "upstream": null,
       "matches": null,
-      "baseline": null,
+      "baselines": [],
       "ci": null,
       "role": "pairs",
       "latest": null,

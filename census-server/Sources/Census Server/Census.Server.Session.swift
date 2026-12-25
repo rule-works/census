@@ -120,8 +120,8 @@ extension Census.Server.Session {
         try await Self.runs(on: database)
     }
 
-    public func comparison(of repository: Census.Repository.ID) async throws(Census.Server.Error) -> Census.Comparison? {
-        try await Self.comparison(of: repository, on: database)
+    public func comparison(of repository: Census.Repository.ID, version: Swift.String? = nil) async throws(Census.Server.Error) -> Census.Comparison? {
+        try await Self.comparison(of: repository, version: version, on: database)
     }
 
     public func tally() async throws(Census.Server.Error) -> Census.Tally {
@@ -247,10 +247,11 @@ extension Census.Server.Session {
 
     static func comparison<Database: ISO.`9075`.Database>(
         of repository: Census.Repository.ID,
+        version: Swift.String?,
         on database: Database
     ) async throws(Census.Server.Error) -> Census.Comparison? {
         do throws(ISO.`9075`.Error) {
-            return try await Census.Store(database).comparison(repository: repository)
+            return try await Census.Store(database).comparison(repository: repository, version: version)
         } catch {
             throw .database("\(error)")
         }

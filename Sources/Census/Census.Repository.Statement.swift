@@ -16,7 +16,7 @@ extension Census.Repository {
         public var embeddedTarget: String?
         public var upstream: String?
         public var matches: String?
-        public var baseline: Git.Object.ID?
+        public var baselines: [Baseline]
         public var ci: String?
         public var role: String?
         public var latest: String?
@@ -41,7 +41,7 @@ extension Census.Repository {
             embeddedTarget: String? = nil,
             upstream: String? = nil,
             matches: String? = nil,
-            baseline: Git.Object.ID? = nil,
+            baselines: [Baseline] = [],
             ci: String? = nil,
             role: String? = nil,
             latest: String? = nil,
@@ -65,7 +65,7 @@ extension Census.Repository {
             self.embeddedTarget = embeddedTarget
             self.upstream = upstream
             self.matches = matches
-            self.baseline = baseline
+            self.baselines = baselines
             self.ci = ci
             self.role = role
             self.latest = latest
@@ -92,6 +92,24 @@ extension Census.Repository.Statement {
             if newest.map({ $0 < version }) ?? true { newest = version }
         }
         return newest?.description
+    }
+}
+
+extension Census.Repository.Statement {
+    public var baseline: Git.Object.ID? { baseline(of: matches) }
+
+    public func baseline(of version: String?) -> Git.Object.ID? {
+        baselines.first { $0.version == version }?.commit
+    }
+
+    mutating func add(_ stated: [Baseline]) {
+        for baseline in stated {
+            if let index = baselines.firstIndex(where: { $0.version == baseline.version }) {
+                baselines[index] = baseline
+            } else {
+                baselines.append(baseline)
+            }
+        }
     }
 }
 

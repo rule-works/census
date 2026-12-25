@@ -28,7 +28,7 @@
             for repository in [fork, other] {
                 guard let slug = GitHub.API.Repository.Slug(repository.underlying) else { continue }
                 _ = try await store.state(
-                    [(slug, .init(stating: .init(class: .fork, baseline: baseline)))],
+                    [(slug, .init(stating: .init(class: .fork, baselines: [.init(commit: baseline)])))],
                     placing: [.init(repository: slug, visibility: .public, archived: false)],
                     at: at(1)
                 )
@@ -133,7 +133,7 @@
             expect("a gap names each package beneath its fork with its users", beneath, ["stack/wide 4", "stack/narrow 2"])
 
             if let slug = GitHub.API.Repository.Slug(fork.underlying) {
-                _ = try await store.state([(slug, .init(stating: .init(baseline: .invented(620))))], at: at(7_000))
+                _ = try await store.state([(slug, .init(stating: .init(baselines: [.init(commit: .invented(620))])))], at: at(7_000))
                 expect("a baseline stated anew leaves no number measured beside the one before", try await gaps(fork), ["0 left"])
             }
             return violations

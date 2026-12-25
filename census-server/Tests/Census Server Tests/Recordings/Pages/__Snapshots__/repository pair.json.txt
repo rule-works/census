@@ -248,7 +248,7 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
       "embeddedTarget": "Pair",
       "upstream": null,
       "matches": null,
-      "baseline": null,
+      "baselines": [],
       "ci": null,
       "role": "pairs",
       "latest": null,

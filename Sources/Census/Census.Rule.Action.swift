@@ -18,6 +18,7 @@ extension Census.Rule {
         case boundary = "respect the layer boundary: depend only on upstream libraries or another product's core and Remote"
         case deduplicate = "reuse the upstream declaration, or move the shared type into a library"
         case match = "bring the fork to the upstream's newest version, and state the version it then matches"
+        case base = "state with census_state, under baseline, the untouched upstream commit of the version the fork matches, with that version"
         case restore = "restore the layout it was frozen with, or remove @frozen and freeze it again once census has read it unfrozen"
         case untag = "delete the tag from the fork: a version of a fork is a tag on the fork's own history"
         case lower = "take only platform packages of a lower layer: move what is taken into that layer, or move the package up"
@@ -68,6 +69,7 @@ extension Census.Rule.Action {
         case .productBoundary: self = .boundary
         case .duplicateDownstream: self = .deduplicate
         case .staleFork: self = .match
+        case .missingBaseline: self = .base
         case .frozenLayoutChange: self = .restore
         case .upstreamTag: self = .untag
         case .platformLayer: self = .lower

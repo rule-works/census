@@ -73,7 +73,7 @@
 
     extension SQL.Where where From == Census.Comparison.Result {
         public func at(_ forks: SQL::SQL.Where<Census.Placement.Record>) -> Self {
-            self.where { $0.head.in(forks.select { $0.baseline ?? "" }) }
+            self.where { result in forks.where { $0.bases(result.head) }.exists() }
         }
     }
 

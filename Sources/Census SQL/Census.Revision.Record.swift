@@ -173,13 +173,12 @@
                 .select { ($0.id, $0.head) }
         }
 
-        public static func apart(of repositories: [String], read heads: [String], in run: Census.Run.ID) -> some SQL::SQL.Statement<String> {
-            let baselines = heads.map { Swift.String?.some($0) }
-            return Self.where { revision in
+        public static func apart(of repositories: [String], in run: Census.Run.ID) -> some SQL::SQL.Statement<String> {
+            Self.where { revision in
                 revision.repository.lower().in(repositories) && revision.id.in(Census.Run.Member.revisions(in: run))
                     && Census.Placement.Record.where { placement in
                         let slug: some SQL::SQL.Query.Expression<String> = placement.owner + "/" + placement.name.lower()
-                        return slug.eq(revision.repository.lower()) && placement.baseline.in(baselines) && placement.baseline.neq(revision.head)
+                        return slug.eq(revision.repository.lower()) && (placement.baselines.isNot(nil) || placement.baseline.isNot(nil)) && !placement.bases(revision.head)
                     }
                     .exists()
             }

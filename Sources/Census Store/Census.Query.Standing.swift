@@ -25,11 +25,12 @@
             if reading.apart { return Swift.Set(read.map { $0.repository.id.underlying.lowercased() }) }
             guard !read.isEmpty, let latest = try Census.Run.Record.latest.fetch.one(connection).flatMap({ $0 }) else { return [] }
             var apart: Swift.Set<Swift.String> = []
-            try read.forEach(maximum: SQL::SQL.Batch.maximum) { chunk throws(ISO.`9075`.Error) in
+            let baselines = try Census.Query.Basing.baselines(of: Swift.Set(read.map { $0.repository.id.underlying.lowercased() }).sorted(), connection)
+            let based = read.filter { baselines[$0.repository.id.underlying.lowercased()]?.contains($0.commit.description) ?? false }
+            try based.forEach(maximum: SQL::SQL.Batch.maximum) { chunk throws(ISO.`9075`.Error) in
                 let repositories = chunk.map { $0.repository.id.underlying.lowercased() }
-                let heads = chunk.map(\.commit.description)
                 apart.formUnion(
-                    try Census.Revision.Record.apart(of: repositories, read: heads, in: Census.Run.ID(latest)).fetch.all(connection, maximum: Census.Bound.fleet)
+                    try Census.Revision.Record.apart(of: repositories, in: Census.Run.ID(latest)).fetch.all(connection, maximum: Census.Bound.fleet)
                 )
             }
             return apart

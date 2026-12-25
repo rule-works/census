@@ -68,7 +68,7 @@ Census-As-Of: {"run":{"id":6,"name":"fleet","at":1795003600},"facts":[{"reposito
 <a href="/packages/stack/lantern/comparison.json">JSON</a>
 </nav>
 <h1>stack/lantern before and after gutting</h1>
-<p>Before gutting, at 00000000000000000000000000000000000000b0, beside the current head, 00000000000000000000000000000000000000f5.</p>
+<p>Before gutting, at version 1.4.2, 00000000000000000000000000000000000000b0, beside the current head, 00000000000000000000000000000000000000f5.</p>
 <table class="site-table">
 <thead>
 <tr>

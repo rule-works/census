@@ -190,7 +190,7 @@
             let store = Census.Store(database)
             let slug = GitHub.API.Repository.Slug(owner: "rule-forks", name: "outside")
             _ = try await store.state(
-                [(slug, .init(stating: .init(class: .fork, baseline: before)))],
+                [(slug, .init(stating: .init(class: .fork, baselines: [.init(commit: before)])))],
                 placing: [.init(repository: slug, visibility: .public, archived: false)],
                 at: .init(secondsSinceUnixEpoch: 1_795_000_000)
             )
@@ -791,7 +791,7 @@
             try await store.install()
             let slug = try #require(GitHub.API.Repository.Slug("stack/fork"))
             _ = try await store.state(
-                [(slug, .init(stating: .init(class: .fork, baseline: .invented(0xa))))],
+                [(slug, .init(stating: .init(class: .fork, baselines: [.init(commit: .invented(0xa))])))],
                 placing: [.init(repository: slug, visibility: .public, archived: false)],
                 at: .init(secondsSinceUnixEpoch: 1)
             )

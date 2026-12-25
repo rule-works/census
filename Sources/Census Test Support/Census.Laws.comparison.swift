@@ -23,6 +23,7 @@
                 return [.init(law: "the schema installs", expected: "no error", actual: "\(error)")]
             }
             violations += try await originals(on: store)
+            violations += try await versions(on: store)
             let fork: Census.Repository.ID = "stack/fork"
             let other: Census.Repository.ID = "stack/other-fork"
             let before = Git.Object.ID.invented(501)
@@ -87,12 +88,12 @@
 
             try await state(fork, .init(class: .fork))
             expect("a fork that states no baseline has no comparison", try await store.comparison(repository: fork), nil)
-            try await state(fork, .init(baseline: before))
-            expect("a baseline is held beside what was stated", try await store.placements(repository: fork).map(\.statement), [.init(class: .fork, baseline: before)])
+            try await state(fork, .init(baselines: [.init(commit: before)]))
+            expect("a baseline is held beside what was stated", try await store.placements(repository: fork).map(\.statement), [.init(class: .fork, baselines: [.init(commit: before)])])
             expect(
                 "a baseline nothing was measured at has an empty comparison",
                 try await store.comparison(repository: fork),
-                .init(repository: fork, baseline: before)
+                .init(repository: fork, baseline: before, baselines: [.init(commit: before)])
             )
 
             let first = sweep(
@@ -193,7 +194,7 @@
             expect("pruning keeps the reading of a baseline", rows(try await store.comparison(repository: fork), structure), expected)
 
             let ahead: Census.Repository.ID = "stack/ahead-fork"
-            try await state(ahead, .init(class: .fork, baseline: before))
+            try await state(ahead, .init(class: .fork, baselines: [.init(commit: before)]))
             _ = try await store.ingest(
                 reading("ahead", [library(.fork, "ahead-fork", commit: after, dependencies: [], products: ["Fork"], targets: ["Fork"], types: [["Fork"]])])
             )
@@ -202,7 +203,7 @@
             expect("it stands as the baseline", builds(try await store.comparison(repository: ahead)), ["linux green 3 - -"])
 
             let whole = try await store.comparison(repository: fork)
-            try await state(other, .init(class: .fork, baseline: before))
+            try await state(other, .init(class: .fork, baselines: [.init(commit: before)]))
             _ = try await store.record(sweep(other, at: 5_000, head: before, tests: 1, findings: 9, calls: [("Fork.a()", 9)], switches: 9, measures: [("parse", .wall, 9)]))
             _ = try await store.record(sweep(other, at: 6_000, head: after, tests: 1, findings: 9, calls: [("Fork.a()", 9)], switches: 9, measures: [("parse", .wall, 9)]))
             expect("another fork's measures are in no comparison but its own", try await store.comparison(repository: fork), whole)
@@ -212,7 +213,7 @@
                 let renamed = try await store.comparison(repository: "stack/renamed")
                 expect("a renamed fork keeps its baseline", builds(renamed), ["linux green 8 - -"])
             }
-            try await state(other, .init(baseline: after))
+            try await state(other, .init(baselines: [.init(commit: after)]))
             expect(
                 "a baseline stated anew leaves nothing measured at the one before",
                 rows(try await store.comparison(repository: other), timed),

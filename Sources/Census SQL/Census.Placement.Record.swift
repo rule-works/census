@@ -27,6 +27,7 @@
             public let upstream: String?
             public let matches: String?
             public let baseline: String?
+            public let baselines: String?
             public let ci: String?
             public let role: String?
             public let latest: String?
@@ -60,6 +61,7 @@
                 upstream = statement.upstream
                 matches = statement.matches
                 baseline = statement.baseline?.rawValue
+                baselines = statement.baselines.isEmpty ? nil : JSON.array(statement.baselines.map(\.json)).serialize()
                 ci = statement.ci
                 role = statement.role
                 latest = statement.latest
@@ -92,11 +94,7 @@
                 guard let named = Census.Repository.Layer(rawValue: word) else { return nil }
                 layer = named
             }
-            var baseline: Git.Object.ID?
-            if let word = record.baseline {
-                guard let named = Git.Object.ID(rawValue: word) else { return nil }
-                baseline = named
-            }
+            guard let baselines = record.stated else { return nil }
             var proof: Census.Repository.Statement.Proof?
             if let tests = record.tests.flatMap(UInt.init(exactly:)), let passing = record.passing.flatMap(UInt.init(exactly:)) {
                 proof = .init(tests: Cardinal(tests), passing: Cardinal(passing))
@@ -164,7 +162,7 @@
                     embeddedTarget: record.embeddedTarget,
                     upstream: record.upstream,
                     matches: record.matches,
-                    baseline: baseline,
+                    baselines: baselines,
                     ci: record.ci,
                     role: record.role,
                     latest: record.latest,
@@ -255,6 +253,13 @@
         }
     }
 
+    extension Census.Placement.Record.Definition {
+        func bases(_ head: some SQL::SQL.Query.Expression<String>) -> some SQL::SQL.Query.Expression<Bool> {
+            let stated: some SQL::SQL.Query.Expression<String> = baselines ?? baseline ?? ""
+            return stated.replace(head, "").neq(stated)
+        }
+    }
+
     extension SQL.Where where From == Census.Placement.Record {
         public func based(
             _ repository: some SQL::SQL.Query.Expression<String>,
@@ -262,20 +267,41 @@
         ) -> Self {
             self.where { placement in
                 let slug: some SQL::SQL.Query.Expression<String> = placement.owner + "/" + placement.name.lower()
-                return slug.eq(repository) && placement.baseline.is(head)
+                return slug.eq(repository) && placement.bases(head)
+            }
+        }
+
+        public func compared(_ repository: String, at head: String) -> Self {
+            self.where { placement in
+                let slug: some SQL::SQL.Query.Expression<String> = placement.owner + "/" + placement.name.lower()
+                return slug.eq(repository) && placement.baseline.eq(head)
             }
         }
     }
 
     extension Census.Placement.Record {
-        public static func baselines(of repositories: [String]) -> some SQL::SQL.Statement<(String, String?)> {
+        public var stated: [Census.Repository.Statement.Baseline]? { Self.stated(baselines, or: baseline, of: matches) }
+
+        public static func stated(_ text: String?, or commit: String?, of version: String?) -> [Census.Repository.Statement.Baseline]? {
+            guard let text else {
+                guard let commit else { return [] }
+                return Git.Object.ID(rawValue: commit).map { [.init(version: version, commit: $0)] }
+            }
+            do throws(JSON.Error) {
+                return try (try JSON.parse(text).array ?? []).map { row throws(JSON.Error) in try Census.Repository.Statement.Baseline(json: row) }
+            } catch {
+                return nil
+            }
+        }
+
+        public static func baselines(of repositories: [String]) -> some SQL::SQL.Statement<(String, String?, String?, String?)> {
             Self.where { placement in
                 let slug: some SQL::SQL.Query.Expression<String> = placement.owner + "/" + placement.name.lower()
-                return placement.baseline.isNot(nil) && slug.in(repositories)
+                return (placement.baselines.isNot(nil) || placement.baseline.isNot(nil)) && slug.in(repositories)
             }
             .select { placement in
                 let slug: some SQL::SQL.Query.Expression<String> = placement.owner + "/" + placement.name.lower()
-                return (slug, placement.baseline)
+                return (slug, placement.baselines, placement.baseline, placement.matches)
             }
         }
     }
@@ -284,7 +310,7 @@
         public func measurable() -> Self {
             let shown = GitHub.API.Repository.Visibility.public.rawValue
             let fork = Census.Repository.Class.fork.rawValue
-            return self.where { $0.class.is(fork) && $0.baseline.isNot(nil) && !$0.archived && $0.visibility.eq(shown) }
+            return self.where { $0.class.is(fork) && ($0.baselines.isNot(nil) || $0.baseline.isNot(nil)) && !$0.archived && $0.visibility.eq(shown) }
         }
     }
 

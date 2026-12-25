@@ -73,6 +73,23 @@
             #expect(readers == [-23, -24])
         }
 
+        @Test func `version 78 gives each stated baseline the version its fork matches`() async throws {
+            let database = try SQLite.Database()
+            try await Census_Schema::Census_Schema.migrator().migrate(database, before: "Census 78")
+            try await database.write { connection in
+                try #sql(
+                    #"INSERT INTO "placements" ("owner", "name", "visibility", "archived", "at", "matches", "baseline") VALUES ('stack', 'a', 'public', 0, 0, '6.0.1', 'aa'), ('stack', 'b', 'public', 0, 0, NULL, 'bb'), ('stack', 'c', 'public', 0, 0, '1.0.0', NULL)"#,
+                    as: Void.self
+                )
+                .execute(connection)
+            }
+            try await Census_Schema::Census_Schema.migrator().migrate(database)
+            let baselines = try await database.read { connection in
+                try #sql(#"SELECT coalesce("baselines", '') FROM "placements" ORDER BY "name""#, as: Swift.String.self).fetch.all(connection)
+            }
+            #expect(baselines == [#"[{"version":"6.0.1","commit":"aa"}]"#, #"[{"commit":"bb"}]"#, ""])
+        }
+
         @Test func `versions 71 to 73 keep each distinct call and reference once, and the writes of the server before them still fit`() async throws {
             let database = try SQLite.Database()
             try await Census_Schema::Census_Schema.migrator().migrate(database, before: "Census 71")

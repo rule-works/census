@@ -62,6 +62,8 @@ import Version
 
     @Test func `Census.Comparison states its defaults`() {
         let value = Census.Comparison(repository: "invented/alpha", baseline: Git.Object.ID(rawValue: Swift.String(repeating: "a", count: 40))!)
+        #expect(value.version == nil)
+        #expect(value.baselines.isEmpty)
         #expect(value.head == nil)
         #expect(value.builds.isEmpty)
         #expect(value.measures.isEmpty)

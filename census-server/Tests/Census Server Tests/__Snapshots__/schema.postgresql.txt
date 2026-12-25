@@ -413,6 +413,7 @@ column placementDepartures 029 clash text
 column placementDepartures 030 names text
 column placementDepartures 031 reason text
 column placementDepartures 032 later text
+column placementDepartures 033 baselines text
 column placementTurns 001 id integer NOT NULL
 column placementTurns 002 taken bigint NOT NULL
 column placements 001 owner text NOT NULL
@@ -445,6 +446,7 @@ column placements 027 vendor text
 column placements 028 clash text
 column placements 029 names text
 column placements 030 later text
+column placements 031 baselines text
 column products 001 revision integer NOT NULL
 column products 002 package text NOT NULL
 column products 003 name text NOT NULL

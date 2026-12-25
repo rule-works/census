@@ -179,7 +179,7 @@
             try await store.install()
             let slug = try #require(GitHub.API.Repository.Slug("stack/alpha"))
             _ = try await store.state(
-                [(slug, .init(stating: .init(baseline: .invented(9))))],
+                [(slug, .init(stating: .init(baselines: [.init(commit: .invented(9))])))],
                 placing: [.init(repository: slug, visibility: .public, archived: false)],
                 at: .init(secondsSinceUnixEpoch: 1)
             )

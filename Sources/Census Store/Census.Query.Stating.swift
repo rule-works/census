@@ -7,6 +7,7 @@
     public import Time
     public import Census_Rules
     import Census_SQL
+    import Git
 
     extension Census.Query {
         public struct Stating: Sendable {
@@ -37,6 +38,10 @@
             at: Time.Instant
         ) {
             self.init(statements.map { ($0.0, .init($0.1)) }, placing: placements.map(Census.Placement.Change.init), renaming: renames, at: at)
+        }
+
+        static func commits(_ row: Census.Placement.Record) -> [Swift.String] {
+            (row.stated ?? []).map(\.commit.description)
         }
 
         static func key(_ repository: GitHub.API.Repository.Slug) -> Swift.String {
@@ -142,11 +147,15 @@
             guard !held.states(as: before) else { return .success(count) }
             try held.run(connection, replacing: before)
             for (key, row) in before.rows.sorted(by: { $0.key < $1.key }) {
-                guard let baseline = row.baseline, let now = held.rows[key], now.baseline != baseline else { continue }
+                guard let held = held.rows[key], held.baseline != row.baseline || held.baselines != row.baselines else { continue }
+                let now = Self.commits(held)
                 try Census.Query.Proceeding().run(connection)
-                try Census.Measure.Record.removal(of: key, at: baseline).execute(connection)
-                try Census.Measure.Record.where { $0.repository.eq(key) }.loaded().delete().execute(connection)
-                try Census.Comparison.Result.removal(of: key, at: baseline).execute(connection)
+                for commit in Self.commits(row) where !now.contains(commit) {
+                    try Census.Measure.Record.removal(of: key, at: commit).execute(connection)
+                    try Census.Comparison.Result.removal(of: key, at: commit).execute(connection)
+                }
+                guard held.baseline != row.baseline else { continue }
+                try Census.Measure.Record.where { $0.repository.eq(key) }.loaded().outside(now).delete().execute(connection)
             }
             for repository in unclassed {
                 try Census.Query.Proceeding().run(connection)

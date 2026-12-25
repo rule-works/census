@@ -14,6 +14,7 @@ import Testing
         let value = Census.Server.CLI.Comparison()
         #expect(value.database.isEmpty)
         #expect(value.repository.isEmpty)
+        #expect(value.version.isEmpty)
     }
 
     @Test func `Census.Server.CLI.Fetch states its defaults`() {

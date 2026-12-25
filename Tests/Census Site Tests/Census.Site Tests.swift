@@ -886,10 +886,10 @@
                 let address = Census.Pages.address(worklist: "stack-forks/owner-tool")
                 let plain = `Census.Site Tests`.text(await `Census.Site Tests`.get(address, from: site))
                 #expect(!plain.contains("Before and after gutting"))
-                let compared = Census.Pages.Page.comparison("stack-forks/owner-tool")
+                let compared = Census.Pages.Page.comparison("stack-forks/owner-tool", nil)
                 #expect(await `Census.Site Tests`.get(compared.address, from: site)?.status == .notFound)
 
-                _ = try await store.state([(Self.fork.repository, .init(stating: .init(baseline: .invented(1))))], at: .init(secondsSinceUnixEpoch: 2))
+                _ = try await store.state([(Self.fork.repository, .init(stating: .init(baselines: [.init(version: "1.2.0", commit: .invented(1))])))], at: .init(secondsSinceUnixEpoch: 2))
                 _ = try await store.record(.invented(at: 10, checks: [], lint: [("stack-forks/owner-tool", .invented(2), .swiftLinter, 0)]))
                 _ = try await store.record(.invented(at: 11, checks: [("stack-forks/owner-tool", .invented(2), .green)]))
                 _ = try await store.record(.invented(at: 12, checks: [], lint: [("stack-forks/owner-tool", .invented(1), .swiftLinter, 41)]))
@@ -901,6 +901,14 @@
                 #expect(copy["measures"].array?.count == 1)
                 #expect(Swift.Int(copy["measures"][0]["before"]) == 41)
                 #expect(Swift.Int(copy["measures"][0]["after"]) == 0)
+
+                #expect(await `Census.Site Tests`.get(Census.Pages.Page.comparison("stack-forks/owner-tool", "9.0.0").address, from: site)?.status == .notFound)
+                let stated = Census.Repository.Statement(matches: "2.0.0", baselines: [.init(version: "1.0.0", commit: .invented(3)), .init(version: "2.0.0", commit: .invented(1))])
+                _ = try await store.state([(Self.fork.repository, .init(stating: stated))], at: .init(secondsSinceUnixEpoch: 13))
+                let earlier = try JSON.parse(`Census.Site Tests`.text(await `Census.Site Tests`.get(Census.Pages.Page.comparison("stack-forks/owner-tool", "1.0.0").copy, from: site)))
+                #expect(Swift.String(earlier["version"]) == "1.0.0")
+                #expect(Swift.String(earlier["baseline"]) == Git.Object.ID.invented(3).rawValue)
+                #expect(earlier["baselines"].array?.count == 3)
 
                 _ = try await store.record(
                     Census.Speed(

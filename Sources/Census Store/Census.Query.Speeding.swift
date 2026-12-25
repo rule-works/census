@@ -22,17 +22,18 @@
         public func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> Cardinal {
             let repository = speed.repository.underlying.lowercased()
             let baseline = speed.baseline.description
-            let stated = try Census.Placement.Record.all.based(repository, at: baseline).fetch.exists(connection)
-            guard stated, speed.head != speed.baseline else { return 0 }
+            let placement = try Census.Placement.Record.all.compared(repository, at: baseline).fetch.one(connection).flatMap(Census.Placement.init)
+            guard let placement, !placement.statement.baselines.contains(where: { $0.commit == speed.head }) else { return 0 }
+            let baselines = placement.statement.baselines.map(\.commit.description)
             let metrics = Census.Measure.Metric.allCases.map(\.rawValue)
             let own = Census.Measure.Record.all.of([repository], platform: speed.platform.rawValue, metrics: metrics).loaded()
-            guard try !own.where({ $0.head.neq(baseline) }).later(than: speed.at).fetch.exists(connection) else { return 0 }
+            guard try !own.outside(baselines).later(than: speed.at).fetch.exists(connection) else { return 0 }
             var reached: [Census.Speed.Amount.Key: Census.Measure.Factor] = [:]
-            for (suite, metric, lowest) in try own.reached(outside: baseline, under: speed.load).fetch.all(connection, maximum: Census.Bound.fleet) {
+            for (suite, metric, lowest) in try own.outside(baselines).reached(under: speed.load).fetch.all(connection, maximum: Census.Bound.fleet) {
                 guard let metric = Census.Measure.Metric(rawValue: metric), let lowest, let factor = Swift.UInt(exactly: lowest) else { continue }
                 reached[.init(suite: suite, metric: metric)] = .init(thousandths: Cardinal(factor))
             }
-            try own.delete().execute(connection)
+            try own.outside(baselines.filter { $0 != baseline }).delete().execute(connection)
             let rows = (speed.original + speed.measures(reached: reached)).map(Census.Measure.Record.init)
             try rows.forEach(maximum: SQL::SQL.Batch.maximum) { stored throws(ISO.`9075`.Error) in
                 try Census.Measure.Record.upsertion(Swift.Array(stored)).execute(connection)
