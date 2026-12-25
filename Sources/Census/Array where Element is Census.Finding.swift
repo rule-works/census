@@ -73,7 +73,10 @@ extension Array where Element == Census.Finding {
                     }
                     func isTraitOnly(_ requirement: Census.Requirement) -> Bool { all.contains { isBehind(requirement, $0) } }
                     guard !taking.isEmpty, taking.allSatisfy(isTraitOnly) else { continue }
-                    let open = Swift.Set(taking.filter { isBehind($0, trait) && !$0.traits.contains(trait) }.map(\.target.underlying))
+                    func isOpen(_ requirement: Census.Requirement) -> Bool {
+                        isBehind(requirement, trait) && !requirement.traits.contains { isBehind(requirement, $0) }
+                    }
+                    let open = Swift.Set(taking.filter(isOpen).map(\.target.underlying))
                     guard !open.isEmpty else { continue }
                     parts.append("\(Census.Burden.Graph.name(located)) for \(open.sorted().joined(separator: ", "))")
                 }

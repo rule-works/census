@@ -201,6 +201,19 @@ import Testing
         #expect(Self.found(Self.either("canImport(Darwin)")) == [])
     }
 
+    @Test func `a condition on one of the traits the imports require is enough`() {
+        let traits = Self.fleet(
+            "stack/github-api",
+            takes: ["http-client"],
+            traits: ["App", "HTTPClient"],
+            products: ["http-client": ["HTTP Client"]],
+            gates: ["GitHub API App": ["App"]],
+            [("GitHub API App", "HTTP Client", "http-client", ["HTTPClient"])],
+            conditioned: [.init(package: "stack/github-api", target: "GitHub API App", module: "HTTP_Client", condition: "App && HTTPClient")]
+        )
+        #expect(Self.found(traits) == [])
+    }
+
     @Test func `a product an ungated source target also takes is rightly without a condition`() {
         let traits = Self.fleet(
             "stack/release",
