@@ -32,7 +32,8 @@
                         "The layer of a platform package, one that binds an operating system or its standard: standard (iso-9945), retry (posix), system (one system's own calls), joined (one system joined with the retry layer) or kernel (every system under one name). Null when it is no platform package. A package takes no platform package of a higher layer; the lint reads it.",
                     "repositories.upstream-tests": "How many tests of its upstream a fork's latest test run ran; stated with upstream-passing. census fork states it.",
                     "repositories.upstream-passing": "How many of them passed.",
-                    "repositories.differences": "The accepted differences a fork's README lists, one text each; census fork reads them.",
+                    "repositories.differences":
+                        "The items a fork's README lists under what differs from its upstream, one text each: its accepted differences and, each beginning with fallback and a name in code, the inputs it still sends to its upstream's engine, which are kept apart under fallbacks; census fork reads them.",
                     "repositories.exceptions":
                         "The repository's exceptions, the whole list: each excepts it from one kind of check while its issue is open. An excepted check passes only with one. Empty when it has none.",
                     "repositories.tagged":

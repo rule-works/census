@@ -3,6 +3,7 @@
     public import Census
     public import Census_Rules
     import Census_SQL
+    import Git
     public import ISO_9075_Call_Level_Interface
     public import SQL
     import Tagged
@@ -51,8 +52,9 @@
             let total = try asked.fetch.count(connection)
             let uses = try Census.Mention.Record.uses(of: asked, limit: limit, after: after)
                 .fetch.all(connection, maximum: Census.Bound.source)
-                .map { repository, package, target, file, lines in
-                    Census.Mention.Use(
+                .compactMap { repository, package, target, file, lines -> Census.Mention.Use? in
+                    guard let file = Git.Path(rawValue: file) else { return nil }
+                    return Census.Mention.Use(
                         repository: .init(repository),
                         package: package,
                         target: target,

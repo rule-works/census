@@ -62,8 +62,10 @@
             }
             let at = now()
             let heads = Swift.Dictionary(all.compactMap { each in each.head.map { (each.repository.underlying.lowercased(), (head: $0, stale: each.stale)) } }) { first, _ in first }
-            func key(_ repository: Swift.String, _ head: Git.Object.ID, _ kind: Census.Check.Kind) -> Swift.String { "\(repository.lowercased())\u{0}\(head)\u{0}\(kind)" }
-            let asked = Swift.Set(requests.map { key($0.repository.underlying, $0.head, $0.kind) })
+            func key(_ repository: Census.Repository.ID, _ head: Git.Object.ID, _ kind: Census.Check.Kind) -> Swift.String {
+                "\(repository.underlying.lowercased())\u{0}\(head)\u{0}\(kind)"
+            }
+            let asked = Swift.Set(requests.map { key($0.repository, $0.head, $0.kind) })
             let prefix = "\(owner.underlying.lowercased())/"
             let outstanding = requests.filter { request in
                 guard let held = heads[request.repository.underlying.lowercased()] else { return false }
@@ -72,33 +74,34 @@
             let candidates = all.filter { $0.isCandidate && $0.repository.underlying.lowercased().hasPrefix(prefix) }
             passed.candidates = candidates.count
             for workflow in Self.workflows {
+                let file = workflow.file.description
                 var named: [Swift.String] = []
                 var made: [Census.Check.Request] = []
                 for candidate in candidates {
                     guard let head = candidate.head else { continue }
-                    let kinds = workflow.kinds.filter { candidate.stale.contains($0) && !asked.contains(key(candidate.repository.underlying, head, $0)) }
+                    let kinds = workflow.kinds.filter { candidate.stale.contains($0) && !asked.contains(key(candidate.repository, head, $0)) }
                     guard !kinds.isEmpty else { continue }
                     named.append(Swift.String(candidate.repository.underlying.lowercased().dropFirst(prefix.count)))
                     made += kinds.map { .init(repository: candidate.repository, head: head, kind: $0, at: at) }
                 }
                 guard !named.isEmpty else { continue }
                 guard workflow.only else {
-                    passed.unstartable[workflow.file] = named
-                    say("sweep on demand: \(named.count) candidates wait for \(workflow.file), which takes no input only: \(named.joined(separator: " "))")
+                    passed.unstartable[file] = named
+                    say("sweep on demand: \(named.count) candidates wait for \(file), which takes no input only: \(named.joined(separator: " "))")
                     continue
                 }
                 if outstanding.contains(where: { workflow.kinds.contains($0.kind) }) {
-                    passed.running.append(workflow.file)
-                    say("sweep on demand: \(workflow.file) runs for an earlier candidate; \(named.count) wait for the next pass")
+                    passed.running.append(file)
+                    say("sweep on demand: \(file) runs for an earlier candidate; \(named.count) wait for the next pass")
                     continue
                 }
-                if let refused = await start(workflow.file, Self.inputs(named)) {
-                    say("sweep on demand: \(workflow.file) did not start for \(named.joined(separator: " ")): \(refused)")
+                if let refused = await start(file, Self.inputs(named)) {
+                    say("sweep on demand: \(file) did not start for \(named.joined(separator: " ")): \(refused)")
                     continue
                 }
-                passed.started[workflow.file] = named
-                say("sweep on demand: started \(workflow.file) for \(named.joined(separator: " "))")
-                if !(await request(made)) { say("sweep on demand: the start of \(workflow.file) could not be kept; a later pass may start it again") }
+                passed.started[file] = named
+                say("sweep on demand: started \(file) for \(named.joined(separator: " "))")
+                if !(await request(made)) { say("sweep on demand: the start of \(file) could not be kept; a later pass may start it again") }
             }
             return passed
         }
@@ -121,14 +124,15 @@
                 }
                 guard !due.isEmpty else { continue }
                 let named = due.map(\.repository.underlying)
-                if let refused = await start(workflow.file, Self.inputs(at: due)) {
-                    say("sweep on demand: \(workflow.file) did not start for the originals of \(named.joined(separator: " ")): \(refused)")
+                let file = workflow.file.description
+                if let refused = await start(file, Self.inputs(at: due)) {
+                    say("sweep on demand: \(file) did not start for the originals of \(named.joined(separator: " ")): \(refused)")
                     continue
                 }
-                started[workflow.file] = named
-                say("sweep on demand: started \(workflow.file) for the originals of \(named.joined(separator: " "))")
+                started[file] = named
+                say("sweep on demand: started \(file) for the originals of \(named.joined(separator: " "))")
                 if !(await request(due.map { .init(repository: $0.repository, head: $0.baseline, kind: kind, at: at) })) {
-                    say("sweep on demand: the start of \(workflow.file) could not be kept; a later pass may start it again")
+                    say("sweep on demand: the start of \(file) could not be kept; a later pass may start it again")
                 }
             }
             return started

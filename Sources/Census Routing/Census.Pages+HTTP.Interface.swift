@@ -41,5 +41,6 @@
     extension Census.Pages.Conformances: HTTP.Operation {}
     extension Census.Pages.Tests: HTTP.Operation {}
     extension Census.Pages.Comparison: HTTP.Operation {}
+    extension Census.Pages.Gaps: HTTP.Operation {}
     extension Census.Pages.Unused: HTTP.Operation {}
 #endif

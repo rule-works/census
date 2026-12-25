@@ -66,7 +66,7 @@
                 layer = statement.layer?.rawValue
                 tests = statement.proof.map { Int(clamping: $0.tests) }
                 passing = statement.proof.map { Int(clamping: $0.passing) }
-                differences = statement.differences.map { JSON.array($0.map(JSON.string)).serialize() }
+                differences = statement.listed.map { JSON.array($0.map(JSON.string)).serialize() }
                 tagged = statement.tagged.map { JSON.array($0.map(JSON.string)).serialize() }
                 exceptions = statement.exceptions.isEmpty ? nil : JSON.array(statement.exceptions.map(JSON.init(stored:))).serialize()
                 names = statement.names.isEmpty ? nil : JSON.array(statement.names.map(JSON.string)).serialize()
@@ -248,7 +248,7 @@
     }
 
     extension SQL.Where where From == Census.Placement.Record {
-        func based(
+        public func based(
             _ repository: some SQL::SQL.Query.Expression<String>,
             at head: some SQL::SQL.Query.Expression<String>
         ) -> Self {

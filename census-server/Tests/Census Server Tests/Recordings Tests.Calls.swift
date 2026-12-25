@@ -47,6 +47,7 @@ extension `Recordings Tests` {
         ("mentions", [#"{"module":"Pair","name":"Pair"}"#, #"{"module":"Pair","name":"Pair","limit":1,"after":1}"#, #"{"module":"Nowhere","name":"Pair"}"#]),
         ("tests", [one, other, #"{"repository":"acme/orchard"}"#, none]),
         ("comparison", [#"{"repository":"stack/lantern"}"#, one]),
+        ("gaps", ["{}", #"{"repository":"stack/lantern","limit":1}"#, none]),
         ("unused", [one, none]),
     ]
 
@@ -176,7 +177,8 @@ extension `Recordings Tests` {
         case .declarations: ("declarations", .coverage(pair))
         case .coverage: ("coverage", .conformances(pair))
         case .conformances: ("conformances", .comparison(Instance.lantern))
-        case .comparison: ("comparison", .unused(pair))
+        case .comparison: ("comparison", .gaps(nil, nil))
+        case .gaps: ("gaps", .unused(pair))
         case .unused: ("unused", nil)
         }
     }

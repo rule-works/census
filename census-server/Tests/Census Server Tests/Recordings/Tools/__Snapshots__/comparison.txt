@@ -52,7 +52,10 @@ answered
       "suite": "",
       "before": null,
       "after": 1,
-      "head": "00000000000000000000000000000000000000f5"
+      "head": "00000000000000000000000000000000000000f5",
+      "load": null,
+      "factor": null,
+      "reached": null
     },
     {
       "metric": "files",
@@ -60,7 +63,10 @@ answered
       "suite": "",
       "before": 9,
       "after": 4,
-      "head": "00000000000000000000000000000000000000f5"
+      "head": "00000000000000000000000000000000000000f5",
+      "load": null,
+      "factor": null,
+      "reached": null
     },
     {
       "metric": "targets",
@@ -68,7 +74,10 @@ answered
       "suite": "",
       "before": null,
       "after": 1,
-      "head": "00000000000000000000000000000000000000f5"
+      "head": "00000000000000000000000000000000000000f5",
+      "load": null,
+      "factor": null,
+      "reached": null
     },
     {
       "metric": "types",
@@ -76,7 +85,10 @@ answered
       "suite": "",
       "before": null,
       "after": 1,
-      "head": "00000000000000000000000000000000000000f5"
+      "head": "00000000000000000000000000000000000000f5",
+      "load": null,
+      "factor": null,
+      "reached": null
     },
     {
       "metric": "dependencies",
@@ -84,7 +96,10 @@ answered
       "suite": "",
       "before": null,
       "after": 0,
-      "head": "00000000000000000000000000000000000000f5"
+      "head": "00000000000000000000000000000000000000f5",
+      "load": null,
+      "factor": null,
+      "reached": null
     },
     {
       "metric": "findings",
@@ -92,7 +107,10 @@ answered
       "suite": "swift-linter",
       "before": 9,
       "after": 4,
-      "head": "00000000000000000000000000000000000000f5"
+      "head": "00000000000000000000000000000000000000f5",
+      "load": null,
+      "factor": null,
+      "reached": null
     },
     {
       "metric": "wall",
@@ -100,7 +118,10 @@ answered
       "suite": "parse",
       "before": 9,
       "after": 4,
-      "head": "00000000000000000000000000000000000000f5"
+      "head": "00000000000000000000000000000000000000f5",
+      "load": null,
+      "factor": null,
+      "reached": null
     },
     {
       "metric": "score",
@@ -108,7 +129,10 @@ answered
       "suite": "answers",
       "before": 9,
       "after": 4,
-      "head": "00000000000000000000000000000000000000f5"
+      "head": "00000000000000000000000000000000000000f5",
+      "load": null,
+      "factor": null,
+      "reached": null
     }
   ]
 }

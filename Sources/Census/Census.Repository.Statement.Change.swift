@@ -36,7 +36,7 @@ extension Census.Repository.Statement {
             case .organization: stated.organization = values.organization
             case .layer: stated.layer = values.layer
             case .proof: stated.proof = values.proof
-            case .differences: stated.differences = values.differences
+            case .differences: stated.listed = values.listed
             case .tagged: stated.tagged = values.tagged
             case .names: stated.names = values.names
             case .exceptions: stated.exceptions = values.exceptions
@@ -90,7 +90,7 @@ extension Census.Repository.Statement.Change {
         Self.take(row.organization, as: .organization, in: &self) { $0.organization = $1 }
         Self.take(row.layer, as: .layer, in: &self) { $0.layer = $1 }
         Self.take(row.governs, as: .governs, in: &self) { $0.governs = $1 }
-        Self.take(row.differences, as: .differences, in: &self) { $0.differences = $1 }
+        Self.take(row.differences, as: .differences, in: &self) { $0.listed = $1 }
         Self.take(row.tagged, as: .tagged, in: &self) { $0.tagged = $1 }
         Self.take(row.target, as: .embeddedTarget, in: &self) { $0.embeddedTarget = $1 }
         Self.take(row.platforms, as: .platforms, in: &self) { $0.platforms = $1 ?? [] }

@@ -66,6 +66,10 @@
                 HTTP.Segments("hooks/census/requests")
                 HTTP.Segment.End()
             }
+            Optic.Case.Coder(Census.Refresh.Hook.Route.prisms.speeds, absent: .mismatch) {
+                HTTP.Segments("hooks/census/speed")
+                HTTP.Segment.End()
+            }
             Optic.Case.Coder(Census.Refresh.Hook.Route.prisms.replays, absent: .mismatch) {
                 HTTP.Segments("hooks/census/replay")
                 HTTP.Segment.End()

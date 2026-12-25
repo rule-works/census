@@ -142,6 +142,7 @@
                     .interface(repository),
                     .coverage(repository),
                     .comparison(repository),
+                    .gaps(repository, nil),
                     .conformances(repository),
                     .unused(repository),
                     .status,
@@ -286,6 +287,49 @@
                 }
                 let signed = Census.Pages(database, showing: [.public, .private, .internal])
                 #expect(try await signed.counts(repository: Self.closed).requests.map(\.exceeds) == [true])
+            }
+
+            @Test func `a private repository posted from a local sweep is in the signed-in thinning answer and in no public one`() async throws {
+                let database = try await Self.database()
+                let store = Census.Store(database)
+                let posted: Census.Repository.ID = "stack/hush-mint-host"
+                let slug = try #require(GitHub.API.Repository.Slug(posted.underlying))
+                _ = try await store.place(
+                    .init(
+                        owners: ["stack"],
+                        placements: [.init(repository: slug, visibility: .private, archived: false, statement: .init(class: .host))],
+                        at: .init(secondsSinceUnixEpoch: 4_100),
+                        complete: false
+                    )
+                )
+                let facts = Census.Revision.Facts.invented(
+                    organization: "stack",
+                    name: "hush-mint-host",
+                    class: .host,
+                    products: ["Hush Mint Host"],
+                    targets: ["Hush Mint Host", "Hush Mint Server"],
+                    types: ["Host"]
+                )
+                _ = try await store.ingest(.init(name: "fleet", at: .init(secondsSinceUnixEpoch: 4_200), revisions: [facts]), joining: .latest)
+                _ = try await store.derive()
+                let signed = Census.Pages(database, showing: [.public, .private, .internal])
+                #expect(try await signed.thinning(run: nil, repository: nil).repositories.map(\.repository) == [posted])
+                #expect(try await signed.thinning(run: nil, repository: posted).repositories.map(\.signal) == ["heavy host"])
+                #expect(try await `Census.Site Tests`.tool("census_thinning", of: signed).contains(Self.name))
+                let pages = Census.Pages(database)
+                #expect(try await pages.thinning(run: nil, repository: nil).repositories.isEmpty)
+                let site = Census.Site(pages: pages)
+                for address in Self.addresses(Self.open) + Self.addresses(posted) {
+                    let answer = `Census.Site Tests`.text(await `Census.Site Tests`.get(address, from: site)).lowercased()
+                    #expect(!answer.contains(Self.name) && !answer.contains("hush mint"), "\(address)")
+                }
+                let server = Census.MCP.server(pages, version: "invented")
+                for tool in server.tools {
+                    for argument: JSON in [.object([]), .object([("repository", .string(posted.underlying))])] {
+                        let result = String(describing: await tool.call(argument)).lowercased()
+                        #expect(!result.contains(Self.name) && !result.contains("hush mint"), "\(tool.definition.name) \(argument.serialize())")
+                    }
+                }
             }
 
             @Test func `a sweep that ran in a private repository is on no public page`() async throws {

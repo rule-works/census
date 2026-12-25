@@ -623,6 +623,10 @@ column timedMeasures 005 metric text NOT NULL
 column timedMeasures 006 value bigint NOT NULL
 column timedMeasures 007 run text NOT NULL
 column timedMeasures 008 at timestamp with time zone NOT NULL
+column timedMeasures 009 load text
+column timedMeasures 010 before bigint
+column timedMeasures 011 factor bigint
+column timedMeasures 012 reached bigint
 column typeReferences 001 revision integer NOT NULL
 column typeReferences 002 package text NOT NULL
 column typeReferences 003 target text NOT NULL
@@ -818,6 +822,7 @@ index testBodiesDigest CREATE INDEX "testBodiesDigest" ON public."testBodies" US
 index testBodiesRepository CREATE INDEX "testBodiesRepository" ON public."testBodies" USING btree (repository)
 index testCountsAt CREATE INDEX "testCountsAt" ON public."testCounts" USING btree (repository, at)
 index testCounts_pkey CREATE UNIQUE INDEX "testCounts_pkey" ON public."testCounts" USING btree (repository, head, rule)
+index timedMeasuresFactor CREATE INDEX "timedMeasuresFactor" ON public."timedMeasures" USING btree (factor)
 index timedMeasuresKey CREATE UNIQUE INDEX "timedMeasuresKey" ON public."timedMeasures" USING btree (repository, head, platform, metric, suite)
 index typeReferencesRevision CREATE INDEX "typeReferencesRevision" ON public."typeReferences" USING btree (revision)
 index unusedKey CREATE UNIQUE INDEX "unusedKey" ON public.unused USING btree (repository)

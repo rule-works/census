@@ -60,7 +60,8 @@ extension Census.Server.CLI.Post {
                 --kind reading sends each document of census read to <census>, which stores it as a run. --kind placement \
                 sends each listing of census place to <census>/placement. --kind interface sends each record of census \
                 interface to <census>/interface. --kind coverage, conformances, unused, tests, growth and requests send each record of census \
-                report of that kind to <census>/coverage, <census>/conformances, <census>/unused, <census>/tests, <census>/growth and <census>/requests. In a \
+                report of that kind to <census>/coverage, <census>/conformances, <census>/unused, <census>/tests, <census>/growth and <census>/requests. \
+                --kind speed sends each report of rule codes fork eval, with the address of its run as run and the time it started as started, to <census>/speed. In a \
                 workflow each file goes with the token GitHub gives the job, for which the job needs the permission \
                 id-token: write; the token's audience is the census's scheme and host. Where CENSUS_READING_SECRET is \
                 set, each body is also signed with it in X-Hub-Signature-256, by which a census takes a listing sent by \
@@ -84,7 +85,7 @@ extension Census.Server.CLI.Post {
             Command::Command.Option(
                 \.kind,
                 name: .long(.literal("kind")),
-                placeholder: "sweep|plan|harness|reading|placement|interface|coverage|conformances|unused|tests|growth|requests",
+                placeholder: "sweep|plan|harness|reading|placement|interface|coverage|conformances|unused|tests|growth|requests|speed",
                 help: .init(abstract: "What the files are.")
             )
             Command::Command.Option(\.census, name: .long(.literal("census")), placeholder: "address", help: .init(abstract: "The census's hook; <CENSUS_SITE>/hooks/census when not given."))
@@ -105,8 +106,8 @@ extension Census.Server.CLI.Post {
     public mutating func validate() throws(Command::Command.Error) {
         if census.isEmpty { census = Census.Server.CLI.site("hooks/census") }
         guard !census.isEmpty else { throw .validationFailed(reason: "post needs --census or CENSUS_SITE") }
-        guard ["sweep", "plan", "harness", "reading", "placement", "interface"].contains(kind) || Census.Server.CLI.Report.kinds.contains(kind) else {
-            throw .validationFailed(reason: "--kind is sweep, plan, harness, reading, placement, interface, coverage, conformances, unused, tests, growth or requests")
+        guard ["sweep", "plan", "harness", "reading", "placement", "interface", "speed"].contains(kind) || Census.Server.CLI.Report.kinds.contains(kind) else {
+            throw .validationFailed(reason: "--kind is sweep, plan, harness, reading, placement, interface, coverage, conformances, unused, tests, growth, requests or speed")
         }
         guard kind != "plan" || (!platform.isEmpty && !started.isEmpty && !run.isEmpty) else {
             throw .validationFailed(reason: "--kind plan needs --platform, --started and --run")
@@ -116,7 +117,7 @@ extension Census.Server.CLI.Post {
 
     public mutating func run() async throws(Command::Command.Error) {
         let sweep = kind == "sweep"
-        let strict = self.strict || kind == "reading" || kind == "placement" || kind == "interface" || Census.Server.CLI.Report.kinds.contains(kind)
+        let strict = self.strict || kind == "reading" || kind == "placement" || kind == "interface" || kind == "speed" || Census.Server.CLI.Report.kinds.contains(kind)
         let request = Self.request()
         let secret = Environment.read("CENSUS_READING_SECRET").flatMap { $0.isEmpty ? nil : $0 }
         guard request != nil || secret != nil else {

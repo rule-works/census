@@ -52,6 +52,17 @@
             .init(forward: { Census.Check.Kind(rawValue: $0) }, backward: { $0?.description ?? "" })
         }
 
+        static var load: Optic<Swift.String?, Swift.String?, Census.Measure.Load?, Census.Measure.Load?>.Isomorphism.Partial<Never, Never> {
+            .init(forward: { $0.flatMap(Census.Measure.Load.init(rawValue:)) }, backward: { $0?.description })
+        }
+
+        static var factor: Optic<Swift.Int?, Swift.Int?, Census.Measure.Factor?, Census.Measure.Factor?>.Isomorphism.Partial<Never, Never> {
+            .init(
+                forward: { $0.flatMap { Swift.UInt(exactly: $0) }.map { .init(thousandths: Cardinal($0)) } },
+                backward: { $0.map { Swift.Int(clamping: $0.thousandths) } }
+            )
+        }
+
         static var day: Optic<Swift.Int, Swift.Int, Census.Result.Day.Number, Census.Result.Day.Number>.Isomorphism.Partial<Never, Never> {
             .init(forward: { .init($0) }, backward: { $0.underlying })
         }

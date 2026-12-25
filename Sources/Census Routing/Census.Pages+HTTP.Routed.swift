@@ -309,6 +309,15 @@
         }
     }
 
+    extension Census.Pages.Gaps: HTTP.Routed {
+        public static var route: HTTP.Route<Input> {
+            .get
+            "repositories/gaps.json"
+            Census.Pages.Parameter.repository()
+            Census.Pages.Parameter.limit
+        }
+    }
+
     extension Census.Pages.Unused: HTTP.Routed {
         public static var route: HTTP.Route<Input> {
             .get

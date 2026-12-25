@@ -497,6 +497,25 @@
     }
 
     extension Census.Refresh {
+        public func sped(_ bytes: [Swift.UInt8]) async throws(Census.Refresh.Failure) -> Cardinal {
+            let speed: Census.Speed
+            do throws(Census.Inventory.Error) {
+                speed = try Census.Speed(parsing: bytes)
+            } catch {
+                throw .document("\(error)")
+            }
+            let written: Cardinal
+            do throws(ISO.`9075`.Error) {
+                written = try await Self.record(speed, on: database)
+            } catch {
+                throw .database("\(error)")
+            }
+            say("census: the speed of \(speed.repository.underlying) at \(speed.head) on \(speed.platform) wrote \(written) measures")
+            return written
+        }
+    }
+
+    extension Census.Refresh {
         public func grown(_ bytes: [Swift.UInt8]) async throws(Census.Refresh.Failure) -> Census.Check {
             let growth: Census.Growth
             do throws(Census.Inventory.Error) {
@@ -784,6 +803,13 @@
         }
 
         static func record<Database: ISO.`9075`.Database>(
+            _ speed: Census.Speed,
+            on database: Database
+        ) async throws(ISO.`9075`.Error) -> Cardinal {
+            try await Census.Store(database).record(speed)
+        }
+
+        static func record<Database: ISO.`9075`.Database>(
             _ requests: Census.Requests,
             on database: Database
         ) async throws(ISO.`9075`.Error) -> Cardinal {
@@ -1013,6 +1039,10 @@
                 case .requests:
                     let written = try await self.requested(body)
                     return Self.json(.created, .object([("requests", .number(Swift.Int(clamping: written)))]))
+
+                case .speeds:
+                    let written = try await self.sped(body)
+                    return Self.json(.created, .object([("measures", .number(Swift.Int(clamping: written)))]))
 
                 case .unused:
                     let written = try await self.unused(body)

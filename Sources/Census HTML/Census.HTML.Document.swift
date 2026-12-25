@@ -63,6 +63,7 @@
                 .init(words.shapes, to: Census.Pages.Page.shapes(nil, nil).address),
                 .init(words.locks, to: Census.Pages.Page.locks(nil, nil).address),
                 .init(words.loosenedTests, to: Census.Pages.Page.loosenings(nil).address),
+                .init(words.gaps, to: Census.Pages.Page.gaps(nil, nil).address),
                 .init(words.runs, to: Census.Pages.Page.runs.address),
                 .init(words.checks, to: Census.Pages.Page.checks(nil, nil, nil).address),
                 .init(words.lint, to: Census.Pages.Page.lint(nil, nil).address),

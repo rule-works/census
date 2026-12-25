@@ -66,6 +66,14 @@
             try await Self.catalogue(self, in: run)
         }
 
+        public func gaps(
+            of repository: Census.Repository.ID? = nil,
+            hiding hidden: [Swift.String] = [],
+            limit: Cardinal = Census.Gaps.listed
+        ) async throws(ISO.`9075`.Error) -> Census.Gaps {
+            try await Self.gaps(self, .init(of: repository, hiding: hidden, limit: limit))
+        }
+
         public func entry(of repository: Census.Repository.ID, in run: Census.Run.ID? = nil) async throws(ISO.`9075`.Error) -> Census.Catalogue.Entry? {
             try await Self.entry(self, of: repository, in: run)
         }
@@ -239,6 +247,12 @@
                 }
                 let structure = try Census.Query.Structure(of: run).run(connection)
                 return try Census.Query.Catalogue(of: run, graph: structure).run(connection).entry(of: repository)
+            }
+        }
+
+        static func gaps(_ rules: Self, _ query: Census.Query.Gaps) async throws(ISO.`9075`.Error) -> Census.Gaps {
+            try await rules.database.read { connection throws(ISO.`9075`.Error) -> Census.Gaps in
+                try query.run(connection)
             }
         }
 

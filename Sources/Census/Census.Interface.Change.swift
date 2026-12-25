@@ -67,7 +67,7 @@ extension Census.Interface.Change {
         return declaration.hasPrefix(frozen) ? String(declaration.dropFirst(frozen.count)) : declaration
     }
 
-    static func numbers(in version: String) -> [Int] { version.split { !$0.isNumber }.compactMap { Int($0) } }
+    static func numbers(in declaration: String) -> [Int] { declaration.split { !$0.isNumber }.compactMap { Int($0) } }
 }
 
 extension Census.Interface.Change: CustomStringConvertible {

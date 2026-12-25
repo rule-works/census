@@ -160,7 +160,7 @@
                         name: Swift.String(line["name"]),
                         file: file,
                         line: Cardinal(UInt(max(0, Census.Inventory.Report.number(line["line"])))),
-                        digest: Swift.String(line["body"])
+                        digest: .init(Swift.String(line["body"]))
                     )
                 }
             )
@@ -219,6 +219,43 @@
                 resident.append(bytes)
             }
             self.init(repository: .init(repository), head: head, run: run, at: at, resident: resident, running: running)
+        }
+    }
+
+    extension Census.Speed {
+        public init(parsing bytes: [Swift.UInt8]) throws(Census.Inventory.Error) {
+            let record: JSON
+            do throws(JSON.Error) {
+                record = try JSON.parse(Swift.String(decoding: bytes, as: Swift.UTF8.self))
+            } catch {
+                throw .report("\(error)")
+            }
+            let repository = Swift.String(record["repository"])
+            guard repository.split(separator: "/").count == 2 else { throw .report("no repository as owner/name") }
+            guard let head = Git.Object.ID(rawValue: Swift.String(record["sha"])) else { throw .report("no sha") }
+            guard let baseline = Git.Object.ID(rawValue: Swift.String(record["baseline"])) else { throw .report("no baseline") }
+            guard let platform = Census.Check.Kind(rawValue: Swift.String(record["platform"])) else { throw .report("no platform") }
+            guard let load = Census.Measure.Load(rawValue: Swift.String(record["load"])) else { throw .report("no load") }
+            let run = Swift.String(record["run"])
+            guard !run.isEmpty else { throw .report("no run") }
+            let at: Time.Instant
+            do throws(IETF.RFC.`3339`.DateTime.Error) {
+                at = Time.Instant(try IETF.RFC.`3339`.DateTime(Swift.String(record["started"])))
+            } catch {
+                throw .report("started is no RFC 3339 time: \(error)")
+            }
+            var amounts: [Amount] = []
+            var seen: Swift.Set<Amount.Key> = []
+            for line in record["measures"].array ?? [] {
+                let suite = Swift.String(line["suite"])
+                guard !suite.isEmpty, let metric = Census.Measure.Metric(rawValue: Swift.String(line["metric"])), Census.Measure.Metric.timed.contains(metric),
+                    let before = Census.Sweep.cardinal(line["before"]), let after = Census.Sweep.cardinal(line["after"])
+                else { throw .report("a measure without a suite, a metric, before or after") }
+                guard seen.insert(.init(suite: suite, metric: metric)).inserted else { throw .report("two measures of the \(metric) of \(suite)") }
+                amounts.append(.init(suite: suite, metric: metric, before: before, after: after))
+            }
+            guard !amounts.isEmpty else { throw .report("no measure") }
+            self.init(repository: .init(repository), head: head, baseline: baseline, platform: platform, load: load, run: run, at: at, amounts: amounts)
         }
     }
 

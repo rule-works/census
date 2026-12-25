@@ -417,6 +417,14 @@
                         content: Census.HTML.Comparison(held, words: words)
                     )
                 },
+                gaps: { application in
+                    let held = try await application.run(on: pages)
+                    return shown(
+                        held.json,
+                        title: application.input.repository.map { words.gapsOfTitle($0.underlying) } ?? words.gaps,
+                        content: Census.HTML.Gaps(held, words: words)
+                    )
+                },
                 unused: { application in
                     let held = try await application.run(on: pages)
                     return shown(

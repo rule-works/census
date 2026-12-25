@@ -2,7 +2,7 @@ census post --help
 exited(code: 0)
 --- standard output
 USAGE: census post [--kind
-<sweep|plan|harness|reading|placement|interface|coverage|conformances|unused|tests|growth|requests>]
+<sweep|plan|harness|reading|placement|interface|coverage|conformances|unused|tests|growth|requests|speed>]
   [--census <address>] [--strict] [--waits <seconds,...>] [--platform <name>]
   [--started <time>] [--run <address>] <file>...
 
@@ -23,20 +23,22 @@ DISCUSSION:
   each record of census interface to <census>/interface. --kind coverage,
   conformances, unused, tests, growth and requests send each record of census
   report of that kind to <census>/coverage, <census>/conformances,
-  <census>/unused, <census>/tests, <census>/growth and <census>/requests. In a
-  workflow each file goes with the token GitHub gives the job, for which the job
-  needs the permission id-token: write; the token's audience is the census's
-  scheme and host. Where CENSUS_READING_SECRET is set, each body is also signed
-  with it in X-Hub-Signature-256, by which a census takes a listing sent by
-  hand. A record the census does not take is a warning and the command ends
-  well, so that a sweep never fails on its post; with --strict, and always for
-  documents and listings, the command fails when one was not taken or there is
-  neither a token nor a secret. One line per file goes to standard output, then
-  the counts. A file is sent again while the census does not answer or answers
-  401, 429 or a 5xx, after each wait of --waits in turn; another answer is not
-  tried again. A sweep record that was not taken with --strict ends with how to
-  post it again with the workflow sweep-post. A file named with a final slash is
-  a folder: its .json files are sent in the order of their names, and a folder
+  <census>/unused, <census>/tests, <census>/growth and <census>/requests. --kind
+  speed sends each report of rule codes fork eval, with the address of its run
+  as run and the time it started as started, to <census>/speed. In a workflow
+  each file goes with the token GitHub gives the job, for which the job needs
+  the permission id-token: write; the token's audience is the census's scheme
+  and host. Where CENSUS_READING_SECRET is set, each body is also signed with it
+  in X-Hub-Signature-256, by which a census takes a listing sent by hand. A
+  record the census does not take is a warning and the command ends well, so
+  that a sweep never fails on its post; with --strict, and always for documents
+  and listings, the command fails when one was not taken or there is neither a
+  token nor a secret. One line per file goes to standard output, then the
+  counts. A file is sent again while the census does not answer or answers 401,
+  429 or a 5xx, after each wait of --waits in turn; another answer is not tried
+  again. A sweep record that was not taken with --strict ends with how to post
+  it again with the workflow sweep-post. A file named with a final slash is a
+  folder: its .json files are sent in the order of their names, and a folder
   that does not exist sends none. A file named with * or ? is a pattern: each
   part of its path between slashes matches the names of that folder, * any run
   of characters and ? one; the files it matches are sent in the order of their
@@ -50,7 +52,7 @@ ARGUMENTS:
 
 OPTIONS:
   --kind
-<sweep|plan|harness|reading|placement|interface|coverage|conformances|unused|tests|growth|requests>
+<sweep|plan|harness|reading|placement|interface|coverage|conformances|unused|tests|growth|requests|speed>
                             What the files are.
   --census <address>        The census's hook; <CENSUS_SITE>/hooks/census when
                             not given.

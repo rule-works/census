@@ -1,3 +1,4 @@
+public import Git
 import Product_Macro
 
 extension Census.Usage.Facts {
@@ -8,7 +9,7 @@ extension Census.Usage.Facts {
         public let kind: Census.Declaration.Kind
         public let associated: [String]
         public let inherits: [String]
-        public let file: String
+        public let file: Git.Path
         public let line: Int
     }
 }

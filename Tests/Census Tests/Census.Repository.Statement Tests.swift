@@ -43,6 +43,15 @@ import Testing
         #expect(Census.Repository.Statement.differences(readme: "# invented\n\n- An item.\n\n## License\n") == nil)
     }
 
+    @Test func `a fallback of a README is kept apart from its accepted differences, and any other item is one`() {
+        let readme = "## What differs from it\n\n- fallback `Box.parse`: a text in UTF-16, stack/box#7.\n- missing `Box.value`: a reason.\n- fallback without a name.\n"
+        let stated = Census.Repository.Statement(differences: Census.Repository.Statement.differences(readme: readme))
+        #expect(stated.differences == ["missing `Box.value`: a reason.", "fallback without a name."])
+        #expect(stated.fallbacks == ["fallback `Box.parse`: a text in UTF-16, stack/box#7."])
+        #expect(stated.listed == ["missing `Box.value`: a reason.", "fallback without a name.", "fallback `Box.parse`: a text in UTF-16, stack/box#7."])
+        #expect(Census.Repository.Statement().listed == nil)
+    }
+
     @Test func `a proof holds no more passing tests than tests`() {
         #expect(Census.Repository.Statement.Proof(tests: 3, passing: 3)?.passing == 3)
         #expect(Census.Repository.Statement.Proof(tests: 3, passing: 4) == nil)

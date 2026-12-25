@@ -699,6 +699,10 @@ TABLE "timedMeasures"
   "value" INT NOT NULL
   "run" TEXT NOT NULL
   "at" TIMESTAMP NOT NULL
+  "load" TEXT
+  "before" INT
+  "factor" INT
+  "reached" INT
 TABLE "typeReferences"
   "revision" INT NOT NULL
   "package" TEXT NOT NULL

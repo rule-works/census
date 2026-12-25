@@ -15,11 +15,14 @@ extension Census.Measure {
         case cpu
         case compile
         case score
+        case instructions
     }
 }
 
 extension Census.Measure.Metric {
-    public static let timed: [Self] = [.wall, .cpu, .compile, .allocations, .score]
+    public static let timed: [Self] = [.wall, .cpu, .compile, .allocations, .score, .instructions]
+
+    public static let judged: [Self] = [.allocations, .instructions]
 
     public var unit: String { String(unit: self) }
 }
@@ -40,6 +43,7 @@ extension String {
             case .cpu: "ns of CPU time"
             case .compile: "ms of the compiler's CPU time"
             case .score: "millionths of the full score"
+            case .instructions: "instructions"
             }
     }
 }
