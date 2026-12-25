@@ -31,6 +31,7 @@
             migrator.register("Census 77", statements: Census_Schema.Version77.statements)
             migrator.register("Census 78", statements: Census_Schema.Version78.statements)
             migrator.register("Census 79", statements: Census_Schema.Version79.statements)
+            migrator.register("Census 80", statements: Census_Schema.Version80.statements)
             return migrator
         }
     }
