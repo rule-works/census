@@ -16,7 +16,7 @@
         public static func server(_ pages: Census.Pages, version: Swift.String) -> ModelContextProtocol.Server {
             ModelContextProtocol.Server(
                 name: "census",
-                version: version,
+                version: ModelContextProtocol.Implementation.Version(version),
                 instructions: """
                     census holds facts about a fleet of Swift packages and asks the fleet rules of them. \
                     census_worklist is what there is to do, package by package, and for one repository also its latest \
