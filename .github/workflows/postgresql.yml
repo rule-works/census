@@ -11,7 +11,8 @@ permissions:
 
 concurrency:
   group: postgresql-${{ github.ref }}
-  cancel-in-progress: true
+  # A push lets a run that goes finish: cancelled each time, commits got no verdict. Of the runs that wait, GitHub keeps the newest.
+  cancel-in-progress: false
 
 jobs:
   # The dependencies are resolved once, here, and the other jobs take the checkouts: each resolve took about 250 s.
@@ -27,7 +28,7 @@ jobs:
       - name: Pull the Swift image
         run: |
           for attempt in 1 2 3 4 5 6; do
-            docker pull public.ecr.aws/docker/library/swift:6.4-noble && exit 0
+            docker pull mirror.gcr.io/library/swift:6.4-noble && exit 0
             sleep $((attempt * 30))
           done
           exit 1
@@ -35,7 +36,7 @@ jobs:
       - name: Resolve the dependency heads
         run: |
           docker run --rm -v "$PWD:/census" -w /census -v "$RUNNER_TEMP/swiftpm:/root/.cache/org.swift.swiftpm" \
-            public.ecr.aws/docker/library/swift:6.4-noble \
+            mirror.gcr.io/library/swift:6.4-noble \
             sh -c 'swift package resolve --enable-all-traits && (cd census-server && swift package resolve); status=$?; chmod -R a+rwX .build Package.resolved census-server/.build census-server/Package.resolved; exit $status'
           jq -r '.pins[] | "\(.identity) \(.state.branch // .state.version) \(.state.revision)"' census-server/Package.resolved
           tar -cf "$RUNNER_TEMP/dependencies.tar" Package.resolved .build/checkouts .build/repositories .build/workspace-state.json \
@@ -56,9 +57,9 @@ jobs:
   # SwiftPM names a path package after its folder, so at /package it collides with rule-codes/package, and SwiftPM
   # 6.4.4 then walks every path of the graph to describe the conflict, which never ends. That walk was the hang of
   # the runs that reached the time limit before 16 December 2026: `swift test` printed nothing for 54 to 57 minutes.
-  # The images come from the ECR mirror of Docker's official images: Docker Hub refused the runners' pulls (16 December 2026).
-  # The mirror also refuses a pull now and then (toomanyrequests, 22 December 2026), so each job pulls the Swift image
-  # in a step of its own that tries again.
+  # The images come from mirror.gcr.io, the mirror of Docker's official images that the fleet's shared workflows use:
+  # Docker Hub refused the runners' pulls (16 December 2026), and the ECR mirror refused pulls with toomanyrequests
+  # (22 and 25 December 2026). Each job still pulls the Swift image in a step of its own that tries again.
   # The postgres images are named by digest, so the image a run tests against changes only with this file.
   laws:
     name: laws / linux / postgres ${{ matrix.postgres }}
@@ -70,9 +71,9 @@ jobs:
       matrix:
         include:
           - postgres: 16
-            image: public.ecr.aws/docker/library/postgres:16@sha256:a58e0deb74f7f4e9241cabc21dc18b9ba9d1e6d311fe099edbfd52fc8692c811
+            image: mirror.gcr.io/library/postgres:16@sha256:a58e0deb74f7f4e9241cabc21dc18b9ba9d1e6d311fe099edbfd52fc8692c811
           - postgres: 18
-            image: public.ecr.aws/docker/library/postgres:18@sha256:768da55bc59463b98ff61568830df30af8bd092a37cd58b96de65ce3ceb8b2a1
+            image: mirror.gcr.io/library/postgres:18@sha256:768da55bc59463b98ff61568830df30af8bd092a37cd58b96de65ce3ceb8b2a1
     services:
       postgres:
         image: ${{ matrix.image }}
@@ -101,7 +102,7 @@ jobs:
       - name: Pull the Swift image
         run: |
           for attempt in 1 2 3 4 5 6; do
-            docker pull public.ecr.aws/docker/library/swift:6.4-noble && exit 0
+            docker pull mirror.gcr.io/library/swift:6.4-noble && exit 0
             sleep $((attempt * 30))
           done
           exit 1
@@ -111,7 +112,7 @@ jobs:
           docker run --rm --network host -v "$PWD:/census" -w /census/census-server \
             -e POSTGRES_HOST=localhost -e POSTGRES_PORT=5432 \
             -e POSTGRES_USER=swift -e POSTGRES_PASSWORD=swift -e POSTGRES_DB=census_test \
-            public.ecr.aws/docker/library/swift:6.4-noble \
+            mirror.gcr.io/library/swift:6.4-noble \
             sh -c 'swift test; status=$?; chmod -R a+rwX .build; exit $status'
 
   # census's own tests. census has no default traits, so a plain `swift test` builds one test target of eight.
@@ -134,12 +135,12 @@ jobs:
       - name: Pull the Swift image
         run: |
           for attempt in 1 2 3 4 5 6; do
-            docker pull public.ecr.aws/docker/library/swift:6.4-noble && exit 0
+            docker pull mirror.gcr.io/library/swift:6.4-noble && exit 0
             sleep $((attempt * 30))
           done
           exit 1
 
       - name: swift test --enable-all-traits
         run: |
-          docker run --rm -v "$PWD:/census" -w /census public.ecr.aws/docker/library/swift:6.4-noble \
+          docker run --rm -v "$PWD:/census" -w /census mirror.gcr.io/library/swift:6.4-noble \
             sh -c 'swift test --enable-all-traits; status=$?; chmod -R a+rwX .build; exit $status'
