@@ -9,3 +9,7 @@ extension Census {
         public let tables: [Census.Storage.Table]
     }
 }
+
+extension Census.Storage {
+    public static var bound: Cardinal { 1_500_000_000 }
+}

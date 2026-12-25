@@ -60,6 +60,8 @@ let package = Package(
         .package(url: "https://github.com/swiftlang/swift-syntax.git", "604.0.0"..<"605.0.0"),
         .package(url: "https://github.com/rule-codes/package", branch: "main"),
         .package(url: "https://github.com/rule-codes/path", branch: "main"),
+        .package(url: "https://github.com/rule-codes/postgresql", branch: "main", traits: ["Socket"]),
+        .package(url: "https://github.com/rule-codes/environment", branch: "main"),
         .package(url: "https://github.com/rule-codes/product", branch: "main", traits: ["Macro"]),
         .package(url: "https://github.com/rule-codes/sweep", branch: "main"),
         .package(url: "https://github.com/rule-codes/tagged", branch: "main"),
@@ -437,6 +439,22 @@ let package = Package(
                 .product(name: "Version", package: "version"),
                 .product(name: "Path", package: "path"),
                 .product(name: "Time", package: "time"),
+            ]
+        ),
+        .testTarget(
+            name: "Census Store Live Tests",
+            dependencies: [
+                .target(name: "Census"),
+                .target(name: "Census Schema"),
+                .target(name: "Census Store"),
+                .product(name: "ISO 9075-3", package: "iso-9075-3"),
+                .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "PostgreSQL", package: "postgresql"),
+                .product(name: "PostgreSQL SQL", package: "postgresql"),
+                .product(name: "PostgreSQL Migrations", package: "postgresql"),
+                .product(name: "PostgreSQL Test Support", package: "postgresql"),
+                .product(name: "Environment", package: "environment"),
+                .product(name: "SQL", package: "sql"),
             ]
         ),
         .testTarget(
