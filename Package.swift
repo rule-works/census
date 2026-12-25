@@ -65,7 +65,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/time", branch: "main"),
         .package(url: "https://github.com/rule-codes/text", branch: "main"),
         .package(url: "https://github.com/rule-codes/version", branch: "main", traits: ["Parser", "Bytes"]),
-        .package(url: "https://github.com/rule-codes/sqlite", branch: "main"),
+        .package(url: "https://github.com/rule-codes/sqlite", branch: "main", traits: ["SQL"]),
         .package(url: "https://github.com/rule-codes/interface", branch: "main"),
         .package(url: "https://github.com/rule-codes/operation", branch: "main", traits: [.defaults, "Walk"]),
         .package(url: "https://github.com/rule-codes/html", branch: "main", traits: ["CSS", "SVG", "Site"]),

@@ -22,7 +22,7 @@ let package = Package(
             traits: ["Store", "Rules", "Inventory", "Reader", "ISO_9075", "IETF_RFC_9110", "HTML", "Site", "MCP", "Refresh"]
         ),
         .package(url: "https://github.com/rule-codes/postgresql", branch: "main", traits: ["Socket"]),
-        .package(url: "https://github.com/rule-codes/sqlite", branch: "main"),
+        .package(url: "https://github.com/rule-codes/sqlite", branch: "main", traits: ["SQL"]),
         .package(url: "https://github.com/rule-codes/command", branch: "main"),
         .package(url: "https://github.com/rule-codes/console", branch: "main"),
         .package(url: "https://github.com/rule-codes/environment", branch: "main"),
