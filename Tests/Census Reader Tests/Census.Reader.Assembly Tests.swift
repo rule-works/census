@@ -79,6 +79,72 @@
             )
         }
 
+        static func shared(dependingOnBox depends: Swift.Bool) throws -> Census.Reader.Assembly {
+            let commit = try #require(Git.Object.ID(rawValue: "000000000000000000000000000000000000000b"))
+            let box = Package.Manifest.Target(name: "Box", kind: .regular)
+            let shared = Package.Manifest.Target(name: "Shared", kind: .regular, dependencies: depends ? [.byName("Box")] : [])
+            let sources = [
+                Census.Reader.Sources(package: 0, manifest: shared, path: "Sources/Shared", files: ["Shared.swift"]),
+                Census.Reader.Sources(package: depends ? 0 : 1, manifest: box, path: "Sources/Box", files: ["Box.swift"]),
+            ]
+            let ids: [Census.Package.ID] = depends ? ["invented/swift-shared"] : ["invented/swift-shared", "invented/swift-box"]
+            let manifests = ids.enumerated().map { offset, id in
+                Census.Reader.Manifest(
+                    id: id,
+                    repository: Census.Repository.ID(id.underlying),
+                    evaluation: .init(
+                        name: .init(id.underlying),
+                        toolsVersion: .init(major: 6, minor: 4, patch: 0),
+                        products: [],
+                        targets: depends ? [shared, box] : [offset == 0 ? shared : box]
+                    ),
+                    sources: sources.filter { $0.package == offset }
+                )
+            }
+            let written = [
+                "public struct Shared {\n    public struct Storage {}\n}\nextension Shared {\n    public func store() { _ = Storage() }\n}\n",
+                "public struct Box {}\npublic struct Shared<Storage> {}\n",
+            ]
+            let files = try written.enumerated().map { index, source in
+                let name = index == 0 ? "Shared" : "Box"
+                let file = try #require(Census.Reader.file("Sources/\(name)/\(name).swift"))
+                let facts = Census.Reader.Walker.facts(
+                    source: source,
+                    at: .init(package: ids[sources[index].package], target: .init(name), file: file)
+                )
+                return (index, "\(name).swift", Optional(facts))
+            }
+            return .init(
+                root: "/invented",
+                revisions: ids.map { id in
+                    .init(
+                        revision: .init(
+                            repository: .init(
+                                id: .init(id.underlying),
+                                origin: .init(owner: "invented", name: .init(id.underlying.split(separator: "/")[1].description)),
+                                organization: "invented"
+                            ),
+                            commit: commit
+                        )
+                    )
+                },
+                manifests: manifests,
+                sources: sources,
+                files: files,
+                failures: []
+            )
+        }
+
+        @Test func `a generic parameter in a target the reference cannot see hides no type`() throws {
+            let (reading, _) = try Self.shared(dependingOnBox: false).reading(name: "invented", at: .init(secondsSinceUnixEpoch: 0))
+            #expect(reading.resolved.map(\.type.description).contains("Shared.Storage"))
+        }
+
+        @Test func `the own target's type is meant before a namesake in a dependency`() throws {
+            let (reading, _) = try Self.shared(dependingOnBox: true).reading(name: "invented", at: .init(secondsSinceUnixEpoch: 0))
+            #expect(reading.resolved.map(\.type.description).contains("Shared.Storage"))
+        }
+
         @Test func `what was read is assembled into the census's own values`() throws {
             let (reading, summary) = try Self.assembly().reading(name: "invented", at: .init(secondsSinceUnixEpoch: 0))
             let facts = try #require(reading.revisions.first)

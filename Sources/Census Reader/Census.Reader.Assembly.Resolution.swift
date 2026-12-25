@@ -31,10 +31,10 @@
             for target in sources { modules.insert(Census.Reader.Assembly.moduleName(target.name)) }
             for (_, _, facts) in files { for imported in facts?.imports ?? [] { modules.insert(imported.module) } }
             let resolver = Census.Reader.Resolver(declarations: declarations, modules: modules)
-            var genericParameters: [Swift.String: Swift.Set<Swift.String>] = [:]
-            for (_, _, facts) in files {
-                for type in facts?.declarations ?? [] where !(type.generics + type.associated).isEmpty {
-                    genericParameters[type.path.description, default: []].formUnion(type.generics + type.associated)
+            var genericParameters: [Swift.String: [Swift.Int: Swift.Set<Swift.String>]] = [:]
+            for (target, _, facts) in files {
+                for type in facts?.declarations ?? [] {
+                    genericParameters[type.path.description, default: [:]][target, default: []].formUnion(type.generics + type.associated)
                 }
             }
 
@@ -54,7 +54,9 @@
                 var generic = reference.isGeneric
                 if !generic, reference.written.module.isEmpty, let first = chain.first, !from.isEmpty {
                     generic = (1...from.count).contains { length in
-                        genericParameters[from.prefix(length).joined(separator: ".")]?.contains(first) ?? false
+                        guard let declared = genericParameters[from.prefix(length).joined(separator: ".")] else { return false }
+                        if let own = declared[target] { return own.contains(first) }
+                        return declared.contains { visible.contains($0.key) && $0.value.contains(first) }
                     }
                 }
                 let resolution = resolver.resolve(
