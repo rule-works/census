@@ -1,3 +1,5 @@
+public import Tagged
+
 extension Census.RFC {
     public struct Succession: Hashable, Sendable {
         let links: [Census.RFC: [Link]]
@@ -22,6 +24,24 @@ extension Census.RFC.Succession {
             }
         }
         return found.values.sorted { $0.document < $1.document }
+    }
+
+    public func relates(_ first: Census.Repository.ID, _ second: Census.Repository.ID) -> Bool { Self.relates(first, second, in: self) }
+
+    public static func relates(_ first: Census.Repository.ID, _ second: Census.Repository.ID, in succession: Self) -> Bool {
+        let (one, other) = ([Census.RFC](named: .init(first.underlying)), [Census.RFC](named: .init(second.underlying)))
+        guard !one.isEmpty, !other.isEmpty else { return false }
+        return one.contains { !replacements(of: $0, in: succession).isDisjoint(with: other) }
+            || other.contains { !replacements(of: $0, in: succession).isDisjoint(with: one) }
+    }
+
+    static func replacements(of document: Census.RFC, in succession: Self) -> Set<Census.RFC> {
+        var found: Set<Census.RFC> = []
+        var waiting = [document]
+        while let next = waiting.popLast() {
+            waiting += (succession.links[next] ?? []).filter { $0.relation == .replaced }.map(\.later).filter { found.insert($0).inserted }
+        }
+        return found.subtracting([document])
     }
 
     func newest(from start: Census.RFC) -> [Census.RFC] {

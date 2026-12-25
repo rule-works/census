@@ -130,6 +130,18 @@
             expect("a body of the same shape is not counted", try await levels(guava, .bodyCopy).allSatisfy { $0 == [0, 0] }, true)
             expect("a copy is counted", try await levels(package("pear"), .bodyCopy).first, [1, 0])
             expect("a body of the same shape after zero is not red", try await red(guava), [])
+
+            let (old, new) = (package("ietf-rfc-1"), package("ietf-rfc-2"))
+            func sharing(_ run: Swift.UInt) async throws(ISO.`9075`.`3`.Error) -> [Census.Package.ID] {
+                _ = try await store.ingest(reading(run, [Self.copying("ietf-rfc-1", in: "First"), Self.copying("ietf-rfc-2", in: "Second")]))
+                return try await rules.findings(of: [.bodyCopy]).map(\.package)
+            }
+            _ = try await store.record(Census.RFC.Index(links: [.init(document: .init(1), relation: .replaced, later: .init(2))], at: at(50)))
+            expect("a standard and the one that replaced it are no copies of each other", try await sharing(11), [])
+            expect("a standard is not red for a body of the one it replaced", try await red(new), [])
+            _ = try await store.record(Census.RFC.Index(links: [.init(document: .init(1), relation: .changed, later: .init(2))], at: at(60)))
+            expect("a standard and one that only changed it are copies", try await sharing(12), [old, new])
+            expect("a standard that shares a body with one it did not replace is red", try await red(new).count, 1)
             return violations
         }
 
@@ -188,9 +200,9 @@
             return facts
         }
 
-        static func copying(_ words: Swift.String) -> Census.Revision.Facts {
-            let name = words.prefix(1).uppercased() + words.dropFirst()
-            var facts = Case.invented(.atom, words, types: [.init([name])])
+        static func copying(_ words: Swift.String, in type: Swift.String? = nil) -> Census.Revision.Facts {
+            let name = type ?? words.prefix(1).uppercased() + words.dropFirst()
+            var facts = Case.invented(.atom, words, targets: [.init(name)], types: [.init([name])])
             facts.members.append(
                 .init(package: package(words), target: .init(name), owner: .init([name]), name: "copied()", hasLogic: true, digest: "d9", file: "Sources/\(name)/\(name).swift")
             )

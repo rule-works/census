@@ -49,7 +49,9 @@
                 }
             for rule in rules {
                 if rule == .bodyCopy {
-                    findings += Census.Rule.ordered(.init(copying: copied, remedies: remedies))
+                    let documents = Swift.Set(copied.flatMap { [Census.RFC](named: .init($0.repository.underlying)) })
+                    let succession = try Census.Query.Successors(of: documents).run(connection)
+                    findings += Census.Rule.ordered(.init(copying: copied, remedies: remedies, succession: succession))
                 } else if Census.Rule.passages.contains(rule) {
                     findings += Census.Rule.ordered(.init(rule, of: passages, over: lower, remedies: remedies))
                 } else if Census.Rule.usage.contains(rule) {

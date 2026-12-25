@@ -24,6 +24,30 @@ import Testing
         #expect(findings.filter { $0.package != "rule-forks/invented-alpha" }.allSatisfy { !$0.detail.contains("rule-forks") })
     }
 
+    static let succession = Census.RFC.Succession([
+        .init(document: .init(1), relation: .replaced, later: .init(2)), .init(document: .init(2), relation: .replaced, later: .init(3)),
+        .init(document: .init(1), relation: .changed, later: .init(4)),
+    ])
+
+    @Test(arguments: [("ietf-rfc-1", "ietf-rfc-2"), ("ietf-rfc-3", "ietf-rfc-1")], [["1"], ["2"]])
+    func `a standard and one that replaced it, directly or not, are no copies of each other`(pair: (String, String), words: [String]) {
+        let places = [Self.place("rule-codes/" + pair.0), Self.place("rule-codes/" + pair.1, words: words)]
+        #expect([Census.Finding](copying: places).count == 2)
+        #expect([Census.Finding](copying: places, succession: Self.succession).isEmpty)
+    }
+
+    @Test func `a standard and one that only changed it are copies`() {
+        let places = [Self.place("rule-codes/ietf-rfc-1"), Self.place("rule-codes/ietf-rfc-4")]
+        #expect([Census.Finding](copying: places, succession: Self.succession).count == 2)
+    }
+
+    @Test func `a third package's copy is found in both standards, and names neither beside the other`() {
+        let places = ["ietf-rfc-1", "ietf-rfc-2", "alpha"].map { Self.place("rule-codes/" + $0) }
+        let findings = [Census.Finding](copying: places, succession: Self.succession)
+        #expect(findings.count == 3)
+        #expect(findings.filter { $0.package != "rule-codes/alpha" }.allSatisfy { $0.detail.hasSuffix(" has the same body as rule-codes/alpha Alpha: Alpha.f()") })
+    }
+
     @Test func `a fork's copy has no action, so no job deletes what its upstream declares`() {
         let findings = [Census.Finding](copying: [Self.place("rule-forks/invented-alpha"), Self.place("rule-forks/invented-beta")])
         #expect(findings.count == 2)

@@ -2,7 +2,7 @@ import Package
 import Tagged
 
 extension Array where Element == Census.Finding {
-    public init(copying places: [Census.Copy.Place], remedies: Census.Finding.Remedies = .none) {
+    public init(copying places: [Census.Copy.Place], remedies: Census.Finding.Remedies = .none, succession: Census.RFC.Succession = .init([])) {
         var held: [Census.Member.Digest: [Census.Copy.Place]] = [:]
         for place in Set(places) { held[place.copy.digest, default: []].append(place) }
         var findings: [Census.Finding] = []
@@ -15,8 +15,8 @@ extension Array where Element == Census.Finding {
                 let isForked = Self.isForked(place)
                 let reached = isForked ? sorted : unforked
                 let same = (isForked ? written : writtenUnforked)[place.copy.words, default: []]
-                let others = same.filter { $0 != place }
-                if Set(same.map(\.repository)).count > 1 {
+                let others = same.filter { $0 != place && !succession.relates($0.repository, place.repository) }
+                if others.contains(where: { $0.repository != place.repository }) {
                     let detail = "\(place.copy.target): \(place.copy.declaration) has the same body as " + others.map(Self.named).joined(separator: ", ")
                     let remedy: Census.Finding.Remedy =
                         isForked
@@ -25,7 +25,9 @@ extension Array where Element == Census.Finding {
                     findings.append(.init(rule: .bodyCopy, package: place.copy.package, detail: detail, remedy: remedy))
                     continue
                 }
-                let alike = reached.filter { $0.copy.words != place.copy.words && $0.repository != place.repository }
+                let alike = reached.filter {
+                    $0.copy.words != place.copy.words && $0.repository != place.repository && !succession.relates($0.repository, place.repository)
+                }
                 guard let first = alike.first else { continue }
                 let reason = Self.difference(place.copy, first.copy)
                 let detail =
