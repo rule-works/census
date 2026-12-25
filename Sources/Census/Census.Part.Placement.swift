@@ -32,7 +32,7 @@ extension Census.Part.Placement {
             return !needs[index].isSubset(of: others)
         }
         .map { parts[$0] }
-        return Self.isGlue(standing, in: placement) ? [] : standing
+        return Self.isGlue(standing, in: placement) || Self.isPlatformGlue(standing, in: placement) ? [] : standing
     }
 
     private static func isPlaced(_ keys: [String], in placement: Self) -> Bool {
@@ -62,6 +62,10 @@ extension Census.Part.Placement {
             guard extends else { return false }
         }
         return peers.count == 1
+    }
+
+    private static func isPlatformGlue(_ parts: [[String]], in placement: Self) -> Bool {
+        parts.allSatisfy { keys in keys.allSatisfy { $0.hasPrefix("extension ") && Self.peers(of: $0, in: placement) == nil } }
     }
 
     private static func peers(of key: String, in placement: Self) -> Set<Census.Package.ID>? {

@@ -296,8 +296,14 @@
                     spelled = Self.strip(named.baseName.text) + Census.Reader.Walker.Signature.labels(labels)
                 }
                 use(Self.projected(spelled))
-                call(Self.projected(spelled), at: Syntax(node), type: Self.constructed(callee))
+                let closed = Self.strip(named.baseName.text) + Census.Reader.Walker.Signature.labels(labels + Self.trailing(node))
+                call(Self.projected(named.argumentNames == nil ? closed : spelled), at: Syntax(node), type: Self.constructed(callee))
                 return .visitChildren
+            }
+
+            static func trailing(_ node: FunctionCallExprSyntax) -> [Swift.String] {
+                guard node.trailingClosure != nil else { return [] }
+                return ["_"] + node.additionalTrailingClosures.map(\.label.text)
             }
 
             override func visit(_ node: KeyPathPropertyComponentSyntax) -> SyntaxVisitorContinueKind {

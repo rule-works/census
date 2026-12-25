@@ -170,6 +170,11 @@ import Testing
         #expect(try Self.parts(declarations, members, calls) == [["Wire", "extension Array"], ["Store"]])
     }
 
+    @Test func `extensions of types from outside alone are glue to the platform`() throws {
+        let members = [Self.member(["Set"], "init(collecting:)", .`init`), Self.member(["Sequence"], "framed", .var)]
+        #expect(try Self.parts([], members) == [])
+    }
+
     @Test func `two concepts with root types of their own are still found`() throws {
         let declarations = [Self.declaration(["Wire"], .struct), Self.declaration(["Store"], .struct)]
         #expect(try Self.parts(declarations) == [["Store"], ["Wire"]])

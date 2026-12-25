@@ -385,6 +385,24 @@
         }
 
         @Test
+        func `a call with trailing closures is named with their labels`() {
+            let facts = Self.facts(
+                """
+                struct Wire {
+                    func send(to demand: Int) async {
+                        await source.drain(at: demand) { element in offer(element) }
+                        await source.drain(at: demand) { element in offer(element) } ended: { close() }
+                        source.map { $0 }
+                        Task { close() }
+                    }
+                }
+                """
+            )
+            let names = Set(facts.calls.map(\.name))
+            #expect(names.isSuperset(of: ["drain(at:_:)", "drain(at:_:ended:)", "map(_:)", "Task(_:)"]))
+        }
+
+        @Test
         func `a type records whether it is frozen, whether it stays unfrozen, and its layout`() {
             let facts = Self.facts(
                 """
