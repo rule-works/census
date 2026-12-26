@@ -79,7 +79,13 @@
             )
         }
 
-        static func shared(dependingOnBox depends: Swift.Bool) throws -> Census.Reader.Assembly {
+        static func shared(
+            dependingOnBox depends: Swift.Bool,
+            written: [Swift.String] = [
+                "public struct Shared {\n    public struct Storage {}\n}\nextension Shared {\n    public func store() { _ = Storage() }\n}\n",
+                "public struct Box {}\npublic struct Shared<Storage> {}\n",
+            ]
+        ) throws -> Census.Reader.Assembly {
             let commit = try #require(Git.Object.ID(rawValue: "000000000000000000000000000000000000000b"))
             let box = Package.Manifest.Target(name: "Box", kind: .regular)
             let shared = Package.Manifest.Target(name: "Shared", kind: .regular, dependencies: depends ? [.byName("Box")] : [])
@@ -101,10 +107,6 @@
                     sources: sources.filter { $0.package == offset }
                 )
             }
-            let written = [
-                "public struct Shared {\n    public struct Storage {}\n}\nextension Shared {\n    public func store() { _ = Storage() }\n}\n",
-                "public struct Box {}\npublic struct Shared<Storage> {}\n",
-            ]
             let files = try written.enumerated().map { index, source in
                 let name = index == 0 ? "Shared" : "Box"
                 let file = try #require(Census.Reader.file("Sources/\(name)/\(name).swift"))
@@ -143,6 +145,17 @@
         @Test func `the own target's type is meant before a namesake in a dependency`() throws {
             let (reading, _) = try Self.shared(dependingOnBox: true).reading(name: "invented", at: .init(secondsSinceUnixEpoch: 0))
             #expect(reading.resolved.map(\.type.description).contains("Shared.Storage"))
+        }
+
+        @Test func `a module selector from outside the fleet means no type of the fleet`() throws {
+            let written = [
+                "extension Swift::Set {\n    public func framed() {}\n}\nextension Swift::Set.Framed {\n    public func kept() {}\n}\nextension Box::Set {\n    public func boxed() {}\n}\n",
+                "public struct Set {}\nextension Swift::Set {\n    public struct Framed {}\n}\n",
+            ]
+            let (reading, _) = try Self.shared(dependingOnBox: true, written: written).reading(name: "invented", at: .init(secondsSinceUnixEpoch: 0))
+            let extended = reading.resolved.filter { $0.target == "Shared" && $0.position == .extension }
+            #expect(extended.map(\.type.description) == ["Set", "Set.Framed"])
+            #expect(extended.map(\.count) == [1, 1])
         }
 
         @Test func `what was read is assembled into the census's own values`() throws {

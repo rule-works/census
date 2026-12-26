@@ -28,7 +28,8 @@
             let (assembly, graph, declarations) = (context.assembly, context.graph, context.declarations)
             let (sources, files) = (assembly.sources, assembly.files)
             var modules: Swift.Set<Swift.String> = ["Swift", "_Concurrency", "Foundation", "Darwin", "Glibc", "Dispatch"]
-            for target in sources { modules.insert(Census.Reader.Assembly.moduleName(target.name)) }
+            let own = Swift.Set(sources.map { Census.Reader.Assembly.moduleName($0.name) })
+            modules.formUnion(own)
             for (_, _, facts) in files { for imported in facts?.imports ?? [] { modules.insert(imported.module) } }
             let resolver = Census.Reader.Resolver(declarations: declarations, modules: modules)
             var genericParameters: [Swift.String: [Swift.Int: Swift.Set<Swift.String>]] = [:]
@@ -59,13 +60,16 @@
                         return declared.contains { visible.contains($0.key) && $0.value.contains(first) }
                     }
                 }
-                let resolution = resolver.resolve(
+                var resolution = resolver.resolve(
                     chain: chain,
                     module: reference.written.module,
                     from: from,
                     generic: generic,
                     visible: visible
                 )
+                if !reference.written.module.isEmpty, !own.contains(reference.written.module) {
+                    resolution.candidates.removeAll { $0.path.components.count == 1 }
+                }
                 if resolution.candidates.isEmpty {
                     unresolved[.init(target: target, written: reference.written), default: 0] += reference.count
                     continue
