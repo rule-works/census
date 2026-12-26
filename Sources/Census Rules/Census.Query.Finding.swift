@@ -6,7 +6,6 @@
     public import Tagged
 
     extension Census.Query {
-        // The findings of a run, in place of those it held. A finding that another run holds already is not written again.
         public struct Finding: Sendable {
             public let findings: [Census.Finding]
             public let run: Census.Run.ID

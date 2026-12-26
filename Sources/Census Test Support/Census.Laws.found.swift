@@ -12,8 +12,6 @@
     import Time
 
     extension Census.Laws {
-        /// A finding is held once, whatever the number of runs that have it: the answers of a store that migrates to
-        /// that form stay the same.
         public static func found<Database: ISO.`9075`.`3`.Database>(migrating database: Database) async throws(ISO.`9075`.`3`.Error) -> [Violation] {
             let migrator = Census_Schema::Census_Schema.migrator(for: Database.self)
             do throws(SQL.Migrator<Database>.Error) {
@@ -53,7 +51,7 @@
                 }
                 return (
                     after,
-                    try Census.Finding.Stored.of(1, rules: [.duplicatePath]).fetch.all(connection).count,
+                    try Census.Finding.Found.all.of(1).of([.duplicatePath]).fetch.count(connection),
                     try Census.Finding.Stored.fetch.count(connection)
                 )
             }
@@ -75,7 +73,6 @@
             ]
         }
 
-        /// Where a run goes, the findings that only it had go with it.
         public static func found<Database: ISO.`9075`.`3`.Database>(pruning database: Database) async throws(ISO.`9075`.`3`.Error) -> [Violation] {
             var violations: [Violation] = []
             func expect<Value: Equatable>(_ law: String, _ actual: Value, _ expected: Value) {
