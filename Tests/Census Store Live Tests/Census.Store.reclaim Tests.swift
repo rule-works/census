@@ -16,11 +16,11 @@
             let database = try await Live.installed()
             _ = try await database.execute(
                 """
-                INSERT INTO census."mentions" ("revision", "package", "target", "file", "name", "lines")
-                SELECT n, 'package', 'target', 'file', repeat('name', 40), '1' FROM generate_series(1, 60000) AS n
+                INSERT INTO census."mentions" ("file", "name", "lines")
+                SELECT n, repeat('name', 40), '1' FROM generate_series(1, 60000) AS n
                 """
             )
-            _ = try await database.execute(#"DELETE FROM census."mentions" WHERE "revision" > 100"#)
+            _ = try await database.execute(#"DELETE FROM census."mentions" WHERE "file" > 100"#)
             let size: ISO.`9075`.`2`.Fragment = "SELECT pg_total_relation_size('census.mentions')::text"
             let before = try #require(try await Live.texts(size, on: database).first.flatMap { Int($0) })
             var after = before

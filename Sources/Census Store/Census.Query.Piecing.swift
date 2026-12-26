@@ -36,6 +36,7 @@
                     try Census.Reference.Record.removal(of: [stale]).execute(connection)
                     try Census.Reference.Resolved.Record.removal(of: [stale]).execute(connection)
                     try Census.Mention.Record.removal(of: [stale]).execute(connection)
+                    try Census.Mention.File.all.of([stale]).delete().execute(connection)
                     try Census.Revision.Record.removal(of: [stale]).execute(connection)
                 }
                 id = (try Census.Revision.Record.latest.fetch.one(connection).flatMap { $0 } ?? 0) + 1
@@ -72,7 +73,7 @@
             } as: { row, _ in
                 row
             }
-            try Census.Query.Writing.store(fresh, on: connection, \.facts.mentions) { Census.Mention.Record($0, revision: $1) }
+            try Census.Query.Mentioning(facts.mentions, in: revision).run(connection)
             return true
         }
     }

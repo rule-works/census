@@ -81,6 +81,10 @@ struct `Census.Laws on PostgreSQL: the findings of a run` {
         #expect(try await Census.Laws.found(migrating: PostgreSQL.Test.Database.database) == [])
     }
 
+    @Test func `a store that migrates to files held once keeps its mentions`() async throws {
+        #expect(try await Census.Laws.mentioned(migrating: PostgreSQL.Test.Database.database) == [])
+    }
+
     @Test func `a finding goes with the last run that has it`() async throws {
         let database = PostgreSQL.Test.Database.database
         try await Census.Store(database).install()

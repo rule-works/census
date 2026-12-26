@@ -122,7 +122,7 @@
                 Census.Copy.Record($0, revision: $1)
             }
             try Self.store(fresh, on: connection, \.facts.passages) { Census.Passage.Record($0, revision: $1) }
-            try Self.store(fresh, on: connection, \.facts.mentions) { Census.Mention.Record($0, revision: $1) }
+            for new in fresh { try Census.Query.Mentioning(new.facts.mentions, in: new.revision).run(connection) }
             try Self.store(fresh, on: connection, \.facts.declarations) { Census.Declaration.Written($0, revision: $1) }
             try Self.store(fresh, on: connection, \.facts.members) { Census.Member.Record($0, revision: $1) }
             try Self.store(fresh, on: connection, \.facts.extensions) { Census.Extension.Record($0, revision: $1) }

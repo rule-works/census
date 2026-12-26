@@ -211,7 +211,7 @@
             func mentioning() async throws -> [Swift.String] {
                 try await database.read { connection throws(ISO.`9075`.`3`.Error) -> [Swift.String] in
                     let revisions = try Census.Revision.Record.fetch.all(connection)
-                    return try Census.Mention.Record.fetch.all(connection).compactMap { row in revisions.first { $0.id == row.revision }?.head }
+                    return try Census.Mention.File.fetch.all(connection).compactMap { row in revisions.first { $0.id == row.revision }?.head }
                 }
             }
             #expect(try await mentioning() == [after.description])

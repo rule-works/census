@@ -30,6 +30,10 @@
             #expect(try await Census.Laws.found(migrating: try SQLite.Database()) == [])
         }
 
+        @Test func `a store that migrates to files held once keeps its mentions, on SQLite`() async throws {
+            #expect(try await Census.Laws.mentioned(migrating: try SQLite.Database()) == [])
+        }
+
         @Test func `a finding goes with the last run that has it, on SQLite`() async throws {
             let database = try SQLite.Database()
             try await Census.Store(database).install()

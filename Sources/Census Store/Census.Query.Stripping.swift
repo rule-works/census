@@ -38,6 +38,7 @@
             try Census.Passage.Record.removal(of: listed).execute(connection)
             try Census.Query.Proceeding().run(connection)
             try Census.Mention.Record.removal(of: listed).execute(connection)
+            try Census.Mention.File.all.of(listed).delete().execute(connection)
             try Census.Query.Proceeding().run(connection)
             try Census.Failure.Record.removal(of: listed).execute(connection)
             try Census.Query.Proceeding().run(connection)

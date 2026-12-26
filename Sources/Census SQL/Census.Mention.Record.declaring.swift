@@ -23,26 +23,28 @@
                 .select { d, _, n in (d.revision, n.revision) }
         }
 
-        public static func writing(_ name: String, in revisions: [Int], hiding hidden: [String]) -> SQL::SQL.Where<Self> {
-            Self.where { mention in
-                let visible: some SQL::SQL.Query.Expression<Bool> = !Census.Revision.Record
-                    .where { r in r.id.eq(mention.revision) && r.repository.lower().in(hidden) }
-                    .exists()
-                return mention.name.eq(name) && mention.revision.in(revisions) && visible
-            }
+        public static func writing(_ name: String, in revisions: [Int], hiding hidden: [String]) -> SQL::SQL.SelectOf<Self, Census.Mention.File> {
+            let unseen = Census.Revision.Record.where { $0.repository.lower().in(hidden) }.select { $0.id }
+            return Self.where { $0.name.eq(name) }
+                .join(Census.Mention.File.all.of(revisions)) { mention, file in file.id.eq(mention.file) }
+                .where { _, file in !file.revision.in(unseen) }
+        }
+
+        public static func total(of mentions: SQL::SQL.SelectOf<Self, Census.Mention.File>) -> some SQL::SQL.Statement<Int> {
+            mentions.select { mention, _ in mention.file.count() }
         }
 
         public static func uses(
-            of mentions: SQL::SQL.Where<Self>,
+            of mentions: SQL::SQL.SelectOf<Self, Census.Mention.File>,
             limit: Cardinal,
             after: Cardinal
         ) -> some SQL::SQL.Statement<(String, String, String, String, String)> {
             mentions
-                .join(Census.Revision.Record.all) { m, r in r.id.eq(m.revision) }
-                .order { m, r in (r.repository, m.file) }
+                .join(Census.Revision.Record.all) { _, f, r in r.id.eq(f.revision) }
+                .order { _, f, r in (r.repository, f.file, f.id) }
                 .limit(Int(clamping: limit))
                 .offset(Int(clamping: after))
-                .select { m, r in (r.repository, m.package, m.target, m.file, m.lines) }
+                .select { m, f, r in (r.repository, f.package, f.target, f.file, m.lines) }
         }
 
         public static func unread(in run: Census.Run.ID) -> some SQL::SQL.Statement<String> {

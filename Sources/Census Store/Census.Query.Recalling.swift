@@ -55,7 +55,7 @@
             facts.imports = try Self.facts(Census.Import.Record.of(id).fetch.all(connection, maximum: Census.Bound.source), \.fact)
             facts.locks = try Self.facts(Census.Lock.Record.of(id).fetch.all(connection, maximum: Census.Bound.source), \.fact)
             facts.failures = try Self.facts(Census.Failure.Record.of(id).fetch.all(connection, maximum: Census.Bound.source), \.fact)
-            facts.mentions = try Self.facts(Census.Mention.Record.of(id).fetch.all(connection, maximum: Census.Bound.source), \.fact)
+            facts.mentions = try Self.facts(Census.Mention.Record.of(id).fetch.all(connection, maximum: Census.Bound.source)) { file, mention in mention.fact(in: file) }
             facts.declarations = try Self.facts(Census.Declaration.Written.of(id).fetch.all(connection, maximum: Census.Bound.source), \.fact)
             facts.members = try Self.facts(Census.Member.Record.of(id).fetch.all(connection, maximum: Census.Bound.source), \.fact)
             facts.extensions = try Self.facts(Census.Extension.Record.of(id).fetch.all(connection, maximum: Census.Bound.source), \.fact)

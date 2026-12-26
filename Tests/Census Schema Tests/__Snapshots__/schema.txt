@@ -397,11 +397,14 @@ TABLE "members"
   "isWrittenOut" BOOL NOT NULL
   "isLiteral" BOOL NOT NULL
   "passes" TEXT NOT NULL
-TABLE "mentions"
+TABLE "mentionFiles"
+  "id" INT NOT NULL
   "revision" INT NOT NULL
   "package" TEXT NOT NULL
   "target" TEXT NOT NULL
   "file" TEXT NOT NULL
+TABLE "mentions"
+  "file" INT NOT NULL
   "name" TEXT NOT NULL
   "lines" TEXT NOT NULL
 TABLE "packageDependencies"

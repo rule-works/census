@@ -49,7 +49,7 @@
                 for dependent in dependents[next] ?? [] where seen.insert(dependent).inserted { pending.append(dependent) }
             }
             let asked = Census.Mention.Record.writing(name, in: seen.sorted(), hiding: hidden)
-            let total = try asked.fetch.count(connection)
+            let total = Cardinal(Swift.UInt(clamping: try Census.Mention.Record.total(of: asked).fetch.one(connection) ?? 0))
             let uses = try Census.Mention.Record.uses(of: asked, limit: limit, after: after)
                 .fetch.all(connection, maximum: Census.Bound.source)
                 .compactMap { repository, package, target, file, lines -> Census.Mention.Use? in

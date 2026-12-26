@@ -355,12 +355,14 @@ column members 024 lastLine integer NOT NULL
 column members 025 isWrittenOut boolean NOT NULL DEFAULT false
 column members 026 isLiteral boolean NOT NULL DEFAULT false
 column members 027 passes text NOT NULL DEFAULT ''::text
-column mentions 001 revision integer NOT NULL
-column mentions 002 package text NOT NULL
-column mentions 003 target text NOT NULL
-column mentions 004 file text NOT NULL
-column mentions 005 name text NOT NULL
-column mentions 006 lines text NOT NULL
+column mentionFiles 001 id integer NOT NULL
+column mentionFiles 002 revision integer NOT NULL
+column mentionFiles 003 package text NOT NULL
+column mentionFiles 004 target text NOT NULL
+column mentionFiles 005 file text NOT NULL
+column mentions 001 file integer NOT NULL
+column mentions 002 name text NOT NULL
+column mentions 003 lines text NOT NULL
 column packageDependencies 001 revision integer NOT NULL
 column packageDependencies 002 package text NOT NULL
 column packageDependencies 003 identity text NOT NULL
@@ -717,6 +719,7 @@ constraint locks locks_revision_fkey FOREIGN KEY (revision) REFERENCES "reposito
 constraint memberCalls memberCallsDistinct_revision_fkey FOREIGN KEY (revision) REFERENCES "repositoryRevisions"(id) ON DELETE CASCADE
 constraint memberUses memberUses_revision_fkey FOREIGN KEY (revision) REFERENCES "repositoryRevisions"(id) ON DELETE CASCADE
 constraint members members_revision_fkey FOREIGN KEY (revision) REFERENCES "repositoryRevisions"(id) ON DELETE CASCADE
+constraint mentionFiles mentionFiles_pkey PRIMARY KEY (id)
 constraint packageDependencies packageDependencies_revision_fkey FOREIGN KEY (revision) REFERENCES "repositoryRevisions"(id) ON DELETE CASCADE
 constraint packageTraits packageTraits_revision_fkey FOREIGN KEY (revision) REFERENCES "repositoryRevisions"(id) ON DELETE CASCADE
 constraint packages packages_pkey PRIMARY KEY (revision, package)
@@ -801,8 +804,10 @@ index measuredKeys CREATE INDEX "measuredKeys" ON public.measured USING btree (k
 index memberCallsRevision CREATE INDEX "memberCallsRevision" ON public."memberCalls" USING btree (revision)
 index memberUsesRevision CREATE INDEX "memberUsesRevision" ON public."memberUses" USING btree (revision)
 index membersRevision CREATE INDEX "membersRevision" ON public.members USING btree (revision)
-index mentionsName CREATE INDEX "mentionsName" ON public.mentions USING btree (name, revision)
-index mentionsRevision CREATE INDEX "mentionsRevision" ON public.mentions USING btree (revision)
+index mentionFilesRevision CREATE INDEX "mentionFilesRevision" ON public."mentionFiles" USING btree (revision)
+index mentionFiles_pkey CREATE UNIQUE INDEX "mentionFiles_pkey" ON public."mentionFiles" USING btree (id)
+index mentionsFile CREATE INDEX "mentionsFile" ON public.mentions USING btree (file)
+index mentionsName CREATE INDEX "mentionsName" ON public.mentions USING btree (name)
 index packageDependenciesKey CREATE UNIQUE INDEX "packageDependenciesKey" ON public."packageDependencies" USING btree (revision, package, identity)
 index packageDependenciesRepository CREATE INDEX "packageDependenciesRepository" ON public."packageDependencies" USING btree (repository)
 index packageTraitsKey CREATE UNIQUE INDEX "packageTraitsKey" ON public."packageTraits" USING btree (revision, package, name)
