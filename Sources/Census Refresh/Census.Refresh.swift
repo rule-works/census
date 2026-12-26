@@ -517,25 +517,6 @@
     }
 
     extension Census.Refresh {
-        public func grown(_ bytes: [Swift.UInt8]) async throws(Census.Refresh.Failure) -> Census.Check {
-            let growth: Census.Growth
-            do throws(Census.Inventory.Error) {
-                growth = try Census.Growth(parsing: bytes)
-            } catch {
-                throw .document("\(error)")
-            }
-            let check: Census.Check
-            do throws(ISO.`9075`.`3`.Error) {
-                check = try await Self.record(growth, on: database)
-            } catch {
-                throw .database("\(error)")
-            }
-            say("census: the growth of \(growth.repository.underlying) at \(growth.head) is \(check.state)")
-            return check
-        }
-    }
-
-    extension Census.Refresh {
         public func replayed(_ bytes: [Swift.UInt8]) async throws(Census.Refresh.Failure) -> Census.Check {
             let replay: Census.Replay
             do throws(Census.Inventory.Error) {
@@ -790,13 +771,6 @@
         }
 
         static func record<Database: ISO.`9075`.`3`.Database>(
-            _ growth: Census.Growth,
-            on database: Database
-        ) async throws(ISO.`9075`.`3`.Error) -> Census.Check {
-            try await Census.Store(database).record(growth)
-        }
-
-        static func record<Database: ISO.`9075`.`3`.Database>(
             _ replay: Census.Replay,
             on database: Database
         ) async throws(ISO.`9075`.`3`.Error) -> Census.Check {
@@ -1028,10 +1002,6 @@
                 case .tests:
                     let written = try await self.tested(body)
                     return Self.json(.created, .object([("bodies", .number(Swift.Int(clamping: written)))]))
-
-                case .growth:
-                    let check = try await self.grown(body)
-                    return Self.json(.created, .object([("state", .string(check.state.rawValue))]))
 
                 case .replays:
                     let check = try await self.replayed(body)

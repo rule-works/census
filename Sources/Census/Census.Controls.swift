@@ -6,8 +6,6 @@ import Time
 extension Census {
     // UNFROZEN: One made-up package for each check census decides from stored facts; gains a field for each new one.
     public struct Controls: Hashable, Sendable {
-        public var growth: Census.Growth
-        public var earlier: Census.Growth.Held
         public var replay: Census.Replay
         public var lint: [Census.Lint]
         public var conformances: Census.Check
@@ -15,16 +13,12 @@ extension Census {
         public var verdicts: [Census.Verdict]
 
         public init(
-            growth: Census.Growth,
-            earlier: Census.Growth.Held,
             replay: Census.Replay,
             lint: [Census.Lint],
             conformances: Census.Check,
             answers: [Census.Conformances.Answer],
             verdicts: [Census.Verdict]
         ) {
-            self.growth = growth
-            self.earlier = earlier
             self.replay = replay
             self.lint = lint
             self.conformances = conformances
@@ -37,7 +31,7 @@ extension Census {
 extension Census.Controls {
     public static let unmeasured = "not measured: the made-up package that must fail did not fail for its stated reason"
 
-    public static let kinds: [Census.Check.Kind] = [.conformances, .lint, .growth, .replay]
+    public static let kinds: [Census.Check.Kind] = [.conformances, .lint, .replay]
 
     public static let made: Self = {
         let repository = Census.Repository.ID("invented/must-fail")
@@ -45,17 +39,6 @@ extension Census.Controls {
         let second = made(commit: "2")
         let at = Time.Instant(secondsSinceUnixEpoch: 0)
         return .init(
-            growth: .init(
-                repository: repository,
-                head: second,
-                run: "",
-                at: at,
-                isJudged: true,
-                allowance: 50,
-                targets: [.init(name: "MustFail", lines: 151)],
-                commits: [.init(id: second, parents: [first], targets: ["MustFail"], issues: []), .init(id: first, parents: [], targets: [], issues: [])]
-            ),
-            earlier: .init(head: first, targets: [.init(name: "MustFail", lines: 100)]),
             replay: .init(
                 repository: repository,
                 head: second,
@@ -82,10 +65,6 @@ extension Census.Controls {
 extension Census.Controls {
     public func fails(_ kind: Census.Check.Kind) -> Bool {
         switch kind {
-        case .growth:
-            let (state, detail) = Census.Growth.judged(growth, after: earlier)
-            return state == .red && detail.contains("MustFail grew from 100 to 151 lines, more than 50 (commit 222222222222 names no issue)")
-
         case .replay:
             let (state, detail) = Census.Replay.judged(replay)
             return state == .red && detail.hasPrefix("memory keeps growing across the passes, by 60 MiB after the first;")

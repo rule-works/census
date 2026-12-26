@@ -200,48 +200,6 @@
                 #expect(results.map(\.ground) == checks.map(\.ground))
             }
 
-            @Test func `the growth of a private repository is on no public page, copy or tool, and the signed-in tool shows it`() async throws {
-                let database = try await Self.database()
-                let store = Census.Store(database)
-                for repository in [Self.open, Self.closed] {
-                    for (commit, lines) in [(UInt(1), Cardinal(100)), (2, 200)] {
-                        _ = try await store.record(
-                            Census.Growth(
-                                repository: repository,
-                                head: .invented(commit),
-                                run: "https://invented.example/runs/5",
-                                at: .init(secondsSinceUnixEpoch: 4_000 + Int64(commit)),
-                                isJudged: true,
-                                allowance: 50,
-                                targets: [.init(name: repository == Self.closed ? "Hush Mint" : "Open Plain", lines: lines)],
-                                commits: [
-                                    .init(id: .invented(2), parents: [.invented(1)], targets: ["Hush Mint", "Open Plain"], issues: []),
-                                    .init(id: .invented(1), parents: [], targets: [], issues: []),
-                                ]
-                            )
-                        )
-                    }
-                }
-                let pages = Census.Pages(database)
-                let site = Census.Site(pages: pages)
-                for address in Self.addresses(Self.open) + Self.addresses(Self.closed) {
-                    let answer = `Census.Site Tests`.text(await `Census.Site Tests`.get(address, from: site)).lowercased()
-                    #expect(!answer.contains(Self.name) && !answer.contains("hush mint"), "\(address)")
-                }
-                #expect(try await pages.checks(repository: nil, kind: .growth, state: nil).map(\.repository) == [Self.open])
-                let server = Census.MCP.server(pages, version: "invented")
-                for tool in server.tools {
-                    for argument: JSON in [.object([]), .object([("repository", .string(Self.closed.underlying))]), .object([("kind", .string("growth"))])] {
-                        let result = String(describing: await tool.call(argument)).lowercased()
-                        #expect(!result.contains(Self.name) && !result.contains("hush mint"), "\(tool.definition.name) \(argument.serialize())")
-                    }
-                }
-                let signed = Census.Pages(database, showing: [.public, .private, .internal])
-                let held = try await signed.checks(repository: Self.closed, kind: .growth, state: nil)
-                #expect(held.map(\.state) == [.red])
-                #expect(held.first?.detail.hasPrefix("Hush Mint grew from 100 to 200 lines") == true)
-            }
-
             @Test func `the requests of a private repository's server are on no public page, copy or tool, and an open one's are`() async throws {
                 let database = try await Self.database()
                 let at = Time.Instant(secondsSinceUnixEpoch: 4_000)

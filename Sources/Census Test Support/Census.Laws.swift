@@ -127,7 +127,6 @@
             violations += try await hidden(of: store)
             violations += try await tests(of: store)
             violations += try await recall(of: store)
-            violations += try await grown(of: store, on: database)
             violations += try await expired(of: store, on: database)
             return violations
         }

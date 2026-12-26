@@ -174,7 +174,7 @@ extension Census.Server {
                     )
                     Command::Command.Subcommand.Case(
                         "report",
-                        help: .init(abstract: "Write the record of a rule codes coverage, conformances, unused, growth or test --required run, or of the requests of a server, from its --json lines."),
+                        help: .init(abstract: "Write the record of a rule codes coverage, conformances, unused or test --required run, or of the requests of a server, from its --json lines."),
                         initial: { .init() },
                         map: Self.report
                     )

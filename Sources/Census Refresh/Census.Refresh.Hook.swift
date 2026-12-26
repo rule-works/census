@@ -67,10 +67,6 @@
 
         public static let testing = IETF.RFC.`9110`.MediaType(type: .application, subtype: .init(__unchecked: (), rawValue: "vnd.census.tests+json"))
 
-        public static let growth = Route.growth.target
-
-        public static let growing = IETF.RFC.`9110`.MediaType(type: .application, subtype: .init(__unchecked: (), rawValue: "vnd.census.growth+json"))
-
         public static let requests = Route.requests.target
 
         public static let requested = IETF.RFC.`9110`.MediaType(type: .application, subtype: .init(__unchecked: (), rawValue: "vnd.census.requests+json"))
@@ -91,7 +87,6 @@
             if type?.type == conformance.type && type?.subtype == conformance.subtype { return Cardinal(32 << 20 as UInt) }
             if type?.type == usage.type && type?.subtype == usage.subtype { return Cardinal(32 << 20 as UInt) }
             if type?.type == testing.type && type?.subtype == testing.subtype { return Cardinal(32 << 20 as UInt) }
-            if type?.type == growing.type && type?.subtype == growing.subtype { return Cardinal(8 << 20 as UInt) }
             if type?.type == requested.type && type?.subtype == requested.subtype { return Cardinal(8 << 20 as UInt) }
             if type?.type == speed.type && type?.subtype == speed.subtype { return Cardinal(8 << 20 as UInt) }
             if type?.type == replay.type && type?.subtype == replay.subtype { return Cardinal(1 << 20 as UInt) }

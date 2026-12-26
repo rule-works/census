@@ -35,7 +35,7 @@ import Testing
         #expect(Self.chosen([Self.red("Stack/Alpha", kind)]) == [sweep: ["Alpha"]])
     }
 
-    @Test(arguments: [Census.Check.Kind.linux, .lint, .macos, .hops, .settings, .growth, .ios, .tvos, .watchos, .visionos])
+    @Test(arguments: [Census.Check.Kind.linux, .lint, .macos, .hops, .settings, .ios, .tvos, .watchos, .visionos])
     func `a check that a push measures, or a macOS runner, is not run again`(_ kind: Census.Check.Kind) {
         #expect(Self.chosen([Self.red("stack/alpha", kind)]).isEmpty)
     }

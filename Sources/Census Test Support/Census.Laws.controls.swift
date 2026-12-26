@@ -18,17 +18,6 @@
                 if actual != expected { violations.append(.init(law: law, expected: "\(expected)", actual: "\(actual)")) }
             }
             let made = Census.Controls.made
-            var growth = made
-            growth.growth = .init(
-                repository: made.growth.repository,
-                head: made.growth.head,
-                run: made.growth.run,
-                at: made.growth.at,
-                isJudged: true,
-                allowance: made.growth.allowance,
-                targets: made.earlier.targets,
-                commits: made.growth.commits
-            )
             var replay = made
             replay.replay = .init(
                 repository: made.replay.repository,
@@ -50,7 +39,7 @@
                     reason: "invented"
                 )
             }
-            let passing: [(Census.Check.Kind, Census.Controls)] = [(.growth, growth), (.replay, replay), (.lint, lint), (.conformances, conformances)]
+            let passing: [(Census.Check.Kind, Census.Controls)] = [(.replay, replay), (.lint, lint), (.conformances, conformances)]
             expect("every check census decides has a case", passing.map(\.0.rawValue).sorted(), Census.Controls.kinds.map(\.rawValue).sorted())
             for (kind, broken) in passing {
                 expect("the made-up package of \(kind) fails for its stated reason", made.fails(kind), true)
@@ -87,29 +76,7 @@
             let linted = try await store.checks(repository: repository, kind: .lint, controls: lint)
             expect("a lint check whose case passes is not measured", linted.map(\.state), [.notrun])
             expect("and says why", linted.map(\.detail), [Census.Controls.unmeasured])
-            expect("the made-up package is in no answer", try await store.checks().filter { $0.repository == made.growth.repository }.count, 0)
-
-            func grown(_ commit: UInt, _ second: Swift.Int64, _ lines: Cardinal, _ controls: Census.Controls) async throws(ISO.`9075`.`3`.Error) -> Census.Check {
-                try await store.record(
-                    Census.Growth(
-                        repository: "controlled/grown",
-                        head: .invented(commit),
-                        run: "https://invented.example/controls/\(second)",
-                        at: at(second),
-                        isJudged: true,
-                        allowance: 50,
-                        targets: [.init(name: "Core", lines: lines)],
-                        commits: [
-                            .init(id: .invented(commit), parents: [.invented(commit - 1)], targets: ["Core"], issues: []),
-                            .init(id: .invented(commit - 1), parents: [], targets: [], issues: []),
-                        ]
-                    ),
-                    controls: controls
-                )
-            }
-            _ = try await grown(0x701, 300, 100, made)
-            expect("a growth whose case passes is not measured", try await grown(0x702, 310, 900, growth).state, .notrun)
-            expect("a growth counts while the case fails", try await grown(0x703, 320, 1_900, made).state, .red)
+            expect("the made-up package is in no answer", try await store.checks().filter { $0.repository == made.replay.repository }.count, 0)
 
             let replayed = Census.Replay(
                 repository: "controlled/replayed",

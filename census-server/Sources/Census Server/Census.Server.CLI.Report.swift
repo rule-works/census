@@ -23,14 +23,14 @@ extension Census.Server.CLI {
 }
 
 extension Census.Server.CLI.Report {
-    public static let kinds = ["coverage", "conformances", "unused", "tests", "growth", "requests"]
+    public static let kinds = ["coverage", "conformances", "unused", "tests", "requests"]
 
     public static var configuration: Command::Command.Configuration {
         .init(
             name: "report",
-            abstract: "Write the record of a rule codes coverage, conformances, unused, growth or test --required run, or of the requests of a server, from its --json lines.",
+            abstract: "Write the record of a rule codes coverage, conformances, unused or test --required run, or of the requests of a server, from its --json lines.",
             discussion: """
-                Reads the lines that rule codes coverage, rule codes conformances, rule codes unused, rule codes growth or, for tests, \
+                Reads the lines that rule codes coverage, rule codes conformances, rule codes unused or, for tests, \
                 rule codes test --required printed with \
                 --json in the checkout, one JSON object each and the package's line last, and writes one record for \
                 census post --kind of the same name: the repository, the head of the checkout, the platform, the run, \
@@ -46,7 +46,7 @@ extension Census.Server.CLI.Report {
 
     public static var schema: Command::Command.Schema.Definition<Self> {
         .init {
-            Command::Command.Option(\.kind, name: .long(.literal("kind")), placeholder: "coverage|conformances|unused|tests|growth|requests", help: .init(abstract: "The command that printed the lines."))
+            Command::Command.Option(\.kind, name: .long(.literal("kind")), placeholder: "coverage|conformances|unused|tests|requests", help: .init(abstract: "The command that printed the lines."))
             Command::Command.Option(\.repository, name: .long(.literal("repository")), placeholder: "owner/name", help: .init(abstract: "The repository the checkout is of."))
             Command::Command.Option(\.run, name: .long(.literal("run")), placeholder: "address", help: .init(abstract: "The address of the run that read it."))
             Command::Command.Option(\.platform, name: .long(.literal("platform")), placeholder: "name", help: .init(abstract: "The platform it ran on, such as linux."))
@@ -59,7 +59,7 @@ extension Census.Server.CLI.Report {
     }
 
     public mutating func validate() throws(Command::Command.Error) {
-        guard Self.kinds.contains(kind) else { throw .validationFailed(reason: "--kind is coverage, conformances, unused, tests, growth or requests") }
+        guard Self.kinds.contains(kind) else { throw .validationFailed(reason: "--kind is coverage, conformances, unused, tests or requests") }
         guard repository.split(separator: "/").count == 2 else { throw .validationFailed(reason: "--repository is owner/name") }
         guard !run.isEmpty else { throw .validationFailed(reason: "report needs --run") }
         guard kind != "requests" || ((memory ?? 0) > 0 && (atOnce ?? 0) > 0) else {

@@ -20,7 +20,6 @@
             case conformances
             case unused
             case tests
-            case growth
             case requests
             case speeds
             case replays

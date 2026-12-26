@@ -15,7 +15,7 @@ extension Bool {
             self = found == 0 && Int(counted: "not asked", in: detail) > 0
 
         case .linux, .macos, .windows, .embedded, .linuxRelease, .linuxDefault, .allocations, .validate, .hops, .hidden, .interface, .coverage, .laws,
-            .ios, .tvos, .watchos, .visionos, .lint, .growth, .replay:
+            .ios, .tvos, .watchos, .visionos, .lint, .replay:
             self = false
         }
     }

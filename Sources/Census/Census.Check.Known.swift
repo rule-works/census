@@ -69,7 +69,7 @@ extension Census.Check.Kind {
         case .linux, .linuxRelease, .linuxDefault: [.linux, .linuxRelease, .linuxDefault]
         case .macos, .ios, .tvos, .watchos, .visionos: [.macos, .ios, .tvos, .watchos, .visionos]
         case .windows: [.windows]
-        case .embedded, .allocations, .validate, .hops, .hidden, .interface, .coverage, .conformances, .laws, .settings, .readme, .lint, .growth, .replay: []
+        case .embedded, .allocations, .validate, .hops, .hidden, .interface, .coverage, .conformances, .laws, .settings, .readme, .lint, .replay: []
         }
     }
 }

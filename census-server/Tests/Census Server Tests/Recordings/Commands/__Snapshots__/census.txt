@@ -54,9 +54,8 @@ SUBCOMMANDS:
   interface                 Write the public interface of a checkout, read from
                             the symbol graph the compiler writes.
   report                    Write the record of a rule codes coverage,
-                            conformances, unused, growth or test --required run,
-                            or of the requests of a server, from its --json
-                            lines.
+                            conformances, unused or test --required run, or of
+                            the requests of a server, from its --json lines.
   tally                     Print how many rows each table holds.
   controls                  Judge the made-up package that must fail of each
                             check census decides.

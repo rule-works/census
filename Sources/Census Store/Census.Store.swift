@@ -440,10 +440,6 @@
             try await Self.write(self, Census.Query.Testing(testing))
         }
 
-        public func record(_ growth: Census.Growth, controls: Census.Controls = .made) async throws(ISO.`9075`.`3`.Error) -> Census.Check {
-            try await Self.write(self, Census.Query.Growing(growth, controls: controls))
-        }
-
         public func record(_ replay: Census.Replay, controls: Census.Controls = .made) async throws(ISO.`9075`.`3`.Error) -> Census.Check {
             let check = Census.Check(replay: replay, controls: controls)
             _ = try await Self.write(self, Census.Query.Checking([.init(check)]))
