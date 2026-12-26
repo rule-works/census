@@ -47,6 +47,24 @@ import Testing
         #expect(chosen([""]) == ["rule-codes/github", "rule-interfaces/github"])
     }
 
+    @Test func `a public repository of an owner --also names is read beside those of heads.json, and once`() {
+        func placed(_ owner: GitHub.API.Owner.Login, _ name: GitHub.API.Repository.Name, _ visibility: GitHub.API.Repository.Visibility = .public, archived: Bool = false) -> Census.Placement {
+            .init(repository: .init(owner: owner, name: name), visibility: visibility, archived: archived)
+        }
+        let heads = Census.Server.CLI.Settings.heads(
+            .array([.object([("name", .string("stripe")), ("owner", .string("rule-interfaces")), ("sha", .string(sha.description))])])
+        )
+        let placements = [
+            placed("rule-interfaces", ".github"),
+            placed("rule-interfaces", "Stripe"),
+            placed("rule-interfaces", "hidden", .private),
+            placed("rule-interfaces", "old", archived: true),
+            placed("rule-codes", ".github"),
+        ]
+        #expect(Census.Server.CLI.Settings.unswept(placements, owners: ["Rule-Interfaces"], beside: heads) == [.init(owner: "rule-interfaces", name: ".github", sha: "")])
+        #expect(Census.Server.CLI.Settings.unswept(placements, owners: [], beside: heads).isEmpty)
+    }
+
     @Test func `a repository with no description is red`() {
         for description in [nil, "", "  "] as [String?] {
             let line = Census.Server.Settings(description: description, workflow: .standard).line(owner: "invented", name: "a", sha: sha)

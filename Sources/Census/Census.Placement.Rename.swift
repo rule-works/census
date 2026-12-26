@@ -14,9 +14,10 @@ extension Census.Placement {
 
 extension Census.Placement {
     public static func renames(of placements: [Census.Placement]) -> [String: Census.Repository.ID] {
+        let held = Set(placements.map { $0.repository.description.lowercased() })
         var current: [String: Census.Repository.ID] = [:]
         for placement in placements {
-            for former in placement.statement.former {
+            for former in placement.statement.former where !held.contains(former.lowercased()) {
                 current[former.lowercased()] = Census.Repository.ID(placement.repository.description)
             }
         }

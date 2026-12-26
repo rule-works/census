@@ -33,8 +33,8 @@ extension Census.Server.CLI.Settings {
             abstract: "Read from GitHub whether each repository has a description and the standard ci.yml.",
             discussion: """
                 --work holds heads.json, the sweep's repositories with their owners and heads. For each repository of \
-                one slice of it, or of those --only names (as name or owner/name), and of each public repository of an \
-                owner --also names, it takes the description --inventory holds, and asks GitHub for the repository, at \
+                one slice of it, or of those --only names (as name or owner/name), and of each public repository that \
+                --inventory holds of an owner --also names, it takes the description --inventory holds, and asks GitHub for the repository, at \
                 the owner its line names (--owner for a line that names none), only where the inventory holds none. Of a repository that holds a root Package.swift and whose class in \
                 --inventory is a library or control, or is not stated, it reads .github/workflows/ci.yml at its head \
                 from raw.githubusercontent.com and compares it with the standard one, which may pass inputs to the \
@@ -64,7 +64,7 @@ extension Census.Server.CLI.Settings {
                 \.also,
                 name: .long(.literal("also")),
                 placeholder: "owner",
-                help: .init(abstract: "Read the public repositories of this owner too, which heads.json does not hold; repeatable.")
+                help: .init(abstract: "Read the public repositories of this owner too that --inventory holds and heads.json does not; repeatable.")
             )
             Command::Command.Option(
                 \.inventory,
@@ -79,20 +79,12 @@ extension Census.Server.CLI.Settings {
         do throws(Census.Server.Error) {
             let directory = try Census.Server.CLI.directory(work, option: "--work")
             let file = "\(directory.string)/heads.json"
-            var heads = Self.heads(owner: owner, try Census.Server.CLI.Record.json(try await Census.Server.CLI.Read.bytes(of: file, option: "--work"), file: "heads.json"))
+            let heads = Self.heads(owner: owner, try Census.Server.CLI.Record.json(try await Census.Server.CLI.Read.bytes(of: file, option: "--work"), file: "heads.json"))
             let github = try Census.Server.Token.read().api(over: .network(limit: 33_554_432, timeout: .seconds(60)))
-            for owner in also {
-                let listed = try await Census.Server.Placement.entries(of: .init(owner), public: true, github: github)
-                guard listed.kind != nil else { throw .configuration("--also \(owner): GitHub knows no such owner") }
-                for entry in listed.entries where !entry.archived && !entry.empty {
-                    let head = Head(owner: owner, name: "\(entry.name)", sha: "")
-                    if heads[head.repository] == nil { heads[head.repository] = head }
-                }
-            }
-            let names = Self.chosen(Swift.Array(heads.values), only: only, slice: slice, of: slices)
             let http = HTTP.Client.network(limit: 33_554_432, timeout: .seconds(60))
             if inventory.isEmpty { inventory = Census.Server.CLI.site("repositories/placement.json") }
             let placements = try await Census.Server.Placement.held(from: inventory, http: http)
+            let names = Self.chosen(Swift.Array(heads.values) + Self.unswept(placements, owners: also, beside: heads), only: only, slice: slice, of: slices)
             let classes = Self.classes(placements)
             let descriptions = Self.descriptions(placements)
             var lines = ""
@@ -131,6 +123,15 @@ extension Census.Server.CLI.Settings {
             heads[head.repository] = head
         }
         return heads
+    }
+
+    static func unswept(_ placements: [Census.Placement], owners: [Swift.String], beside heads: [Swift.String: Head]) -> [Head] {
+        let owners = Swift.Set(owners.map { $0.lowercased() })
+        let swept = Swift.Set(heads.keys.map { $0.lowercased() })
+        return placements.filter {
+            $0.visibility == .public && !$0.archived && owners.contains($0.repository.owner.description.lowercased())
+                && !swept.contains($0.repository.description.lowercased())
+        }.map { Head(owner: "\($0.repository.owner)", name: "\($0.repository.name)", sha: "") }
     }
 
     static func chosen(_ heads: [Head], only: [Swift.String], slice: Swift.Int, of slices: Swift.Int) -> [Head] {

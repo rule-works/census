@@ -12,21 +12,21 @@ OVERVIEW: Read from GitHub whether each repository has a description and the
 DISCUSSION:
   --work holds heads.json, the sweep's repositories with their owners and heads.
   For each repository of one slice of it, or of those --only names (as name or
-  owner/name), and of each public repository of an owner --also names, it takes
-  the description --inventory holds, and asks GitHub for the repository, at the
-  owner its line names (--owner for a line that names none), only where the
-  inventory holds none. Of a repository that holds a root Package.swift and
-  whose class in --inventory is a library or control, or is not stated, it reads
-  .github/workflows/ci.yml at its head from raw.githubusercontent.com and
-  compares it with the standard one, which may pass inputs to the shared
-  workflow and add jobs of its own. The token is GH_TOKEN, or else what gh auth
-  token prints; it needs no admin rights. It writes one line for each repository
-  to <work>/settings-1.jsonl, the lines census record reads as the check
-  settings: green when the description is there and ci.yml is the standard one
-  or was not asked, red with what is missing, notrun when GitHub did not answer.
-  It sets nothing. With --slices n the sorted names are read in n slices and
-  --slice says which, so that one run asks GitHub few enough questions for the
-  token's hourly limit.
+  owner/name), and of each public repository that --inventory holds of an owner
+  --also names, it takes the description --inventory holds, and asks GitHub for
+  the repository, at the owner its line names (--owner for a line that names
+  none), only where the inventory holds none. Of a repository that holds a root
+  Package.swift and whose class in --inventory is a library or control, or is
+  not stated, it reads .github/workflows/ci.yml at its head from
+  raw.githubusercontent.com and compares it with the standard one, which may
+  pass inputs to the shared workflow and add jobs of its own. The token is
+  GH_TOKEN, or else what gh auth token prints; it needs no admin rights. It
+  writes one line for each repository to <work>/settings-1.jsonl, the lines
+  census record reads as the check settings: green when the description is there
+  and ci.yml is the standard one or was not asked, red with what is missing,
+  notrun when GitHub did not answer. It sets nothing. With --slices n the sorted
+  names are read in n slices and --slice says which, so that one run asks GitHub
+  few enough questions for the token's hourly limit.
 
 OPTIONS:
   --work <directory>        The sweep's work directory (default: work).
@@ -37,8 +37,9 @@ OPTIONS:
                             every name).
   --only <repository>...    Read these repositories only, separated by spaces;
                             repeatable. Empty names none.
-  --also <owner>...         Read the public repositories of this owner too,
-                            which heads.json does not hold; repeatable.
+  --also <owner>...         Read the public repositories of this owner too that
+                            --inventory holds and heads.json does not;
+                            repeatable.
   --inventory <url>         Where census's inventory states each repository's
                             class and description;
                             <CENSUS_SITE>/repositories/placement.json when not

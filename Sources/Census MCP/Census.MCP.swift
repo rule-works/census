@@ -139,8 +139,7 @@
                 guard let asked = text(given["repository"]), let held = try? await pages.placement(owner: nil, repository: nil) else {
                     return await call(given)
                 }
-                let known = Swift.Set(held.map { $0.repository.description.lowercased() })
-                guard !known.contains(asked.lowercased()), let found = Census.Placement.renames(of: held)[asked.lowercased()], let members = given.object else {
+                guard let found = Census.Placement.renames(of: held)[asked.lowercased()], let members = given.object else {
                     return await call(given)
                 }
                 return await call(.object(members.map { $0.key == "repository" ? ($0.key, JSON.string(found.underlying)) : ($0.key, $0.value) }))
