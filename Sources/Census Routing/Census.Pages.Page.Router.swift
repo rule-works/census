@@ -60,7 +60,7 @@
 
     extension Census.Pages.Page: HTTP.Routable {
         public static var router: Router {
-            Router()
+            return Router()
         }
     }
 
