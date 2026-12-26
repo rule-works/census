@@ -57,9 +57,33 @@
             }
             let revisions = [
                 made("kiwi", "Kiwi", naming: "Fields"), made("quince", "Quince", naming: "Other"), lime, mango,
-                expanded("date", "Date"), expanded("fig", "Fig"),
+                expanded("date", "Date"), expanded("fig", "Fig"), observing("grape", "Grape"), observing("melon", "Melon"),
             ]
-            let written: Swift.Set<Census.Parts.Written> = [.init(package: package("date"), target: "Date", name: "_held")]
+            func observing(_ words: Swift.String, _ name: Package::Package.Target.Name) -> Census.Revision.Facts {
+                var facts = library(.atom, words, products: [.init(name.underlying)], targets: [name], types: [])
+                let alias = Census.Declaration(
+                    package: package(words),
+                    target: name,
+                    path: "Observer.Protocol",
+                    kind: .typealias,
+                    aliased: "Observable",
+                    file: file(name.underlying)
+                )
+                facts.declarations = [
+                    declared(words, name, "Observable"), declared(words, name, "Observer"), alias,
+                    declared(words, name, "Observer.Registrar"),
+                ]
+                facts.members = [
+                    held(words, name, "Observable", "observe()", .func),
+                    held(words, name, "Observer.Registrar", "access()", .func),
+                ]
+                return facts
+            }
+            let written: Swift.Set<Census.Parts.Written> = Swift.Set(
+                [("date", "Date", "_held"), ("grape", "Grape", "Observer.Registrar"), ("grape", "Grape", "Observer.Protocol")].map {
+                    .init(package: package($0.0), target: .init($0.1), name: $0.2, expansion: "Macros.Observable")
+                }
+            )
             let resolved: [Census.Reference.Resolved] = revisions.flatMap { facts in
                 facts.declarations.map { declaration in
                     .init(
@@ -73,16 +97,27 @@
                     )
                 }
             }
+            let aliasing: [Census.Reference.Resolved] = [("grape", "Grape"), ("melon", "Melon")].map { words, name in
+                .init(
+                    package: package(words),
+                    target: .init(name),
+                    from: "Observer.Protocol",
+                    member: "",
+                    position: .stored,
+                    type: "Observable",
+                    declaring: .init(package: package(words), target: .init(name))
+                )
+            }
             let store = Census.Store(database)
             _ = try await store.ingest(
                 .init(
-                    judging: .init(name: "linked", at: .init(secondsSinceUnixEpoch: 1_795_000_200), revisions: revisions, resolved: resolved),
+                    judging: .init(name: "linked", at: .init(secondsSinceUnixEpoch: 1_795_000_200), revisions: revisions, resolved: resolved + aliasing),
                     written: written
                 )
             )
             _ = try await store.derive()
             let found = try await Census.Rules(database).findings(of: [.unlinkedParts]).map(\.package)
-            let expected = [package("fig"), package("quince")]
+            let expected = [package("fig"), package("melon"), package("quince")]
             guard found != expected else { return [] }
             let law = "only a part that nothing links stands apart: not one an initializer, a member of another target, a namespace or the package's own macro links"
             return [.init(law: law, expected: "\(expected)", actual: "\(found)")]

@@ -144,6 +144,12 @@ extension Array where Element == Census.Parts {
             link(key, named)
             if !shown.contains(named) { shown.remove(key) }
         }
+        let writing = written.filter { $0.package == package && $0.target == target.name }
+        for names in Dictionary(grouping: writing, by: \.expansion).values.map({ Set($0.map(\.name)) }) {
+            let keys = shown.filter { names.contains(String($0.prefix { $0 != "(" })) }
+            guard let first = keys.first else { continue }
+            for key in keys { link(first, key) }
+        }
         var needed: [String: Set<Census.Package.ID>] = [:]
         var taken: [String: Set<Census.Reference.Declaring>] = [:]
         var peer: [Census.Declaration.Path: Set<Census.Package.ID>] = [:]
@@ -172,7 +178,7 @@ extension Array where Element == Census.Parts {
         where keys.count == 1 && types.contains(keys[0]) && !stateful.contains(keys[0]) && Self.encloses(keys[0], shown) {
             grouped[group] = nil
         }
-        let expanded = Set(written.filter { $0.package == package && $0.target == target.name }.map(\.name))
+        let expanded = Set(writing.map(\.name))
         for (group, keys) in grouped where keys.allSatisfy({ expanded.contains(String($0.prefix { $0 != "(" })) }) {
             grouped[group] = nil
         }

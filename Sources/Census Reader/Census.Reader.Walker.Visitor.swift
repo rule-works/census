@@ -569,7 +569,7 @@
             }
 
             override func visit(_ node: StringSegmentSyntax) -> SyntaxVisitorContinueKind {
-                facts.qualified += Census.Reader.Qualified.written(in: node.content.text)
+                facts.qualified += Census.Reader.Qualified.written(in: node.content.text, from: from)
                 let words = node.content.text.split { !($0.isLetter || $0.isNumber || $0 == "_") }
                 for word in words where word.first?.isLowercase == true { quoted.insert(Swift.String(word)) }
                 return .visitChildren

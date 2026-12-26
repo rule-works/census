@@ -49,7 +49,7 @@ import Testing
             resolved: [outside] + naming,
             users: .init([], tests: []),
             beneath: .init(naming),
-            written: Set(written.map { .init(package: Self.package, target: "Alpha", name: $0) })
+            written: Set(written.map { .init(package: Self.package, target: "Alpha", name: $0, expansion: "Macros.Alpha") })
         ).flatMap(\.parts).map(\.declarations)
     }
 

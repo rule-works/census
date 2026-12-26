@@ -250,12 +250,14 @@
                 modules[assembly.package(index), default: [:]][module] = name
             }
             var written: Swift.Set<Census.Parts.Written> = []
-            for (index, _, read) in assembly.files {
+            for (index, file, read) in assembly.files {
                 let package = assembly.package(index)
                 guard reached[package]?.contains(assembly.sources[index].manifest.name) == true else { continue }
                 for qualified in read?.qualified ?? [] {
                     guard let target = modules[package]?[qualified.module] else { continue }
-                    written.insert(.init(package: package, target: target, name: qualified.name))
+                    let writer = qualified.from.isEmpty ? [file] : qualified.from
+                    let expansion = Census.Declaration.Path([assembly.sources[index].manifest.name.underlying] + writer)
+                    written.insert(.init(package: package, target: target, name: qualified.name, expansion: expansion))
                 }
             }
             return written

@@ -8,5 +8,6 @@ extension Census.Parts {
         public let package: Census.Package.ID
         public let target: Package::Package.Target.Name
         public let name: String
+        public let expansion: Census.Declaration.Path
     }
 }
