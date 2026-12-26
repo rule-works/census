@@ -46,6 +46,29 @@
                 expect("a made-up package of \(kind) made to pass is refused", broken.fails(kind), false)
             }
 
+            var cycle = made
+            cycle.graph = .init(nodes: made.graph.nodes, edges: [], candidates: [], uses: Swift.Array(made.graph.uses.prefix(1)))
+            var linked = made
+            linked.resolved =
+                made.resolved + [
+                    .init(
+                        package: made.resolved[0].package,
+                        target: made.resolved[0].target,
+                        from: ["First"],
+                        position: .stored,
+                        type: ["Second"],
+                        declaring: .init(package: made.resolved[0].package, target: made.resolved[0].target)
+                    )
+                ]
+            var copy = made
+            copy.copies = Swift.Array(made.copies.prefix(1))
+            let ruled: [(Census.Rule, Census.Controls)] = [(.packageCycle, cycle), (.unlinkedParts, linked), (.bodyCopy, copy)]
+            expect("every rule that decides readiness has a case", ruled.map(\.0.rawValue).sorted(), Census.Controls.rules.map(\.rawValue).sorted())
+            for (rule, broken) in ruled {
+                expect("the made-up package of \(rule) fails for its stated reason", made.fails(rule), true)
+                expect("a made-up package of \(rule) made to pass is refused", broken.fails(rule), false)
+            }
+
             let store = Census.Store(database)
             do throws(SQL.Migrator<Database>.Error) {
                 try await store.install()
@@ -73,6 +96,18 @@
                 Census.Lint.Tool.allCases.map { "lint: \($0) not measured" }
             )
             expect("lint results count while the case fails", try await missing(made), [])
+            for (rule, broken) in ruled {
+                func unmeasured(_ controls: Census.Controls) async throws(ISO.`9075`.`3`.Error) -> [Swift.String] {
+                    _ = try await store.standings(at: at(200), controls: controls)
+                    return (try await store.readiness(of: [repository]).first?.missing ?? ["no answer"]).filter { $0.hasPrefix("\(rule)") }
+                }
+                expect(
+                    "no package is ready on \(rule) when its case passes",
+                    try await unmeasured(broken),
+                    ["\(rule): \(Census.Controls.unmeasured)"]
+                )
+                expect("\(rule) counts while its case fails", try await unmeasured(made), [])
+            }
             let linted = try await store.checks(repository: repository, kind: .lint, controls: lint)
             expect("a lint check whose case passes is not measured", linted.map(\.state), [.notrun])
             expect("and says why", linted.map(\.detail), [Census.Controls.unmeasured])

@@ -27,11 +27,7 @@
                 zeros.formUnion(try Census.Rule.Zero.of(Swift.Array(chunk)).fetch.all(connection, maximum: Census.Bound.run))
             }
             let judged = try Census.Query.Judged(stored).run(connection)
-            return Census.Rule.ordered(
-                judged.findings.filter { finding in
-                    !finding.isJudged && !finding.isForkCopy && zeros.contains(.init(repository: finding.repository.underlying.lowercased(), rule: finding.rule))
-                }
-            )
+            return .init(risen: judged) { zeros.contains(.init(repository: $0, rule: $1)) }
         }
     }
 #endif

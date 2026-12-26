@@ -55,21 +55,15 @@
             try packages.compactMap { $0.head?.description }.forEach(maximum: SQL::SQL.Batch.maximum) { chunk throws(ISO.`9075`.`3`.Error) in
                 lint += try Census.Lint.Record.of(heads: Swift.Array(chunk)).fetch.all(connection, maximum: Census.Bound.fleet).compactMap(Census.read)
             }
-            var refused: [Census.Repository.ID: [Census.Readiness.Reason]] = [:]
-            for finding in try Census.Query.Risen(in: packages.map(\.repository)).run(connection) {
-                refused[finding.repository, default: []].append(.init(kind: .rule(finding.rule), state: .red, text: "red, \(finding.detail)"))
-            }
+            let risen = try Census.Query.Risen(in: packages.map(\.repository)).run(connection)
+            var cycles: [Census.Finding] = []
             if let shown = try Census.Query.Shown(or: nil).run(connection) {
-                let cycles =
+                cycles =
                     try Census.Query.Derived(shown).run(connection)
                     ? try Census.Query.Stored(of: [.packageCycle], in: shown).run(connection)
                     : try Census.Query.Findings(of: [.packageCycle], in: shown).run(connection)
-                for finding in cycles {
-                    for member in finding.cycle {
-                        refused[.init(member.underlying), default: []].append(.init(kind: .rule(finding.rule), state: .red, text: finding.detail))
-                    }
-                }
             }
+            let refused = [Census.Repository.ID: [Census.Readiness.Reason]](refusing: risen, cycles: cycles)
             var zeroed: Swift.Set<Swift.String> = []
             try packages.map { $0.repository.underlying.lowercased() }.forEach(maximum: SQL::SQL.Batch.maximum) { chunk throws(ISO.`9075`.`3`.Error) in
                 zeroed.formUnion(try Census.Lint.Record.zeroed(in: Swift.Array(chunk)).fetch.all(connection, maximum: Census.Bound.fleet))

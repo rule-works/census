@@ -1,4 +1,5 @@
 import Product_Macro
+import Tagged
 
 extension Census {
     @Memberwise
@@ -29,6 +30,14 @@ extension Census.Judged {
                 findings.append(finding)
             }
         }
+    }
+}
+
+extension Array where Element == Census.Finding {
+    public init(risen judged: Census.Judged, zeroed: (_ repository: String, _ rule: Census.Rule) -> Bool) {
+        self = Census.Rule.ordered(
+            judged.findings.filter { !$0.isJudged && !$0.isForkCopy && zeroed($0.repository.underlying.lowercased(), $0.rule) }
+        )
     }
 }
 

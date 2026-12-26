@@ -26,6 +26,7 @@ extension Array where Element == Census.Standing {
         let refusals = Dictionary(refused.map { (key($0.key), $0.value) }, uniquingKeysWith: +)
         let before = Dictionary(readied.map { (key($0.key), $0.value) }, uniquingKeysWith: { first, _ in first })
         let judgesLint = controls.fails(.lint)
+        let unjudged = Census.Controls.rules.filter { !controls.fails($0) }
         var own: [String: Census.Standing] = [:]
         for package in present.packages {
             let repository = key(package.repository)
@@ -52,6 +53,7 @@ extension Array where Element == Census.Standing {
                 for tool in Census.Lint.Tool.allCases where !counts.contains(where: { $0.tool == tool }) {
                     waiting.append(.unmeasured(tool).because([isMeasured ? .code : .unmeasured]))
                 }
+                waiting += unjudged.map(Census.Readiness.Reason.unmeasured)
                 if let judged = Census.Lint.judged(counts), judged.state == .red {
                     let lead = zeroed.contains(repository) ? "red, " : ""
                     failed.append(.init(kind: .check(.lint), state: .red, text: "\(lead)\(judged.detail)"))
@@ -59,7 +61,10 @@ extension Array where Element == Census.Standing {
             } else {
                 waiting.append(.headless)
             }
-            failed += refusals[repository] ?? []
+            failed += (refusals[repository] ?? []).filter { reason in
+                if case .rule(let rule) = reason.kind { return !unjudged.contains(rule) }
+                return true
+            }
             let state: Census.Standing.State = !failed.isEmpty ? .notReady : waiting.isEmpty ? .ready : .rechecking
             own[repository] = .init(repository: package.repository, head: package.head, state: state, failed: failed, waiting: waiting)
         }

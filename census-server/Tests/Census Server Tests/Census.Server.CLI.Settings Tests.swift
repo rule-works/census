@@ -186,7 +186,7 @@ import Testing
     }
 
     @Test func `census controls names each check it decides and whether it measures`() {
-        let checks = ["settings", "conformances", "lint", "replay"]
+        let checks = ["settings", "conformances", "lint", "replay", "package-cycle", "unlinked-parts", "body-copy"]
         #expect(Census.Server.CLI.Controls.lines() == checks.map { "\($0) measured" })
         #expect(Census.Server.CLI.Controls.lines(settings: false).first == "settings unmeasured")
     }
