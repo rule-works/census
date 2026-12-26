@@ -141,7 +141,7 @@
 
             var violations: [Violation] = []
             let kept = try await database.read { connection throws(ISO.`9075`.`3`.Error) in
-                try Census.Finding.Stored.of(1, rules: Census.Rule.usage).fetch.count(connection)
+                try Census.Finding.Stored.of(1, rules: Census.Rule.usage).fetch.all(connection).count
             }
             if kept != 0 {
                 violations.append(.init(law: "no run stores a finding of the use graph", expected: "none", actual: "some"))

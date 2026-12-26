@@ -6,9 +6,9 @@
     public import Tagged
 
     extension Census.Finding {
-        @Table("runFindings")
+        @Table("distinctFindings")
         public struct Stored: SQL::SQL.Table, Equatable, Sendable {
-            public let run: Int
+            public let id: Int
             public let rule: String
             public let package: String
             public let detail: String
@@ -16,8 +16,8 @@
             public let remedy: String?
             public let remedyNamed: String?
 
-            public init(_ finding: Census.Finding, run: Census.Run.ID) {
-                self.run = run.underlying
+            public init(_ finding: Census.Finding, id: Int) {
+                self.id = id
                 self.rule = finding.rule.rawValue
                 self.package = finding.package.underlying
                 self.detail = finding.detail
@@ -50,25 +50,23 @@
     }
 
     extension Census.Finding.Stored {
-        public static func of(_ run: Census.Run.ID) -> SQL::SQL.Where<Self> {
-            Self.where { $0.run.eq(run.underlying) }
+        public var text: [String?] { [rule, package, detail, move, remedy, remedyNamed] }
+
+        public static var latest: some SQL::SQL.Statement<Int?> {
+            Self.select { $0.id.max() }
         }
 
-        public static func of(_ run: Census.Run.ID, rules: [Census.Rule]) -> SQL::SQL.Where<Self> {
+        public static func of(_ run: Census.Run.ID) -> SQL::SQL.Select<Self, Self, Census.Finding.Found> {
+            Self.join(Census.Finding.Found.all.of(run)) { stored, found in found.finding.eq(stored.id) }.select { stored, _ in stored }
+        }
+
+        public static func of(_ run: Census.Run.ID, rules: [Census.Rule]) -> SQL::SQL.Select<Self, Self, Census.Finding.Found> {
             let named = rules.map(\.rawValue)
-            return Self.where { $0.run.eq(run.underlying) && $0.rule.in(named) }
+            return Self.of(run).where { stored, _ in stored.rule.in(named) }
         }
 
-        public static func removal(of run: Census.Run.ID) -> SQL::SQL.DeleteOf<Self> {
-            Self.where { $0.run.eq(run.underlying) }.delete()
-        }
-
-        public static func removal(before oldest: Census.Run.ID) -> SQL::SQL.DeleteOf<Self> {
-            Self.where { $0.run < oldest.underlying }.delete()
-        }
-
-        public static var removal: SQL::SQL.DeleteOf<Self> {
-            Self.delete()
+        public static var unfound: SQL::SQL.DeleteOf<Self> {
+            Self.where { stored in !Census.Finding.Found.where { $0.finding.eq(stored.id) }.exists() }.delete()
         }
     }
 #endif

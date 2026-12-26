@@ -18,7 +18,8 @@
     extension Census.Query.Pruning: SQL::SQL.Transaction {
         public func run(_ connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.`3`.Error) -> Swift.Void {
             try Census.Catalogue.Record.removal(before: oldest).execute(connection)
-            try Census.Finding.Stored.removal(before: oldest).execute(connection)
+            try Census.Finding.Found.all.before(oldest).delete().execute(connection)
+            try Census.Finding.Stored.unfound.execute(connection)
             try Census.Height.Record.removal(before: oldest).execute(connection)
             try Census.Namesake.Stored.removal(before: oldest).execute(connection)
             try Census.Finding.Level.Record.removal(before: oldest).execute(connection)

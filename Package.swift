@@ -380,9 +380,11 @@ let package = Package(
                 .product(name: "Sweep", package: "sweep"),
                 .target(name: "Census"),
                 .target(name: "Census SQL"),
+                .target(name: "Census Schema"),
                 .target(name: "Census Store"),
                 .target(name: "Census Rules"),
                 .product(name: "SQL", package: "sql"),
+                .product(name: "SQL Migrations", package: "sql"),
             ]
         ),
         .testTarget(

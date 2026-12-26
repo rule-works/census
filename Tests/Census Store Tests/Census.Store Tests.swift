@@ -26,6 +26,16 @@
             #expect(violations == [])
         }
 
+        @Test func `a store that migrates to findings held once answers as before, on SQLite`() async throws {
+            #expect(try await Census.Laws.found(migrating: try SQLite.Database()) == [])
+        }
+
+        @Test func `a finding goes with the last run that has it, on SQLite`() async throws {
+            let database = try SQLite.Database()
+            try await Census.Store(database).install()
+            #expect(try await Census.Laws.found(pruning: database) == [])
+        }
+
         @Test func `the removal of superseded results keeps what the loop it replaced kept, on SQLite`() async throws {
             #expect(try await Census.Laws.retaining(on: try SQLite.Database()) == [])
         }

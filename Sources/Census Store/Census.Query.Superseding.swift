@@ -22,6 +22,7 @@
             try Census.Query.Proceeding().run(connection)
             try Census.Run.Member.removal(before: run).execute(connection)
             try Census.Run.Record.removal(underivedBefore: run).execute(connection)
+            try Census.Finding.Stored.unfound.execute(connection)
             try Census.Query.Proceeding().run(connection)
             let orphans = try Census.Revision.Record.orphans.fetch.all(connection, maximum: Census.Bound.run)
             try orphans.forEach(maximum: SQL::SQL.Batch.maximum) { chunk throws(ISO.`9075`.`3`.Error) in

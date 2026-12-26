@@ -130,6 +130,14 @@ TABLE "declarations"
   "isFrozen" BOOL NOT NULL
   "staysUnfrozen" BOOL NOT NULL
   "layout" TEXT NOT NULL
+TABLE "distinctFindings"
+  "id" INT NOT NULL
+  "rule" TEXT NOT NULL
+  "package" TEXT NOT NULL
+  "detail" TEXT NOT NULL
+  "remedy" TEXT
+  "remedyNamed" TEXT
+  "move" TEXT
 TABLE "documentIndexes"
   "name" TEXT NOT NULL
   "at" TIMESTAMP NOT NULL
@@ -569,12 +577,7 @@ TABLE "runDerived"
   "run" INT NOT NULL
 TABLE "runFindings"
   "run" INT NOT NULL
-  "rule" TEXT NOT NULL
-  "package" TEXT NOT NULL
-  "detail" TEXT NOT NULL
-  "remedy" TEXT
-  "remedyNamed" TEXT
-  "move" TEXT
+  "finding" INT NOT NULL
 TABLE "runHeights"
   "run" INT NOT NULL
   "package" TEXT NOT NULL

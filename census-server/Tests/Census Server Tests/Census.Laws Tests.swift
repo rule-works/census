@@ -76,6 +76,23 @@ struct `Census.Laws on PostgreSQL: the store` {
     .postgreSQL(configuration: .test, setUp: []),
     .timeLimit(.minutes(1))
 )
+struct `Census.Laws on PostgreSQL: the findings of a run` {
+    @Test func `a store that migrates to findings held once answers as before`() async throws {
+        #expect(try await Census.Laws.found(migrating: PostgreSQL.Test.Database.database) == [])
+    }
+
+    @Test func `a finding goes with the last run that has it`() async throws {
+        let database = PostgreSQL.Test.Database.database
+        try await Census.Store(database).install()
+        #expect(try await Census.Laws.found(pruning: database) == [])
+    }
+}
+
+@Suite(
+    .enabled(if: postgreSQL, "POSTGRES_HOST is not set: no PostgreSQL server to ask"),
+    .postgreSQL(configuration: .test, setUp: []),
+    .timeLimit(.minutes(1))
+)
 struct `Census.Laws on PostgreSQL: the exceptions` {
     @Test func `an excepted check passes only with an exception whose issue is open`() async throws {
         #expect(try await Census.Laws.exceptions(on: PostgreSQL.Test.Database.database) == [])

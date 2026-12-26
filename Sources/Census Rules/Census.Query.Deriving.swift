@@ -20,12 +20,11 @@
             let catalogue = try Census.Query.Catalogue(of: run, graph: graph).run(connection)
             let findings = try Census.Query.Findings(of: Census.Rule.listed, in: run, graph: graph).run(connection)
             try Census.Catalogue.Record.removal(of: run).execute(connection)
-            try Census.Finding.Stored.removal(of: run).execute(connection)
             try Census.Run.Derived.removal(of: run).execute(connection)
             var seen: Swift.Set<Swift.String> = []
             let unique = catalogue.entries.filter { seen.insert($0.repository.underlying).inserted }
             try Census.Query.Inserting(unique.map { Census.Catalogue.Record($0, run: run) }).run(connection)
-            try Census.Query.Inserting(findings.map { Census.Finding.Stored($0, run: run) }).run(connection)
+            try Census.Query.Finding(findings, in: run).run(connection)
             try Census.Height.Record.removal(of: run).execute(connection)
             let heights = try Census.Query.Heights(of: run).run(connection)
             try Census.Query.Inserting([Census.Height](heights).map { Census.Height.Record($0, run: run) }).run(connection)
