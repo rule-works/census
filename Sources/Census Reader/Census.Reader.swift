@@ -204,11 +204,15 @@
                 root: texts.filter { !$0.name.hasPrefix("Tests/") }.map(\.text),
                 tests: texts.first { $0.name.hasPrefix("Tests/") }?.text
             )
-            return .init(
-                content: Sweep::Sweep.Release.measured.content(tree: tree, manifests: texts),
-                named: read.named.sorted(),
-                tested: read.tested.sorted()
-            )
+            do throws(Sweep::Sweep.Release.Error) {
+                return .init(
+                    content: try Sweep::Sweep.Release.measured.content(tree: tree, manifests: texts),
+                    named: read.named.sorted(),
+                    tested: read.tested.sorted()
+                )
+            } catch {
+                return nil
+            }
         }
 
         static func file(_ text: Swift.String) -> Path::Path? {
