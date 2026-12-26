@@ -30,16 +30,14 @@ extension Census.Role {
             for (x, y) in zip(left, right) where x != y { return x.utf8.lexicographicallyPrecedes(y.utf8) }
             return false
         }
+        let sorted = found.mapValues { others in
+            others.sorted {
+                precedes([$0.repository.underlying, $0.path.description], [$1.repository.underlying, $1.path.description])
+            }
+        }
         return
             holders
-            .map { role in
-                Self(
-                    role,
-                    others: (found[role.holder] ?? []).sorted {
-                        precedes([$0.repository.underlying, $0.path.description], [$1.repository.underlying, $1.path.description])
-                    }
-                )
-            }
+            .map { Self($0, others: sorted[$0.holder] ?? []) }
             .sorted { precedes([$0.name, $0.holder.underlying], [$1.name, $1.holder.underlying]) }
     }
 
