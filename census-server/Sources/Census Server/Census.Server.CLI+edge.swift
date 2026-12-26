@@ -78,7 +78,6 @@ extension Census.Server.CLI {
         let fleet = try await Census.Server.Fleet.roster(
             control: .init(control),
             accounts: accounts.map { .init($0) },
-            token: try Census.Server.Token.read(),
             progress: say
         )
         return fleet + named

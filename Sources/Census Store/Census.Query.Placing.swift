@@ -59,9 +59,12 @@
                 }
             }
             let gone = Swift.Set(listing.gone.map { $0.underlying.lowercased() })
+            let unread = Swift.Set(listing.unread.map { $0.underlying.lowercased() })
             var moved: [Swift.String: (key: Swift.String, row: Census.Placement.Record)] = [:]
             for (key, row) in held.rows
-            where (listing.complete && named.contains(row.owner) || gone.contains(row.owner)) && listed[key] == nil && row.at <= listing.at {
+            where (listing.complete && named.contains(row.owner) && !unread.contains(row.owner) || gone.contains(row.owner))
+                && listed[key] == nil && row.at <= listing.at
+            {
                 moved[row.name.lowercased()] = moved[row.name.lowercased()] == nil ? (key, row) : nil
                 held.rows[key] = nil
                 departures.rows[key] = .init(row, gone: listing.at)
@@ -74,8 +77,8 @@
                     held.rows[key] = row
                 }
             }
-            if listing.public {
-                let owners = Swift.Set(listed.values.map(\.owner))
+            if listing.public || !unread.isEmpty {
+                let owners = Swift.Set(listed.values.map(\.owner)).filter { listing.public || unread.contains($0) }
                 for (key, row) in held.rows
                 where listed[key] == nil && row.at <= listing.at && owners.contains(row.owner) && Census.Placement(row)?.visibility == .public {
                     held.rows[key] = row.hidden(at: listing.at)

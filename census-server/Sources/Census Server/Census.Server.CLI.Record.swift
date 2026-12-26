@@ -251,13 +251,13 @@ extension Census.Server.CLI.Record {
             Census.Server.CLI.say("::warning::\(address) is no workflow run: the record holds no jobs")
             return []
         }
-        guard let token = Environment.read("GH_TOKEN"), !token.isEmpty else {
+        guard let token = Census.Server.Token.stated(for: repository.owner) else {
             Census.Server.CLI.say("::warning::GH_TOKEN is not set: the record holds no jobs")
             return []
         }
         guard let limit = Operation.Walk.Limit(pages: 10, items: 1_000) else { return [] }
         do {
-            let github = try Census.Server.Token(token).api(over: .network(limit: 33_554_432, timeout: .seconds(60)))
+            let github = try token.api(over: .network(limit: 33_554_432, timeout: .seconds(60)))
             return try await GitHub.API.Workflows.Jobs.walk(on: github.workflows, from: .init(repository: repository, run: .init(id)), limit: limit)
         } catch {
             Census.Server.CLI.say("::warning::the run's jobs could not be read: \(error)")

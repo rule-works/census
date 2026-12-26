@@ -11,5 +11,6 @@ extension Census.Placement {
         public let complete: Bool
         @Default(false) public let `public`: Bool
         @Default([]) public let gone: [GitHub.API.Owner.Login]
+        @Default([]) public let unread: [GitHub.API.Owner.Login]
     }
 }

@@ -26,6 +26,7 @@
             }
             let owners = try logins(listed)
             let gone = try logins(document["gone"].array ?? [])
+            let unread = try logins(document["unread"].array ?? [])
             guard !owners.isEmpty || !gone.isEmpty else { throw .placement("no owners") }
             let named = Swift.Set(owners.map { $0.underlying.lowercased() })
             guard let rows = document["placements"].array else { throw .placement("no placements") }
@@ -62,7 +63,8 @@
                 at: Time.Instant(secondsSinceUnixEpoch: seconds),
                 complete: Bool(document["complete"]) == true,
                 public: Bool(document["public"]) == true,
-                gone: gone
+                gone: gone,
+                unread: unread
             )
         }
     }

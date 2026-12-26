@@ -105,6 +105,7 @@
                 ("complete", .bool(listing.complete)),
                 ("public", .bool(listing.public)),
                 ("gone", .array(listing.gone.map { .string($0.underlying) })),
+                ("unread", .array(listing.unread.map { .string($0.underlying) })),
                 ("placements", .array(listing.placements.map(JSON.init))),
             ])
         }

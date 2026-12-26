@@ -42,9 +42,11 @@ extension Census.Server.CLI.Place {
             discussion: """
                 The owners are those --owners names, else those census's inventory holds, as --inventory serves them. \
                 Each repository is listed with its visibility and whether it is archived, over GitHub's GraphQL API \
-                with GH_TOKEN or what `gh auth token` prints; no repository is cloned or read, and the listing states \
+                with a token asked per owner: MACOS_READ_<OWNER> (as MACOS_READ_RULE_WORKS), else GH_TOKEN, else what `gh` \
+                answers for that owner; no repository is cloned or read, and the listing states \
                 nothing of any: what the inventory states stays. An account's private repositories are listed only for \
-                the account signed in; with --public only public repositories are listed: none is removed, and one \
+                the account signed in; an owner whose private repositories the token may not read is named on standard error \
+                and keeps all it has; with --public only public repositories are listed: none is removed, and one \
                 held as public that is not listed is held as private from then on, unless its owner lists none. With \
                 --out the listing is written to that file, for `census post --kind placement`; else it is stored in the \
                 database. A line per owner goes to standard error, then one line to standard output: \
@@ -83,8 +85,10 @@ extension Census.Server.CLI.Place {
                 owners: named.isEmpty ? try await Census.Server.Placement.owners(from: inventory, http: http) : named,
                 public: `public`,
                 at: Census.Server.Clock.now(),
-                http: http,
-                token: try Census.Server.Token.read(),
+                access: { owner throws(Census.Server.Error) in
+                    let token = try Census.Server.Token.read(for: owner)
+                    return (try token.api(over: http), token.own)
+                },
                 progress: { Census.Server.CLI.say($0) }
             )
             let placed: Swift.Int

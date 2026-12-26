@@ -26,7 +26,7 @@ extension Census.Server.CLI.Fetch {
             abstract: "Bring a cache of shallow clones to the pushed heads of a fleet's repositories.",
             discussion: """
                 The fleet is every repository of the --control organization, listed over GitHub's API, with the \
-                repositories of every --account; archived repositories are left out. The token is GH_TOKEN, or else what \
+                repositories of every --account; archived repositories are left out. The token is asked per owner: MACOS_READ_<OWNER>, else GH_TOKEN, else what \
                 gh auth token prints. A --roster file and owner/name arguments add repositories, or name the fleet \
                 alone without --control. Each repository of the roster is cloned into <cache>/<owner>/<name> at depth 1 when it has no clone \
                 there, and otherwise fetched and fast-forwarded on the branch it was cloned at. Nothing outside the \

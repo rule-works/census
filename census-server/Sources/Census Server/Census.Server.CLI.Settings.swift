@@ -38,7 +38,7 @@ extension Census.Server.CLI.Settings {
                 the owner its line names (--owner for a line that names none), only where the inventory holds none. Of a repository that holds a root Package.swift and whose class in \
                 --inventory is a library or control, or is not stated, it reads .github/workflows/ci.yml at its head \
                 from raw.githubusercontent.com and compares it with the standard one, which may pass inputs to the \
-                shared workflow and add jobs of its own. The token is GH_TOKEN, or else what gh auth token prints; \
+                shared workflow and add jobs of its own. The token is asked per owner: MACOS_READ_<OWNER>, else GH_TOKEN, else what gh answers for that owner; \
                 it needs no admin rights. It writes one line for each repository to <work>/settings-1.jsonl, the lines \
                 census record reads as the check settings: green when the description is there and ci.yml is the \
                 standard one or was not asked, red with what is missing, notrun when GitHub did not answer. It sets \
@@ -80,17 +80,29 @@ extension Census.Server.CLI.Settings {
             let directory = try Census.Server.CLI.directory(work, option: "--work")
             let file = "\(directory.string)/heads.json"
             let heads = Self.heads(owner: owner, try Census.Server.CLI.Record.json(try await Census.Server.CLI.Read.bytes(of: file, option: "--work"), file: "heads.json"))
-            let github = try Census.Server.Token.read().api(over: .network(limit: 33_554_432, timeout: .seconds(60)))
+            let network = HTTP.Client.network(limit: 33_554_432, timeout: .seconds(60))
+            var accesses: [Swift.String: (github: GitHub.API, own: Swift.Bool)] = [:]
+            var unread: Swift.Set<Swift.String> = []
             let http = HTTP.Client.network(limit: 33_554_432, timeout: .seconds(60))
             if inventory.isEmpty { inventory = Census.Server.CLI.site("repositories/placement.json") }
             let placements = try await Census.Server.Placement.held(from: inventory, http: http)
             let names = Self.chosen(Swift.Array(heads.values) + Self.unswept(placements, owners: also, beside: heads), only: only, slice: slice, of: slices)
             let classes = Self.classes(placements)
             let descriptions = Self.descriptions(placements)
+            let hidden = Swift.Set(placements.filter { $0.visibility != .public }.map { "\($0.repository)".lowercased() })
             var lines = ""
             let holds = Census.Server.Settings.fails()
             var counts: [Swift.String: Swift.Int] = [:]
             for head in names {
+                let access: (github: GitHub.API, own: Swift.Bool)
+                if let held = accesses[head.owner] {
+                    access = held
+                } else {
+                    let token = try Census.Server.Token.read(for: .init(head.owner))
+                    access = (try token.api(over: network), token.own)
+                    accesses[head.owner] = access
+                }
+                let github = access.github
                 let line = await Self.line(of: head, described: descriptions[head.repository.lowercased()], github: github) { sha in
                     await Self.workflow(class: classes[head.repository.lowercased()]) { path in
                         await Self.file(path, owner: head.owner, name: head.name, sha: sha, http: http)
@@ -99,6 +111,11 @@ extension Census.Server.CLI.Settings {
                 guard let line = line.map({ Census.Server.Settings.counted($0, holds: holds) }) else {
                     print("\(head.repository): its commit is not known, so it has no line")
                     continue
+                }
+                if !access.own, "\(line.check.state)" == "notrun", hidden.contains(head.repository.lowercased()),
+                    unread.insert(head.owner).inserted
+                {
+                    Census.Server.CLI.say("the private repositories of \(head.owner) were not read: its token may be another owner's")
                 }
                 counts["\(line.check.state)", default: 0] += 1
                 lines += line.json.serialize() + "\n"

@@ -16,20 +16,23 @@ extension Census.Server {
 }
 
 extension Census.Server.Placement {
+    /// Where every repository of `owners` is held. `access` answers GitHub as an owner's token reads it, and whether
+    /// that token is the owner's own. An owner that lists no private repository to a token that is not its own is not
+    /// read in full: the listing names it as unread, and none of its repositories leaves the inventory.
     public static func listing(
         owners: [GitHub.API.Owner.Login],
         public: Swift.Bool = false,
         at: Time.Instant,
-        http: HTTP.Client,
-        token: Census.Server.Token,
+        access: (GitHub.API.Owner.Login) throws(Census.Server.Error) -> (github: GitHub.API, own: Swift.Bool),
         progress: @escaping @Sendable (Swift.String) -> Void = { _ in }
     ) async throws(Census.Server.Error) -> Census.Placement.Listing {
         guard !owners.isEmpty else { throw .configuration("no owner is named to list") }
-        let github = try token.api(over: http)
         var placements: [Census.Placement] = []
         var listed: [GitHub.API.Owner.Login] = []
         var gone: [GitHub.API.Owner.Login] = []
+        var unread: [GitHub.API.Owner.Login] = []
         for owner in owners {
+            let (github, own) = try access(owner)
             let read = try await Self.entries(of: owner, public: `public`, github: github)
             guard read.kind != nil else {
                 progress("GitHub knows no owner \(owner): its repositories leave the inventory")
@@ -40,8 +43,12 @@ extension Census.Server.Placement {
             progress("placed \(repositories.count) repositories of \(owner), \(repositories.count { $0.visibility != .public }) of them not public")
             placements += repositories
             listed.append(owner)
+            if !`public`, !own, !repositories.contains(where: { $0.visibility != .public }) {
+                progress("the private repositories of \(owner) were not read: its token may be another owner's; none of its repositories leaves the inventory")
+                unread.append(owner)
+            }
         }
-        return Census.Placement.Listing(owners: listed, placements: placements, at: at, complete: !`public`, public: true, gone: gone)
+        return Census.Placement.Listing(owners: listed, placements: placements, at: at, complete: !`public`, public: true, gone: gone, unread: unread)
     }
 
     static func entries(
