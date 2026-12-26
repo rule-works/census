@@ -138,6 +138,8 @@
             .get
             "repositories/counts.json"
             Census.Pages.Parameter.repository()
+            Census.Pages.Parameter.limit
+            Census.Pages.Parameter.after
         }
     }
 

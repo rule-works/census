@@ -478,7 +478,7 @@
                     )
                 )
                 let gated = try await `Census.Site Tests`.pages(database)
-                let counts = try await gated.counts(repository: nil)
+                let counts = try await gated.counts(repository: nil, limit: nil, after: nil)
                 #expect(counts.counts.map(\.call) == ["T.a()"])
                 #expect(counts.uncounted.map(\.reason) == ["generic"])
                 let gatedSite = Census.Site(pages: gated)

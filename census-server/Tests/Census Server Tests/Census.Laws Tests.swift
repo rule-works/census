@@ -259,4 +259,8 @@ struct `Census.Laws on PostgreSQL: growth` {
     @Test func `a sweep's sites replace a repository's sites, are kept without the key, and are read in pages`() async throws {
         #expect(try await Census.Laws.sites(on: PostgreSQL.Test.Database.database) == [])
     }
+
+    @Test func `the allocation counts are listed in pages, with their totals and what is left`() async throws {
+        #expect(try await Census.Laws.listed(on: PostgreSQL.Test.Database.database) == [])
+    }
 }

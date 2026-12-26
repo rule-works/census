@@ -366,9 +366,14 @@
         public func allocations(
             repository: Census.Repository.ID? = nil,
             showing visibilities: Swift.Set<GitHub.API.Repository.Visibility> = .every,
-            current isCurrent: Swift.Bool = false
+            current isCurrent: Swift.Bool = false,
+            limit: Cardinal = Census.Allocations.bound,
+            after: Cardinal = 0
         ) async throws(ISO.`9075`.`3`.Error) -> Census.Allocations {
-            try await Self.read(self, Census.Query.Allocations(repository: repository, visibilities: visibilities, isCurrent: isCurrent))
+            try await Self.read(
+                self,
+                Census.Query.Allocations(repository: repository, visibilities: visibilities, isCurrent: isCurrent, limit: limit, after: after)
+            )
         }
 
         public func comparison(repository: Census.Repository.ID, version: Swift.String? = nil) async throws(ISO.`9075`.`3`.Error) -> Census.Comparison? {

@@ -230,7 +230,7 @@
                     )
                 }
                 let pages = Census.Pages(database)
-                #expect(try await pages.counts(repository: nil).requests.map(\.repository) == [Self.open])
+                #expect(try await pages.counts(repository: nil, limit: nil, after: nil).requests.map(\.repository) == [Self.open])
                 let site = Census.Site(pages: pages)
                 for address in Self.addresses(Self.open) + Self.addresses(Self.closed) {
                     let answer = `Census.Site Tests`.text(await `Census.Site Tests`.get(address, from: site)).lowercased()
@@ -244,7 +244,7 @@
                     #expect(!result.contains(Self.name) && !result.contains("hush mint"), "\(tool.definition.name)")
                 }
                 let signed = Census.Pages(database, showing: [.public, .private, .internal])
-                #expect(try await signed.counts(repository: Self.closed).requests.map(\.exceeds) == [true])
+                #expect(try await signed.counts(repository: Self.closed, limit: nil, after: nil).requests.map(\.exceeds) == [true])
             }
 
             @Test func `a private repository posted from a local sweep is in the signed-in thinning answer and in no public one`() async throws {

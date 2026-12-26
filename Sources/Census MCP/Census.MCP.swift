@@ -55,6 +55,7 @@
                     many functions of its default-trait release build read state no parameter gives them (a task \
                     local, global storage, the clock, randomness, the environment, files, the network, other \
                     processes), and for one repository each function where such a dependency comes in, with its lines. \
+                    census_counts lists at most limit rows of each list after the first after rows, and left counts the rest. \
                     census_ready says whether each repository is ready, not ready or rechecking for its tag, at the head the \
                     census read last and the exact inputs it has now, names the packages beneath it that are not ready and when it was last ready, and names what is missing: lint findings, red once the repository was at zero, a check that does not pass, validate not green, a \
                     package cycle it is on, and each finding of unlinked parts or body copy that has no verdict in a repository \

@@ -137,7 +137,61 @@ answered
   "growth": [],
   "unsized": [],
   "requests": [],
-  "unmade": []
+  "unmade": [],
+  "totals": {
+    "counted": 4,
+    "held": 2,
+    "uncounted": 2,
+    "measured": 0,
+    "superlinear": 0,
+    "requests": 0,
+    "superlinearRequests": 0,
+    "exceeding": 0
+  },
+  "repositories": [
+    {
+      "repository": "acme/hidden-ledger",
+      "head": "00000000000000000000000000000000000000f5",
+      "counted": 2,
+      "held": 1,
+      "uncounted": 1
+    },
+    {
+      "repository": "stack/pair",
+      "head": "00000000000000000000000000000000000000f5",
+      "counted": 2,
+      "held": 1,
+      "uncounted": 1
+    }
+  ],
+  "reasons": [
+    {
+      "repository": "acme/hidden-ledger",
+      "reason": "generic",
+      "declarations": 1
+    },
+    {
+      "repository": "stack/pair",
+      "reason": "generic",
+      "declarations": 1
+    }
+  ],
+  "unsizedReasons": [],
+  "unmadeReasons": [],
+  "left": {
+    "counts": 0,
+    "uncounted": 0,
+    "hops": 0,
+    "hidden": 0,
+    "entries": 0,
+    "growth": 0,
+    "unsized": 0,
+    "requests": 0,
+    "unmade": 0,
+    "reasons": 0,
+    "unsizedReasons": 0,
+    "unmadeReasons": 0
+  }
 }
 {
   "as-of": {
@@ -242,7 +296,49 @@ answered
   "growth": [],
   "unsized": [],
   "requests": [],
-  "unmade": []
+  "unmade": [],
+  "totals": {
+    "counted": 2,
+    "held": 1,
+    "uncounted": 1,
+    "measured": 0,
+    "superlinear": 0,
+    "requests": 0,
+    "superlinearRequests": 0,
+    "exceeding": 0
+  },
+  "repositories": [
+    {
+      "repository": "stack/pair",
+      "head": "00000000000000000000000000000000000000f5",
+      "counted": 2,
+      "held": 1,
+      "uncounted": 1
+    }
+  ],
+  "reasons": [
+    {
+      "repository": "stack/pair",
+      "reason": "generic",
+      "declarations": 1
+    }
+  ],
+  "unsizedReasons": [],
+  "unmadeReasons": [],
+  "left": {
+    "counts": 0,
+    "uncounted": 0,
+    "hops": 0,
+    "hidden": 0,
+    "entries": 0,
+    "growth": 0,
+    "unsized": 0,
+    "requests": 0,
+    "unmade": 0,
+    "reasons": 0,
+    "unsizedReasons": 0,
+    "unmadeReasons": 0
+  }
 }
 {
   "as-of": {

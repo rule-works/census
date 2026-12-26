@@ -17,7 +17,7 @@
             case .loosenings(let repository): .loosenings(.init(repository: repository))
             case .traits(let repository, let run): .traits(.init(run: run, repository: repository))
             case .burden(let repository, let run): .burden(.init(run: run, repository: repository))
-            case .counts(let repository): .counts(.init(repository: repository))
+            case .counts(let repository): .counts(.init(repository: repository, limit: nil, after: nil))
             case .ready(let repository): .ready(.init(repository: repository))
             case .results(let repository, let kind, let limit): .results(.init(repository: repository, kind: kind, limit: limit))
             case .days(let repository, let kind): .days(.init(repository: repository, kind: kind))

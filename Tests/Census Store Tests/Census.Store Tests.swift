@@ -187,6 +187,10 @@
             #expect(try await Census.Laws.sites(on: try SQLite.Database()) == [])
         }
 
+        @Test func `the allocation counts are listed in pages, with their totals and what is left, on SQLite`() async throws {
+            #expect(try await Census.Laws.listed(on: try SQLite.Database()) == [])
+        }
+
         @Test func `a server's requests are held with their budget, apart from a library's calls, on SQLite`() async throws {
             let database = try SQLite.Database()
             try await Census.Store(database).install()

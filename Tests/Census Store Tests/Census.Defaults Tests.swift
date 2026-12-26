@@ -9,6 +9,8 @@
         @Test func `Census.Query.Allocations states its defaults`() {
             let value = Census.Query.Allocations()
             #expect(value.repository == nil)
+            #expect(value.limit == Census.Allocations.bound)
+            #expect(value.after == 0)
         }
 
         @Test func `Census.Query.Built states its defaults`() {

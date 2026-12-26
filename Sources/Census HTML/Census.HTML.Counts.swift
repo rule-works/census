@@ -25,34 +25,34 @@
             public init(_ allocations: Census.Allocations, words: Census.Words = .english) {
                 self.words = words
                 let counts = allocations.counts
-                let uncounted = allocations.uncounted
-                let superlinear = allocations.growth.count { $0.grows == .superlinear }
+                let totals = allocations.totals
+                let left = allocations.left
+                let unlisted: [Cardinal] = [
+                    left.counts, left.uncounted, left.hops, left.hidden, left.entries, left.growth, left.unsized, left.requests, left.unmade,
+                ]
+                let rest = unlisted.reduce(0) { $0 + Swift.Int(clamping: $1) }
                 summary =
-                    Swift.String(counts.count) + " calls counted: " + Swift.String(counts.count(where: \.held)) + " held, "
-                    + Swift.String(counts.count { !$0.held }) + " over; " + Swift.String(uncounted.count)
-                    + " declarations not counted. " + Swift.String(allocations.growth.count) + " calls measured at two sizes: "
-                    + Swift.String(superlinear) + " grow more than linearly. " + Swift.String(allocations.requests.count)
-                    + " requests measured at two sizes: " + Swift.String(allocations.requests.count { $0.grows == .superlinear })
-                    + " grow more than linearly, " + Swift.String(allocations.requests.count(where: \.exceeds)) + " over their budget."
-                var names: [Census.Repository.ID] = []
-                for name in counts.map(\.repository) + uncounted.map(\.repository) where !names.contains(name) { names.append(name) }
-                names.sort { $0.underlying.utf8.lexicographicallyPrecedes($1.underlying.utf8) }
+                    Self.number(totals.counted) + " calls counted: " + Self.number(totals.held) + " held, "
+                    + Swift.String(Swift.Int(clamping: totals.counted) - Swift.Int(clamping: totals.held)) + " over; "
+                    + Self.number(totals.uncounted) + " declarations not counted. " + Self.number(totals.measured) + " calls measured at two sizes: "
+                    + Self.number(totals.superlinear) + " grow more than linearly. " + Self.number(totals.requests)
+                    + " requests measured at two sizes: " + Self.number(totals.superlinearRequests)
+                    + " grow more than linearly, " + Self.number(totals.exceeding) + " over their budget."
+                    + (rest == 0 ? "" : " " + Swift.String(rest) + " rows are not listed here.")
                 repositories = Table(
                     heads: [words.repositoryLabel, words.counted, words.held, words.over, words.notCounted, words.head],
-                    rows: names.map { name in
-                        let own = counts.filter { $0.repository == name }
-                        let left = uncounted.filter { $0.repository == name }
-                        return Row(
+                    rows: allocations.repositories.map { own in
+                        Row(
                             cells: [
-                                name.underlying, Swift.String(own.count), Swift.String(own.count(where: \.held)),
-                                Swift.String(own.count { !$0.held }), Swift.String(left.count),
-                                (own.first?.head ?? left.first?.head)?.description ?? "",
+                                own.repository.underlying, Self.number(own.counted), Self.number(own.held),
+                                Swift.String(Swift.Int(clamping: own.counted) - Swift.Int(clamping: own.held)), Self.number(own.uncounted),
+                                own.head?.description ?? "",
                             ],
-                            link: (0, Census.Pages.Page.counts(name).address)
+                            link: (0, Census.Pages.Page.counts(own.repository).address)
                         )
                     }
                 )
-                reasons = Self.reasons(uncounted, words: words)
+                reasons = Self.reasons(allocations.reasons, words: words)
                 hops = Table(
                     heads: [words.repositoryLabel, words.functions, words.canChangeExecutor, words.startATask, words.unknown, words.neither, words.head],
                     rows: allocations.hops.map { count in
@@ -108,7 +108,7 @@
                         )
                     }
                 )
-                unsized = Self.reasons(allocations.unsized, words: words)
+                unsized = Self.reasons(allocations.unsizedReasons, words: words)
                 requests = Table(
                     heads: [words.repositoryLabel, words.target, words.request, words.grows, words.count, words.bytes, words.budget, words.state],
                     rows: allocations.requests.map { measured in
@@ -123,7 +123,7 @@
                         )
                     }
                 )
-                unmade = Self.reasons(allocations.unmade, words: words)
+                unmade = Self.reasons(allocations.unmadeReasons, words: words)
                 calls = Table(
                     heads: [words.repositoryLabel, words.target, words.call, words.count, words.expected, words.state],
                     rows: counts.map { count in
@@ -141,18 +141,17 @@
     }
 
     extension Census.HTML.Counts {
-        static func reasons(_ left: [Census.Allocation.Uncounted], words: Census.Words) -> Census.HTML.Table {
-            var byReason: [(Census.Repository.ID, Swift.String, Swift.Int)] = []
-            for each in left {
-                if let index = byReason.firstIndex(where: { $0.0 == each.repository && $0.1 == each.reason }) {
-                    byReason[index].2 += 1
-                } else {
-                    byReason.append((each.repository, each.reason, 1))
-                }
-            }
-            return Census.HTML.Table(
+        static func number(_ value: Cardinal) -> Swift.String { Swift.String(Swift.Int(clamping: value)) }
+
+        static func reasons(_ listed: [Census.Allocations.Reason], words: Census.Words) -> Census.HTML.Table {
+            Census.HTML.Table(
                 heads: [words.repositoryLabel, words.reason, words.declarations],
-                rows: byReason.map { Census.HTML.Row(cells: [$0.0.underlying, $0.1, Swift.String($0.2)], link: (0, Census.Pages.Page.counts($0.0).address)) }
+                rows: listed.map {
+                    Census.HTML.Row(
+                        cells: [$0.repository.underlying, $0.reason, number($0.declarations)],
+                        link: (0, Census.Pages.Page.counts($0.repository).address)
+                    )
+                }
             )
         }
     }

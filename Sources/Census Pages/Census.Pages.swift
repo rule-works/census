@@ -208,7 +208,13 @@
                 counts: { input throws(Census.Absence) in
                     try await Self.ask(on: database, showing: visibilities, input.repository)
                     return try await Self.stored(
-                        try await Census.Store(database).allocations(repository: input.repository, showing: visibilities, current: true)
+                        try await Census.Store(database).allocations(
+                            repository: input.repository,
+                            showing: visibilities,
+                            current: true,
+                            limit: input.limit ?? Census.Allocations.bound,
+                            after: input.after ?? 0
+                        )
                     )
                 },
                 ready: { input throws(Census.Absence) in

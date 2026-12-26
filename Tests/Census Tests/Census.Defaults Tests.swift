@@ -38,6 +38,20 @@ import Version
         #expect(value.unsized.isEmpty)
         #expect(value.requests.isEmpty)
         #expect(value.unmade.isEmpty)
+        #expect(value.totals == .zero)
+        #expect(value.repositories.isEmpty)
+        #expect(value.reasons.isEmpty)
+        #expect(value.unsizedReasons.isEmpty)
+        #expect(value.unmadeReasons.isEmpty)
+        #expect(value.left == .zero)
+    }
+
+    @Test func `Census.Allocations.Totals states its defaults`() {
+        #expect(Census.Allocations.Totals().counted == 0)
+    }
+
+    @Test func `Census.Allocations.Left states its defaults`() {
+        #expect(Census.Allocations.Left().counts == 0)
     }
 
     @Test func `Census.Body states its defaults`() {

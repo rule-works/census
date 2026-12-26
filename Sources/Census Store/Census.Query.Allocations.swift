@@ -1,19 +1,35 @@
 #if Store
+    public import Cardinal
     public import GitHub_API
     public import Census
     public import ISO_9075_3
-    import Product_Macro
+    import Git
     public import SQL
     public import Tagged
     public import Census_Rules
     import Census_SQL
 
     extension Census.Query {
-        @Memberwise
         public struct Allocations: Sendable {
-            @Default(nil) public let repository: Census.Repository.ID?
-            @Default(Swift.Set<GitHub.API.Repository.Visibility>.every) public let visibilities: Swift.Set<GitHub.API.Repository.Visibility>
-            @Default(false) public let isCurrent: Swift.Bool
+            public let repository: Census.Repository.ID?
+            public let visibilities: Swift.Set<GitHub.API.Repository.Visibility>
+            public let isCurrent: Swift.Bool
+            public let limit: Cardinal
+            public let after: Cardinal
+
+            public init(
+                repository: Census.Repository.ID? = nil,
+                visibilities: Swift.Set<GitHub.API.Repository.Visibility> = .every,
+                isCurrent: Swift.Bool = false,
+                limit: Cardinal = Census.Allocations.bound,
+                after: Cardinal = 0
+            ) {
+                self.repository = repository
+                self.visibilities = visibilities
+                self.isCurrent = isCurrent
+                self.limit = Swift.min(limit, Census.Allocations.most)
+                self.after = after
+            }
         }
     }
 
@@ -22,72 +38,149 @@
             let name = repository?.underlying.lowercased()
             let visibilities = visibilities
             let run = isCurrent ? try Census.Query.Current.run(on: connection) : nil
-            let countRows = try Census.Allocation.Count.Record.all
+            let limit = Swift.Int(clamping: limit)
+            let after = Swift.Int(clamping: after)
+
+            let counted = Census.Allocation.Count.Record.all
                 .where { if let name { $0.repository.eq(name) } }
                 .where { if let run { $0.repository.held(in: run) } }
                 .where { if !visibilities.isEvery { $0.repository.shown(to: visibilities) } }
-                .fetch.all(connection, maximum: Census.Bound.run)
-            let uncountedRows = try Census.Allocation.Uncounted.Record.all
+            let uncounted = Census.Allocation.Uncounted.Record.all
                 .where { if let name { $0.repository.eq(name) } }
                 .where { if let run { $0.repository.held(in: run) } }
                 .where { if !visibilities.isEvery { $0.repository.shown(to: visibilities) } }
-                .fetch.all(connection, maximum: Census.Bound.run)
-            let hopRows = try Census.Hop.Count.Record.all
+            let hops = Census.Hop.Count.Record.all
                 .where { if let name { $0.repository.eq(name) } }
                 .where { if let run { $0.repository.held(in: run) } }
                 .where { if !visibilities.isEvery { $0.repository.shown(to: visibilities) } }
-                .fetch.all(connection, maximum: Census.Bound.run)
-            let hiddenRows = try Census.Hidden.Count.Record.all
+            let hidden = Census.Hidden.Count.Record.all
                 .where { if let name { $0.repository.eq(name) } }
                 .where { if let run { $0.repository.held(in: run) } }
                 .where { if !visibilities.isEvery { $0.repository.shown(to: visibilities) } }
-                .fetch.all(connection, maximum: Census.Bound.run)
-            let growthRows = try Census.Allocation.Growth.Record.all
+            let entries = Census.Hidden.Entry.Record.all
                 .where { if let name { $0.repository.eq(name) } }
                 .where { if let run { $0.repository.held(in: run) } }
                 .where { if !visibilities.isEvery { $0.repository.shown(to: visibilities) } }
-                .fetch.all(connection, maximum: Census.Bound.run)
+            let grown = Census.Allocation.Growth.Record.all
+                .where { if let name { $0.repository.eq(name) } }
+                .where { if let run { $0.repository.held(in: run) } }
+                .where { if !visibilities.isEvery { $0.repository.shown(to: visibilities) } }
+            let measured = grown.calls().where { $0.reason.eq("") }
+            let unsized = grown.calls().where { $0.reason.neq("") }
+            let requested = grown.requests().where { $0.reason.eq("") }
+            let unmade = grown.requests().where { $0.reason.neq("") }
+
+            let countRows = try counted.order { ($0.repository, $0.target, $0.call) }
+                .limit(limit).offset(after).fetch.all(connection)
+            let uncountedRows = try uncounted.order { ($0.repository, $0.reason, $0.target, $0.declaration) }
+                .limit(limit).offset(after).fetch.all(connection)
+            let hopRows = try hops.order { $0.repository }.limit(limit).offset(after).fetch.all(connection)
+            let hiddenRows = try hidden.order { $0.repository }.limit(limit).offset(after).fetch.all(connection)
             let entryRows =
                 name == nil
                 ? []
-                : try Census.Hidden.Entry.Record.all
-                    .where { if let name { $0.repository.eq(name) } }
-                    .where { if let run { $0.repository.held(in: run) } }
-                    .where { if !visibilities.isEvery { $0.repository.shown(to: visibilities) } }
-                    .fetch.all(connection, maximum: Census.Bound.run)
-            let counts = countRows.compactMap(Census.read)
-            let uncounted = uncountedRows.compactMap(Census.read)
-            func precedes(_ first: [Swift.String], _ second: [Swift.String]) -> Swift.Bool {
-                for (a, b) in zip(first, second) where a != b { return a.utf8.lexicographicallyPrecedes(b.utf8) }
-                return false
+                : try entries.order { ($0.lines, $0.function) }.limit(limit).offset(after).fetch.all(connection)
+            let growthRows = try measured.order { ($0.superlinear.desc(), $0.growing.desc(), $0.repository, $0.target, $0.call) }
+                .limit(limit).offset(after).fetch.all(connection)
+            let requestRows =
+                try requested
+                .order { ($0.exceeds.desc(), $0.superlinear.desc(), $0.growing.desc(), $0.repository, $0.target, $0.call) }
+                .limit(limit).offset(after).fetch.all(connection)
+            let unsizedRows = try unsized.order { ($0.repository, $0.target, $0.call) }.limit(limit).offset(after).fetch.all(connection)
+            let unmadeRows = try unmade.order { ($0.repository, $0.target, $0.call) }.limit(limit).offset(after).fetch.all(connection)
+
+            let calls = try counted.select { ($0.repository.count(), $0.repository.count(filter: $0.held)) }.fetch.one(connection)
+            let sized = try measured.select { ($0.repository.count(), $0.repository.count(filter: $0.superlinear)) }.fetch.one(connection)
+            let asked =
+                try requested
+                .select { ($0.repository.count(), $0.repository.count(filter: $0.superlinear), $0.repository.count(filter: $0.exceeds)) }
+                .fetch.one(connection)
+            func cardinal(_ value: Swift.Int?) -> Cardinal { Cardinal(Swift.UInt(Swift.max(0, value ?? 0))) }
+            let totals = Census.Allocations.Totals(
+                counted: cardinal(calls?.0),
+                held: cardinal(calls?.1),
+                uncounted: try uncounted.fetch.count(connection),
+                measured: cardinal(sized?.0),
+                superlinear: cardinal(sized?.1),
+                requests: cardinal(asked?.0),
+                superlinearRequests: cardinal(asked?.1),
+                exceeding: cardinal(asked?.2)
+            )
+            let unsizedTotal = try unsized.fetch.count(connection)
+            let unmadeTotal = try unmade.fetch.count(connection)
+
+            let reasons = try uncounted.group { ($0.repository, $0.reason) }
+                .select { ($0.repository, $0.reason, $0.repository.count()) }
+                .order { ($0.repository.count().desc(), $0.repository, $0.reason) }
+                .limit(limit).fetch.all(connection, maximum: Census.Bound.fleet)
+            let unsizedReasons = try unsized.group { ($0.repository, $0.reason) }
+                .select { ($0.repository, $0.reason, $0.repository.count()) }
+                .order { ($0.repository.count().desc(), $0.repository, $0.reason) }
+                .limit(limit).fetch.all(connection, maximum: Census.Bound.fleet)
+            let unmadeReasons = try unmade.group { ($0.repository, $0.reason) }
+                .select { ($0.repository, $0.reason, $0.repository.count()) }
+                .order { ($0.repository.count().desc(), $0.repository, $0.reason) }
+                .limit(limit).fetch.all(connection, maximum: Census.Bound.fleet)
+
+            let ownCalls = try counted.group { $0.repository }
+                .select { ($0.repository, $0.repository.count(), $0.repository.count(filter: $0.held), $0.head.max()) }
+                .fetch.all(connection, maximum: Census.Bound.fleet)
+            let ownUncounted = try uncounted.group { $0.repository }
+                .select { ($0.repository, $0.repository.count(), $0.head.max()) }
+                .fetch.all(connection, maximum: Census.Bound.fleet)
+            let names = Swift.Set(ownCalls.map(\.0)).union(ownUncounted.map(\.0))
+                .sorted { $0.utf8.lexicographicallyPrecedes($1.utf8) }
+            let callsByName = Swift.Dictionary(ownCalls.map { ($0.0, $0) }, uniquingKeysWith: { first, _ in first })
+            let uncountedByName = Swift.Dictionary(ownUncounted.map { ($0.0, $0) }, uniquingKeysWith: { first, _ in first })
+            let summaries = names.map { name in
+                Census.Allocations.Summary(
+                    repository: .init(name),
+                    head: (callsByName[name]?.3 ?? uncountedByName[name]?.2).flatMap { Git.Object.ID(rawValue: $0) },
+                    counted: cardinal(callsByName[name]?.1),
+                    held: cardinal(callsByName[name]?.2),
+                    uncounted: cardinal(uncountedByName[name]?.1)
+                )
             }
-            let order = Census.Allocation.Growth.Class.allCases
-            let measured = growthRows.compactMap { Census.Allocation.Growth($0) }.sorted {
-                if $0.exceeds != $1.exceeds { return $0.exceeds }
-                if $0.grows != $1.grows { return order.firstIndex(of: $0.grows) ?? 0 > order.firstIndex(of: $1.grows) ?? 0 }
-                return precedes([$0.repository.underlying, $0.target, $0.call], [$1.repository.underlying, $1.target, $1.call])
+
+            func reason(_ row: (Swift.String, Swift.String, Swift.Int)) -> Census.Allocations.Reason {
+                .init(repository: .init(row.0), reason: row.1, declarations: cardinal(row.2))
             }
-            func left(_ rows: [Census.Allocation.Growth.Record]) -> [Census.Allocation.Uncounted] {
-                rows.compactMap { Census.Allocation.Uncounted(unsized: $0) }.sorted {
-                    precedes([$0.repository.underlying, $0.target, $0.declaration], [$1.repository.underlying, $1.target, $1.declaration])
-                }
+            func unnamed(_ total: Cardinal, _ listed: [(Swift.String, Swift.String, Swift.Int)]) -> Cardinal {
+                cardinal(Swift.Int(clamping: total) - listed.reduce(0) { $0 + $1.2 })
             }
+            func left(_ total: Cardinal, _ listed: Swift.Int) -> Cardinal {
+                cardinal(Swift.Int(clamping: total) - after - listed)
+            }
+
             return Census.Allocations(
-                counts: counts.sorted { precedes([$0.repository.underlying, $0.target, $0.call], [$1.repository.underlying, $1.target, $1.call]) },
-                uncounted: uncounted.sorted {
-                    precedes([$0.repository.underlying, $0.reason, $0.target, $0.declaration], [$1.repository.underlying, $1.reason, $1.target, $1.declaration])
-                },
-                hops: hopRows.compactMap(Census.read).sorted { $0.repository.underlying.utf8.lexicographicallyPrecedes($1.repository.underlying.utf8) },
-                hidden: hiddenRows.compactMap(Census.Hidden.Count.init).sorted {
-                    $0.repository.underlying.utf8.lexicographicallyPrecedes($1.repository.underlying.utf8)
-                },
-                entries: entryRows.compactMap(Census.read).sorted {
-                    precedes([$0.lines.first ?? "", $0.function], [$1.lines.first ?? "", $1.function])
-                },
-                growth: measured.filter { $0.budget == nil },
-                unsized: left(growthRows.filter { $0.budget == nil }),
-                requests: measured.filter { $0.budget != nil },
-                unmade: left(growthRows.filter { $0.budget != nil })
+                counts: countRows.compactMap(Census.read),
+                uncounted: uncountedRows.compactMap(Census.read),
+                hops: hopRows.compactMap(Census.read),
+                hidden: hiddenRows.compactMap(Census.Hidden.Count.init),
+                entries: entryRows.compactMap(Census.read),
+                growth: growthRows.compactMap { Census.Allocation.Growth($0) },
+                unsized: unsizedRows.compactMap { Census.Allocation.Uncounted(unsized: $0) },
+                requests: requestRows.compactMap { Census.Allocation.Growth($0) },
+                unmade: unmadeRows.compactMap { Census.Allocation.Uncounted(unsized: $0) },
+                totals: totals,
+                repositories: summaries,
+                reasons: reasons.map(reason),
+                unsizedReasons: unsizedReasons.map(reason),
+                unmadeReasons: unmadeReasons.map(reason),
+                left: .init(
+                    counts: left(totals.counted, countRows.count),
+                    uncounted: left(totals.uncounted, uncountedRows.count),
+                    hops: left(try hops.fetch.count(connection), hopRows.count),
+                    hidden: left(try hidden.fetch.count(connection), hiddenRows.count),
+                    entries: name == nil ? 0 : left(try entries.fetch.count(connection), entryRows.count),
+                    growth: left(totals.measured, growthRows.count),
+                    unsized: left(unsizedTotal, unsizedRows.count),
+                    requests: left(totals.requests, requestRows.count),
+                    unmade: left(unmadeTotal, unmadeRows.count),
+                    reasons: unnamed(totals.uncounted, reasons),
+                    unsizedReasons: unnamed(unsizedTotal, unsizedReasons),
+                    unmadeReasons: unnamed(unmadeTotal, unmadeReasons)
+                )
             )
         }
     }

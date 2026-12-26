@@ -63,8 +63,12 @@
             ),
             describe(
                 Census.Pages.Counts.self,
-                [repository],
-                "The latest allocation count of each repository: each public call counted with its count, what it expects and whether it held, and each declaration not counted with its reason; growth: each public call that takes a collection or a string, the allocations made and bytes allocated at n and at 2n elements, classed constant, linear or more than linear, the calls that grow more than linearly first, and each call that could not be sized with its reason; requests: each request of a server, measured the same way with n and 2n rows in each table of its store, with its budget (the bytes one request may allocate: the memory the instance leaves free, divided by the requests that can run at once), those over it first, and under unmade each request that could not be made with its reason. With it the hop count, and the hidden-dependency count: how many functions read state no parameter gives them, by kind; for one repository also each function where a hidden dependency comes in, with its kinds and lines."
+                [
+                    repository,
+                    ("limit", "At most this many rows of each list; \(Census.Allocations.bound) when not given, never more than \(Census.Allocations.most)."),
+                    ("after", "Pass over this many rows of each list first."),
+                ],
+                "The latest allocation count of each repository: each public call counted with its count, what it expects and whether it held, and each declaration not counted with its reason; growth: each public call that takes a collection or a string, the allocations made and bytes allocated at n and at 2n elements, classed constant, linear or more than linear, the calls that grow more than linearly first, and each call that could not be sized with its reason; requests: each request of a server, measured the same way with n and 2n rows in each table of its store, with its budget (the bytes one request may allocate: the memory the instance leaves free, divided by the requests that can run at once), those over it first, and under unmade each request that could not be made with its reason. With it the hop count, and the hidden-dependency count: how many functions read state no parameter gives them, by kind; for one repository also each function where a hidden dependency comes in, with its kinds and lines. Each list holds at most limit rows (\(Census.Allocations.bound) when not given, never more than \(Census.Allocations.most)) after the first after rows; left counts per list what comes after the answer. totals counts all rows, and repositories and reasons sum them by repository and by reason; a list of reasons names the most frequent, and left counts the declarations of the others."
             ),
             describe(
                 Census.Pages.Ready.self,

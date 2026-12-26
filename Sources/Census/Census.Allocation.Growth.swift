@@ -57,10 +57,12 @@ extension Census.Allocation.Growth {
 }
 
 extension Census.Allocation.Growth {
+    public static let floor = Amounts(calls: 8, bytes: 512)
+
     static func grows(small: Amounts, large: Amounts) -> Class {
         let classes = [
-            Class(small: small.calls, large: large.calls, floor: Cardinal(8 as UInt)),
-            Class(small: small.bytes, large: large.bytes, floor: Cardinal(512 as UInt)),
+            Class(small: small.calls, large: large.calls, floor: floor.calls),
+            Class(small: small.bytes, large: large.bytes, floor: floor.bytes),
         ]
         return Class.allCases.last(where: classes.contains) ?? .constant
     }
