@@ -5,6 +5,7 @@ extension Census.Finding.Remedy {
         case call
         case open
         case drop
+        case declare
         case nothing = "none"
     }
 }
@@ -15,6 +16,7 @@ extension Census.Finding.Remedy.Kind {
         case .call: "call the lower one"
         case .open: "open the lower one"
         case .drop: "drop the whole package"
+        case .declare: "delete it and declare the conformance"
         case .nothing: "no action computed"
         }
     }

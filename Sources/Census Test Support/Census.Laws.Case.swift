@@ -662,6 +662,24 @@
                     ]
                 ),
                 .init(
+                    "glue on another package's type alone is no part apart when the rest takes that package",
+                    shim(needing: true),
+                    asking: [.unlinkedParts],
+                    finds: []
+                ),
+                .init(
+                    "glue on a type of a package the rest does not take is a part of its own",
+                    shim(needing: false),
+                    asking: [.unlinkedParts],
+                    finds: [
+                        .init(
+                            rule: .unlinkedParts,
+                            package: Census.Laws.package("fig"),
+                            detail: "Fig: 2 parts share no type: Fig, used by no target read; extension Insert, no type to trace its users"
+                        )
+                    ]
+                ),
+                .init(
                     "a standard's target is no finding: its document decides what it holds",
                     plum(.standard),
                     asking: [.unlinkedParts],
@@ -689,6 +707,23 @@
             if rows { resolved.append(named("Fig", "rows", "Kernel", in: "kernel")) }
             let kernel = invented(.atom, "kernel", types: ["Kernel"])
             return .init(judging: .init(name: "invented", at: .init(secondsSinceUnixEpoch: 1_795_000_000), revisions: [kernel, facts], resolved: resolved))
+        }
+
+        static func shim(needing rows: Bool) -> Census.Run.Reading {
+            var facts = invented(.composition, "fig", takes: [Census.Laws.slug("kernel")], types: ["Fig"])
+            let package = Census.Laws.package("fig")
+            facts.members = [
+                .init(package: package, target: "Fig", owner: "Fig", kind: .var, name: "rows", isStored: true, file: "Sources/Fig/Fig.swift"),
+                .init(package: package, target: "Fig", owner: "Insert", isInExtension: true, name: "or(_:)", file: "Sources/Fig/Shim.swift"),
+            ]
+            let kernel = Census.Reference.Declaring(package: Census.Laws.package("kernel"), target: "Kernel")
+            let own = Census.Reference.Declaring(package: package, target: "Fig")
+            let resolved = [
+                Census.Reference.Resolved(package: package, target: "Fig", position: .extension, type: "Insert", declaring: kernel),
+                .init(package: package, target: "Fig", from: "Fig", member: "rows", type: rows ? "Kernel" : "Fig", declaring: rows ? kernel : own),
+            ]
+            let lower = invented(.atom, "kernel", types: ["Kernel", "Insert"])
+            return .init(judging: .init(name: "invented", at: .init(secondsSinceUnixEpoch: 1_795_000_000), revisions: [lower, facts], resolved: resolved))
         }
 
         static func unclassed(_ reading: Census.Run.Reading) -> Census.Run.Reading {
@@ -888,6 +923,7 @@
                 conforming: [String] = [],
                 access: Census.Access = .public,
                 condition: String = "",
+                synthesizable: Bool? = nil,
                 _ bodies: [(member: String, digest: String)]
             ) -> Census.Revision.Facts {
                 var facts = invented(.atom, words, takes: takes, types: [.init([title(words)])])
@@ -902,7 +938,8 @@
                         hasLogic: true,
                         digest: .init(digest),
                         condition: condition,
-                        file: "Sources/A.swift"
+                        file: "Sources/A.swift",
+                        isSynthesizable: synthesizable
                     )
                 }
                 if !conforming.isEmpty {
@@ -930,23 +967,78 @@
                 )
             }
             let apart = "no copy is in a package this one takes"
+            let requirement = "a protocol requires the member of its own type"
+            let platforms = "no two of the copies are compiled for one platform"
+            let unread = "whether the compiler would write it is not known"
             let medlar = [Census.Laws.slug("medlar")]
             let own = [(member: "h()", digest: "c1"), (member: "u()", digest: "c2"), (member: "v()", digest: "c3")]
             let lower = held("medlar", [("f()", "c1")])
+            func equality(_ law: String, synthesizable: Bool?, _ kind: Census.Finding.Remedy.Kind, _ named: String) -> Self {
+                let member = "==(_:_:)"
+                func compared(_ words: String) -> Census.Revision.Facts {
+                    held(words, conforming: ["Equatable"], synthesizable: synthesizable, [(member, "c1")])
+                }
+                return .init(
+                    law,
+                    fleet([compared("medlar"), compared("quince")]),
+                    asking: [.bodyCopy],
+                    finds: [
+                        found("medlar", member, as: ("quince", member), kind, named),
+                        found("quince", member, as: ("medlar", member), kind, named),
+                    ],
+                    ordered: false
+                )
+            }
+            func foreign(_ words: String) -> Census.Revision.Facts {
+                var facts = held(words, [])
+                let package = Census.Laws.package(words)
+                facts.members.append(
+                    .init(
+                        package: package,
+                        target: .init(title(words)),
+                        owner: .init(["Swift", "Duration"]),
+                        isInExtension: true,
+                        name: "description",
+                        hasLogic: true,
+                        digest: "c1",
+                        file: "Sources/A.swift"
+                    )
+                )
+                facts.extensions.append(
+                    .init(
+                        package: package,
+                        target: .init(title(words)),
+                        extended: .init(["Swift", "Duration"]),
+                        conformances: ["CustomStringConvertible"],
+                        file: "Sources/A.swift"
+                    )
+                )
+                return facts
+            }
+            func foreignCopy(_ words: String, of other: String) -> Census.Finding {
+                let against = "\(Census.Laws.package(other).underlying) \(title(other)): Swift.Duration.description"
+                return .init(
+                    rule: .bodyCopy,
+                    package: Census.Laws.package(words),
+                    detail: "\(title(words)): Swift.Duration.description has the same body as \(against)",
+                    remedy: .init(kind: .nothing, named: apart)
+                )
+            }
             func pair(
                 _ law: String,
-                _ lower: Census.Revision.Facts,
+                _ below: Census.Revision.Facts,
                 _ upper: Census.Revision.Facts,
                 _ kind: Census.Finding.Remedy.Kind,
                 _ named: String,
-                besides: [Census.Revision.Facts] = []
+                besides: [Census.Revision.Facts] = [],
+                lower: String? = nil
             ) -> Self {
                 .init(
                     law,
-                    fleet([lower, upper] + besides),
+                    fleet([below, upper] + besides),
                     asking: [.bodyCopy],
                     finds: [
-                        found("medlar", "f()", as: ("quince", "h()"), .nothing, apart),
+                        found("medlar", "f()", as: ("quince", "h()"), .nothing, lower ?? apart),
                         found("quince", "h()", as: ("medlar", "f()"), kind, named),
                     ],
                     ordered: false
@@ -968,12 +1060,61 @@
                     .open,
                     place("medlar", "f()")
                 ),
+                .init(
+                    "copies compiled for platforms that exclude each other are set apart at both places, also where neither takes the other",
+                    fleet([held("medlar", condition: "os(Windows)", [("f()", "c1")]), held("quince", condition: "os(macOS)", [("h()", "c1")])]),
+                    asking: [.bodyCopy],
+                    finds: [
+                        found("medlar", "f()", as: ("quince", "h()"), .nothing, platforms),
+                        found("quince", "h()", as: ("medlar", "f()"), .nothing, platforms),
+                    ],
+                    ordered: false
+                ),
+                .init(
+                    "the same copies compiled for one platform in common stay findings",
+                    fleet([held("medlar", condition: "os(Linux)", [("f()", "c1")]), held("quince", condition: "!os(Windows)", [("h()", "c1")])]),
+                    asking: [.bodyCopy],
+                    finds: [
+                        found("medlar", "f()", as: ("quince", "h()"), .nothing, apart),
+                        found("quince", "h()", as: ("medlar", "f()"), .nothing, apart),
+                    ],
+                    ordered: false
+                ),
+                equality(
+                    "an == the compiler would write is deleted and the conformance declared, also between packages that take neither",
+                    synthesizable: true,
+                    .declare,
+                    "the compiler writes this body"
+                ),
+                equality("an == the compiler would not write is no finding a repair can end", synthesizable: false, .nothing, requirement),
+                equality("an == of which it is not known whether the compiler would write it stays a finding", synthesizable: nil, .nothing, unread),
+                .init(
+                    "a member a protocol requires of a type of each package is set apart at both places, also where neither takes the other",
+                    fleet([
+                        held("medlar", conforming: ["CustomStringConvertible"], [("description", "c1")]),
+                        held("quince", conforming: ["CustomStringConvertible"], [("description", "c1")]),
+                    ]),
+                    asking: [.bodyCopy],
+                    finds: [
+                        found("medlar", "description", as: ("quince", "description"), .nothing, requirement),
+                        found("quince", "description", as: ("medlar", "description"), .nothing, requirement),
+                    ],
+                    ordered: false
+                ),
+                .init(
+                    "a member of a type from outside the package stays a finding, though a protocol requires it",
+                    fleet([foreign("medlar"), foreign("quince")]),
+                    asking: [.bodyCopy],
+                    finds: [foreignCopy("medlar", of: "quince"), foreignCopy("quince", of: "medlar")],
+                    ordered: false
+                ),
                 pair(
                     "copies compiled for different platforms give no action",
                     held("medlar", condition: "os(Windows)", [("f()", "c1")]),
                     held("quince", takes: medlar, condition: "!os(Windows)", own),
                     .nothing,
-                    "the copies are compiled for different platforms"
+                    platforms,
+                    lower: platforms
                 ),
                 pair(
                     "a package nine in ten of whose bodies are one other's, which no package takes, is dropped whole",
@@ -991,7 +1132,7 @@
                     besides: [held("guava", takes: [Census.Laws.slug("quince")], [("w()", "c9")])]
                 ),
                 .init(
-                    "a member a protocol requires gives no action",
+                    "a member a protocol requires gives no action, and the copy that no protocol asks for stays",
                     fleet([
                         held("medlar", [("description", "c1")]),
                         held(
@@ -1004,7 +1145,7 @@
                     asking: [.bodyCopy],
                     finds: [
                         found("medlar", "description", as: ("quince", "description"), .nothing, apart),
-                        found("quince", "description", as: ("medlar", "description"), .nothing, "a protocol requires the member"),
+                        found("quince", "description", as: ("medlar", "description"), .nothing, requirement),
                     ],
                     ordered: false
                 ),

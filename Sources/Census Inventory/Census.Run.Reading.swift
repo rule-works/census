@@ -201,6 +201,7 @@
                     words = try row.string("words").split(separator: "\n").map(Swift.String.init)
                 } catch {
                 }
+                let isSynthesizable = row.flag("synthesizable")
                 revisions[index].members.append(
                     .init(
                         package: package,
@@ -228,7 +229,8 @@
                         condition: try row.string("condition"),
                         file: try row.path("file"),
                         line: try row.line("line"),
-                        lastLine: try row.line("last_line")
+                        lastLine: try row.line("last_line"),
+                        isSynthesizable: isSynthesizable
                     )
                 )
             }

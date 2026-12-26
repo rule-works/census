@@ -8,7 +8,7 @@ import Testing
         .init(package: "plum", target: "Plum", owner: owner, isInExtension: inExtension, name: name, file: "Plum.swift")
     }
 
-    @Test func `of the members read, those that hold a copy and the requirements of protocols are kept`() {
+    @Test func `of the facts read, the members that hold a copy, the requirements of protocols and the types that declare them are kept`() {
         let copy = Census.Copy(package: "plum", target: "Plum", declaration: "Stone.weigh", digest: "d")
         var facts = Census.Finding.Remedies.Facts(copies: [.init(repository: "rule-codes/plum", copy: copy)], passages: [])
         facts.keep(declarations: [
@@ -23,6 +23,6 @@ import Testing
         ])
 
         #expect(facts.members.map(\.name) == ["weigh", "weigh"])
-        #expect(facts.declarations.map(\.kind) == [.protocol])
+        #expect(facts.declarations.map(\.kind) == [.protocol, .struct])
     }
 }

@@ -21,7 +21,8 @@ extension Census.Part.Placement {
     static func standing(_ parts: [[String]], in placement: Self) -> [[String]] {
         let needs = parts.map { keys in keys.reduce(into: Set<Census.Package.ID>()) { $0.formUnion(placement.needed[$1] ?? []) } }
         let standing = parts.indices.filter { index in
-            guard Self.isPlaced(parts[index], in: placement) else { return true }
+            let glued = Self.peersAlone(parts[index], in: placement)
+            guard Self.isPlaced(parts[index], in: placement) || glued != nil else { return true }
             var others: Set<Census.Package.ID> = []
             var targets: Set<Census.Reference.Declaring> = []
             for other in parts.indices where other != index {
@@ -29,10 +30,21 @@ extension Census.Part.Placement {
                 for key in parts[other] { targets.formUnion(placement.taken[key] ?? []) }
             }
             others.formUnion(Census.Part.Beneath.packages(under: targets, in: placement.beneath))
-            return !needs[index].isSubset(of: others)
+            return !needs[index].union(glued ?? []).isSubset(of: others)
         }
         .map { parts[$0] }
         return Self.isGlue(standing, in: placement) || Self.isPlatformGlue(standing, in: placement) ? [] : standing
+    }
+
+    private static func peersAlone(_ keys: [String], in placement: Self) -> Set<Census.Package.ID>? {
+        var peers: Set<Census.Package.ID> = []
+        for key in keys {
+            guard key.hasPrefix("extension "), let found = Self.peers(of: key, in: placement), !found.contains(placement.package) else {
+                return nil
+            }
+            peers.formUnion(found)
+        }
+        return peers
     }
 
     private static func isPlaced(_ keys: [String], in placement: Self) -> Bool {

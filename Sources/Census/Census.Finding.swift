@@ -28,6 +28,10 @@ extension Census.Finding {
 
     public var isSameShape: Bool { rule == .bodyCopy && detail.contains(Self.shapeAlike) }
 
+    public var isUnrepairable: Bool { rule == .bodyCopy && remedy?.isUnrepairable == true }
+
+    public var isApart: Bool { isSameShape || isUnrepairable }
+
     public var cycle: [Census.Package.ID] {
         guard rule == .packageCycle else { return [] }
         return detail.split(separator: " → ").dropLast().map { step in Census.Package.ID(String(step.prefix { $0 != " " })) }

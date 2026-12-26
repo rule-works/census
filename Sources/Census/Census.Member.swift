@@ -32,6 +32,7 @@ extension Census {
         public let line: Text.Line.Number
         public let lastLine: Text.Line.Number
         public let passes: String
+        public let isSynthesizable: Bool?
 
         public init(
             package: Census.Package.ID,
@@ -60,9 +61,11 @@ extension Census {
             file: Path,
             line: Text.Line.Number = 1,
             lastLine: Text.Line.Number? = nil,
-            passes: String = ""
+            passes: String = "",
+            isSynthesizable: Bool? = nil
         ) {
             self.passes = passes
+            self.isSynthesizable = isSynthesizable
             self.package = package
             self.target = target
             self.owner = owner

@@ -22,7 +22,11 @@ extension Census.Finding.Remedies {
 
 extension Census.Finding.Remedies.Facts {
     public mutating func keep(declarations read: [Census.Declaration]) {
-        for declaration in read where declaration.kind == .protocol || !declaration.inherits.isEmpty {
+        let owners = Set(holders.compactMap(Census.Finding.Remedies.Protocols.Owner.init))
+        for declaration in read
+        where declaration.kind == .protocol || !declaration.inherits.isEmpty
+            || owners.contains(.init(package: declaration.package, path: declaration.path))
+        {
             if declaration.kind == .protocol { protocols.insert(declaration.path) }
             declarations.append(declaration)
         }

@@ -397,6 +397,7 @@ TABLE "members"
   "isWrittenOut" BOOL NOT NULL
   "isLiteral" BOOL NOT NULL
   "passes" TEXT NOT NULL
+  "isSynthesizable" BOOL
 TABLE "mentionFiles"
   "id" INT NOT NULL
   "revision" INT NOT NULL

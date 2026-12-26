@@ -6,6 +6,7 @@ extension Census {
         public var findings: [Census.Finding]
         public var exceptions: [Census.Finding] = []
         public var sameShapes: [Census.Finding] = []
+        public var apart: [Census.Finding] = []
     }
 }
 
@@ -20,6 +21,8 @@ extension Census.Judged {
             }
             if finding.isSameShape {
                 sameShapes.append(finding)
+            } else if finding.isUnrepairable {
+                apart.append(finding)
             } else if let verdict = finding.verdict, verdict.isExcepting(open) {
                 exceptions.append(finding)
             } else {

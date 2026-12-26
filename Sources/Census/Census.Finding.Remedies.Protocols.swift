@@ -6,10 +6,19 @@ extension Census.Finding.Remedies {
         let declared: [String: [String]]
         let requirements: [String: Set<String>]
         let conformed: [Owner: [String]]
+        let types: Set<Owner>
     }
 }
 
 extension Census.Finding.Remedies.Protocols {
+
+    static let equalities: Set<String> = ["==(_:_:)", "hash(into:)"]
+
+    static let kinds: Set<Census.Declaration.Kind> = [.struct, .enum, .class, .actor]
+
+    func declares(_ member: Census.Member) -> Bool {
+        types.contains(.init(package: member.package, path: member.owner))
+    }
 
     static let standard: [String: Set<String>] = [
         "Equatable": ["==(_:_:)"],
@@ -51,8 +60,10 @@ extension Census.Finding.Remedies.Protocols {
         var declared: [String: [String]] = [:]
         var paths: [Census.Declaration.Path: String] = [:]
         var conformed: [Owner: [String]] = [:]
+        var types: Set<Owner> = []
         for declaration in declarations {
             let owner = Owner(package: declaration.package, path: declaration.path)
+            if Self.kinds.contains(declaration.kind) { types.insert(owner) }
             if declaration.kind == .protocol, let name = declaration.path.components.last {
                 declared[name, default: []] += declaration.inherits.map(Self.name)
                 paths[declaration.path] = name
@@ -68,7 +79,7 @@ extension Census.Finding.Remedies.Protocols {
             guard let name = paths[member.owner] else { continue }
             requirements[name, default: []].insert(member.name)
         }
-        self.init(declared: declared, requirements: requirements, conformed: conformed)
+        self.init(declared: declared, requirements: requirements, conformed: conformed, types: types)
     }
 
     static func name(_ written: String) -> String {

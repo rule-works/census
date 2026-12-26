@@ -38,6 +38,7 @@
             public let line: Int
             public let lastLine: Int
             public let passes: String
+            public let isSynthesizable: Bool?
 
             public init(_ member: Census.Member, revision: Census.Revision.ID) {
                 self.revision = revision.underlying
@@ -67,6 +68,7 @@
                 self.line = Int(clamping: member.line.underlying)
                 self.lastLine = Int(clamping: member.lastLine.underlying)
                 self.passes = member.passes
+                self.isSynthesizable = member.isSynthesizable
             }
         }
     }
@@ -102,7 +104,8 @@
                 file: file,
                 line: line,
                 lastLine: lastLine,
-                passes: passes
+                passes: passes,
+                isSynthesizable: isSynthesizable
             )
         }
 

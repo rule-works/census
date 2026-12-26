@@ -10,6 +10,7 @@ extension Census {
         public let findings: [Census.Finding]
         public let rules: [Census.Rule.Reading]
         public var sameShapes: [Census.Finding]? = nil
+        public var apart: [Census.Finding]? = nil
     }
 }
 

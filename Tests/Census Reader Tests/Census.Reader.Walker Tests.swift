@@ -32,6 +32,64 @@
         }
 
         @Test
+        func `an == or a hash that the compiler would write by itself is told from one that compares less or otherwise`() {
+            func read(_ source: Swift.String) -> [Swift.Bool?] {
+                Self.facts(source).members.filter { $0.name == "==(_:_:)" || $0.name == "hash(into:)" }.map(\.isSynthesizable)
+            }
+            let written = """
+                struct Pair: Hashable {
+                    let first: Int
+                    var second: Int
+                    static var zero: Self { .init(first: 0, second: 0) }
+                    var sum: Int { first + second }
+                    static func == (lhs: Self, rhs: Self) -> Bool { lhs.first == rhs.first && lhs.second == rhs.second }
+                    func hash(into hasher: inout Hasher) {
+                        hasher.combine(first)
+                        hasher.combine(self.second)
+                    }
+                }
+                enum Failure: Error, Equatable {
+                    case one(Int), two
+                    static func == (lhs: Self, rhs: Self) -> Bool {
+                        switch (lhs, rhs) {
+                        case (.one(let l), .one(let r)): return l == r
+                        case (.two, .two): return true
+                        default: return false
+                        }
+                    }
+                }
+                """
+            #expect(read(written) == [true, true, true])
+            let otherwise = """
+                struct Pair: Hashable {
+                    let first: Int
+                    let second: Int
+                    static func == (lhs: Self, rhs: Self) -> Bool { lhs.first == rhs.first }
+                    func hash(into hasher: inout Hasher) { hasher.combine(first) }
+                }
+                enum Failure: Error, Equatable {
+                    case one(Int), two
+                    static func == (lhs: Self, rhs: Self) -> Bool {
+                        switch (lhs, rhs) {
+                        case (.one, .one): return true
+                        case (.two, .two): return true
+                        default: return false
+                        }
+                    }
+                }
+                struct Name: Equatable {
+                    let text: String
+                    static func == (lhs: Self, rhs: Self) -> Bool { lhs.text.lowercased() == rhs.text.lowercased() }
+                }
+                extension Elsewhere: Equatable {
+                    static func == (lhs: Self, rhs: Self) -> Bool { lhs.text == rhs.text }
+                }
+                """
+            #expect(read(otherwise) == [false, false, false, false, nil])
+            #expect(Self.facts("struct A { func f() {} }").members.map(\.isSynthesizable) == [nil])
+        }
+
+        @Test
         func `a generated file of a test target keeps its declarations and names, and none of its members or calls`() {
             let source = """
                 // DO NOT EDIT.

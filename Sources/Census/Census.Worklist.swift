@@ -15,6 +15,7 @@ extension Census {
         public var placement: Census.Placement? = nil
         public var exceptions: [Item]? = nil
         public var sameShapes: [Item]? = nil
+        public var apart: [Item]? = nil
         public var uncomputed: [Item]? = nil
         public var heights: [Census.Height]? = nil
         public var levels: [Census.Finding.Level]? = nil
@@ -36,7 +37,7 @@ extension Census.Worklist {
             let root = package.underlying.split(separator: "/").prefix(2).joined(separator: "/")
             return depths[.init(root)]
         }
-        let items = findings.filter { !$0.isSameShape }.map(Item.init) + Self.items(of: signals, depth: depth)
+        let items = findings.filter { !$0.isApart }.map(Item.init) + Self.items(of: signals, depth: depth)
         let rules = Dictionary(uniqueKeysWithValues: Census.Rule.allCases.enumerated().map { ($1, $0) })
         let kinds = Dictionary(uniqueKeysWithValues: Census.Signal.allCases.enumerated().map { ($1, $0) })
         func place(_ source: Item.Source) -> Int {
@@ -61,6 +62,8 @@ extension Census.Worklist {
         self.init(items: sorted.filter { $0.remedy?.isComputed != false }, uncomputed: uncomputed.isEmpty ? nil : uncomputed)
         let shapes = Census.Rule.ordered(findings.filter(\.isSameShape)).map(Item.init)
         if !shapes.isEmpty { sameShapes = shapes }
+        let unrepairable = Census.Rule.ordered(findings.filter(\.isUnrepairable)).map(Item.init)
+        if !unrepairable.isEmpty { apart = unrepairable }
     }
 
     static func items(of signals: [Census.Signal.Found], depth: (Census.Package.ID) -> Int?) -> [Item] {

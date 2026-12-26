@@ -33,6 +33,8 @@
                     if !excepted.isEmpty { worklist.exceptions = excepted }
                     let alike = judged.sameShapes.filter { asked($0.package) }.map(Census.Worklist.Item.init)
                     if !alike.isEmpty { worklist.sameShapes = alike }
+                    let unrepairable = judged.apart.filter { asked($0.package) }.map(Census.Worklist.Item.init)
+                    if !unrepairable.isEmpty { worklist.apart = unrepairable }
                     worklist.heights = [Census.Height](heights.filter { asked($0.key) && !Self.hides(hidden, package: $0.key) })
                     guard let repository = input.repository else { return worklist }
                     let placed = try await Self.placements(on: database, owner: nil, repository: repository, showing: visibilities)
@@ -70,7 +72,8 @@
                         return .init(
                             findings: judged.findings,
                             rules: read.map(Census.Rule.Reading.served),
-                            sameShapes: judged.sameShapes.isEmpty ? nil : judged.sameShapes
+                            sameShapes: judged.sameShapes.isEmpty ? nil : judged.sameShapes,
+                            apart: judged.apart.isEmpty ? nil : judged.apart
                         )
                     } catch {
                         throw .unreadable
@@ -608,7 +611,12 @@
                     return finding
                 }
             }
-            return Census.Judged(findings: shown(judged.findings), exceptions: shown(judged.exceptions), sameShapes: shown(judged.sameShapes))
+            return Census.Judged(
+                findings: shown(judged.findings),
+                exceptions: shown(judged.exceptions),
+                sameShapes: shown(judged.sameShapes),
+                apart: shown(judged.apart)
+            )
         }
 
         static func signals<Database: ISO.`9075`.`3`.Database>(

@@ -22,9 +22,9 @@
                 }
                 table = Table(
                     heads: [words.rule, words.package, words.detail],
-                    rows: (findings + (answer.sameShapes ?? [])).map { finding in
+                    rows: (findings + (answer.sameShapes ?? []) + (answer.apart ?? [])).map { finding in
                         Row(
-                            cells: [finding.isSameShape ? "same shape" : finding.rule.rawValue, finding.package.underlying, finding.detail],
+                            cells: [finding.isSameShape ? "same shape" : finding.isUnrepairable ? "no repair" : finding.rule.rawValue, finding.package.underlying, finding.detail],
                             link: (1, Census.HTML.Worklist.address(of: finding.package))
                         )
                     }

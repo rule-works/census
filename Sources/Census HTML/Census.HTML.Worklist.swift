@@ -16,14 +16,16 @@
                     + (worklist.uncomputed.map { " " + Swift.String($0.count) + " more have no action computed." } ?? "")
                     + (worklist.exceptions.map { " " + Swift.String($0.count) + " more are excepted while their issue is open." } ?? "")
                     + (worklist.sameShapes.map { " " + Swift.String($0.count) + " bodies only share a shape with another: no work." } ?? "")
+                    + (worklist.apart.map { " " + Swift.String($0.count) + " copies no repair could end: no work." } ?? "")
                 table = Table(
                     heads: [words.package, words.ruleOrSignal, words.action, words.detail, words.verdict],
-                    rows: (worklist.items + (worklist.uncomputed ?? []) + (worklist.exceptions ?? []) + (worklist.sameShapes ?? [])).map { item in
-                        Row(
-                            cells: [item.package.underlying, item.source.description, item.action, item.detail, Census.HTML.Namesakes.text(of: item.verdict)],
-                            link: (0, Self.address(of: item.package))
-                        )
-                    }
+                    rows: (worklist.items + (worklist.uncomputed ?? []) + (worklist.exceptions ?? []) + (worklist.sameShapes ?? [])
+                        + (worklist.apart ?? [])).map { item in
+                            Row(
+                                cells: [item.package.underlying, item.source.description, item.action, item.detail, Census.HTML.Namesakes.text(of: item.verdict)],
+                                link: (0, Self.address(of: item.package))
+                            )
+                        }
                 )
             }
         }

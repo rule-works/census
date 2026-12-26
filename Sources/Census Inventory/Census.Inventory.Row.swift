@@ -34,6 +34,8 @@
             return value
         }
 
+        func flag(_ column: Swift.String) -> Bool? { Bool(json[column]) }
+
         func bool(_ column: Swift.String) throws(Census.Inventory.Error) -> Bool {
             try Self.bool(of: self, column)
         }

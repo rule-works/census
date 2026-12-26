@@ -355,6 +355,7 @@ column members 024 lastLine integer NOT NULL
 column members 025 isWrittenOut boolean NOT NULL DEFAULT false
 column members 026 isLiteral boolean NOT NULL DEFAULT false
 column members 027 passes text NOT NULL DEFAULT ''::text
+column members 028 isSynthesizable boolean
 column mentionFiles 001 id integer NOT NULL
 column mentionFiles 002 revision integer NOT NULL
 column mentionFiles 003 package text NOT NULL

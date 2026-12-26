@@ -21,7 +21,7 @@ extension Array where Element == Census.Finding {
                     let remedy: Census.Finding.Remedy =
                         isForked
                         ? .init(kind: .nothing, named: "a fork keeps its upstream's declarations")
-                        : remedies.remedy(for: .init(place.copy), over: others.map { .init($0.copy) })
+                        : remedies.remedy(ofBody: .init(place.copy), over: others.map { .init($0.copy) })
                     findings.append(.init(rule: .bodyCopy, package: place.copy.package, detail: detail, remedy: remedy))
                     continue
                 }

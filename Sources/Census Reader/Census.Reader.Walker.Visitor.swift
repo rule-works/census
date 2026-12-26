@@ -520,7 +520,10 @@
                         file: location.file,
                         line: line(declaration),
                         lastLine: lastLine(last),
-                        passes: signature.passes
+                        passes: signature.passes,
+                        isSynthesizable: declaration.as(FunctionDeclSyntax.self).flatMap {
+                            Census.Reader.Walker.Synthesized.isWritten($0, in: from)
+                        }
                     )
                 )
             }

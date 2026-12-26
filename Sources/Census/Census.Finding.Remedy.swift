@@ -12,6 +12,14 @@ extension Census.Finding {
     }
 }
 
+extension Census.Finding.Remedy {
+    static let requirement = "a protocol requires the member of its own type"
+    static let platforms = "no two of the copies are compiled for one platform"
+    static let unread = "whether the compiler would write it is not known"
+
+    public var isUnrepairable: Bool { kind == .nothing && (named == Self.requirement || named == Self.platforms) }
+}
+
 extension Census.Finding.Remedy: CustomStringConvertible {
     public var description: String { kind.phrase + ": " + named }
 }

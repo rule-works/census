@@ -65,6 +65,31 @@ extension Census.Finding.Remedies {
         return dropped
     }
 
+    func remedy(ofBody upper: Holder, over others: some Swift.Sequence<Holder>) -> Census.Finding.Remedy {
+        let others = Array(others)
+        let found = remedy(for: upper, over: others)
+        if found.kind == .drop { return found }
+        let own = members[upper] ?? []
+        if let required = own.first(where: { protocols.require($0) && protocols.declares($0) }) {
+            guard Census.Finding.Remedies.Protocols.equalities.contains(required.name) else {
+                return .init(kind: .nothing, named: Census.Finding.Remedy.requirement)
+            }
+            switch required.isSynthesizable {
+            case true?: return .init(kind: .declare, named: "the compiler writes this body")
+            case false?: return .init(kind: .nothing, named: Census.Finding.Remedy.requirement)
+            case nil: return found.kind == .nothing ? .init(kind: .nothing, named: Census.Finding.Remedy.unread) : found
+            }
+        }
+        let apart =
+            !own.isEmpty
+            && others.allSatisfy { other in
+                let theirs = members[other] ?? []
+                return !theirs.isEmpty
+                    && own.allSatisfy { mine in theirs.allSatisfy { Census.Platforms.disjoint(mine.condition, $0.condition) } }
+            }
+        return apart ? .init(kind: .nothing, named: Census.Finding.Remedy.platforms) : found
+    }
+
     func remedy(for upper: Holder, over others: some Swift.Sequence<Holder>) -> Census.Finding.Remedy {
         if let reason = dropped[upper.package] { return .init(kind: .drop, named: reason) }
         var candidates = others.filter { Census.Passage.Lower.holds($0.package, under: upper.package, in: lower) }
